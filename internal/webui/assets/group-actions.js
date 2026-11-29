@@ -146,9 +146,9 @@ function createGroupActions(list) {
       } finally { if (current()) finish(); }
     }
     button('Save group', ACTION_ICON_PATHS.save, save);
-    if (favorites.supported) button(allStarred ? 'Unfavorite group' : 'Favorite group', ACTION_ICON_PATHS.favorite,
+    if (favorites.shown) button(allStarred ? 'Unfavorite group' : 'Favorite group', ACTION_ICON_PATHS.favorite,
       () => change(allStarred ? 'unfavorite' : 'favorite', items));
-    if (messageTags.supported) popup.append(messageTags.menuItem(() => items.filter(live), () => current() && !busy && list.contains(line)));
+    if (messageTags.shown) popup.append(messageTags.menuItem(() => items.filter(live), () => current() && !busy && list.contains(line)));
     button('Delete group', ACTION_ICON_PATHS.recall, () => change('delete', items));
     return popup;
   }

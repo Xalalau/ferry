@@ -166,16 +166,17 @@ function createAutoCleanup({session, request, lostSession, timeline, noted, fall
   return {
     close,
     // available: the item belongs in More options; selecting: selection mode owns the chat bar.
+    // Settings can hide both here; the server keeps applying a value already set.
     sync(available, selecting) {
-      const room = timeline(), on = room?.retention || 0;
-      item.hidden = !available;
+      const room = timeline(), on = room?.retention || 0, shown = preferences['show-auto-cleanup'] !== false;
+      item.hidden = !available || !shown;
       item.lastElementChild.textContent = on ? `Auto-cleanup: ${FerryDurations.compact(on)}` : 'Auto-cleanup';
-      indicator.hidden = !room || !on || selecting;
+      indicator.hidden = !shown || !room || !on || selecting;
       $('chat-auto-cleanup-value').textContent = on ? FerryDurations.compact(on) : '';
       const tip = on ? `Auto-cleanup: messages are deleted after ${FerryDurations.label(on)}` : '';
       if (indicator.title !== tip) { indicator.title = tip; indicator.setAttribute('aria-label', tip); }
       indicator.parentElement.classList.toggle('has-auto-cleanup', !indicator.hidden);
-      if (visit && room?.id !== visit.id) close(false);
+      if (visit && (!shown || room?.id !== visit.id)) close(false);
     },
   };
 }

@@ -49,10 +49,10 @@ function createResultList(element, {flat = false} = {}) {
   }
   function preferenceChanged(id) {
     if (id === 'group-files') layout?.refresh();
-    if (!['images', 'links', 'auto-youtube-thumbnails'].includes(id)) return;
+    if (!['images', 'show-media-players', 'links', 'auto-youtube-thumbnails'].includes(id)) return;
     for (const {message, body} of rows.values()) {
-      if (id === 'images' && message.kind === 'file') displayFile(body, message);
-      if (id !== 'images' && message.kind === 'text') renderPreviewText(body, message);
+      if (message.kind === 'file' && (id === 'images' || id === 'show-media-players' && FerryMedia.kind(message.file))) displayFile(body, message);
+      if ((id === 'links' || id === 'auto-youtube-thumbnails') && message.kind === 'text') renderPreviewText(body, message);
     }
   }
   return {rows, add, remove, clear, preferenceChanged};

@@ -61,7 +61,7 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
   function addStar(row) {
     if (!supported) return;
     const button = row.star = document.createElement('button');
-    button.type = 'button'; button.className = 'secondary unstar';
+    button.type = 'button'; button.className = 'secondary unstar favorite-star';
     button.append(createIcon(ACTION_ICON_PATHS.favorite, 'action-icon'));
     button.addEventListener('click', () => void toggle(row, button));
     row.controls.append(button);
@@ -303,5 +303,6 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
   }
   return {query: () => supported === false ? '' : `&after_favorite=${cursor}`, viewChanged, readPage, seedHistory, seedSearch,
     has: id => results.rows.has(id), addStar, toggle, updateRow, forget, failed, reset,
-    set, version: id => versions.get(id), get supported() { return supported === true; }, preferenceChanged: results.preferenceChanged};
+    set, version: id => versions.get(id), get supported() { return supported === true; },
+    get shown() { return supported === true && preferences['show-favorites'] !== false; }, preferenceChanged: results.preferenceChanged};
 }

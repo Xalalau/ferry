@@ -61,6 +61,8 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
   let catalogError = '', syncError = '', notice = '', busy = '', generation = 0, editing = null, copying = null;
 
   const available = tag => tag.scope === 'all' || tag.timeline_id === room().id;
+  // Settings can hide tags in this browser. Sync keeps running so turning them back on needs no reload.
+  const shown = () => supported === true && preferences['show-tags'] !== false;
   const availableTags = () => catalog ? catalog.tags.filter(available) : [];
   const ownTags = () => catalog ? catalog.tags.filter(tag => tag.scope === 'timeline' && tag.timeline_id === room().id) : [];
   const idsOf = (id, fallback) => states.get(id)?.tags ?? fallback ?? [];
@@ -145,7 +147,7 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
     return el;
   }
   function known(ids) {
-    if (supported !== true || !catalog || !ids.length) return [];
+    if (!shown() || !catalog || !ids.length) return [];
     const set = new Set(ids);
     for (const id of set) if (!catalog.byID.has(id)) noteUnknown(id);
     return availableTags().filter(tag => set.has(tag.id));
@@ -207,7 +209,7 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
   }
 
   function syncSupport() {
-    const on = supported === true;
+    const on = shown();
     button.hidden = !on;
     messagesElement.classList.toggle('supports-tags', on);
     searchField.hidden = !on;
@@ -247,7 +249,7 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
 
   // Search's Tag picker and the chat's tag filter list the tags available here.
   function renderOptions() {
-    const tags = supported === true ? availableTags() : [];
+    const tags = shown() ? availableTags() : [];
     const chosen = searchSelect.value;
     searchSelect.replaceChildren(new Option('Any tag', ''), ...tags.map(tag => new Option(tag.name, tag.id)));
     searchSelect.value = tags.some(tag => tag.id === chosen) ? chosen : '';
@@ -267,7 +269,7 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
     trigger.dataset.keepOpen = '';
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
-    const open = () => { if (current() && supported === true) openMenu(trigger, targets, current); };
+    const open = () => { if (current() && shown()) openMenu(trigger, targets, current); };
     trigger.addEventListener('click', open);
     trigger.addEventListener('keydown', event => {
       if (event.key === 'ArrowRight' && !event.defaultPrevented) { event.preventDefault(); open(); }
@@ -681,10 +683,16 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
     paint, paintGroup, menuItem, seedHistory, readPage, reset, pageChanged,
     query: () => supported === true && cursor !== null ? `&after_tag=${cursor}` : '',
     forget(id) { states.delete(id); pending.delete(id); },
-    filterTag: id => availableTags().some(tag => tag.id === id),
-    filterTags: () => (supported === true ? availableTags() : []).map(tag => ({value: tag.id, label: tagPillName(tag.name), title: tag.name, color: tag.color})),
+    filterTag: id => shown() && availableTags().some(tag => tag.id === id),
+    filterTags: () => (shown() ? availableTags() : []).map(tag => ({value: tag.id, label: tagPillName(tag.name), title: tag.name, color: tag.color})),
     tagName: id => availableTags().find(tag => tag.id === id)?.name || '',
     timelinesChanged() { renderOptions(); renderPage(); if (copying) { renderCopyTargets(); syncCopy(); } },
     get supported() { return supported === true; },
+    get shown() { return shown(); },
+    // Off: close open Tags submenus, hide pills, menus, the page button and both tag pickers.
+    preferenceChanged() {
+      if (!shown()) for (const menu of [...menus]) leave(menu, false);
+      syncSupport(); paintAll();
+    },
   };
 }

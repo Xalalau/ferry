@@ -3,7 +3,9 @@
 const browserSettings = (() => {
   const prefix = 'ferry.web.v1.';
   const defaults = {'profile-name': '', 'profile-photo': '', theme: 'system', 'text-size': 'standard', density: 'comfortable',
-    'storage-enabled': true, 'storage-style': 'ring', images: 'auto', links: 'card', 'auto-youtube-thumbnails': true, 'group-files': true, 'play-bar': true, 'offer-long-paste': true, 'long-paste': 'ask', 'enter-mode': 'enter'};
+    'storage-enabled': true, 'storage-style': 'ring', images: 'auto', links: 'card', 'auto-youtube-thumbnails': true, 'group-files': true,
+    'show-favorites': true, 'show-tags': true, 'show-media-players': true, 'play-bar': true, 'show-expiry': true, 'show-auto-cleanup': true,
+    'offer-long-paste': true, 'long-paste': 'ask', 'enter-mode': 'enter'};
   const values = {...defaults};
   const $ = id => document.getElementById(id);
   const notice = text => { $('preferences-status').textContent = text; };
@@ -50,6 +52,8 @@ const browserSettings = (() => {
     if (id === 'offer-long-paste') $('long-paste').disabled = !value;
     if (id === 'text-size') document.documentElement.dataset.textSize = value;
     if (id === 'density') document.documentElement.dataset.density = value;
+    // Stars already mounted in rows follow this class; app.js handles the rest.
+    if (id === 'show-favorites') document.documentElement.classList.toggle('no-favorites', !value);
     if (['images', 'group-files', 'links', 'auto-youtube-thumbnails'].includes(id)) renderTimelineExample(values);
     if (old !== value) onChange?.(id);
   }

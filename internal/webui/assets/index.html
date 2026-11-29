@@ -737,10 +737,6 @@
             <h3 id="display-title">Timeline content</h3>
             <div class="settings-fields">
               <div class="settings-checks"><label><input type="checkbox" id="group-files" checked>Group files from the same send</label></div>
-              <div class="panel-copy">
-                <div class="settings-checks"><label><input type="checkbox" id="play-bar" aria-describedby="play-bar-hint" checked>Show a play bar while audio or video plays</label></div>
-                <p id="play-bar-hint">Playback continues above every view while you scroll or move around. Off: leaving the view stops it.</p>
-              </div>
               <label class="settings-choice">Inline images<select id="images" aria-describedby="images-hint"><option value="auto">Preview automatically</option><option value="tap">Tap to preview</option></select></label>
               <label class="settings-choice">Supported links<select id="links" aria-describedby="preview-note"><option value="card">Automatic previews</option><option value="address">Address only</option></select></label>
               <div class="settings-checks"><label><input type="checkbox" id="auto-youtube-thumbnails" aria-describedby="preview-note" checked>Show YouTube video previews</label></div>
@@ -758,6 +754,38 @@
               <figcaption id="timeline-example-caption">Sample send · 2 photos</figcaption>
               <div id="timeline-example"></div>
             </figure>
+          </section>
+          <section class="access-settings settings-split" aria-labelledby="features-title">
+            <div class="panel-copy">
+              <h3 id="features-title">Timeline features</h3>
+              <p>Off hides a feature in this browser only. Nothing changes on the server.</p>
+            </div>
+            <div class="settings-fields feature-switches">
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="show-favorites" aria-describedby="show-favorites-hint" checked>Favorites</label></div>
+                <p id="show-favorites-hint">Off hides stars and the Favorites page here. Other devices still see your stars.</p>
+              </div>
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="show-tags" aria-describedby="show-tags-hint" checked>Tags</label></div>
+                <p id="show-tags-hint">Off hides tag pills, Tags menus, the Tags page and the tag filter here. Tags stay on the server.</p>
+              </div>
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="show-media-players" aria-describedby="show-media-players-hint" checked>Inline audio and video</label></div>
+                <p id="show-media-players-hint">Off shows audio and video as file cards to download, without a player.</p>
+              </div>
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="play-bar" aria-describedby="play-bar-hint" checked>Play bar</label></div>
+                <p id="play-bar-hint">Playback continues above every view while you scroll or move around. Off: leaving the view stops it.</p>
+              </div>
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="show-expiry" aria-describedby="show-expiry-hint" checked>Expiring messages</label></div>
+                <p id="show-expiry-hint">Off hides the expiry timer, so new messages don’t expire. Badges stay on expiring messages: the server still deletes them.</p>
+              </div>
+              <div class="panel-copy">
+                <div class="settings-checks"><label><input type="checkbox" id="show-auto-cleanup" aria-describedby="show-auto-cleanup-hint" checked>Auto-cleanup</label></div>
+                <p id="show-auto-cleanup-hint">Off hides Auto-cleanup in More options and the chat bar. Auto-cleanup set on the server keeps running.</p>
+              </div>
+            </div>
           </section>
           <section class="access-settings settings-split" aria-labelledby="composer-title">
             <h3 id="composer-title">Writing and sending</h3>

@@ -163,6 +163,8 @@ function createExpiryComposer({canChoose}) {
   const customDialog = $('expiry-custom-dialog'), defaultDialog = $('expiry-default-dialog');
   const defaultStatus = $('expiry-default-status');
   let override = null;
+  // Settings can hide the timer in this browser: then nothing is sent with an expiry.
+  const enabled = () => preferences['show-expiry'] !== false;
 
   function storedDefault() {
     try {
@@ -182,7 +184,7 @@ function createExpiryComposer({canChoose}) {
     note.textContent = `Applies to your next send. Default: ${FerryDurations.expiryLabel(storedDefault())}.`;
   }
   function choose(seconds) {
-    if (!canChoose() || !(seconds === 0 || FerryDurations.valid(seconds))) return;
+    if (!canChoose() || !enabled() || !(seconds === 0 || FerryDurations.valid(seconds))) return;
     override = seconds; render();
   }
   function closeDialog(dialog) {
@@ -234,7 +236,7 @@ function createExpiryComposer({canChoose}) {
   render();
 
   return {
-    get seconds() { return choice(); },
+    get seconds() { return enabled() ? choice() : 0; },
     // Only a confirmed send of the text, or of the whole file queue, returns to the default.
     sent() { override = null; render(); },
     reset() {
@@ -242,8 +244,9 @@ function createExpiryComposer({canChoose}) {
       for (const dialog of [customDialog, defaultDialog]) if (dialog.open) dialog.close();
       render();
     },
-    // Hidden in the managed Agent timeline and in selection mode.
+    // Hidden in the managed Agent timeline, in selection mode and when Settings turns it off.
     sync(hidden) {
+      hidden ||= !enabled();
       picker.hidden = hidden;
       if (hidden) for (const dialog of [customDialog, defaultDialog]) if (dialog.open) dialog.close();
       menu.sync();

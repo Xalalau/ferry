@@ -796,6 +796,8 @@ function changeFilter({kinds, tags}) {
 
 function selectView(view) {
   if (!localGate.open) return;
+  // A page Settings turned off in this browser (perhaps from another tab) falls back to the chat.
+  if (view === 'favorites' && preferences['show-favorites'] === false || view === 'tags' && preferences['show-tags'] === false) view = 'timeline';
   if (view !== activeView) { invalidateConfirmation(); imageGallery?.close(); }
   if (activeView === 'settings') integrations.close();
   if (activeView === 'settings' && view !== 'settings') {
@@ -1587,7 +1589,8 @@ function renderRecallToolbar() {
   selectMessagesButton.disabled = Boolean(editor || messagesElement.querySelector(".message-action:not(.favorite-action):disabled"));
   // Selection mode keeps only its own controls in the bar.
   // Favorites and Search don't apply to a filter's results or a selection.
-  favoritesButton.hidden = searchButton.hidden = selectingMessages || messagesElement.hidden;
+  searchButton.hidden = selectingMessages || messagesElement.hidden;
+  favoritesButton.hidden = searchButton.hidden || preferences['show-favorites'] === false;
   autoCleanup.sync(!messagesElement.hidden && timelines.managed && !selectingMessages, selectingMessages);
   chatMenu.sync();
   selectionCount.hidden = cancelSelectionButton.hidden = recallSelectedButton.hidden = !selectingMessages;
@@ -1773,7 +1776,8 @@ function displayFile(body, message) {
   if (eligible && preferences.images === 'auto') return preview(false);
   const kind = FerryMedia.kind(message.file);
   body.append(fileCard(message, kind));
-  if (kind) body.append(FerryMedia.player(message, kind));
+  // Without inline players (a preference), audio and video stay a file card that downloads.
+  if (kind && preferences['show-media-players'] !== false) body.append(FerryMedia.player(message, kind));
   if (eligible) {
     const tap = document.createElement('button');
     tap.className = 'secondary preview-image'; tap.type = 'button'; tap.textContent = 'Preview image';
@@ -2967,17 +2971,28 @@ browserSettings.bind(id => {
   }
   if (id === 'storage-enabled' || id === 'storage-style') { sidebarUI.appearance(); return; }
   if (id === 'play-bar') { FerryMedia.check(); return; }
+  // Timeline features hidden in this browser. Nothing is sent; server state stays as it is.
+  if (id === 'show-favorites' || id === 'show-tags') {
+    contextActions.close();
+    if (id === 'show-tags') messageTags.preferenceChanged();
+    if (activeView === (id === 'show-tags' ? 'tags' : 'favorites') && !preferences[id]) selectView('timeline');
+    renderRecallToolbar();
+    return;
+  }
+  if (id === 'show-expiry') { expiryComposer.reset(); updateComposer(); return; }
+  if (id === 'show-auto-cleanup') { syncAutoCleanup(); return; }
+  if (id === 'show-media-players') FerryMedia.stop();
   if (id === 'images' || id === 'group-files') imageGallery?.close();
   favorites.preferenceChanged(id);
   messageSearch.preferenceChanged(id);
   timelineFilter.preferenceChanged(id);
   if (id === 'group-files') { contextActions.close(); batches.refresh(); }
-  else if (id === 'images' || id === 'links' || id === 'auto-youtube-thumbnails') {
+  else if (id === 'images' || id === 'show-media-players' || id === 'links' || id === 'auto-youtube-thumbnails') {
     if (id === 'links') syncLinkPreviews();
     for (const {message, article} of rendered.values()) {
       const body = article.querySelector('.message-body');
-      if (id === 'images' && message.kind === 'file') displayFile(body, message);
-      if (id !== 'images' && message.kind === 'text') renderPreviewText(body, message);
+      if (message.kind === 'file' && (id === 'images' || id === 'show-media-players' && FerryMedia.kind(message.file))) displayFile(body, message);
+      if ((id === 'links' || id === 'auto-youtube-thumbnails') && message.kind === 'text') renderPreviewText(body, message);
     }
   }
 });

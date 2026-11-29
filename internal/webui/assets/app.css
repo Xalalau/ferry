@@ -334,6 +334,7 @@ article.message.jump-highlight > .message-body, .file-batch.jump-highlight { out
 .message-action::after { content: attr(aria-label); }
 .message-action:hover, .message-action:focus-visible { background: var(--hover); }
 .messages:not(.supports-favorites) .favorite-action { display: none; }
+.no-favorites :is(.favorite-action, .favorite-star) { display: none; }
 .favorite-action[aria-pressed="true"] svg { fill: currentColor; }
 .favorite-error { margin: 4px 9px; font-size: 13px; }
 .message-action:disabled { opacity: .45; cursor: default; }
