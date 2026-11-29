@@ -740,12 +740,51 @@ struct TimelineView: View {
         }.font(.footnote)
     }
 
+    /// The files waiting to be sent, on a surface of their own so they do not read as chat: the accent colour at 10%
+    /// over the plain background (opaque, as the chat scrolls under the composer), edged with the accent colour at 75%,
+    /// a blue hue apart from both bubble fills. While they upload, the upload bar takes the label's place.
+    private var sendQueue: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let upload = model.upload {
+                UploadBar(upload: upload) { model.cancelUpload() }
+            } else {
+                HStack {
+                    // A file turn of the Agent timeline is one submission; it cannot stop between its originals.
+                    Text(model.isSending ? "Sending…" : model.files.count == 1 ? "1 file ready to send" : "\(model.files.count) files ready to send")
+                        .font(.caption.weight(.semibold))
+                    Spacer()
+                    if !model.isSending {
+                        Button("Clear queue") { for file in model.files { model.removeFile(file.id) } }.disabled(prep.busy)
+                    }
+                }.font(.caption)
+            }
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(model.files) { file in
+                        queuedFile(file)
+                    }
+                }
+            }
+            if !model.draft.isEmpty && !model.timeline.protected { Text("Send publishes the queued files first. Your text draft stays here.").font(.caption) }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background {
+            RoundedRectangle(cornerRadius: 16).fill(Color(.systemBackground))
+                .overlay { RoundedRectangle(cornerRadius: 16).fill(Color.accentColor.opacity(0.10)) }
+        }
+        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1).allowsHitTesting(false) }
+        .accessibilityElement(children: .contain).accessibilityIdentifier("send-queue")
+    }
+
+    /// One queued file: a chip on the plain background with a hairline edge, its type icon, size and a visible remove
+    /// button.
     private func queuedFile(_ file: SelectedFile) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Label(file.name, systemImage: file.voicePreviewURL != nil ? "waveform" : file.mediaType.hasPrefix("image/") ? "photo" : "doc").lineLimit(1)
                 Text(ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file)).foregroundStyle(.secondary)
                 Button("Remove \(file.name)", systemImage: "xmark.circle.fill") { model.removeFile(file.id) }.labelStyle(.iconOnly)
+                    .font(.body).foregroundStyle(.secondary).buttonStyle(.borderless)
                     .disabled(model.isSending)
             }
             if let url = file.voicePreviewURL {
@@ -755,8 +794,10 @@ struct TimelineView: View {
                     .frame(maxWidth: 240, alignment: .leading)
             }
         }
-        .font(.footnote).padding(.horizontal, 14).padding(.vertical, 9)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18)).accessibilityIdentifier("selected-file")
+        .font(.footnote).padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color(.systemBackground), in: .rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.separator), lineWidth: 1).allowsHitTesting(false) }
+        .accessibilityIdentifier("selected-file")
     }
 
     /// Status lines and group feedback are shared; the managed timeline adds its Agent bar to the composer.
@@ -807,28 +848,7 @@ struct TimelineView: View {
             if prep.busy {
                 HStack { ProgressView("Preparing files…"); Button("Stop preparing") { prep.stop() } }.font(.caption)
             }
-            if !model.files.isEmpty {
-                HStack {
-                    Text(model.timeline.protected ? "\(model.files.count) queued" : "\(model.files.count) queued · Send publishes").font(.caption)
-                    Spacer()
-                    if model.isSending {
-                        // A file turn is one submission; it cannot stop between its originals.
-                        if !model.timeline.protected {
-                            Button(model.stoppingQueue ? "Stopping…" : "Stop after current file") { model.stopQueueAfterCurrent() }.disabled(model.stoppingQueue)
-                        }
-                    } else {
-                        Button("Clear queue") { for file in model.files { model.removeFile(file.id) } }.disabled(prep.busy)
-                    }
-                }.font(.caption)
-                ScrollView(.horizontal) {
-                    HStack {
-                        ForEach(model.files) { file in
-                            queuedFile(file)
-                        }
-                    }
-                }
-                if !model.draft.isEmpty && !model.timeline.protected { Text("Send publishes the queued files first. Your text draft stays here.").font(.caption) }
-            }
+            if !model.files.isEmpty { sendQueue }
             if model.timeline.protected { AgentBar(model: model) }
             if let reply = model.replyDraft { ReplyComposerPreview(model: model, draft: reply) }
             GlassEffectContainer(spacing: 10) {
@@ -857,5 +877,25 @@ struct TimelineView: View {
                 .animation(.easeOut(duration: 0.15), value: composerFocused)
             }
         }
+    }
+}
+
+/// The upload bar, like the Web's and Android's: "Sending 2 of 3: <name>", the bytes of the whole queue, the
+/// percentage and Cancel, which stops the file in flight.
+private struct UploadBar: View {
+    let upload: UploadProgress
+    let cancel: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(verbatim: upload.label).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 6)
+                Text(verbatim: "\(upload.percent)%").monospacedDigit()
+                Button("Cancel", action: cancel).buttonStyle(.borderless).accessibilityLabel("Cancel upload")
+            }.font(.caption)
+            ProgressView(value: upload.fraction).accessibilityLabel("Upload progress")
+        }
+        .accessibilityElement(children: .contain).accessibilityIdentifier("upload-bar")
     }
 }

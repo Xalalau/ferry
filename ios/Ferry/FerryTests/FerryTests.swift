@@ -680,6 +680,45 @@ final class FerryTests: XCTestCase {
     iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
     """)!
 
+    func testUploadProgressCountsTheWholeQueue() {
+        var bar = UploadProgress(file: UUID(), position: 2, count: 3, name: "b.txt", done: 100, size: 100, total: 400)
+        XCTAssertEqual(bar.label, "Sending 2 of 3: b.txt")
+        XCTAssertEqual(bar.percent, 25)
+        bar.record(sent: 60, of: 120) // Multipart header and trailer included: half the body counts as half the file.
+        XCTAssertEqual(bar.percent, 37)
+        XCTAssertFalse(bar.bodySent)
+        bar.record(sent: 30, of: 120) // A count never moves back.
+        XCTAssertEqual(bar.percent, 37)
+        bar.record(sent: 120, of: 120)
+        XCTAssertEqual(bar.percent, 50)
+        XCTAssertTrue(bar.bodySent)
+    }
+
+    func testCancelUploadKeepsTheRestQueuedAndFlagsAFullySentBody() async throws {
+        let service = CancellableUploadService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = ["one", "two"].map { FileManager.default.temporaryDirectory.appending(path: "\($0)-\(UUID().uuidString).txt") }
+        for url in urls { try Data("body".utf8).write(to: url) }
+        defer { for url in urls { try? FileManager.default.removeItem(at: url) } }
+        model.selectFiles(urls)
+        XCTAssertEqual(model.files.count, 2)
+        let send = Task { await model.send() }
+        await waitUntil { model.upload?.bodySent == true }
+        XCTAssertEqual(model.upload?.label, "Sending 1 of 2: \(urls[0].lastPathComponent)")
+
+        model.cancelUpload()
+        await send.value
+
+        XCTAssertFalse(model.isSending)
+        XCTAssertNil(model.upload)
+        XCTAssertEqual(model.files.count, 2)
+        XCTAssertTrue(model.sendError?.contains("Upload cancelled. 0 of 2 sent; 2 still queued.") == true)
+        XCTAssertTrue(model.sendError?.contains("Check the timeline before sending it again.") == true)
+        model.setActive(false)
+    }
+
     func configuration() -> URLSessionConfiguration {
         let value = URLSessionConfiguration.ephemeral
         value.protocolClasses = [URLStub.self]
@@ -735,6 +774,11 @@ extension ScriptedServiceAPI {
     }
     func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
         SessionInfo(device: try await currentDevice(endpoint: endpoint, token: token), features: ServerFeatures())
+    }
+    // No byte progress: the upload bar moves only as files are confirmed.
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
+                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
+        try await sendFile(endpoint: endpoint, token: token, file: file)
     }
     // No live progress: the managed timeline stops watching, as on a server without the route.
     func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView {
@@ -1069,6 +1113,23 @@ private final class FileSendingService: ScriptedServiceAPI {
         {"id":"file","sequence":1,"kind":"file","sender_name":"Test iPhone","created_at":"2026-08-30T00:00:00Z","text":null,"file":{"name":"\(file.name)","media_type":"text/plain","size":\(file.size),"download_url":"/api/v1/files/file"}}
         """.utf8)
         return try JSONDecoder().decode(MessagePayload.self, from: data)
+    }
+}
+
+// The whole body of the first file goes out, then no answer comes until the send is cancelled.
+@MainActor
+private final class CancellableUploadService: ScriptedServiceAPI {
+    private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
+    func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
+    func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
+    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { fatalError() }
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
+                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
+        progress(file.size, file.size)
+        try await Task.sleep(for: .seconds(30))
+        throw URLError(.cannotConnectToHost)
     }
 }
 

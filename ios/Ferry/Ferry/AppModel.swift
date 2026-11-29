@@ -62,6 +62,10 @@ final class AppModel {
     private(set) var sendError: String?
     private(set) var credentialWarning: String?
     private(set) var isSending = false
+    /// The composer's upload bar while queued files are sent; nil for text, Agent turns and between sends.
+    private(set) var upload: UploadProgress?
+    /// The upload bar's Cancel, for the send it stopped to report once it has unwound.
+    private var cancellingUpload = false
     /// Decoded attachments, keyed by message id. A `nil` value means the fetch
     /// or the decode failed and the row should stay on its file card instead of
     /// retrying on every redraw.
@@ -222,11 +226,15 @@ final class AppModel {
         let sentDraftRevision = draftRevision
         isSending = true
         sendError = nil
+        cancellingUpload = false
         defer {
             if current == generation {
                 sendTask = nil
                 isSending = false
                 stoppingQueue = false
+                if cancellingUpload { reportCancelledUpload(sending: sending) }
+                cancellingUpload = false
+                upload = nil
             }
         }
         // A reply names its original's ID; the server resolves the quote.
@@ -249,15 +257,21 @@ final class AppModel {
                 if let replyTo, replyDraft?.id == replyTo { replyDraft = nil }
                 if expiry != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
             } else {
-                for id in sending {
-                    guard isActive, current == generation, !Task.isCancelled, !stoppingQueue else { return }
+                let total = files.reduce(Int64(0)) { $0 + $1.size }
+                var confirmed: Int64 = 0
+                for (index, id) in sending.enumerated() {
+                    guard isActive, current == generation, !Task.isCancelled, !stoppingQueue, !cancellingUpload else { return }
                     guard let file = files.first(where: { $0.id == id }) else { continue }
-                    let task = Task { try await client.sendFile(endpoint: endpoint, token: token, file: file) }
+                    upload = UploadProgress(file: id, position: index + 1, count: sending.count, name: file.name,
+                                            done: confirmed, size: file.size, total: total)
+                    let progress = uploadReporter(file: id)
+                    let task = Task { try await client.sendFile(endpoint: endpoint, token: token, file: file, progress: progress) }
                     sendTask = task
                     let message = try await task.value
                     guard current == generation else { return }
                     append(message)
                     removeFile(id) // only acknowledged entries leave the queue
+                    confirmed += file.size
                     if file.expiresIn != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
                 }
             }
@@ -453,7 +467,39 @@ final class AppModel {
         tags.forget(removed)
     }
 
-    func stopQueueAfterCurrent() { stoppingQueue = true }
+    /// The upload bar's Cancel: stops the file in flight now. Confirmed files stay sent; the rest, the interrupted one
+    /// included, stay queued for another Send. The send reports it once it has unwound.
+    func cancelUpload() {
+        guard isSending, upload != nil, !cancellingUpload else { return }
+        cancellingUpload = true
+        sendTask?.cancel()
+    }
+
+    /// The byte count of one file's upload, from URLSession's delegate queue to the bar. A late callback for an
+    /// earlier file, or after the send ended, changes nothing.
+    private func uploadReporter(file: UUID) -> @Sendable (Int64, Int64) -> Void {
+        let report: @Sendable (Int64, Int64) -> Void = { [weak self] sent, expected in
+            Task { @MainActor [weak self] in self?.uploadSent(sent, of: expected, file: file) }
+        }
+        return report
+    }
+
+    private func uploadSent(_ sent: Int64, of expected: Int64, file: UUID) {
+        guard var bar = upload, bar.file == file else { return }
+        bar.record(sent: sent, of: expected)
+        upload = bar
+    }
+
+    private func reportCancelledUpload(sending: [UUID]) {
+        let queued = files.filter { sending.contains($0.id) }.count
+        guard queued > 0 else { return } // The last file was confirmed before Cancel took effect.
+        var note = "Upload cancelled. \(sending.count - queued) of \(sending.count) sent; \(files.count) still queued."
+        // Its whole body went out: the server may have stored it without answering yet.
+        if let bar = upload, bar.bodySent, let interrupted = files.first(where: { $0.id == bar.file }) {
+            note += " \(interrupted.name) was cancelled after its upload finished. Check the timeline before sending it again."
+        }
+        sendError = note
+    }
 
     /// Files that may still be queued. An Agent file set counts uploads it already confirmed.
     var queueRoom: Int {
@@ -624,7 +670,7 @@ final class AppModel {
         accessPassword = ""
         retracting = []
         loadingImages = [:]
-        isSending = false
+        isSending = false; upload = nil; cancellingUpload = false
         clear = nil; catalogTicket = nil; downloads = []; exporting = false
         groups.reset(); integrations.reset(); resetManagement()
         resetAutoCleanup()
@@ -739,7 +785,7 @@ final class AppModel {
         retracted = []
         retracting = []
         draft = ""
-        isSending = false
+        isSending = false; upload = nil; cancellingUpload = false
         files = []
         sendError = nil
         credentialWarning = nil
@@ -1221,7 +1267,7 @@ final class AppModel {
         images = [:]; loadingImages = [:]
         cursor = 0; retractionCursor = 0; editCursor = 0; favoriteCursor = 0
         favorites = [:]; retracted = []; retracting = []
-        draft = ""; files = []; isSending = false; sendError = nil; statusMessage = nil
+        draft = ""; files = []; isSending = false; upload = nil; cancellingUpload = false; sendError = nil; statusMessage = nil
         replyDraft = nil
         senderPhotos.reset()
         resetAgent()

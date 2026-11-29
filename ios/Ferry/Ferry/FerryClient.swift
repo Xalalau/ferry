@@ -26,6 +26,9 @@ protocol FerryServicing: Sendable {
     /// that file's whole send (`reply_to_group`); only with the server's reply-groups feature.
     func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload
+    /// `progress` gets the request body bytes sent so far and the body's size, from URLSession's delegate queue.
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
+                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload
     func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults
     func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage
     func download(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> TransferFile
@@ -228,6 +231,11 @@ struct FerryClient: FerryServicing {
     }
 
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload {
+        try await sendFile(endpoint: endpoint, token: token, file: file, progress: { _, _ in })
+    }
+
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
+                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
         let expiry = try file.expiresIn.map { try MessageExpiry.header($0) }
         let boundary = "Ferry-\(UUID().uuidString)"
         let body = try await multipartBody(file, boundary: boundary)
@@ -238,7 +246,7 @@ struct FerryClient: FerryServicing {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         if let batch = file.batchID { request.setValue(batch, forHTTPHeaderField: "X-Ferry-Batch-ID") }
         if let expiry { request.setValue(expiry, forHTTPHeaderField: "X-Ferry-Expires-In") }
-        let (data, response) = try await session.upload(for: request, fromFile: body.url, delegate: NoTransferRedirect())
+        let (data, response) = try await session.upload(for: request, fromFile: body.url, delegate: UploadProgressDelegate(report: progress))
         // A refusal keeps its status, so a caller can tell a definite rejection from an unknown outcome.
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode), http.statusCode != 401,
            let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data) {
