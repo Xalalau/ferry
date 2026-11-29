@@ -104,6 +104,28 @@ class FerryClientTest {
         assertEquals(id, body.getString("reply_to"))
     }
 
+    @Test fun quoteAndPreviewNameTheSenderLikeTheRunHeader() {
+        val id = "0123456789abcdef0123456789abcdef"; val device = "fedcba9876543210fedcba9876543210"
+        val base = """{"id":"$id","sequence":5,"sender_name":"Phone","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"re""""
+        fun quote(name: String, extra: String) = (FerryJson.message(("$base,\"reply_to\":{\"id\":\"$id\",\"available\":true,\"sequence\":2," +
+            "\"kind\":\"text\",\"sender_name\":\"$name\",\"text\":\"hi\"$extra}}").toByteArray()) as FerryMessage.Text).replyTo!!
+        assertEquals("Ana Maria", quote("Web Browser", ",\"sender_display_name\":\" Ana Maria \"").sender)
+        assertEquals("Web Browser", quote("Web Browser", "").sender) // cleared or revoked: the device name
+        assertEquals("Web Browser", quote("Web Browser", ",\"sender_display_name\":\"  \"").sender)
+        assertEquals("Web Browser", quote("Web Browser", ",\"sender_display_name\":7").sender) // malformed: ignored, not fatal
+        assertEquals("Agent", quote("Agent", "").sender) // an Agent result never has a shared name
+
+        fun row(extra: String) = FerryJson.message(("{\"id\":\"$id\",\"sequence\":2,\"sender_name\":\"Web Browser\",\"sender_kind\":\"browser\"," +
+            "\"created_at\":\"2026-08-30T10:00:00Z\",\"kind\":\"text\",\"text\":\"hi\"$extra}").toByteArray())
+        val named = row(",\"sender_id\":\"$device\",\"sender_display_name\":\"Ana Maria\"")
+        assertEquals("Ana Maria", named.replySender)
+        assertEquals(named.senderMark(emptyMap()).name, named.replySender)
+        val cleared = row(",\"sender_id\":\"$device\"")
+        assertEquals("Web Browser", cleared.replySender)
+        assertEquals(cleared.senderMark(emptyMap()).name, cleared.replySender)
+        assertEquals("Agent", row(",\"agent\":true").replySender)
+    }
+
     @Test fun groupReplyParsesItsCountAndTheSendBodiesFlagTheWholeSend() {
         val id = "0123456789abcdef0123456789abcdef"
         val base = """{"id":"$id","sequence":5,"sender_name":"Phone","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"re""""

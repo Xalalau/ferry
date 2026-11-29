@@ -57,12 +57,15 @@ data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = S
 data class ReplyRef(val id: String, val available: Boolean, val sequence: Long? = null, val kind: String? = null,
                     val senderName: String? = null, val text: String? = null, val file: ReplyFile? = null,
                     /** A reply to a whole send: the live files of that send now. Below 2 the group no longer exists. */
-                    val groupCount: Long? = null) {
+                    val groupCount: Long? = null,
+                    /** The original sender device's current shared name; never set for an Agent result. */
+                    val senderDisplayName: String? = null) {
     /** The quote can be opened: the server resolved it with a position and a known kind (and, for a group, a group). */
     val live: Boolean get() = available && sequence != null && sequence > 0 && (kind == "text" || kind == "file") &&
         (groupCount == null || kind == "file" && groupCount >= 2)
     val group: Boolean get() = groupCount != null
-    val sender: String get() = senderName?.takeIf { it.isNotBlank() } ?: "Unknown device"
+    /** The run header's rule: the shared name, else the stored device name. */
+    val sender: String get() = senderDisplayName ?: senderName?.takeIf { it.isNotBlank() } ?: "Unknown device"
     val excerpt: String get() = when {
         kind == "file" && file != null && groupCount != null -> groupReplyExcerpt(groupCount, file.name)
         kind == "file" && file != null -> "${file.name} · ${file.mediaType}"
@@ -74,8 +77,11 @@ data class ReplyRef(val id: String, val available: Boolean, val sequence: Long? 
 internal fun groupReplyExcerpt(count: Number, firstName: String) = "$count files · $firstName"
 data class ReplyFile(val name: String, val mediaType: String)
 
-/** The quote's sender and excerpt as the composer preview shows them (the Web's replySender / replyExcerpt). */
-internal val FerryMessage.replySender: String get() = if (agent) "Agent" else senderName.ifBlank { "Unknown device" }
+/**
+ * The quote's sender and excerpt as the composer preview shows them (the Web's replySender / replyExcerpt). The sender
+ * follows the run header's rule: the device's shared name, else the stored device name; the connector stays "Agent".
+ */
+internal val FerryMessage.replySender: String get() = if (agent) "Agent" else profile?.displayName ?: senderName.ifBlank { "Unknown device" }
 internal val FerryMessage.replyExcerpt: String get() = when (this) {
     is FerryMessage.File -> "${file.name} · ${file.mediaType}"
     is FerryMessage.Text -> text
@@ -434,7 +440,9 @@ object FerryJson {
         val file = ref.optJSONObject("file")?.let { ReplyFile(requiredString(it, "name"), requiredString(it, "media_type")) }
         // An unreadable count is shown as unavailable, as a group that no longer exists is.
         val group = if (ref.has("group_count")) (ref.get("group_count") as? Number)?.toLong() ?: 0L else null
-        return ReplyRef(id, true, sequence, text("kind"), text("sender_name"), text("text"), file, group)
+        // Like the row's own sender_display_name, a malformed or blank name is ignored rather than rejecting the message.
+        val shared = (ref.opt("sender_display_name") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        return ReplyRef(id, true, sequence, text("kind"), text("sender_name"), text("text"), file, group, shared)
     }
 
     /** At most 8 rows of up to 4 choices, 16 in total, each nonblank with a unique opaque ID. */
