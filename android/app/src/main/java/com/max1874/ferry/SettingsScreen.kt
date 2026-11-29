@@ -271,6 +271,7 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
     }
     BackHandler(onBack = model::closeSettings)
     state.integrations.manager?.let { TokenDialog(it, state, model) }
+    state.photoDraft?.let { PhotoEditorDialog(it, model) }
     Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Settings", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)

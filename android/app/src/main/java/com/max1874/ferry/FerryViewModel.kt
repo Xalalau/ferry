@@ -85,6 +85,8 @@ data class FerryUiState(
     val display: DisplayOptions = DisplayOptions(),
     val lockConfigured: Boolean = false, val locked: Boolean = false, val lockBusy: Boolean = false,
     val lockError: String? = null, val access: AccessPanel? = null, val settingsMessage: String? = null,
+    /** A chosen profile photo being framed in Settings; the stored photo changes only on Save. */
+    val photoDraft: PhotoDraft? = null,
     val pasteOffer: String? = null,
     val draft: String = "",
     val phase: ConnectionPhase = ConnectionPhase.SETUP,
@@ -3210,6 +3212,7 @@ class FerryViewModel(
                 feedback = if (s.agent.pending?.busy == true) "Outcome unknown: interrupted. Check the receipt before starting another turn." else s.agent.feedback,
                 receipts = s.agent.receipts.map { it.copy(checking = false) }),
             favorites = s.favorites.copy(pending = emptySet()), access = s.access?.copy(busy = false, required = null), fileLimit = FileLimitPanel(),
+            photoDraft = s.photoDraft.takeIf { !s.locked && keepOpening }, // locking discards the framing unsaved
             settingsMessage = null, isSending = false, stoppingUploads = false, upload = null, downloads = Downloads(),
             phase = if (s.currentDevice == null && token == null) ConnectionPhase.SETUP else s.phase,
             sendError = if (s.isSending) "Send interrupted. Check the timeline before retrying." else s.sendError) }
@@ -3352,6 +3355,24 @@ class FerryViewModel(
         updateDisplay(state.value.display.copy(photo = null))
     }
 
+    /** The editor's Save: only now does the framed square replace the stored photo. */
+    internal fun savePhotoDraft(frame: PhotoFrame) {
+        val draft = state.value.photoDraft ?: return
+        if (state.value.locked || !active || state.value.access == null) return
+        val photo = try { framedHeaderPhoto(draft.image, frame) } catch (error: Exception) {
+            mutableState.update { it.copy(photoDraft = draft.copy(error = "Photo not saved. ${readable(error)}")) }
+            return
+        }
+        mutableState.update { it.copy(photoDraft = null) }
+        updateDisplay(state.value.display.copy(photo = photo))
+    }
+
+    /** The editor's Cancel (or Back): the stored photo stays. */
+    fun discardPhotoDraft() {
+        photoJob?.cancel()
+        mutableState.update { it.copy(photoDraft = null) }
+    }
+
     fun openSettings() {
         if (state.value.locked || !active) return
         discardCamera(); discardVoice()
@@ -3363,7 +3384,7 @@ class FerryViewModel(
     fun closeSettings() {
         accessJob?.cancel(); fileLimitJob?.cancel(); photoJob?.cancel(); lockJob?.cancel()
         closeTokens(); aiJob?.cancel(); aiJob = null
-        mutableState.update { it.copy(access = null, settingsMessage = null, lockBusy = false, lockError = null,
+        mutableState.update { it.copy(access = null, settingsMessage = null, lockBusy = false, lockError = null, photoDraft = null,
             integrations = IntegrationsPanel(), fileLimit = FileLimitPanel()) }
     }
 
@@ -3664,12 +3685,14 @@ class FerryViewModel(
             PickKind.ExportZip -> request.zip?.let { if (uri != null) saveExportZip(it, uri) }
             PickKind.HeaderPhoto -> if (uri != null && state.value.access != null) {
                 photoJob?.cancel()
+                mutableState.update { it.copy(photoDraft = null) }
                 photoJob = scope.launch {
                     try {
-                        val photo = withContext(ioDispatcher) { contentStore.open(uri).use(::headerPhoto) }
-                        updateDisplay(state.value.display.copy(photo = photo))
+                        val image = withContext(ioDispatcher) { contentStore.open(uri).use(::headerPhotoSource) }
+                        if (state.value.locked || state.value.access == null) return@launch
+                        mutableState.update { it.copy(photoDraft = PhotoDraft(image), settingsMessage = null) }
                     } catch (error: CancellationException) { throw error }
-                    catch (error: Exception) { currentCoroutineContext().ensureActive(); settingsNotice(readable(error)) }
+                    catch (error: Exception) { currentCoroutineContext().ensureActive(); settingsNotice("Photo not saved. ${readable(error)}") }
                 }
             }
         }

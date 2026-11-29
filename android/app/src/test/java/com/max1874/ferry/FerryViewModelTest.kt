@@ -3007,6 +3007,21 @@ class FerryViewModelTest {
         assertTrue(model.state.value.senders.isEmpty())
     }
 
+    @Test fun anUndecodablePhotoOpensNoEditorAndKeepsTheStoredPhoto() = runTest {
+        val model = connectedTimeline(FakeService())
+        model.openSettings()
+        val old = java.util.Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3))
+        model.updateDisplay(model.state.value.display.copy(photo = old))
+        assertTrue(model.startPicker(PickKind.HeaderPhoto, null))
+        model.pickerResult(PickKind.HeaderPhoto, listOf("content://photo")); runCurrent()
+        assertNull(model.state.value.photoDraft)
+        assertEquals(old, model.state.value.display.photo)
+        assertEquals("Photo not saved. Unsupported or oversized photo.", model.state.value.settingsMessage)
+        model.savePhotoDraft(PhotoFrame(0.0, 0.0)) // no draft: nothing is rendered or stored
+        assertEquals(old, model.state.value.display.photo)
+        model.disconnect()
+    }
+
     @Test fun senderProfilesFollowTheNewestReadAndClearWithTheTimeline() = runTest {
         val own = "0123456789abcdef0123456789abcdef"
         val peer = FakeService()
