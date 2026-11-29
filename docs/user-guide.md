@@ -273,11 +273,11 @@ Ferry does not notify you of this device’s own messages, of edits, deletions, 
 
 Only the options and a per-timeline position are stored for this; message text is not.
 
-### Browse images and set your avatar (Web)
+### Browse images (Web) and set your avatar
 
 Open a message image to browse the eligible attachments already listed in that view: chat, filtered timeline, Search or Favorites. The gallery follows display order. The gallery does not search the archive, expand collapsed groups or add other members of a search result. Use the side arrows or ←/→ keys to go from last to first and first to last. With only one image there is no next or previous. You can also pick a thumbnail in the strip at the bottom. The current item stays centered with up to two neighbors on each side and empty space beyond the ends. The gallery does not load every original at once. In tap-to-preview mode, selecting an image allows that file to load, not its unseen neighbors. Images above **8 MiB** are downloads, not gallery items. **Save** downloads the current original under its filename, not a thumbnail. If the image fails to load, use **Retry**; **Esc** closes the viewer.
 
-To change your Web avatar, open **Settings → Local profile → Choose photo**. Use a PNG or JPEG up to 2 MiB and 4096 pixels on each side. Drag (or use the arrow keys), then adjust **Zoom** and **Angle** until the subject fits the frame. The dimmed surround shows the area beyond the avatar; **Reset** lets you start over. **Save** stores the 128 × 128 pixel crop in this browser for this Ferry origin; **Cancel** or locking Ferry discards the draft. The source is never uploaded; the saved crop becomes this device’s shared photo. Viewing the saved avatar doesn’t open the attachment gallery.
+To change your avatar, open **Settings → Local profile → Choose photo** (on iOS, **Choose profile photo from Files**). On Web and iOS, use a PNG or JPEG up to 2 MiB and 4096 pixels on each side; on Android, a photo under 8 MiB. Every client then opens the same **Edit profile photo** editor: drag the photo (on Web you can also use the arrow keys; on Android and iOS, pinch to zoom), then adjust **Zoom** and **Angle**, or turn it with **↻ 90°**, until the subject fits the frame. The dimmed surround shows the area beyond the avatar; **Reset** lets you start over. **Save** stores the square crop on this device: 128 × 128 pixels on Web (in this browser for this Ferry origin) and iOS, 144 × 144 on Android. **Cancel** or locking Ferry discards the draft and keeps the previous photo. The source is never uploaded; the saved crop becomes this device’s shared photo. On Web, viewing the saved avatar doesn’t open the attachment gallery.
 
 ### Take a photo or record a video (Android and iOS)
 
