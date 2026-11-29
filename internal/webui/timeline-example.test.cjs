@@ -13,6 +13,7 @@ test('timeline example follows local settings at 320px without navigation or req
     '/api/v1/session': {device: {id: 'me', name: 'Example browser'}},
     '/api/v1/messages': {messages: [], next_cursor: 0},
     '/api/v1/settings/access': {password_required: false},
+    '/api/v1/settings/file-limit': {max_file_bytes: 536870912}, // Settings shows the server's maximum file size.
   };
   await ctx.route('**/*', route => {
     const req = route.request(), url = new URL(req.url());
@@ -89,6 +90,7 @@ test('timeline example follows local settings at 320px without navigation or req
   await link.getByText('YouTube video link').click();
   assert.equal(ctx.pages().length, 1);
   assert.equal(page.url(), origin + '/');
-  assert.deepEqual(traffic.slice(boot), [origin + '/api/v1/settings/access']);
+  // Opening Settings reads only the server's access and file-limit settings; the example itself requests nothing.
+  assert.deepEqual(traffic.slice(boot).sort(), [origin + '/api/v1/settings/access', origin + '/api/v1/settings/file-limit']);
   assert.deepEqual(unexpected, []);
 });
