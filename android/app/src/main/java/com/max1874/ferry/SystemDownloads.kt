@@ -31,6 +31,9 @@ import android.widget.Toast
  * path the in-app transfer checks. Below Android 10 there is no Downloads collection without a storage
  * permission, so Save keeps the system "Save to" picker there.
  */
+
+/** Where Android 10+ saves files: Downloads/Ferry. */
+internal val DOWNLOADS_SUBFOLDER = "${android.os.Environment.DIRECTORY_DOWNLOADS}/Ferry"
 interface DownloadHost {
     /** Whether public Downloads can be written without a storage permission (Android 10+). */
     val available: Boolean
@@ -136,6 +139,8 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
             // No MIME_TYPE: MediaStore then derives it from the name. Given a type whose usual extension differs
             // (text/plain for notes.md), it would append that extension and change the original filename.
             put(MediaStore.Downloads.DISPLAY_NAME, name)
+            // Ferry's files gather in their own folder inside Downloads.
+            put(MediaStore.Downloads.RELATIVE_PATH, DOWNLOADS_SUBFOLDER)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = context.contentResolver.insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)

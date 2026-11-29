@@ -1129,7 +1129,7 @@ class FerryViewModel(
             return
         }
         val uri = try { host.create(message.file.name) } catch (error: Exception) {
-            mutableState.update { it.copy(sendError = "Could not save ${message.file.name} to Downloads: ${readable(error)}") }
+            mutableState.update { it.copy(sendError = "Could not save ${message.file.name} to Downloads/Ferry: ${readable(error)}") }
             return
         }
         promptForDownloadNotices(host)
@@ -2528,7 +2528,7 @@ class FerryViewModel(
                 if (system != null) try { system.publish(destinationUri) } catch (error: Exception) { contentStore.delete(destinationUri); throw error }
                 if (system?.notifies() == true) system.finished(key, name, destinationUri)
                 else if (system != null) { system.dismiss(key); saved = SavedDownload(name, destinationUri) }
-                note = if (system != null) "Saved ${action.scope} to Downloads as $name." else "Saved ${action.scope} as one ZIP."
+                note = if (system != null) "Saved ${action.scope} to Downloads/Ferry as $name." else "Saved ${action.scope} as one ZIP."
                 if (current == generation) mutableState.update {
                     it.copy(downloads = it.downloads.finish(row, ticket, SavedDownload(name, destinationUri)))
                 }
