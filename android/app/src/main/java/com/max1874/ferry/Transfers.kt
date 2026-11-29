@@ -16,15 +16,36 @@ sealed interface DownloadOutcome {
 /** Group ZIP saves share the map with single files; message IDs never start with this. */
 internal const val GROUP_DOWNLOAD = "group:"
 
+/** A Save waiting for the confirmation's Download or Cancel; nothing has started yet. */
+sealed interface DownloadAsk {
+    val title: String
+    val detail: String
+
+    /** [surface]: the view the row was saved from; Download checks the row is still shown there. */
+    data class File(val message: FerryMessage.File, val surface: PreviewSurface) : DownloadAsk {
+        override val title get() = "Download file?"
+        override val detail get() = "${message.file.name} · ${byteCount(message.file.size)}"
+    }
+
+    /** [size]: the members' bytes, which the stored ZIP carries unchanged plus its small headers. */
+    data class Group(val request: GroupSave, val size: Long) : DownloadAsk {
+        private val files get() = if (request.ids.size == 1) "1 file" else "${request.ids.size} files"
+        override val title get() = "Download $files?"
+        override val detail get() = "$files as one ZIP · ${byteCount(size)}"
+    }
+}
+
 /**
  * In-app download feedback, beside the system notifications: each row's progress ([active], by message ID or
  * [GROUP_DOWNLOAD] + batch), what this session saved ([saved], so a row keeps its "Saved" mark and opens the file),
- * and the last result for the banner ([outcome]). Cleared with the timeline, on lock and on disconnect.
+ * the last result for the banner ([outcome]) and the Save waiting for confirmation ([asking]). Cleared with the
+ * timeline, on lock and on disconnect, so a confirmation never outlives the view it was asked in.
  */
 data class Downloads(
     val active: Map<String, DownloadTransfer> = emptyMap(),
     val saved: Map<String, SavedDownload> = emptyMap(),
     val outcome: DownloadOutcome? = null,
+    val asking: DownloadAsk? = null,
 ) {
     fun start(key: String, name: String, total: Long?, token: Long) =
         copy(active = active + (key to DownloadTransfer(name, 0, total, token)), outcome = null)

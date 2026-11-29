@@ -36,9 +36,22 @@ internal class Pickers(activity: ComponentActivity, private val model: FerryView
     }
 
     fun launch(kind: PickKind, message: FerryMessage.File? = null, group: GroupSave? = null) {
-        // Android 10+: Save goes into public Downloads with the system's download notifications, without a picker.
-        if (model.systemDownloads && kind == PickKind.Save) { model.saveToDownloads(requireNotNull(message)); return }
-        if (model.systemDownloads && kind == PickKind.GroupZip) { model.saveGroupToDownloads(requireNotNull(group)); return }
+        // Save asks "Download file?" first; its Download button calls [confirmDownload].
+        if (kind == PickKind.Save) { model.askDownload(requireNotNull(message)); return }
+        if (kind == PickKind.GroupZip) { model.askGroupDownload(requireNotNull(group)); return }
+        pick(kind, message, group)
+    }
+
+    /** Android 10+: the model already started the Save into public Downloads, without a picker. Below that, "Save to". */
+    fun confirmDownload() {
+        when (val ask = model.confirmDownload()) {
+            is DownloadAsk.File -> pick(PickKind.Save, ask.message)
+            is DownloadAsk.Group -> pick(PickKind.GroupZip, group = ask.request)
+            null -> Unit
+        }
+    }
+
+    private fun pick(kind: PickKind, message: FerryMessage.File? = null, group: GroupSave? = null) {
         if (!model.startPicker(kind, message, group)) return
         try {
             when (kind) {

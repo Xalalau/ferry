@@ -111,6 +111,7 @@ internal fun FerryApp(model: FerryViewModel, dropTargetVisible: Boolean, pickers
                 } else CompositionLocalProvider(LocalGroupSave provides { request -> pickers.launch(PickKind.GroupZip, group = request) },
                     LocalNow provides rememberExpiryClock()) {
                     state.group?.takeIf { it.phase == GroupPhase.Confirming }?.let { GroupConfirmDialog(it, model) }
+                    state.downloads.asking?.let { DownloadConfirmDialog(it, model::cancelDownloadAsk, pickers::confirmDownload) }
                     TimelineScreen(
                         state = state,
                         model = model,
@@ -636,6 +637,14 @@ private fun EditDialog(edit: MessageEdit, latest: FerryMessage.Text, status: Str
         confirmButton = { TextButton(onClick = model::saveEdit, enabled = edit.canSave(latest)) { Text(if (edit.saving) "Saving…" else "Save") } },
         dismissButton = { TextButton(onClick = model::cancelEdit, enabled = !edit.saving) { Text("Cancel") } },
     )
+}
+
+/** Asked before any Save starts; Cancel starts nothing. */
+@Composable
+private fun DownloadConfirmDialog(ask: DownloadAsk, cancel: () -> Unit, download: () -> Unit) {
+    AlertDialog(onDismissRequest = cancel, title = { Text(ask.title) }, text = { Text(ask.detail) },
+        confirmButton = { TextButton(download) { Text("Download") } },
+        dismissButton = { TextButton(cancel) { Text("Cancel") } })
 }
 
 /** The browser-like banner at the top of the chat: "Downloading <name>… 42%", then "Download complete · <size>" with

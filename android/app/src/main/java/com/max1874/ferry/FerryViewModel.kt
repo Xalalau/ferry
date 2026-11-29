@@ -1062,6 +1062,54 @@ class FerryViewModel(
     /** Save goes into public Downloads with the system's download notifications instead of a location picker. */
     internal val systemDownloads: Boolean get() = downloads?.available == true
 
+    /** Every Save (a file or a group ZIP) asks first; nothing starts until [confirmDownload]. */
+    fun askDownload(message: FerryMessage.File) {
+        val surface = state.value.activePreviewSurface
+        if (!active || state.value.locked || surface == null || !state.value.shows(surface, message.id)) return
+        mutableState.update { it.copy(downloads = it.downloads.copy(asking = DownloadAsk.File(message, surface))) }
+    }
+
+    internal fun askGroupDownload(request: GroupSave) {
+        val s = state.value
+        if (!active || s.locked) return
+        val size = s.rows(request.surface).filterIsInstance<FerryMessage.File>().filter { it.id in request.ids }.sumOf { it.file.size }
+        mutableState.update { it.copy(downloads = it.downloads.copy(asking = DownloadAsk.Group(request, size))) }
+    }
+
+    fun cancelDownloadAsk() = mutableState.update { it.copy(downloads = it.downloads.copy(asking = null)) }
+
+    /**
+     * The confirmation's Download. On Android 10+ it starts the Save here; below that it returns the request, whose
+     * "Save to" picker only the activity can open. A row that left the view meanwhile starts nothing.
+     */
+    internal fun confirmDownload(): DownloadAsk? {
+        val ask = state.value.downloads.asking ?: return null
+        cancelDownloadAsk()
+        val s = state.value
+        if (!active || s.locked) return null
+        when (ask) {
+            is DownloadAsk.File -> {
+                val live = s.rows(ask.surface).find { it.id == ask.message.id } as? FerryMessage.File
+                if (live == null || live.file != ask.message.file || !s.shows(ask.surface, live.id)) {
+                    mutableState.update { it.copy(sendError = "${ask.message.file.name} is no longer in this view. Nothing was downloaded.") }
+                    return null
+                }
+                if (!systemDownloads) return ask.copy(message = live)
+                saveToDownloads(live)
+            }
+            is DownloadAsk.Group -> {
+                if (ask.request.ids.any { !s.shows(ask.request.surface, it) }) {
+                    mutableState.update { it.copy(group = GroupAction(GroupMode.Save, ask.request.surface, emptyList(), GroupPhase.Done,
+                        message = "The group changed. Nothing was downloaded.")) }
+                    return null
+                }
+                if (!systemDownloads) return ask
+                saveGroupToDownloads(ask.request)
+            }
+        }
+        return null
+    }
+
     fun saveToDownloads(message: FerryMessage.File) {
         val host = downloads?.takeIf { it.available } ?: return
         if (!active || state.value.locked || content == null || token == null) {
@@ -3776,6 +3824,7 @@ class FerryViewModel(
             it.copy(
                 phase = if (authenticated) ConnectionPhase.OFFLINE else ConnectionPhase.SETUP,
                 statusMessage = readable(error),
+                downloads = it.downloads.copy(asking = null), // A confirmation never outlives the connection it was asked on.
             )
         }
     }

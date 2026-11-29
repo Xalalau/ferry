@@ -727,6 +727,68 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun saveAsksFirstAndOnlyDownloadStartsIt() = runTest {
+        val downloads = FakeDownloads()
+        val work = TimelineInfo("11".repeat(16), "Work")
+        val service = FakeService().apply { historyRows = listOf(savedFile.copy(sequence = 9), fileMessage(2), fileMessage(3)); retractResult = { }
+            timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
+        val model = connectedForDownloads(service, downloads)
+        val file = model.state.value.messages.first { it.id == savedFile.id } as FerryMessage.File
+
+        model.askDownload(file)
+        val ask = model.state.value.downloads.asking as DownloadAsk.File
+        assertEquals("Download file?", ask.title)
+        assertEquals("file.txt · 400 B", ask.detail)
+        model.cancelDownloadAsk()
+        assertNull(model.state.value.downloads.asking)
+        assertNull(model.confirmDownload()) // Nothing left to confirm.
+        runCurrent()
+        assertTrue(downloads.events.isEmpty())
+
+        model.askDownload(file)
+        assertNull(model.confirmDownload()) // Android 10+: the model saves into Downloads itself, no picker.
+        runCurrent()
+        assertNull(model.state.value.downloads.asking)
+        assertEquals("create file.txt", downloads.events.first())
+        assertTrue(file.id in model.state.value.downloads.saved)
+
+        val members = model.state.value.messages.filterIsInstance<FerryMessage.File>().filter { it.batchId != null }
+        val request = model.groupSaveRequest(members, PreviewSurface.Timeline)!!
+        model.askGroupDownload(request)
+        val group = model.state.value.downloads.asking as DownloadAsk.Group
+        assertEquals("Download 2 files?", group.title)
+        assertEquals("2 files as one ZIP · 20 B", group.detail)
+        model.cancelDownloadAsk(); runCurrent()
+        assertTrue(downloads.events.none { it == "create ${request.zipName}" })
+
+        // A row recalled while the question is open starts nothing.
+        downloads.events.clear()
+        model.askDownload(file)
+        model.recall(file); runCurrent()
+        assertNull(model.confirmDownload()); runCurrent()
+        assertTrue(downloads.events.isEmpty())
+        assertEquals("file.txt is no longer in this view. Nothing was downloaded.", model.state.value.sendError)
+
+        // A timeline switch drops the question; a late Download has nothing to start.
+        model.askGroupDownload(request)
+        model.loadTimelines(); runCurrent(); model.requestTimeline(work); runCurrent()
+        assertNull(model.state.value.downloads.asking)
+        assertNull(model.confirmDownload()); runCurrent()
+        assertTrue(downloads.events.isEmpty())
+        model.disconnect()
+    }
+
+    @Test fun aDisconnectDropsTheDownloadQuestion() = runTest {
+        val downloads = FakeDownloads()
+        val model = connectedForDownloads(FakeService().apply { historyRows = listOf(savedFile) }, downloads)
+        model.askDownload(model.state.value.messages.single() as FerryMessage.File)
+        assertTrue(model.state.value.downloads.asking is DownloadAsk.File)
+        model.disconnect()
+        assertNull(model.state.value.downloads.asking)
+        assertNull(model.confirmDownload()); runCurrent()
+        assertTrue(downloads.events.isEmpty())
+    }
+
     @Test fun aSecondSaveWhileOneRunsCreatesNoEntry() = runTest {
         val pending = CompletableDeferred<Unit>()
         val downloads = FakeDownloads()
