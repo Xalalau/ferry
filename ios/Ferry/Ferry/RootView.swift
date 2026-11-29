@@ -38,6 +38,7 @@ struct RootView: View {
         .onChange(of: prefs.playBar) { _, on in
             if !on, let owner = model.playback.owner, !owner.local, owner.row == nil { model.playback.stop() }
         }
+        .onChange(of: [prefs.tags, prefs.inlineMedia, prefs.expiringMessages, prefs.autoCleanup]) { model.timelineFeaturesChanged() }
     }
 }
 

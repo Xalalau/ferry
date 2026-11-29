@@ -56,9 +56,6 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Group files from the same send", isOn: prefs.$groupFiles)
-                Toggle("Show a play bar while audio or video plays", isOn: prefs.$playBar)
-                Text("Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.")
-                    .font(.footnote).foregroundStyle(.secondary)
                 Picker("Inline images", selection: prefs.$autoImages) { Text("Preview automatically").tag(true); Text("Tap to preview").tag(false) }
                 Picker("Supported links", selection: prefs.$linkCards) { Text("Automatic previews").tag(true); Text("Address only").tag(false) }
                 Toggle("Show YouTube video previews", isOn: prefs.$autoYouTubeThumbnails)
@@ -72,6 +69,26 @@ struct SettingsView: View {
                                        linkCards: prefs.linkCards, videoPreviews: prefs.autoYouTubeThumbnails)
             } header: {
                 SettingsGroupHeader(group: "Timeline & sending", scope: "This device · All timelines", section: "Timeline content")
+            }
+            // One switch per timeline feature, in the Web's and Android's order. Each applies at once and never
+            // writes to the server.
+            Section {
+                featureToggle("Favorites", isOn: prefs.$favorites,
+                              "Off hides stars and the Favorites screen here. Other devices still see your stars.")
+                featureToggle("Tags", isOn: prefs.$tags,
+                              "Off hides tag pills, Tags menus, the Tags screen and the tag filter here. Tags stay on the server.")
+                featureToggle("Inline audio and video", isOn: prefs.$inlineMedia,
+                              "Off shows audio and video as plain files to save, without a player.")
+                featureToggle("Play bar", isOn: prefs.$playBar,
+                              "Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.")
+                featureToggle("Compact media controls", isOn: prefs.$compactMedia,
+                              "Off puts Play in its own button under the file instead of a circle at the end of its bar.")
+                featureToggle("Expiring messages", isOn: prefs.$expiringMessages,
+                              "Off hides the expiry timer, so new messages don’t expire. Badges stay on expiring messages: the server still deletes them.")
+                featureToggle("Auto-cleanup", isOn: prefs.$autoCleanup,
+                              "Off hides Auto-cleanup in ⋯ and beside the timeline name. Auto-cleanup set on the server keeps running.")
+            } header: { Text("Timeline features") } footer: {
+                Text("Off hides a feature on this device only. Nothing changes on the server.")
             }
             Section {
                 Toggle("Offer .txt for long pasted text", isOn: prefs.$offerTextFile)
@@ -124,6 +141,16 @@ struct SettingsView: View {
             model.loadTimelines()
         }
         .onDisappear { model.integrations.closeTokens() }
+    }
+
+    /// A Timeline features switch with its one-line description under the label.
+    private func featureToggle(_ title: String, isOn: Binding<Bool>, _ note: String) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
     }
 }
 

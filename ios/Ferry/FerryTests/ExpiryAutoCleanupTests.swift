@@ -583,6 +583,97 @@ extension FerryTests {
         XCTAssertTrue(model.timelines.isEmpty)
         XCTAssertEqual(model.phase, .setup)
     }
+
+    // MARK: Timeline features (Settings)
+
+    /// A model on its own defaults suite, so a test can flip the Settings switches it reads.
+    private func featureModel(_ service: ExpiryService, suite: String) throws -> (AppModel, UserDefaults) {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let model = AppModel(client: service, credentials: MemoryCredentials(), defaults: defaults)
+        model.serverAddress = "http://127.0.0.1:8080"
+        model.deviceName = "Test iPhone"
+        return (model, defaults)
+    }
+
+    func testTimelineFeatureSwitchesDefaultOnAndReadTheirStoredValue() throws {
+        let suite = "FerryTests.\(UUID().uuidString)"
+        let (model, defaults) = try featureModel(ExpiryService(), suite: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Settings saved before the switches: other display keys exist, the switches don't, and every switch reads as on.
+        defaults.set(false, forKey: "ferry.display.playBar")
+        defaults.set(86_400, forKey: LocalPreferences.expiryDefaultKey)
+        let keys = [LocalPreferences.favoritesKey, LocalPreferences.tagsKey, LocalPreferences.inlineMediaKey,
+                    LocalPreferences.compactMediaKey, LocalPreferences.expiringMessagesKey, LocalPreferences.autoCleanupKey]
+        XCTAssertEqual(Set(keys).count, keys.count)
+        for key in keys {
+            XCTAssertTrue(LocalPreferences.enabled(key, in: defaults), key)
+            XCTAssertTrue(model.featureEnabled(key), key)
+        }
+        for key in keys {
+            defaults.set(false, forKey: key)
+            XCTAssertFalse(model.featureEnabled(key), key)
+            XCTAssertEqual(keys.filter { model.featureEnabled($0) }.count, keys.count - 1, "Each switch is separate")
+            defaults.set(true, forKey: key)
+            XCTAssertTrue(model.featureEnabled(key), key)
+        }
+        XCTAssertFalse(defaults.bool(forKey: "ferry.display.playBar"), "The other preferences are untouched")
+    }
+
+    func testExpiringMessagesOffSendsWithoutExpiryAndKeepsTheDefault() async throws {
+        let suite = "FerryTests.\(UUID().uuidString)", service = ExpiryService()
+        let (model, defaults) = try featureModel(service, suite: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        model.setExpiryDefault(86_400)
+        await model.connect()
+        defer { model.setActive(false) }
+        model.chooseExpiry(300)
+        XCTAssertEqual(model.expiryChoice, 300)
+
+        defaults.set(false, forKey: LocalPreferences.expiringMessagesKey)
+        model.timelineFeaturesChanged()
+        XCTAssertNil(model.expiryChoice, "Off: nothing is sent with an expiry")
+        XCTAssertEqual(model.expiryDefault, 86_400, "The default is kept for later")
+        model.chooseExpiry(3_600)
+        XCTAssertNil(model.expiryChoice, "No timer to choose from")
+        model.draft = "plain"
+        await model.send()
+        XCTAssertEqual(service.textExpiries, [nil])
+
+        defaults.removeObject(forKey: LocalPreferences.expiringMessagesKey)
+        model.timelineFeaturesChanged()
+        XCTAssertEqual(model.expiryChoice, 86_400, "Back on, the default applies; the earlier pick was dropped")
+        model.draft = "expiring"
+        await model.send()
+        XCTAssertEqual(service.textExpiries, [nil, 86_400])
+    }
+
+    func testAutoCleanupOffClosesItsDialogHereAndLeavesTheServerSetting() async throws {
+        let suite = "FerryTests.\(UUID().uuidString)", service = ExpiryService()
+        service.stored["default"] = 86_400
+        let (model, defaults) = try featureModel(service, suite: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        await model.connect()
+        defer { model.setActive(false) }
+        await waitUntil { model.timelines.count == 2 }
+        XCTAssertEqual(model.retentionSeconds, 86_400)
+        model.openAutoCleanup()
+        await waitUntil { model.autoCleanup?.loaded == true }
+        let reads = service.reads.count
+
+        defaults.set(false, forKey: LocalPreferences.autoCleanupKey)
+        model.timelineFeaturesChanged()
+        XCTAssertNil(model.autoCleanup, "Off closes the dialog on this device")
+        model.openAutoCleanup()
+        XCTAssertNil(model.autoCleanup, "It cannot open while off")
+        XCTAssertEqual(service.reads.count, reads)
+        XCTAssertTrue(service.writes.isEmpty, "Nothing is written for the switch")
+        XCTAssertEqual(model.retentionSeconds, 86_400, "The server keeps running it")
+
+        defaults.set(true, forKey: LocalPreferences.autoCleanupKey)
+        model.openAutoCleanup()
+        XCTAssertNotNil(model.autoCleanup)
+    }
 }
 
 @MainActor

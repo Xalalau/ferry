@@ -23,7 +23,7 @@ struct NavigationMenu: View {
                 Section {
                     ServerStorageHeader(model: model, style: prefs.showStorageIndicator ? prefs.storageStyle : nil,
                                         name: profileName, timelineName: model.timeline.name,
-                                        openProfile: { choose(.settings) }, autoCleanup: model.retentionSeconds)
+                                        openProfile: { choose(.settings) }, autoCleanup: prefs.autoCleanup ? model.retentionSeconds : nil)
                 }
                 Section {
                     let listed = model.timelines.isEmpty ? [model.timeline] : model.timelines
@@ -61,7 +61,7 @@ struct NavigationMenu: View {
                     }
                 }
                 Section {
-                    Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil)
+                    if prefs.tags { Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil) }
                     Button("Export chat", systemImage: "square.and.arrow.down") { choose(.export) }
                     Button("Devices", systemImage: "iphone") { choose(.devices) }.disabled(model.currentDevice == nil)
                     Button("Settings", systemImage: "slider.horizontal.3") { choose(.settings) }

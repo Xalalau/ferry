@@ -199,6 +199,7 @@ struct GroupMenuContext {
 struct GroupMenuItems: View {
     let members: [MessagePayload]
     let context: GroupMenuContext
+    var prefs = LocalPreferences()
 
     var body: some View {
         let model = context.model, groups = model.groups
@@ -212,14 +213,14 @@ struct GroupMenuItems: View {
         Button("Save group", systemImage: "square.and.arrow.down") {
             groups.save(members: files, surface: context.surface, shown: context.shown, model: model)
         }.disabled(!idle || model.isDownloading || groups.document != nil)
-        if model.timelineBefore != nil {
+        if model.timelineBefore != nil && prefs.favorites {
             let all = files.allSatisfy { model.favorites[$0.id]?.favorite == true }
             Button(all ? "Unfavorite group" : "Favorite group", systemImage: all ? "star.slash" : "star") {
                 groups.start(all ? .unfavorite : .favorite, members: files, surface: context.surface, shown: context.shown, model: model)
             }.disabled(!idle)
         }
         // The same key as the group block, so its header shows this group's tag feedback.
-        if let tags = TagMenuContext(model: model, members: files, key: "batch:" + (files.first?.batchID ?? ""), manage: context.manageTags) {
+        if prefs.tags, let tags = TagMenuContext(model: model, members: files, key: "batch:" + (files.first?.batchID ?? ""), manage: context.manageTags) {
             TagsSubmenu(context: tags)
         }
         Button("Delete group", systemImage: "trash", role: .destructive) {

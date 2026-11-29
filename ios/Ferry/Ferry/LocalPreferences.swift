@@ -23,6 +23,22 @@ struct LocalPreferences: DynamicProperty {
     @AppStorage("ferry.display.autoYouTubeThumbnails") var autoYouTubeThumbnails = true
     @AppStorage("ferry.display.groupFiles") var groupFiles = true
     @AppStorage("ferry.display.playBar") var playBar = true
+    // Settings > Timeline features: each hides a feature on this device only and never reaches the server.
+    // A key never written (settings from before the switches) reads as on.
+    @AppStorage(LocalPreferences.favoritesKey) var favorites = true
+    @AppStorage(LocalPreferences.tagsKey) var tags = true
+    @AppStorage(LocalPreferences.inlineMediaKey) var inlineMedia = true
+    @AppStorage(LocalPreferences.compactMediaKey) var compactMedia = true
+    @AppStorage(LocalPreferences.expiringMessagesKey) var expiringMessages = true
+    @AppStorage(LocalPreferences.autoCleanupKey) var autoCleanup = true
+    nonisolated static let favoritesKey = "ferry.display.favorites"
+    nonisolated static let tagsKey = "ferry.display.tags"
+    nonisolated static let inlineMediaKey = "ferry.display.inlineMedia"
+    nonisolated static let compactMediaKey = "ferry.display.compactMedia"
+    nonisolated static let expiringMessagesKey = "ferry.display.expiringMessages"
+    nonisolated static let autoCleanupKey = "ferry.display.autoCleanup"
+    /// One of those switches as stored in `defaults`, for code outside a view (AppModel). Missing reads as on.
+    nonisolated static func enabled(_ key: String, in defaults: UserDefaults) -> Bool { defaults.object(forKey: key) as? Bool ?? true }
     @AppStorage("ferry.paste.offer") var offerTextFile = true
     @AppStorage("ferry.paste.ask") var askBeforeQueue = true
     /// The composer's message expiry default in seconds; 0 is "Don't expire". AppModel owns and writes it.

@@ -77,9 +77,9 @@ struct MessageRow: View {
                 // The checkbox takes room only while selecting; the line keeps its height, so bubbles do not move.
                 HStack(spacing: 5) {
                     // Pills sit on the inner side of the time, toward the middle of the chat.
-                    if mine { TagPills(tags: tagPills) }
+                    if mine && prefs.tags { TagPills(tags: tagPills) }
                     MessageMetadata(message: message)
-                    if !mine { TagPills(tags: tagPills) }
+                    if !mine && prefs.tags { TagPills(tags: tagPills) }
                     if selection.active { checkmark }
                 }.frame(minHeight: checkSide)
                 .accessibilityElement(children: .combine).accessibilityActions { actions }
@@ -104,14 +104,14 @@ struct MessageRow: View {
             if let reply { ReplyKeyboard(menu: reply) }
             if let history {
                 HStack {
-                    if favorite && history.removeFavorite == nil { Image(systemName: "star.fill").accessibilityLabel("Favorite") }
+                    if favorite && prefs.favorites && history.removeFavorite == nil { Image(systemName: "star.fill").accessibilityLabel("Favorite") }
                     Button("Go to message", action: history.locate)
                     if history.removeFavorite != nil {
                         Button("Remove favorite", systemImage: "star.fill") { confirmingRemoval = removal }
                             .labelStyle(.iconOnly).disabled(recalling || removal == nil)
                     }
                 }.font(.caption).buttonStyle(.borderless).disabled(history.busy)
-            } else if favorite { Image(systemName: "star.fill").font(.caption).accessibilityLabel("Favorite") }
+            } else if favorite && prefs.favorites { Image(systemName: "star.fill").font(.caption).accessibilityLabel("Favorite") }
             if copied { Text("Copied").font(.caption) }
             if saving.busy { ProgressView("Downloading…").font(.caption) }
             if let error = selection.failures[message.id] { Text(error).font(.caption).foregroundStyle(.red) }
@@ -208,14 +208,27 @@ struct MessageRow: View {
                     .onScrollVisibilityChange(threshold: 0.01) { imageVisible = $0 }
                     .task(id: active && imageVisible) { if active && imageVisible { await loadImage() } }
             }
+        } else if let kind = file.playbackKind, prefs.inlineMedia {
+            let symbol = kind == .audio ? "music.note" : "film"
+            let playable = (playerActive ?? active) && !selection.active && !recalling
+            if prefs.compactMedia {
+                // Play sits at the trailing end of the media bar, over the slot the bar keeps free for it.
+                AttachmentPlayer(playback: playback, messageID: message.id, name: file.name, kind: kind,
+                                 active: playable, ticket: playbackTicket, message: message, bar: { control in
+                    AnyView(fileButton(file, symbol: symbol, reserving: true).overlay(alignment: .trailing) { control })
+                })
+            } else {
+                // Compact media controls off in Settings: the layout from before acd05e8, taken from git history,
+                // with Play as its own button under the file bar.
+                VStack(alignment: .leading, spacing: 6) {
+                    fileButton(file, symbol: symbol)
+                    AttachmentPlayer(playback: playback, messageID: message.id, name: file.name, kind: kind,
+                                     active: playable, ticket: playbackTicket, message: message)
+                }
+            }
         } else if let kind = file.playbackKind {
-            // Play sits at the trailing end of the media bar, over the slot the bar keeps free for it.
-            AttachmentPlayer(playback: playback, messageID: message.id, name: file.name, kind: kind,
-                             active: (playerActive ?? active) && !selection.active && !recalling, ticket: playbackTicket,
-                             message: message, bar: { control in
-                AnyView(fileButton(file, symbol: kind == .audio ? "music.note" : "film", reserving: true)
-                    .overlay(alignment: .trailing) { control })
-            })
+            // Inline audio and video off in Settings: only the file row, which saves, like any other file.
+            fileButton(file, symbol: kind == .audio ? "music.note" : "film")
         } else { fileButton(file) }
     }
 
@@ -257,13 +270,15 @@ struct MessageRow: View {
                 saving.toggle(load: loadFile)
             }.accessibilityIdentifier("save-file")
         }
-        Button(favorite ? "Remove favorite" : "Favorite", systemImage: favorite ? "star.slash" : "star") {
-            // Adding needs no confirmation; removing a shared star asks first.
-            if favorite { confirmingRemoval = removal; return }
-            starring = true
-            Task { await setFavorite(true); starring = false }
-        }.disabled(starring).accessibilityIdentifier("favorite-message")
-        if tags, let tagMenu { TagsSubmenu(context: tagMenu) }
+        if prefs.favorites {
+            Button(favorite ? "Remove favorite" : "Favorite", systemImage: favorite ? "star.slash" : "star") {
+                // Adding needs no confirmation; removing a shared star asks first.
+                if favorite { confirmingRemoval = removal; return }
+                starring = true
+                Task { await setFavorite(true); starring = false }
+            }.disabled(starring).accessibilityIdentifier("favorite-message")
+        }
+        if tags, prefs.tags, let tagMenu { TagsSubmenu(context: tagMenu) }
         Button(recalling ? "Deleting…" : "Delete", systemImage: "trash", role: .destructive) { confirmingRecall = true }
             .disabled(recalling).accessibilityIdentifier("recall-message")
     }

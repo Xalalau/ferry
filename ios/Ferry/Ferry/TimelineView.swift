@@ -30,6 +30,7 @@ struct TimelineBlockView<Member: View>: View {
     var group: GroupMenuContext? = nil
     /// The jump from a group reply's quote marks the whole group, like a row's reading highlight.
     var highlighted = false
+    var prefs = LocalPreferences()
     @ViewBuilder var row: (MessagePayload, Bool) -> Member
 
     var body: some View {
@@ -46,7 +47,7 @@ struct TimelineBlockView<Member: View>: View {
                             Label("\(block.members.count) files", systemImage: open ? "chevron.down" : "chevron.right")
                             Spacer()
                             // The union of the listed members' tags.
-                            if let group { TagPills(tags: group.model.tags.union(block.members, in: group.model.timeline.id)) }
+                            if let group, prefs.tags { TagPills(tags: group.model.tags.union(block.members, in: group.model.timeline.id)) }
                             MessageMetadata(message: first, members: block.members)
                         }
                     }.buttonStyle(.plain).accessibilityValue(open ? "Expanded" : "Collapsed")
@@ -379,7 +380,12 @@ struct TimelineView: View {
         }
         .onChange(of: media) { consumePicks() }
         .onChange(of: shownPhotoKeys) { _, keys in model.senderPhotos.retain(keys) }
-        .onChange(of: model.tags.available(in: model.timeline.id).map(\.id)) { _, ids in pruneTagFilter(ids) }
+        .onChange(of: model.tags.available(in: model.timeline.id).map(\.id)) { _, ids in pruneTagFilter(prefs.tags ? ids : []) }
+        // Settings turned a feature off on this device: clear a tag filter in use (a type filter stays),
+        // leave Favorites, drop an open expiry sheet.
+        .onChange(of: prefs.tags) { _, on in if !on { pruneTagFilter([]) } }
+        .onChange(of: prefs.favorites) { _, on in if !on && tool == .favorites { tool = nil } }
+        .onChange(of: prefs.expiringMessages) { _, on in if !on { expirySheet = nil } }
         .onChange(of: model.isActive) { _, active in if active { consumePicks() } else { prep.stop(); selection.stopping = true } }
         .onChange(of: composerUncovered) { if !composerUncovered { model.camera.cancel(); leaveVoiceComposer() } }
         .onChange(of: model.sessionID) {
@@ -413,19 +419,23 @@ struct TimelineView: View {
             // Favorites, Search and ⋮ (Select messages, Auto-cleanup, Clear history) don't apply to a type
             // or tag filter's results; they return with All, as on Web.
             if filter == nil {
-                Button("Favorites", systemImage: "star") { tool = .favorites }
-                    .disabled(model.timelineBefore == nil)
-                    .accessibilityIdentifier("open-favorites")
+                if prefs.favorites {
+                    Button("Favorites", systemImage: "star") { tool = .favorites }
+                        .disabled(model.timelineBefore == nil)
+                        .accessibilityIdentifier("open-favorites")
+                }
                 Button("Search history", systemImage: "magnifyingglass") { tool = .search }
                     .disabled(model.timelineBefore == nil)
                 Menu {
                     Button("Select messages", systemImage: "checklist") { composerFocused = false; selection.active = true }
                         .disabled(model.messages.isEmpty || model.isSending || prep.busy || !model.retracting.isEmpty)
-                    Button(AutoCleanupReview.menuTitle(model.retentionSeconds), systemImage: "timer") {
-                        composerFocused = false; model.openAutoCleanup()
+                    if prefs.autoCleanup {
+                        Button(AutoCleanupReview.menuTitle(model.retentionSeconds), systemImage: "timer") {
+                            composerFocused = false; model.openAutoCleanup()
+                        }
+                        .disabled(model.phase != .connected || !model.canConfigureAutoCleanup)
+                        .accessibilityIdentifier("auto-cleanup")
                     }
-                    .disabled(model.phase != .connected || !model.canConfigureAutoCleanup)
-                    .accessibilityIdentifier("auto-cleanup")
                     Button("Clear history", systemImage: "trash", role: .destructive) { composerFocused = false; model.openClearHistory() }
                         .disabled(model.phase != .connected || model.timelineBefore == nil || model.timelineBusy || prep.busy)
                 } label: { Label("More options", systemImage: "ellipsis") }
@@ -453,9 +463,10 @@ struct TimelineView: View {
         .accessibilityIdentifier("timeline-filter")
     }
 
-    /// The tags available in the open timeline; hidden when there are none. Several tags are alternatives.
+    /// The tags available in the open timeline; hidden when there are none or Settings turns tags off.
+    /// Several tags are alternatives.
     @ViewBuilder private var tagFilterMenu: some View {
-        let available = model.tags.available(in: model.timeline.id)
+        let available = prefs.tags ? model.tags.available(in: model.timeline.id) : []
         if !available.isEmpty {
             let names = query.tags.map { id in available.first { $0.id == id }?.name ?? "Tag" }
             Menu {
@@ -855,7 +866,7 @@ struct TimelineView: View {
                 HStack(alignment: .bottom, spacing: 6) {
                     attachMenu
                     // Ordinary sends only: never the managed timeline's turns, never while selecting.
-                    if !model.timeline.protected && !selection.active {
+                    if !model.timeline.protected && !selection.active && prefs.expiringMessages {
                         ComposerExpiryMenu(model: model, disabled: model.isSending || captureBusy || !model.isActive,
                                            sheet: $expirySheet)
                     }

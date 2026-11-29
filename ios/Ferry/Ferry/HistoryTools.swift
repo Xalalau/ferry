@@ -183,6 +183,7 @@ struct HistoryBrowser: View {
                 if favoritesOnly { loadPage(more: false) }
             }
             .onChange(of: term) { reset() }.onChange(of: kind) { reset() }.onChange(of: tagChoice) { reset() }
+            .onChange(of: prefs.tags) { _, on in if !on { tagChoice = nil } } // tags hidden in Settings: no tag in the query
             .onDisappear { reset(); model.groups.leave(surface) }
         }
     }
@@ -203,7 +204,7 @@ struct HistoryBrowser: View {
                     Picker("Filter", selection: $kind) { ForEach(HistoryFilter.search, id: \.self) { Text($0.filterLabel).tag($0) } }
                     Button("Search", systemImage: "magnifyingglass") { loadPage(more: false) }.disabled(!valid || job != nil)
                 }
-                tagPicker
+                if prefs.tags { tagPicker }
                 if term.trimmingCharacters(in: .whitespacesAndNewlines).utf8.count > 256 { Text("Use at most 256 UTF-8 bytes.").foregroundStyle(.red) }
             }
             if rows.count != hits.count { Text("Some results changed. Search again for current matches.") }

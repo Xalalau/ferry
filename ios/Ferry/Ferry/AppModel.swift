@@ -1390,12 +1390,15 @@ final class AppModel {
     private var expiryOverride: Int?? = nil
 
     var expiryChoice: Int? {
+        // Expiring messages turned off on this device: nothing is sent with an expiry, whatever the default.
+        guard featureEnabled(LocalPreferences.expiringMessagesKey) else { return nil }
         if let picked = expiryOverride { return picked }
         return expiryDefault
     }
 
     func chooseExpiry(_ seconds: Int?) {
-        guard !localLock.locked, !isSending, !timeline.protected, MessageExpiry.valid(seconds) else { return }
+        guard !localLock.locked, !isSending, !timeline.protected, featureEnabled(LocalPreferences.expiringMessagesKey),
+              MessageExpiry.valid(seconds) else { return }
         expiryOverride = .some(seconds)
     }
 
@@ -1406,6 +1409,20 @@ final class AppModel {
     }
 
     private func resetExpiry() { expiryOverride = nil }
+
+    // ---- Timeline features -------------------------------------------------------------------------
+    // Settings switches that hide a feature on this device only. Server state (stars, tags, expiries,
+    // auto-cleanup) is never changed by them, and turning one back on needs no reload.
+
+    func featureEnabled(_ key: String) -> Bool { LocalPreferences.enabled(key, in: defaults) }
+
+    /// A switch changed in Settings: a feature turned off leaves its choice, dialog, screen or player here.
+    func timelineFeaturesChanged() {
+        if !featureEnabled(LocalPreferences.expiringMessagesKey) { resetExpiry() }
+        if !featureEnabled(LocalPreferences.autoCleanupKey) { closeAutoCleanup() }
+        if !featureEnabled(LocalPreferences.tagsKey) { tags.closePanel() }
+        if !featureEnabled(LocalPreferences.inlineMediaKey), let owner = playback.owner, !owner.local { playback.stop() }
+    }
 
     // ---- Auto-cleanup ----------------------------------------------------------------------------
     // The open timeline's server-wide retention. The catalog owns the value; the dialog reads it again,
@@ -1424,7 +1441,7 @@ final class AppModel {
 
     func openAutoCleanup() {
         guard isActive, !localLock.locked, currentDevice != nil, phase == .connected, autoCleanup == nil,
-              canConfigureAutoCleanup else { return }
+              canConfigureAutoCleanup, featureEnabled(LocalPreferences.autoCleanupKey) else { return }
         autoCleanup = AutoCleanupReview(timelineID: timeline.id, name: timeline.name)
         readAutoCleanup(note: nil)
     }
