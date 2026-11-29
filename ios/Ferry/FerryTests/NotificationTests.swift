@@ -69,6 +69,17 @@ extension FerryTests {
         XCTAssertFalse(stored.tracks(Notify.agentInfo), "Neither selected nor followed through Agent replies")
     }
 
+    func testBackgroundChecksStayScheduledWhileAnyOptionIsOn() {
+        var settings = NotifySettings()
+        XCTAssertTrue(NotifyRules.wantsBackgroundChecks(settings, access: .allowed), "Agent replies alone, the default, keeps them")
+        XCTAssertTrue(NotifyRules.wantsBackgroundChecks(settings, access: .unknown))
+        XCTAssertFalse(NotifyRules.wantsBackgroundChecks(settings, access: .denied), "Nothing could be shown")
+        settings.agentReplies = false
+        XCTAssertFalse(NotifyRules.wantsBackgroundChecks(settings, access: .allowed))
+        settings.newMessages = true
+        XCTAssertTrue(NotifyRules.wantsBackgroundChecks(settings, access: .allowed))
+    }
+
     // MARK: Decision
 
     func testNotificationDecisionSkipsOwnViewedAndFilteredMessages() throws {

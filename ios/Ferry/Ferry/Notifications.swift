@@ -95,6 +95,13 @@ nonisolated enum NotifyRules {
         return NotifyText(title: timeline.name, body: detail.isEmpty ? sender : "\(sender): \(detail)")
     }
 
+    /// Whether iOS should be asked for opportunistic background checks: while either option is on (Agent replies is,
+    /// by default) and notifications are not refused. Without push they are the only reader once Ferry has left the
+    /// foreground, e.g. for an Agent turn started on another device.
+    static func wantsBackgroundChecks(_ settings: NotifySettings, access: NotifyAccess) -> Bool {
+        settings.anyEnabled && access != .denied
+    }
+
     static func snippet(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.count > previewLength ? String(trimmed.prefix(previewLength)) + "…" : trimmed

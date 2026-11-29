@@ -267,7 +267,7 @@ Web 版的 [Settings → Writing and sending](images/features/paste-options.png)
 
 - **Web：**只有该浏览器中开着 Ferry 标签页时才有效，标签页在后台也可以；最后一个标签页关闭后不再有通知。Ferry 约每 15 秒检查一次，但浏览器会降低后台标签页的频率，通知可能延迟。需要 HTTPS 或 localhost：通过普通 HTTP 局域网地址访问时，选项被禁用，并显示“Browser notifications need HTTPS or localhost.”。Android 版 Chrome 不显示由网页发出的通知，此时该部分显示“This browser didn’t show the notification.”。标签页在后台期间新建的时间线，要等标签页回到前台后才开始监测。锁定或断开连接会关闭已显示的通知。所有选项都关闭时，后台标签页在你回来之前不读取消息。
 - **Android：**应用打开时，约每 15 秒检查其他时间线。如果离开应用时你的 Agent 轮次仍在排队或处理中，一条“Waiting for the Agent reply…”通知会让 Ferry 继续检查，直到收到回复、该轮次结束或满 30 分钟。除此之外，应用在后台或已关闭时（包括在其他设备上发起的 Agent 轮次，例如在电脑上），Android 约每 15 到 20 分钟检查一次 **Agent replies** 和 **New messages**；手机空闲（Doze）或 Ferry 很少使用时，可能推迟得更久。由于没有推送服务，回复在手机上可能晚约 20 分钟甚至更久才提醒。Android 13 及以上会请求通知权限。
-- **iOS：**应用打开时，约每 15 秒检查一次。离开应用后，在 iOS 允许的短时间内继续跟进未完成的 Agent 轮次；此后何时能在后台检查由 iOS 决定，通知可能延迟，或要等你打开应用。
+- **iOS：**应用打开时，约每 15 秒检查一次。离开应用后，在 iOS 允许的短时间内（通常不到一分钟）继续跟进本设备未完成的 Agent 轮次。除此之外，应用在后台时（包括在其他设备上发起的 Agent 轮次，例如在电脑上），只要 **Agent replies** 或 **New messages** 任一项开启，Ferry 就会请求 iOS 在后台检查，但何时运行完全由 iOS 决定：离开后至少 15 分钟才会运行，间隔常常长达数小时；FerryDrop 的 **后台 App 刷新** 关闭时（该部分会提示）、低电量模式下，或在 App 切换器中把 Ferry 划掉后，则完全不会运行。由于没有推送服务，回复可能晚数小时才提醒，或要等你打开应用。
 
 为此只保存这些选项和每条时间线的检查位置，不保存消息正文。
 

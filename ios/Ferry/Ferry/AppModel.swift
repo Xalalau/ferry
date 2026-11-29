@@ -2281,8 +2281,6 @@ final class AppModel {
         return awaitedTurn
     }
 
-    private var agentTurnPending: Bool { pendingAgentTurn != nil }
-
     private func notificationSession() -> NotifySession? {
         guard let endpoint, let token, let device = currentDevice else { return nil }
         return NotifySession(endpoint: endpoint, token: token, device: device.id, cold: false)
@@ -2433,20 +2431,19 @@ final class AppModel {
         return NotifySession(endpoint: base, token: stored, device: device.id, cold: true)
     }
 
-    /// BGAppRefreshTask. SwiftUI cancels this task when iOS expires it; checks only read.
+    /// BGAppRefreshTask. SwiftUI cancels this task when iOS expires it; checks only read. Every run reads the enabled
+    /// timelines: the managed one for Agent replies to any turn, from this device or another, and New messages.
     func backgroundRefresh() async {
-        let settings = notifySettings
-        let turn = settings.agentReplies ? pendingAgentTurn : nil
+        let turn = notifySettings.agentReplies ? pendingAgentTurn : nil
         if let turn, let session = notificationSession() { _ = await agentTurnSettled(turn, session: session) }
-        var result = NotifyPassResult.skipped
-        if settings.newMessages || turn != nil { result = await checkNotifications(cold: true) }
+        let result = await checkNotifications(cold: true)
         if result == .signedOut { FerryBackgroundRefresh.cancel() } else { scheduleNotificationRefresh(signedIn: true) }
     }
 
-    /// Asks iOS for an opportunistic check while New messages is on or a turn is still pending.
+    /// Asks iOS for an opportunistic check while either option is on and notifications are not refused; iOS alone
+    /// decides when it runs.
     private func scheduleNotificationRefresh(signedIn: Bool) {
-        let settings = notifySettings
-        guard settings.newMessages || (settings.agentReplies && agentTurnPending) else { FerryBackgroundRefresh.cancel(); return }
+        guard NotifyRules.wantsBackgroundChecks(notifySettings, access: notificationAccess) else { FerryBackgroundRefresh.cancel(); return }
         guard signedIn else { return }
         do { try FerryBackgroundRefresh.submit(); notificationIssue = nil }
         catch let issue as TransferIssue { notificationIssue = issue.message }
