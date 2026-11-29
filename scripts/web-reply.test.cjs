@@ -118,6 +118,50 @@ test('reply: context menu, composer preview and cancel, structured quote in both
   assert.deepEqual(errors, []);
 });
 
+test('reply: the preview and the quote name the sender like its run header: the shared name, else the device name', async t => {
+  const {page, peer, errors} = await startFixture(t);
+  const device = ok(await api(peer, '/api/v1/session'), 200).device;
+  const sharedName = async () => ok(await api(page, '/api/v1/devices'), 200).devices.find(d => d.id === device.id)?.display_name ?? null;
+  async function shareName(name) {
+    await peer.evaluate(name => localStorage.setItem('ferry.web.v1.profile-name', JSON.stringify(name)), name);
+    await peer.reload(); await peer.locator('#composer').waitFor();
+    for (const deadline = Date.now() + 10000; await sharedName() !== (name || null); await page.waitForTimeout(50)) {
+      if (Date.now() > deadline) assert.fail(`shared name never became ${name}`);
+    }
+  }
+  const panel = page.locator('#reply-quote'), draft = page.locator('#text');
+  const label = row => row.locator('.sender-mark .sender-label');
+
+  await shareName('Ana Maria');
+  ok(await api(peer, '/api/v1/messages/text', 'POST', {text: 'Original by a named sender'}), 201);
+  const row = article(page, 'Original by a named sender');
+  await row.waitFor();
+  assert.equal(await label(row).innerText(), 'Ana Maria');
+  await chooseReply(row);
+  await panel.waitFor();
+  assert.equal(await page.locator('#reply-source').innerText(), 'Replying to Ana Maria');
+  await draft.fill('Quoting the shared name');
+  await page.locator('#send').click();
+  const reply = article(page, 'Quoting the shared name');
+  await reply.locator('button.reply-ref').waitFor();
+  assert.equal(await reply.locator('.reply-ref-sender').innerText(), 'Ana Maria');
+  assert.match(await reply.locator('button.reply-ref').getAttribute('aria-label'), /^Go to original message from Ana Maria: /);
+  const stored = ok(await api(page, '/api/v1/timelines/default/messages?live_only=1'), 200).messages.find(m => m.text === 'Quoting the shared name');
+  assert.equal(stored.reply_to.sender_name, device.name);
+  assert.equal(stored.reply_to.sender_display_name, 'Ana Maria');
+
+  // After the name is cleared, the next read names the device, everywhere.
+  await shareName('');
+  await page.reload(); await page.locator('#composer').waitFor();
+  await article(page, 'Quoting the shared name').locator('button.reply-ref').waitFor();
+  assert.equal(await article(page, 'Quoting the shared name').locator('.reply-ref-sender').innerText(), device.name);
+  assert.equal(await label(row).innerText(), device.name);
+  await chooseReply(row);
+  await panel.waitFor();
+  assert.equal(await page.locator('#reply-source').innerText(), `Replying to ${device.name}`);
+  assert.deepEqual(errors, []);
+});
+
 test('reply: jump to an original older than the loaded page; recalled original becomes unavailable', async t => {
   const {page, peer, errors} = await startFixture(t);
   const far = ok(await api(peer, '/api/v1/messages/text', 'POST', {text: 'Far away original'}), 201);

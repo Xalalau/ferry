@@ -1,6 +1,13 @@
 // Display text for a quoted original. Shared by the composer preview and the
 // quote block of a sent reply. Plain text only; never markup.
-function replySender(m) { return m.agent === true ? 'Agent' : m.sender_name || 'Unknown device'; }
+// The run header's rule: the sender's current shared name (a message row's or
+// reply_to's sender_display_name), else the stored device name. An Agent
+// result has no shared name and stays "Agent".
+function replySender(m) {
+  if (m.agent === true) return 'Agent';
+  const shared = typeof m.sender_display_name === 'string' ? m.sender_display_name.trim() : '';
+  return shared || m.sender_name || 'Unknown device';
+}
 function replyExcerpt(m) {
   // A whole send is quoted through its first file.
   if (m.kind === 'file' && m.file && m.group_count !== undefined) return `${m.group_count} files · ${m.file.name}`;
