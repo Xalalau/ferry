@@ -304,6 +304,23 @@ test('the play bar keeps playing across scrolling and views, controls it in both
   assert.equal(shown.y, 0, 'The bar is at the top of the screen');
   assert.ok(Math.abs(chatBar.y - (shown.y + shown.height)) <= 1, `The chat bar sits below it (${chatBar.y} vs ${shown.y + shown.height})`);
   assert.match(await bar.locator('.play-bar-time').innerText(), /^0:\d{2} \/ 0:20$/);
+  await bar.locator('.play-bar-close').click(); await bar.waitFor({state:'hidden'});
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({width, height:600});
+    const probe = page.locator('[data-message-id]').first(), top = () => probe.evaluate(e => e.getBoundingClientRect().top + scrollY);
+    await page.evaluate(() => window.scrollTo(0, 0)); await probe.waitFor();
+    const before = await top();
+    await row.locator('button.audio-toggle').click(); await bar.waitFor();
+    assert.ok(Math.abs(await top() - before) <= 1, `${width}: showing the bar does not move the messages`);
+    const covered = await page.evaluate(() => [...document.querySelectorAll('#recall-toolbar button')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return h !== b && !b.contains(h); }).length);
+    assert.equal(covered, 0, `${width}: the chat bar buttons are not covered`);
+    if (process.env.FERRY_SCREENSHOTS) await page.screenshot({path:path.join(process.env.FERRY_SCREENSHOTS, `play-bar-top-${width}.png`)});
+    await bar.locator('.play-bar-close').click(); await bar.waitFor({state:'hidden'});
+    assert.ok(Math.abs(await top() - before) <= 1, `${width}: closing the bar does not move the messages`);
+  }
+  await page.setViewportSize({width:1280, height:600});
+  await row.locator('button.audio-toggle').click(); await bar.waitFor();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({colorScheme:scheme});
     await page.waitForFunction(s => document.documentElement.dataset.theme === s, scheme);
@@ -341,7 +358,7 @@ test('the play bar keeps playing across scrolling and views, controls it in both
   await bar.waitFor(); await page.waitForFunction(a => !a.paused && a.currentTime > 15, element);
   await seekBar(page, bar, 0.97); await bar.waitFor({state:'hidden', timeout:5000});
   assert.ok(await element.evaluate(a => a.ended), 'The bar goes when playback ends');
-  assert.equal(transfers.filter(r => r.method() === 'POST').length, 2, 'The bar issues no tickets of its own');
+  assert.equal(transfers.filter(r => r.method() === 'POST').length, 5, 'The bar issues no tickets of its own (one per Play press, including 3 in the layout check)');
   assert.deepEqual(errors, []);
 });
 

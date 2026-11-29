@@ -446,7 +446,6 @@ article.message.jump-highlight > .message-body, .file-batch.jump-highlight { out
 :root { --play-bar-height: 52px; }
 .play-bar { position: fixed; inset: 0 0 auto var(--content-left); z-index: 7; height: var(--play-bar-height); padding: 0 12px; color: #fff; background: #0066cc; box-shadow: 0 2px 12px rgb(0 0 0 / .18); }
 .play-bar-inner { display: flex; align-items: center; gap: 10px; width: min(704px, 100%); height: 100%; margin: 0 auto; }
-.has-play-bar body { padding-top: var(--play-bar-height); }
 .has-play-bar :is(.recall-toolbar, .page-bar) { top: var(--play-bar-height); }
 .play-bar-toggle { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: #0066cc; background: #fff; border: 0; border-radius: 50%; cursor: pointer; }
 .play-bar-toggle::before { content: '▶'; font-size: 13px; }
