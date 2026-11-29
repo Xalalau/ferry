@@ -161,7 +161,7 @@ test('defaults: Agent replies on, everything else off; the section follows Writi
   assert.equal(await page.evaluate(() => [window.isSecureContext, Notification.permission].join()), 'true,granted');
   await openSettings(page);
   const group = page.locator('#settings-page').getByRole('region', {name:/^Timeline & sending$/i});
-  assert.deepEqual(await group.locator(':scope > section h3').allInnerTexts(), ['Timeline content', 'Writing and sending', 'Notifications']);
+  assert.deepEqual(await group.locator(':scope > section h3').allInnerTexts(), ['Timeline content', 'Timeline features', 'Writing and sending', 'Notifications']);
   const s = section(page), agent = s.getByLabel('Agent replies', {exact:true}), messages = s.getByLabel('New messages', {exact:true});
   const preview = s.getByLabel('Show message preview', {exact:true});
   assert.equal(await agent.isChecked(), true); assert.equal(await messages.isChecked(), false); assert.equal(await preview.isChecked(), false);
