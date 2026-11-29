@@ -24,13 +24,16 @@ type ReplyFile struct {
 }
 
 type ReplyRef struct {
-	ID         string     `json:"id"`
-	Available  bool       `json:"available"`
-	Sequence   int64      `json:"sequence,omitempty"`
-	Kind       Kind       `json:"kind,omitempty"`
-	SenderName string     `json:"sender_name,omitempty"`
-	Text       *string    `json:"text,omitempty"`
-	File       *ReplyFile `json:"file,omitempty"`
+	ID         string `json:"id"`
+	Available  bool   `json:"available"`
+	Sequence   int64  `json:"sequence,omitempty"`
+	Kind       Kind   `json:"kind,omitempty"`
+	SenderName string `json:"sender_name,omitempty"`
+	// The original sender device's current shared display name, read like
+	// Message.SenderDisplayName; absent when not set, revoked or an Agent result.
+	SenderDisplayName string     `json:"sender_display_name,omitempty"`
+	Text              *string    `json:"text,omitempty"`
+	File              *ReplyFile `json:"file,omitempty"`
 	// Set when the reply quotes the original's whole send: the live files of
 	// its batch right now. Fewer than two means the group no longer exists.
 	GroupCount int64 `json:"group_count,omitempty"`
@@ -58,7 +61,9 @@ const replyLiveOriginal = `q.id=m.reply_to_id AND q.timeline_id=m.timeline_id AN
 
 // Appended to every full message row after messageLifecycleColumns. The
 // excerpt is at most 300 characters; clients clamp it further for display.
+// Agent results store no sender device, so they never get a display name.
 const replyColumns = `, m.reply_to_id, (SELECT json_object('sequence',q.sequence,'kind',q.kind,'sender_name',q.sender_name,
+ 'sender_display_name',(SELECT n.name FROM device_names n WHERE n.device_id = q.sender_device_id),
  'text',substr(q.text_body,1,300),'file_name',q.file_name,'media_type',q.media_type,
  'group_count',CASE WHEN m.reply_to_group = 1 THEN ` + replyGroupCount + ` END) FROM messages q WHERE ` + replyLiveOriginal + `)`
 
@@ -104,6 +109,7 @@ func (s replyOriginalScanner) Scan(src any) error {
 		Sequence   int64   `json:"sequence"`
 		Kind       Kind    `json:"kind"`
 		SenderName string  `json:"sender_name"`
+		Display    *string `json:"sender_display_name"`
 		Text       *string `json:"text"`
 		FileName   *string `json:"file_name"`
 		MediaType  *string `json:"media_type"`
@@ -114,6 +120,9 @@ func (s replyOriginalScanner) Scan(src any) error {
 	}
 	r := s.m.ReplyTo
 	r.Available, r.Sequence, r.Kind, r.SenderName = true, o.Sequence, o.Kind, o.SenderName
+	if o.Display != nil {
+		r.SenderDisplayName = *o.Display
+	}
 	switch {
 	case o.Kind == KindText && o.Text != nil:
 		r.Text = o.Text

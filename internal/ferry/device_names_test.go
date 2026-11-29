@@ -74,7 +74,22 @@ func TestDeviceDisplayNameLifecycle(t *testing.T) {
 	if created["sender_display_name"] != "Ana Maria" || created["sender_name"] != "Mac" {
 		t.Fatalf("created row %v", created)
 	}
-	assertStatus(t, authenticatedRequest(t, h, "POST", "/api/v1/messages/text", `{"text":"plain"}`, peer.Token), 201)
+	// A reply's quote carries the original sender's current name too.
+	reply := authenticatedRequest(t, h, "POST", "/api/v1/messages/text", `{"text":"plain","reply_to":"`+created["id"].(string)+`"}`, peer.Token)
+	assertStatus(t, reply, 201)
+	var replied map[string]any
+	decodeResponse(t, reply, &replied)
+	if q, _ := replied["reply_to"].(map[string]any); q["sender_display_name"] != "Ana Maria" || q["sender_name"] != "Mac" {
+		t.Fatalf("created reply %v", replied)
+	}
+	quote := func(row map[string]any) map[string]any {
+		t.Helper()
+		q, ok := row["reply_to"].(map[string]any)
+		if !ok || q["available"] != true {
+			t.Fatalf("reply row %v", row)
+		}
+		return q
+	}
 	rows := func(path string) []map[string]any {
 		t.Helper()
 		r := authenticatedRequest(t, h, "GET", path, "", third.Token)
@@ -85,7 +100,7 @@ func TestDeviceDisplayNameLifecycle(t *testing.T) {
 	}
 	modern := rows("/api/v1/messages?live_only=1")
 	if len(modern) != 2 || modern[0]["sender_display_name"] != "Ana Maria" || modern[0]["sender_name"] != "Mac" ||
-		modern[1]["sender_display_name"] != nil {
+		modern[1]["sender_display_name"] != nil || quote(modern[1])["sender_display_name"] != "Ana Maria" {
 		t.Fatalf("modern rows %v", modern)
 	}
 	for _, row := range rows("/api/v1/messages") {
@@ -105,6 +120,9 @@ func TestDeviceDisplayNameLifecycle(t *testing.T) {
 	if row := rows("/api/v1/messages?live_only=1")[0]; row["sender_display_name"] != nil || row["sender_name"] != "Mac" {
 		t.Fatalf("row after removal %v", row)
 	}
+	if q := quote(rows("/api/v1/messages?live_only=1")[1]); q["sender_display_name"] != nil || q["sender_name"] != "Mac" {
+		t.Fatalf("quote after removal %v", q)
+	}
 	if listed := authenticatedRequest(t, h, "GET", "/api/v1/devices", "", third.Token); strings.Contains(listed.Body.String(), "display_name") {
 		t.Fatalf("devices list after removal %s", listed.Body)
 	}
@@ -118,6 +136,9 @@ func TestDeviceDisplayNameLifecycle(t *testing.T) {
 	}
 	if row := rows("/api/v1/messages?live_only=1")[0]; row["sender_display_name"] != nil {
 		t.Fatalf("revoked sender still has a name: %v", row)
+	}
+	if q := quote(rows("/api/v1/messages?live_only=1")[1]); q["sender_display_name"] != nil {
+		t.Fatalf("revoked sender's quote still has a name: %v", q)
 	}
 }
 

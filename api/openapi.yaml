@@ -1966,7 +1966,7 @@ components:
       schema: { type: string, const: '1' }
     SenderNamesCapability:
       required: false
-      description: Value 1 means devices can set a shared display name and messages may carry sender_display_name.
+      description: Value 1 means devices can set a shared display name and messages and their reply_to objects may carry sender_display_name.
       schema: { type: string, const: '1' }
     RepliesCapability:
       required: false
@@ -2709,6 +2709,9 @@ components:
         sequence: { type: integer, minimum: 1, description: Present when available; use it with the id to open the original. }
         kind: { type: string, enum: [text, file] }
         sender_name: { type: string }
+        sender_display_name:
+          $ref: '#/components/schemas/DisplayName'
+          description: 'The original sender device''s current shared display name, read like the message''s sender_display_name; absent when not set, the device was revoked, or the original is an Agent result. Show it, else sender_name, as the quote''s sender.'
         text: { type: string, description: 'Text originals: the first 300 characters of the current version.' }
         file:
           type: object
