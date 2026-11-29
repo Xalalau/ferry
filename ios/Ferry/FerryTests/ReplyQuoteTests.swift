@@ -42,6 +42,38 @@ extension FerryTests {
         XCTAssertEqual(ReplyText.unavailable, "Original message unavailable")
     }
 
+    func testQuoteAndPreviewNameTheSenderLikeTheRunHeader() throws {
+        let id = String(repeating: "a", count: 32), device = String(repeating: "d", count: 32)
+        func quote(_ extra: String, name: String = "Web Browser") throws -> ReplyRef {
+            try XCTUnwrap(try replyRow(#"{"id":"\#(id)","available":true,"sequence":1,"kind":"text","sender_name":"\#(name)","text":"hi""# + extra + "}").replyTo)
+        }
+        let named = try quote(#","sender_display_name":" Ana Maria ""#)
+        XCTAssertTrue(named.live)
+        XCTAssertEqual(named.sender, "Ana Maria")
+        XCTAssertEqual(try quote("").sender, "Web Browser", "Cleared or revoked: the device name")
+        XCTAssertEqual(try quote(#","sender_display_name":"   ""#).sender, "Web Browser", "A blank name is absent")
+        let malformed = try quote(#","sender_display_name":7"#)
+        XCTAssertTrue(malformed.live, "A malformed name never breaks the quote")
+        XCTAssertEqual(malformed.sender, "Web Browser")
+        XCTAssertEqual(try quote("", name: "Agent").sender, "Agent")
+        XCTAssertNil(ReplyRef.unavailable.senderDisplayName)
+
+        // The composer preview reads the chosen row, and agrees with that row's run header.
+        func row(_ extra: String) throws -> MessagePayload {
+            let json = #"{"id":"m1","sequence":1,"kind":"text","text":"hi","sender_name":"Web Browser","created_at":"2026-11-28T10:00:00Z""# + extra + "}"
+            return try JSONDecoder().decode(MessagePayload.self, from: Data(json.utf8))
+        }
+        let photos = SenderPhotos()
+        let shared = try row(#","sender_id":"\#(device)","sender_display_name":"Ana Maria""#)
+        XCTAssertEqual(ReplyText.sender(shared), "Ana Maria")
+        XCTAssertEqual(ReplyText.sender(shared), photos.name(for: shared))
+        let cleared = try row(#","sender_id":"\#(device)""#)
+        XCTAssertEqual(ReplyText.sender(cleared), "Web Browser")
+        XCTAssertEqual(ReplyText.sender(cleared), photos.name(for: cleared))
+        XCTAssertEqual(ReplyText.sender(try row(#","sender_display_name":"Ana","agent":true"#)), "Agent")
+        XCTAssertEqual(ReplyText.sender(name: "Phone", shared: "", agent: false), "Phone")
+    }
+
     func testReplySendsNameTheOriginalExactlyAsTheWeb() throws {
         func object(_ data: Data) throws -> NSDictionary { try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? NSDictionary) }
         let original = String(repeating: "b", count: 32), id = String(repeating: "c", count: 32)

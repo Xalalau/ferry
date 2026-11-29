@@ -48,6 +48,9 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
     let sequence: Int64
     let kind: MessagePayload.Kind?
     let senderName: String
+    /// The original sender device's current shared name, read with the reply; nil without one, after a revoke,
+    /// for an Agent result or when malformed.
+    let senderDisplayName: String?
     let text: String?
     let fileName: String?
     let fileType: String?
@@ -55,12 +58,16 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
     /// quote is unavailable, as for a recalled original.
     let groupCount: Int64?
 
-    private enum Keys: String, CodingKey { case id, available, sequence, kind, text, file, senderName = "sender_name", groupCount = "group_count" }
+    private enum Keys: String, CodingKey {
+        case id, available, sequence, kind, text, file, senderName = "sender_name", senderDisplayName = "sender_display_name",
+             groupCount = "group_count"
+    }
 
     /// A reference that could not be read at all.
     static let unavailable = ReplyRef()
     private init() {
-        id = ""; live = false; sequence = 0; kind = nil; senderName = ""; text = nil; fileName = nil; fileType = nil; groupCount = nil
+        id = ""; live = false; sequence = 0; kind = nil; senderName = ""; senderDisplayName = nil; text = nil; fileName = nil; fileType = nil
+        groupCount = nil
     }
     private nonisolated struct File: Decodable { let name: String; let media_type: String }
 
@@ -71,6 +78,7 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
         sequence = (try? values.decode(Int64.self, forKey: .sequence)) ?? 0
         kind = try? values.decode(MessagePayload.Kind.self, forKey: .kind)
         senderName = (try? values.decode(String.self, forKey: .senderName)) ?? ""
+        senderDisplayName = SenderRuns.sharedName(try? values.decodeIfPresent(String.self, forKey: .senderDisplayName))
         text = try? values.decode(String.self, forKey: .text)
         let file = try? values.decode(File.self, forKey: .file)
         fileName = file?.name
@@ -83,7 +91,7 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
     /// The quote names a whole file group: its jump highlights the group, not the first file alone.
     var group: Bool { groupCount != nil }
 
-    var sender: String { ReplyText.sender(name: senderName, agent: false) }
+    var sender: String { ReplyText.sender(name: senderName, shared: senderDisplayName, agent: false) }
     var excerpt: String {
         ReplyText.excerpt(text: text, fileName: kind == .file ? fileName : nil, fileType: fileType, groupCount: groupCount)
     }
@@ -93,7 +101,12 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
 nonisolated enum ReplyText {
     static let unavailable = "Original message unavailable"
 
-    static func sender(name: String, agent: Bool) -> String { agent ? "Agent" : name.isEmpty ? "Unknown device" : name }
+    /// The run header's rule: the sender's shared name when it has one, else the stored device name; the Agent stays "Agent".
+    static func sender(name: String, shared: String? = nil, agent: Bool) -> String {
+        if agent { return "Agent" }
+        if let shared, !shared.isEmpty { return shared }
+        return name.isEmpty ? "Unknown device" : name
+    }
 
     /// `groupCount`: a whole send, quoted through its first file, reads "3 files · first.mp3".
     static func excerpt(text: String?, fileName: String?, fileType: String?, groupCount: Int64? = nil) -> String {
@@ -102,7 +115,9 @@ nonisolated enum ReplyText {
         return text ?? ""
     }
 
-    static func sender(_ message: MessagePayload) -> String { sender(name: message.senderName, agent: message.agent) }
+    static func sender(_ message: MessagePayload) -> String {
+        sender(name: message.senderName, shared: message.senderDisplayName, agent: message.agent)
+    }
     /// `group`: the number of files when the reply quotes the message's whole send; 0 for the message alone.
     static func excerpt(_ message: MessagePayload, group: Int = 0) -> String {
         excerpt(text: message.text, fileName: message.file?.name, fileType: message.file?.mediaType,
