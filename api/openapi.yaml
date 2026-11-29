@@ -2576,6 +2576,7 @@ components:
       properties:
         device: { $ref: "#/components/schemas/Device" }
         token: { type: string, description: Canonical base64url encoding of 32 random bytes; returned only at join time. }
+        max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: "The server's current maximum file size, as in GET /api/v1/session. Older servers omit it." }
       additionalProperties: false
     AccessStatus:
       type: object

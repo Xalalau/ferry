@@ -51,6 +51,15 @@ func TestFileLimitDefaultsAndReachesSession(t *testing.T) {
 	if got := readFileLimitSetting(t, h, owner.Token); got != MaxFileBytes || session() != MaxFileBytes {
 		t.Fatalf("limit after raising to the bound = %d", got)
 	}
+	join := requestJSON(t, h, http.MethodPost, "/api/v1/access/join", `{"device_name":"Late","password":""}`)
+	assertStatus(t, join, http.StatusCreated)
+	var claim struct {
+		MaxFileBytes int64 `json:"max_file_bytes"`
+	}
+	decodeResponse(t, join, &claim)
+	if claim.MaxFileBytes != MaxFileBytes {
+		t.Fatalf("join reported limit %d", claim.MaxFileBytes)
+	}
 	assertStatus(t, putFileLimit(t, h, owner.Token, 1, MaxFileBytes), http.StatusOK)
 	if got := readFileLimitSetting(t, h, owner.Token); got != 1 || session() != 1 {
 		t.Fatalf("limit after lowering to one byte = %d", got)

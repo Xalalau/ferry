@@ -404,6 +404,12 @@ func (s *server) join(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid_password", "password is incorrect")
 		return
 	}
+	// Read before the device exists: a failure after it would lose the token.
+	limit, err := s.store.maxFileBytes(r.Context())
+	if err != nil {
+		s.internalError(w, err)
+		return
+	}
 	token, tokenHash, err := newDeviceToken()
 	if err != nil {
 		s.internalError(w, err)
@@ -416,7 +422,7 @@ func (s *server) join(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	setCapabilityHeaders(w)
-	writeJSON(w, http.StatusCreated, map[string]any{"device": device, "token": token})
+	writeJSON(w, http.StatusCreated, map[string]any{"device": device, "token": token, "max_file_bytes": limit})
 }
 
 func requestDeviceKind(r *http.Request, deviceName string) (DeviceKind, error) {
