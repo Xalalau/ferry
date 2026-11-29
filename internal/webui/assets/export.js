@@ -537,6 +537,8 @@ const FerryExport = (() => {
       active = {controller, signal: controller.signal, identity, method};
       identity.addEventListener('abort', stop, {once: true});
       zipStatus.replaceChildren(); // Discard any unused manual link.
+      // Read focus before disabling: a disabled focused button drops focus to the body.
+      const transferFocus = document.activeElement === (method === 'separate' ? prepare : start);
       start.disabled = prepare.disabled = true;
       if (method === 'zip') {
         zip.setAttribute('aria-disabled', 'true'); // Keep keyboard focus; active guards repeated clicks.
@@ -544,7 +546,6 @@ const FerryExport = (() => {
       }
       zip.disabled = true;
       const browser = method === 'separate';
-      const transferFocus = document.activeElement === (browser ? prepare : start);
       // Only one job can run. Keep its live feedback and cancel control in the
       // method that owns it, including while the picker/manifest is pending.
       (browser ? footer : folderActions).append(cancel);
