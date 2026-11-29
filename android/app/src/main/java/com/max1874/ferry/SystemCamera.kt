@@ -68,7 +68,7 @@ internal class SystemCamera(private val activity: ComponentActivity, private val
                 addFlags(grants)
                 if (kind == CameraKind.Video) {
                     putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1)
-                    putExtra(MediaStore.EXTRA_SIZE_LIMIT, FerryFileLimit.MAX_BYTES) // Hint only. Enforce on import too.
+                    putExtra(MediaStore.EXTRA_SIZE_LIMIT, model.state.value.maxFileBytes) // Hint only. Enforce on import too.
                 }
             }
             checkNotNull(launcher).launch(intent)

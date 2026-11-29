@@ -568,8 +568,12 @@ class FerryClientTest {
         assertEquals(true, (error as FerryApiException).cleanupFailed)
     }
 
-    @Test fun knownAndUnknownUploadSizesAcceptTheLimitAndRejectOneByteMore() = runBlocking {
-        val cap = FerryFileLimit.MAX_BYTES
+    @Test fun knownAndUnknownUploadSizesAcceptTheServerLimitAndRejectOneByteMore() = runBlocking {
+        // A lowered server limit, and the highest one the setting allows: 56 GiB streams with Long counts, past any Int.
+        for (cap in listOf(1_000L, FerryFileLimit.MAX_BYTES)) uploadsUpTo(cap)
+    }
+
+    private suspend fun uploadsUpTo(cap: Long) {
         val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
         val response = """{"id":"$id","sequence":1,"kind":"file","sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z",
             "file":{"name":"file","media_type":"application/octet-stream","size":$cap,"download_url":"/api/v1/files/$id"}}"""
@@ -585,17 +589,58 @@ class FerryClientTest {
                     override fun getOutputStream() = sink
                 }
             })
-            val result = runCatching { client.sendFile(endpoint, "token", SelectedContent("content", "file", "application/octet-stream", declared)) }
+            val result = runCatching { client.sendFile(endpoint, "token", SelectedContent("content", "file", "application/octet-stream", declared), null, null, cap) {} }
             if (size == cap) {
                 assertEquals(cap, (result.getOrThrow() as FerryMessage.File).file.size)
                 assertTrue(sink.count in (cap + 1)..(cap + 1024)) // The limit excludes multipart framing.
             } else {
                 val error = result.exceptionOrNull() as FerryApiException
                 assertEquals(413, error.status)
-                assertEquals("Files must be ${FerryFileLimit.MAX_MIB} MiB or smaller.", error.message)
+                assertEquals("“file” is too large. The limit on this server is ${FileLimitFormat.formatLimit(cap)} per file.", error.message)
                 assertEquals(if (declared == null) 1 else 0, requests)
             }
         }
+    }
+
+    @Test fun sessionCarriesTheServerFileLimitAndAnOlderServerKeepsTheDefault() = runBlocking {
+        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
+        val device = """"device":{"id":"$id","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}"""
+        fun session(extra: String) = runBlocking {
+            FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, "{$device$extra}".toByteArray(), "application/json") })
+                .sessionInfo(endpoint, "token")
+        }
+        assertEquals(FerryFileLimit.DEFAULT_BYTES, session("").maxFileBytes)
+        assertEquals(1L, session(""","max_file_bytes":1""").maxFileBytes)
+        assertEquals(60129542144L, session(""","max_file_bytes":60129542144""").maxFileBytes)
+        for (invalid in listOf("0", "60129542145", "\"512\"", "1.5", "null")) {
+            assertTrue(runCatching { session(""","max_file_bytes":$invalid""") }.exceptionOrNull() is FerryProtocolException)
+        }
+    }
+
+    @Test fun fileLimitReadsAndWritesAgainstTheShownValueAndAConflictIsDistinct() = runBlocking {
+        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
+        var url = ""
+        val read = FakeConnection(200, """{"max_file_bytes":536870912}""".toByteArray(), "application/json")
+        assertEquals(536870912L, FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); read }).fileLimit(endpoint, "device-token"))
+        assertEquals("http://10.0.0.2:42817/api/v1/settings/file-limit", url)
+        assertEquals("GET", read.requestMethod); assertEquals("Bearer device-token", read.getRequestProperty("Authorization"))
+
+        val write = FakeConnection(200, """{"max_file_bytes":1073741824}""".toByteArray(), "application/json")
+        assertEquals(1073741824L, FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); write })
+            .setFileLimit(endpoint, "device-token", 1073741824L, 536870912L))
+        assertEquals("http://10.0.0.2:42817/api/v1/settings/file-limit", url)
+        assertEquals("PUT", write.requestMethod); assertEquals("application/json", write.getRequestProperty("Content-Type"))
+        val body = JSONObject(write.sent.toString(Charsets.UTF_8))
+        assertEquals(setOf("max_file_bytes", "expected_max_file_bytes"), body.keys().asSequence().toSet())
+        assertEquals(1073741824L, body.getLong("max_file_bytes")); assertEquals(536870912L, body.getLong("expected_max_file_bytes"))
+
+        val conflict = FakeConnection(409, """{"error":{"code":"file_limit_changed","message":"changed"}}""".toByteArray(), "application/json")
+        val error = runCatching { FerryClient(MemoryContentStore(), openConnection = { conflict }).setFileLimit(endpoint, "t", 2048L, 1024L) }.exceptionOrNull()
+        assertEquals(409, (error as FerryApiException).status); assertEquals("file_limit_changed", error.code)
+        // A stored value other than the one sent is never reported as saved.
+        val other = FakeConnection(200, """{"max_file_bytes":4096}""".toByteArray(), "application/json")
+        assertTrue(runCatching { FerryClient(MemoryContentStore(), openConnection = { other }).setFileLimit(endpoint, "t", 2048L, 1024L) }
+            .exceptionOrNull() is FerryProtocolException)
     }
 
     @Test fun streamsAMaximumSizeDownloadAndRemovesAnOverlongDownload() = runBlocking {

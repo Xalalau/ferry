@@ -69,10 +69,10 @@ internal class CameraShot(val ticket: String, private val kind: CameraKind, val 
         try { close(); return input } catch (e: Exception) { input.close(); throw e }
     }
 
-    suspend fun snapshot(input: FileInputStream): SelectedContent {
+    suspend fun snapshot(input: FileInputStream, limit: Long): SelectedContent {
         val size = input.channel.size()
         require(size > 0) { "The camera returned no ${kind.label.lowercase()}. Nothing was queued." }
-        val staged = SelectedContent("", kind.label, "application/octet-stream", size).diskSnapshot(cache) { input }
+        val staged = SelectedContent("", kind.label, "application/octet-stream", size).diskSnapshot(cache, limit) { input }
         try {
             val (suffix, type) = staged.droppedFile!!.open().use { format(it, size) }
             val time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"))

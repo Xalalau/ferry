@@ -28,14 +28,15 @@ class DroppedFile internal constructor(private val channel: FileChannel, interna
 internal fun directoryType(type: String?) = type == android.provider.DocumentsContract.Document.MIME_TYPE_DIR ||
     type == "inode/directory" || type?.startsWith("vnd.android.cursor.dir/") == true
 
-internal suspend fun ContentStore.stageDrop(uri: String, cacheDir: File): SelectedContent {
+internal suspend fun ContentStore.stageDrop(uri: String, cacheDir: File, limit: Long): SelectedContent {
     val metadata = describe(uri)
     require(!directoryType(metadata.mediaType)) { "Drop a file, not a directory." }
-    return metadata.diskSnapshot(cacheDir) { openForDrop(uri) }
+    return metadata.diskSnapshot(cacheDir, limit) { openForDrop(uri) }
 }
 
-internal suspend fun SelectedContent.diskSnapshot(cacheDir: File, source: suspend () -> InputStream): SelectedContent {
-    checkUploadSize(size)
+/** [limit]: the server's maximum file size, checked before and while copying so no excess byte reaches the disk. */
+internal suspend fun SelectedContent.diskSnapshot(cacheDir: File, limit: Long, source: suspend () -> InputStream): SelectedContent {
+    checkUploadSize(size, limit, name)
     val context = currentCoroutineContext()
     context.ensureActive()
     val path = Files.createTempFile(cacheDir.toPath(), "ferry-drop-", ".tmp")
@@ -51,7 +52,7 @@ internal suspend fun SelectedContent.diskSnapshot(cacheDir: File, source: suspen
         val total = source().use { input ->
             // A provider pipe may ignore thread interruption. Closing its read end unblocks the copy.
             withBlockingCancellation(input::close) {
-                runInterruptible { input.copyUploadTo(Channels.newOutputStream(channel), size, context) }
+                runInterruptible { input.copyUploadTo(Channels.newOutputStream(channel), size, limit, name, context) }
             }
         }
         context.ensureActive()

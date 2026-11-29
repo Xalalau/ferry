@@ -90,6 +90,13 @@ interface FerryService {
     /** [onProgress] receives the file bytes written into the request body so far, from the transfer thread. */
     suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?,
                          onProgress: (Long) -> Unit): FerryMessage = sendFile(endpoint, token, file, batchId, expiresIn)
+    /** [limit]: the server's maximum file size as last read. A larger file is refused before (or while) its bytes are sent. */
+    suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?, limit: Long,
+                         onProgress: (Long) -> Unit): FerryMessage = sendFile(endpoint, token, file, batchId, expiresIn, onProgress)
+    /** The server-wide maximum file size. */
+    suspend fun fileLimit(endpoint: ServerEndpoint, token: String): Long = unsupported()
+    /** Sets the maximum file size to [value] only while it is still [expected]; 409 `file_limit_changed` otherwise. Returns the stored value. */
+    suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long): Long = unsupported()
     /** The timeline's auto-cleanup (0 = off); with [seconds], also how many live messages are already that old. */
     suspend fun timelineRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Long? = null): TimelineRetention = unsupported()
     /** Sets auto-cleanup to [seconds] (0 = off) only while it is still [expected]; 409 `timeline_changed` otherwise. Returns the stored value. */
@@ -146,7 +153,17 @@ class FerryClient(
             features = ServerFeatures(replies = on("X-Ferry-Replies"), senderPhotos = on("X-Ferry-Sender-Photos"), senderNames = on("X-Ferry-Sender-Names"),
                 replyGroups = on("X-Ferry-Reply-Groups"))
         }
-        return SessionInfo(FerryJson.session(body), features)
+        return SessionInfo(FerryJson.session(body), features, FerryJson.sessionFileLimit(body))
+    }
+
+    override suspend fun fileLimit(endpoint: ServerEndpoint, token: String): Long =
+        FerryJson.fileLimit(jsonRequest(endpoint.url("/api/v1/settings/file-limit"), "GET", token, limit = 4096, expectedStatus = 200))
+
+    override suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long): Long {
+        val stored = FerryJson.fileLimit(jsonRequest(endpoint.url("/api/v1/settings/file-limit"), "PUT", token,
+            FerryJson.fileLimitBody(value, expected), limit = 4096, expectedStatus = 200))
+        if (stored != value) throw FerryProtocolException("The server did not confirm this maximum file size.")
+        return stored
     }
 
     override suspend fun serverStorage(endpoint: ServerEndpoint, token: String): ServerStorage =
@@ -252,6 +269,7 @@ class FerryClient(
         expiresIn: Long?,
     ): FerryMessage = sendFile(endpoint, token, file, batchId, expiresIn) {}
 
+    // Without the server's current value, only the protocol bound; the server answers 413 above its own limit.
     override suspend fun sendFile(
         endpoint: ServerEndpoint,
         token: String,
@@ -259,12 +277,25 @@ class FerryClient(
         batchId: String?,
         expiresIn: Long?,
         onProgress: (Long) -> Unit,
+    ): FerryMessage = sendFile(endpoint, token, file, batchId, expiresIn, FerryJson.MAX_FILE_BYTES, onProgress)
+
+    override suspend fun sendFile(
+        endpoint: ServerEndpoint,
+        token: String,
+        file: SelectedContent,
+        batchId: String?,
+        expiresIn: Long?,
+        limit: Long,
+        onProgress: (Long) -> Unit,
     ): FerryMessage = withContext(dispatcher) {
         batchId?.let(FerryJson::requireId)
         expiresIn?.let { require(Durations.valid(it)) }
-        checkUploadSize(file.size)
+        require(limit in 1..FerryJson.MAX_FILE_BYTES)
+        checkUploadSize(file.size, limit, file.name)
         val boundary = "Ferry-${UUID.randomUUID()}"
         val connection = configured(endpoint.content("/api/v1/messages/file"), "POST", token)
+        // After the last byte the server may sync a large blob before it answers; it allows itself a minute for that.
+        connection.readTimeout = UPLOAD_REPLY_TIMEOUT_MS
         val cancellation = disconnectOnCancellation(connection)
         batchId?.let { connection.setRequestProperty("X-Ferry-Batch-ID", it) }
         expiresIn?.let { connection.setRequestProperty("X-Ferry-Expires-In", it.toString()) }
@@ -277,7 +308,7 @@ class FerryClient(
                 output.write("--$boundary\r\n".toByteArray())
                 output.write("Content-Disposition: form-data; name=\"file\"; filename=\"$safeName\"\r\n".toByteArray())
                 output.write("Content-Type: ${safeMediaType(file.mediaType)}\r\n\r\n".toByteArray())
-                file.open(contentStore).use { it.copyUploadTo(output, file.size, currentCoroutineContext(), onProgress) }
+                file.open(contentStore).use { it.copyUploadTo(output, file.size, limit, file.name, currentCoroutineContext(), onProgress) }
                 output.write("\r\n--$boundary--\r\n".toByteArray())
             }
             FerryJson.message(readJsonResponse(connection))
@@ -686,5 +717,7 @@ class FerryClient(
         private const val MAX_PHOTO_BYTES = 256 shl 10
         // The server holds a progress read for up to 25 seconds.
         private const val PROGRESS_TIMEOUT_MS = 40_000
+        // The server's own allowance after an upload's final byte (one minute), plus margin.
+        private const val UPLOAD_REPLY_TIMEOUT_MS = 75_000
     }
 }

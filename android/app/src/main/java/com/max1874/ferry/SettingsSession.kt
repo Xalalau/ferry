@@ -7,6 +7,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 /** Null required = not loaded, never "no password". Separate from both device auth and local lock. */
 data class AccessPanel(val required: Boolean? = null, val busy: Boolean = false, val error: String? = null)
 
+/** The Settings row for the server-wide maximum file size. [loaded]: read in Settings, so Save may write against it. */
+data class FileLimitPanel(val loaded: Boolean = false, val busy: Boolean = false, val error: String? = null, val notice: String? = null)
+
 internal enum class PickKind { Photos, Files, HeaderPhoto, Save, Folder, GroupZip }
 internal data class PickRequest(val kind: PickKind, val ticket: String? = null, val message: FerryMessage.File? = null,
                                 val group: GroupSave? = null)

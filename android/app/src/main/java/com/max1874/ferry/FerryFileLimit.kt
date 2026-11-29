@@ -3,6 +3,6 @@
 package com.max1874.ferry
 
 object FerryFileLimit {
-    const val MAX_BYTES: Long = 536870912L
-    const val MAX_MIB: Long = MAX_BYTES / (1024 * 1024)
+    const val MAX_BYTES: Long = 60129542144L
+    const val DEFAULT_BYTES: Long = 536870912L
 }

@@ -33,8 +33,7 @@ internal class VoiceFile(cache: File) : Closeable {
     fun take(): SelectedContent {
         val file = checkNotNull(storage)
         val size = file.length()
-        require(size > 0) { "No audio was captured." }
-        checkUploadSize(size)
+        require(size > 0) { "No audio was captured." } // The model checks the server's maximum file size.
         val time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"))
         return SelectedContent("", "Voice $time.m4a", "audio/mp4", size,
             droppedFile = DroppedFile(file.channel, file.fd)).also { storage = null }

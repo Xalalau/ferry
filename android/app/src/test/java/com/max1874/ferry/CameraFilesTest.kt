@@ -29,7 +29,7 @@ class CameraFilesTest {
             val revocations = mutableListOf<File>()
             val shot = files.create(kind, revocations::add)
             shot.file.writeBytes(bytes)
-            val selected = shot.detach().use { shot.snapshot(it) }
+            val selected = shot.detach().use { shot.snapshot(it, FerryFileLimit.DEFAULT_BYTES) }
             selected.droppedFile!!.use { fd ->
                 assertEquals(listOf(shot.file), revocations)
                 assertFalse(shot.file.exists()); assertNull(selected.bytes); assertEquals("", selected.uri)
@@ -46,7 +46,7 @@ class CameraFilesTest {
             CameraKind.Photo to "not a photo".toByteArray())) {
             val shot = files.create(kind) {}
             shot.file.writeBytes(bytes)
-            val error = runCatching { shot.detach().use { shot.snapshot(it) } }.exceptionOrNull()
+            val error = runCatching { shot.detach().use { shot.snapshot(it, FerryFileLimit.DEFAULT_BYTES) } }.exceptionOrNull()
             assertTrue(error?.message.orEmpty().contains("Unrecognized"))
             assertFalse(temp.root.walk().any { it.isFile })
         }

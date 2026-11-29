@@ -170,7 +170,55 @@ private fun AuthenticationSettings(state: FerryUiState, panel: AccessPanel, mode
                 SharedPasswordControl(configured, model)
             } }
         }
+        HorizontalDivider()
+        FileLimitSettings(state, model)
     }
+}
+
+/** Server-wide. The slider and the field edit one draft; only Save writes, against the value last read from the server. */
+@Composable
+private fun FileLimitSettings(state: FerryUiState, model: FerryViewModel) {
+    val panel = state.fileLimit
+    val current = state.maxFileBytes
+    Text("Maximum file size", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+    Text("Applies to every device on this server")
+    val device = state.currentDevice ?: run { Text("Connect to a server to manage the maximum file size."); return }
+    Text(if (panel.busy) "Checking server…" else "${FileLimitFormat.formatLimit(current)} per file")
+    val editable = panel.loaded && !panel.busy
+    // A reload or a save replaces the draft with the server's value.
+    key(state.serverAddress, device.id, current) {
+        val initial = remember { FileLimitFormat.editable(current) }
+        var text by remember { mutableStateOf(initial.first) }
+        var unit by remember { mutableStateOf(initial.second) }
+        var fraction by remember { mutableFloatStateOf(FileLimitFormat.fractionFor(current).toFloat()) }
+        val bytes = FileLimitFormat.parse(text, unit)
+        fun edit(newText: String, newUnit: FileLimitFormat.SizeUnit) {
+            text = newText; unit = newUnit
+            FileLimitFormat.parse(newText, newUnit)?.let { fraction = FileLimitFormat.fractionFor(it).toFloat() }
+        }
+        Slider(fraction, { f ->
+            fraction = f
+            val (snapped, snappedUnit) = FileLimitFormat.editable(FileLimitFormat.bytesAt(f.toDouble()))
+            text = snapped; unit = snappedUnit
+        }, Modifier.fillMaxWidth().semantics { contentDescription = "Maximum file size" }, enabled = editable)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(text, { edit(it, unit) }, Modifier.weight(1f), enabled = editable, singleLine = true, label = { Text("Size") },
+                isError = bytes == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton({ menu = true }, Modifier.semantics { contentDescription = "Unit: ${unit.label}" }, enabled = editable) { Text(unit.label) }
+                DropdownMenu(menu && editable, { menu = false }) {
+                    FileLimitFormat.SizeUnit.entries.forEach { option -> DropdownMenuItem({ Text(option.label) }, { menu = false; edit(text, option) }) }
+                }
+            }
+        }
+        if (bytes == null) Text("Enter a size from ${FileLimitFormat.formatLimit(1)} to ${FileLimitFormat.formatLimit(FerryFileLimit.MAX_BYTES)}.",
+            color = MaterialTheme.colorScheme.error)
+        Button({ bytes?.let(model::saveFileLimit) }, enabled = editable && bytes != null && bytes != current) { Text("Save") }
+    }
+    panel.notice?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+    panel.error?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
+    if (!panel.loaded && !panel.busy) TextButton(model::requestFileLimit) { Text("Retry") }
 }
 
 /** One task group, visually separated from the next. [scope] says who the settings apply to. */
@@ -195,6 +243,8 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
     val display = state.display; val panel = state.access ?: return
     LaunchedEffect(state.currentDevice?.id) {
         if (state.currentDevice != null && panel.required == null && !panel.busy && panel.error == null) model.requestAccess()
+        val limit = state.fileLimit
+        if (state.currentDevice != null && !limit.loaded && !limit.busy && limit.error == null) model.requestFileLimit()
     }
     BackHandler(onBack = model::closeSettings)
     state.integrations.manager?.let { TokenDialog(it, state, model) }

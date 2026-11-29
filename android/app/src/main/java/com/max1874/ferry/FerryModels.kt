@@ -51,7 +51,8 @@ data class FerryFile(
 data class ServerFeatures(val replies: Boolean = false, val senderPhotos: Boolean = false, val senderNames: Boolean = false,
                           /** X-Ferry-Reply-Groups: a reply may quote a file group's whole send (reply_to_group). */
                           val replyGroups: Boolean = false)
-data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = ServerFeatures())
+/** [maxFileBytes]: the server-wide maximum file size; an older server omits it and keeps the former fixed default. */
+data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = ServerFeatures(), val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES)
 
 /** A reply's quoted original. When it was recalled, expired or cleaned up only [id] remains, with [available] false. */
 data class ReplyRef(val id: String, val available: Boolean, val sequence: Long? = null, val kind: String? = null,
@@ -167,6 +168,7 @@ class FerryApiException(val status: Int, val code: String, message: String, val 
 
 object FerryJson {
     private val idPattern = Regex("^[0-9a-f]{32}$")
+    /** The protocol bound on any file size; a server's own limit ([SessionInfo.maxFileBytes]) is at most this. */
     const val MAX_FILE_BYTES = FerryFileLimit.MAX_BYTES
     const val MAX_TEXT_BYTES = 64 shl 10
     const val MESSAGE_PAGE_LIMIT = 2
@@ -201,6 +203,17 @@ object FerryJson {
     }
 
     fun session(bytes: ByteArray): FerryDevice = decode(bytes) { device(it.getJSONObject("device")) }
+
+    /** The session's max_file_bytes, or the default from a server that predates the setting. */
+    fun sessionFileLimit(bytes: ByteArray): Long = decode(bytes) { if (it.has("max_file_bytes")) fileLimit(it) else FerryFileLimit.DEFAULT_BYTES }
+
+    fun fileLimit(bytes: ByteArray): Long = decode(bytes, ::fileLimit)
+
+    private fun fileLimit(root: JSONObject): Long =
+        integer(root, "max_file_bytes").takeIf { it in 1..FerryFileLimit.MAX_BYTES } ?: throw FerryProtocolException("Invalid max_file_bytes")
+
+    fun fileLimitBody(value: Long, expected: Long): ByteArray = JSONObject().put("max_file_bytes", value)
+        .put("expected_max_file_bytes", expected).toString().toByteArray(Charsets.UTF_8)
 
     fun devices(bytes: ByteArray): List<FerryDevice> = decode(bytes) { root ->
         val rows = root.getJSONArray("devices")

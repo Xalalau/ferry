@@ -68,7 +68,7 @@ class DownloadsTest {
     @Test fun theUploadBodyReportsEveryChunkWritten() {
         val seen = mutableListOf<Long>()
         val out = java.io.ByteArrayOutputStream()
-        java.io.ByteArrayInputStream(ByteArray(150_000)).copyUploadTo(out, 150_000, kotlin.coroutines.EmptyCoroutineContext) { seen += it }
+        java.io.ByteArrayInputStream(ByteArray(150_000)).copyUploadTo(out, 150_000, FerryFileLimit.DEFAULT_BYTES, "a", kotlin.coroutines.EmptyCoroutineContext) { seen += it }
         assertEquals(listOf(65_536L, 131_072L, 150_000L), seen)
         assertEquals(150_000, out.size())
     }

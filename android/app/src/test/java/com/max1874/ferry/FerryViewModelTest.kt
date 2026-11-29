@@ -207,7 +207,7 @@ class FerryViewModelTest {
         runCurrent()
         model.pick() // Canceled picker.
         assertEquals(listOf("old", "a", "b"), model.state.value.files.map { it.file.uri })
-        assertTrue(model.state.value.sendError!!.contains("big:"))
+        assertTrue(model.state.value.sendError!!.contains("“big” is too large. The limit on this server is 512 MB per file."))
         assertTrue(model.state.value.sendError!!.contains("dir:"))
         assertEquals("keep me", model.state.value.draft)
         model.pick(*Array(MAX_QUEUED_FILES) { "over-cap" })
@@ -2109,11 +2109,68 @@ class FerryViewModelTest {
         assertEquals("No system camera", model.state.value.sendError)
         val empty = take(); model.cameraResult(empty.ticket, true); runCurrent()
         assertTrue(model.state.value.sendError!!.contains("returned no video"))
-        val large = take(); java.io.RandomAccessFile(large.file, "rw").use { it.setLength(FerryFileLimit.MAX_BYTES + 1) }
-        model.cameraResult(large.ticket, true); runCurrent(); assertTrue(model.state.value.sendError!!.contains("512 MiB"))
+        val large = take(); java.io.RandomAccessFile(large.file, "rw").use { it.setLength(FerryFileLimit.DEFAULT_BYTES + 1) }
+        model.cameraResult(large.ticket, true); runCurrent(); assertTrue(model.state.value.sendError!!.contains("The limit on this server is 512 MB per file."))
         assertEquals(before, model.state.value.files); assertEquals("keep", model.state.value.draft)
         model.send(); blocked(); runCurrent(); model.pick("last"); runCurrent(); blocked()
         assertEquals(MAX_QUEUED_FILES, model.state.value.files.size); assertTrue(temp.root.walk().none { it.isFile })
+        model.disconnect()
+    }
+
+    @Test fun preUploadChecksUseTheServersCurrentLimitLoweredOrRaised() = runTest {
+        val raised = FerryFileLimit.DEFAULT_BYTES + 1 // above the former fixed 512 MiB
+        val content = MemoryContentStore(mapOf("ok" to 1_000L, "big" to 1_001L, "large" to raised))
+        val lowered = connectedComposer(content, FakeService().apply { sessionResult = { device() }; maxFileBytes = 1_000 })
+        assertEquals(1_000L, lowered.state.value.maxFileBytes)
+        lowered.pick("ok", "big", "large"); runCurrent()
+        assertEquals(listOf("ok"), lowered.state.value.files.map { it.file.uri })
+        assertEquals("Not queued:\n“big” is too large. The limit on this server is 1000 B per file.\n" +
+            "“large” is too large. The limit on this server is 1000 B per file.", lowered.state.value.sendError)
+        lowered.disconnect()
+
+        val service = FakeService().apply { sessionResult = { device() }; maxFileBytes = raised }
+        val model = connectedComposer(content, service)
+        model.pick("large"); runCurrent()
+        assertEquals(listOf("large"), model.state.value.files.map { it.file.uri })
+        model.send(); runCurrent()
+        assertEquals(listOf(raised), service.sendLimits) // The send streams against the same value.
+        model.disconnect()
+    }
+
+    @Test fun maximumFileSizeSavesAgainstTheShownValueAndReloadsAfterAnotherDeviceChangedIt() = runTest {
+        var stored = FerryFileLimit.DEFAULT_BYTES
+        val writes = mutableListOf<Pair<Long, Long>>()
+        val service = FakeService().apply {
+            fileLimitResult = { stored }
+            setFileLimitResult = { value, expected ->
+                writes += value to expected
+                if (expected != stored) throw FerryApiException(409, "file_limit_changed", "changed")
+                stored = value; value
+            }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.saveFileLimit(1L shl 30); runCurrent()
+        assertTrue(writes.isEmpty()) // Settings has not read it yet.
+        model.openSettings(); runCurrent()
+        assertTrue(model.state.value.fileLimit.loaded)
+        model.saveFileLimit(1L shl 30); runCurrent()
+        assertEquals(listOf((1L shl 30) to FerryFileLimit.DEFAULT_BYTES), writes)
+        assertEquals(1L shl 30, model.state.value.maxFileBytes)
+        assertEquals(FileLimitPanel(loaded = true), model.state.value.fileLimit)
+
+        stored = 2L shl 30 // Another device saves meanwhile.
+        model.saveFileLimit(1_000); runCurrent()
+        assertEquals(1_000L to (1L shl 30), writes.last())
+        assertEquals(2L shl 30, stored) // Nothing was overwritten...
+        assertEquals(2L shl 30, model.state.value.maxFileBytes) // ...and the newer value is shown for review.
+        assertEquals("The maximum file size was changed on another device. Review it and save again.", model.state.value.fileLimit.notice)
+
+        service.setFileLimitResult = { _, _ -> throw FerryApiException(400, "invalid_request", "out of range") }
+        model.saveFileLimit(4_096); runCurrent()
+        assertEquals(FileLimitPanel(loaded = true, error = "out of range"), model.state.value.fileLimit)
+        assertEquals(2L shl 30, model.state.value.maxFileBytes)
+        model.closeSettings()
+        assertEquals(FileLimitPanel(), model.state.value.fileLimit)
         model.disconnect()
     }
 
@@ -2270,8 +2327,14 @@ class FerryViewModelTest {
             profileWrites += "name:$name"; remoteName = name; return name
         }
         override suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String) { profileWrites += "name:-"; remoteName = null }
+        var maxFileBytes = FerryFileLimit.DEFAULT_BYTES
         override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String): SessionInfo =
-            features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it) } ?: SessionInfo(session(endpoint, token))
+            features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes) }
+                ?: SessionInfo(session(endpoint, token), maxFileBytes = maxFileBytes)
+        var fileLimitResult: suspend () -> Long = { throw FerryApiException(404, "not_found", "old server") }
+        override suspend fun fileLimit(endpoint: ServerEndpoint, token: String) = fileLimitResult()
+        var setFileLimitResult: suspend (Long, Long) -> Long = { _, _ -> error("unexpected file limit write") }
+        override suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long) = setFileLimitResult(value, expected)
         var timelinesResult: suspend () -> List<TimelineInfo> = { throw FerryApiException(404, "not_found", "old server") }
         override suspend fun timelines(endpoint: ServerEndpoint, token: String) = timelinesResult()
         var detailResult: suspend (String) -> TimelineDetail = { error("unexpected detail") }
@@ -2318,6 +2381,11 @@ class FerryViewModelTest {
         }
         /** Bytes each upload reports as written before [sendFileResult] decides its outcome. */
         var uploadSteps: Map<String, List<Long>> = emptyMap()
+        val sendLimits = mutableListOf<Long>()
+        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?, limit: Long,
+                                      onProgress: (Long) -> Unit): FerryMessage {
+            sendLimits += limit; return sendFile(endpoint, token, file, batchId, expiresIn, onProgress)
+        }
         override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?,
                                       onProgress: (Long) -> Unit): FerryMessage {
             uploadSteps[file.uri]?.forEach(onProgress)

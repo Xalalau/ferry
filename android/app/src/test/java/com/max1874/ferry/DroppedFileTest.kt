@@ -20,23 +20,28 @@ class DroppedFileTest {
 
     @Test fun directoryAndKnownOversizeAreRejectedWithoutOpeningTheProvider() = runTest {
         for ((type, size) in listOf("vnd.android.document/directory" to null, "inode/directory" to null,
-            "application/octet-stream" to FerryJson.MAX_FILE_BYTES + 1)) {
+            "application/octet-stream" to FerryFileLimit.DEFAULT_BYTES + 1)) {
             val store = Source(type, size) { error("must not open") }
-            val error = runCatching { store.stageDrop(uri, temp.root) }.exceptionOrNull()
+            val error = runCatching { store.stageDrop(uri, temp.root, FerryFileLimit.DEFAULT_BYTES) }.exceptionOrNull()
             if (size == null) assertTrue(error is IllegalArgumentException)
             else assertEquals(413, (error as FerryApiException).status)
         }
+        // A lowered server limit refuses a small file before the provider is opened, naming the file and the limit.
+        val lowered = runCatching { Source("text/plain", 1_001L) { error("must not open") }.stageDrop(uri, temp.root, 1_000) }.exceptionOrNull()
+        assertEquals("“file” is too large. The limit on this server is 1000 B per file.", (lowered as FerryApiException).message)
         assertTrue(temp.root.listFiles()!!.isEmpty())
     }
 
     @Test fun dropCopyWithUnknownSizeAdmitsTheExactLimitAndNeverWritesTheExcessByte() = runTest {
-        val cap = FerryFileLimit.MAX_BYTES
-        for (size in listOf(cap, cap + 1)) {
+        // A lowered limit, one raised above the former fixed 512 MiB, and the highest the setting allows (56 GiB, past any Int).
+        for (cap in listOf(1_000L, FerryFileLimit.DEFAULT_BYTES + 1, FerryFileLimit.MAX_BYTES)) for (size in listOf(cap, cap + 1)) {
             val sink = CountingSink() // Exercise the stageDrop copy without a full-size temporary file.
-            val result = runCatching { GeneratedBytes(size).copyUploadTo(sink, null, coroutineContext) }
-            assertEquals(cap, sink.count)
-            if (size == cap) assertEquals(cap, result.getOrThrow())
-            else assertEquals(413, (result.exceptionOrNull() as FerryApiException).status)
+            val result = runCatching { GeneratedBytes(size).copyUploadTo(sink, null, cap, "file", coroutineContext) }
+            if (size == cap) assertEquals(cap, result.getOrThrow()) else {
+                assertEquals(413, (result.exceptionOrNull() as FerryApiException).status)
+                assertTrue(sink.count <= cap) // The chunk that crosses the limit is never written.
+            }
+            if (size == cap) assertEquals(cap, sink.count)
         }
     }
 
@@ -55,7 +60,7 @@ class DroppedFileTest {
                 override fun close() = closed.countDown()
             }
         }
-        val job = launch(Dispatchers.IO) { store.stageDrop(uri, temp.root).droppedFile!!.use { fail("Canceled drop was staged") } }
+        val job = launch(Dispatchers.IO) { store.stageDrop(uri, temp.root, FerryFileLimit.DEFAULT_BYTES).droppedFile!!.use { fail("Canceled drop was staged") } }
         try {
             assertTrue(enteredRead.await(2, TimeUnit.SECONDS))
             job.cancel()
@@ -70,7 +75,7 @@ class DroppedFileTest {
 
     @Test fun truncatedSourceIsNotOfferedForSend() = runTest {
         val store = Source("text/plain", 3L) { byteArrayOf(1, 2).inputStream() }
-        assertTrue(runCatching { store.stageDrop(uri, temp.root) }.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(runCatching { store.stageDrop(uri, temp.root, FerryFileLimit.DEFAULT_BYTES) }.exceptionOrNull() is IllegalArgumentException)
         assertTrue(temp.root.listFiles()!!.isEmpty())
     }
 
@@ -81,7 +86,7 @@ class DroppedFileTest {
             check(opens++ == 0)
             bytes.inputStream()
         }
-        val selected = store.stageDrop(uri, temp.root)
+        val selected = store.stageDrop(uri, temp.root, FerryFileLimit.DEFAULT_BYTES)
         selected.droppedFile!!.use {
             assertTrue(temp.root.listFiles()!!.isEmpty())
             assertNull(selected.bytes)
