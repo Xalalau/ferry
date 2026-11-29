@@ -853,6 +853,10 @@ extension ScriptedServiceAPI {
     func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String], limit: Int64) async throws -> TransferFile {
         throw FerryClient.ClientError.invalidResponse
     }
+    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
+                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile {
+        throw FerryClient.ClientError.invalidResponse
+    }
     func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken] {
         throw FerryClient.ClientError.invalidResponse
     }

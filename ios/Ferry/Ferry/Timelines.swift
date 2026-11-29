@@ -186,16 +186,44 @@ extension FerryClient {
                                        body: try TimelineJSON.groupBody(ids: ids, batch: batch))
         let path = try TimelineJSON.zipPath(try await SmallJSON.exchange(ticket, session: session, expecting: 201))
         guard !path.hasSuffix("/" + token) else { throw ClientError.invalidResponse }
+        let file = try await ForegroundHTTP.fetch(Self.zipDownloadRequest(endpoint, path: path), session: session,
+                                                  name: "Ferry-group-\(batch.prefix(8)).zip",
+                                                  limit: min(limit, TransferIO.fileLimit * Int64(TimelineJSON.maxGroupFiles)))
+        try Self.requireSealedZIP(file, label: "group ZIP")
+        return file
+    }
+
+    /// The open timeline's full export ZIP (transcript and originals), requested as the Web does. The server's maximum
+    /// file size limits stored files, not exports, so no size bound applies. A failed or cancelled read drops its
+    /// private file with the returned owner.
+    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
+                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile {
+        let path = try TimelineJSON.zipPath(try await SmallJSON.exchange(Self.zipLinkRequest(endpoint, token: token), session: session, expecting: 201))
+        guard !path.hasSuffix("/" + token) else { throw ClientError.invalidResponse }
+        let file = try await ForegroundHTTP.fetch(Self.zipDownloadRequest(endpoint, path: path), session: session, name: name,
+                                                  limit: .max, progress: progress)
+        try Self.requireSealedZIP(file, label: "export ZIP")
+        return file
+    }
+
+    /// An empty authenticated POST (no JSON) in the endpoint's timeline; the ticket binds that timeline and revision.
+    static func zipLinkRequest(_ endpoint: ServerEndpoint, token: String) -> URLRequest {
+        SmallJSON.request(endpoint.content(path: "/api/v1/export/zip-link"), method: "POST", token: token)
+    }
+
+    /// The unprefixed ticket URL exactly as issued, without a bearer, cookies or cached bytes.
+    static func zipDownloadRequest(_ endpoint: ServerEndpoint, path: String) -> URLRequest {
         var request = URLRequest(url: endpoint.url(path: path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
         request.setValue("application/zip", forHTTPHeaderField: "Accept")
         request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         request.httpShouldHandleCookies = false
-        let file = try await ForegroundHTTP.fetch(request, session: session, name: "Ferry-group-\(batch.prefix(8)).zip",
-                                                  limit: min(limit, TransferIO.fileLimit * Int64(TimelineJSON.maxGroupFiles)))
-        // A ZIP that was not sealed ends before its 22-byte end-of-central-directory record.
+        return request
+    }
+
+    /// A ZIP that was not sealed ends before its 22-byte end-of-central-directory record.
+    private static func requireSealedZIP(_ file: TransferFile, label: String) throws {
         let size = (try FileManager.default.attributesOfItem(atPath: file.url.path)[.size] as? NSNumber)?.int64Value ?? 0
-        guard size >= 22 else { throw TransferIssue("The group ZIP ended early.") }
-        return file
+        guard size >= 22 else { throw TransferIssue("The \(label) ended early.") }
     }
 }
 

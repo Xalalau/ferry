@@ -1096,6 +1096,24 @@ final class AppModel {
         }
     }
 
+    /// One ZIP of the open timeline (the Web's ZIP), named like the Web's download (`Ferry-<archive_id>.zip`) from the
+    /// export manifest, then streamed into a private file that only the Save to Files picker keeps. The timeline, the
+    /// lock and the session cancel it through the foreground gate; a cancelled or failed read drops its private file.
+    func exportZip(progress: @escaping @MainActor @Sendable (Int64) -> Void) async throws -> TransferFile {
+        let current = generation
+        exporting = true
+        defer { if current == generation { exporting = false } }
+        let page = try await foreground { try await $0.manifest(endpoint: $1, token: $2, after: 0, revision: nil) }
+        let name = "Ferry-\(page.archive_id).zip"
+        let zip = try await foreground { client, endpoint, token in
+            try await client.exportZip(endpoint: endpoint, token: token, name: name) { bytes in
+                Task { @MainActor in if current == self.generation { progress(bytes) } }
+            }
+        }
+        guard current == generation else { throw CancellationError() }
+        return zip
+    }
+
     private func mergeFavorite(_ change: FavoriteChange) {
         guard !retracted.contains(change.id), change.sequence >= (favorites[change.id]?.sequence ?? 0) else { return }
         favorites[change.id] = change

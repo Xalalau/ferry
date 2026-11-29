@@ -48,6 +48,10 @@ protocol FerryServicing: Sendable {
     func retention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?) async throws -> RetentionPreview
     func setRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?, expected: Int?) async throws -> Int?
     func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String], limit: Int64) async throws -> TransferFile
+    /// The open timeline's full export ZIP (the Web's ZIP) into a private file named `name`. `progress` gets the bytes
+    /// written so far, from URLSession's delegate queue.
+    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
+                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile
     func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken]
     func createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?) async throws -> IssuedToken
     func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken
