@@ -49,6 +49,8 @@ struct MessageRow: View {
     @State private var confirmingRecall = false
     @State private var copied = false
     @State private var imageVisible = false
+    /// The selection checkbox's side, which the metadata line keeps as its height in both modes.
+    @ScaledMetric(relativeTo: .callout) private var checkSide: CGFloat = 20
 
     private var isImage: Bool { message.file?.canPreview == true }
     private var presentingSheet: Bool { editing != nil || saving.document != nil }
@@ -72,13 +74,15 @@ struct MessageRow: View {
     var body: some View {
         VStack(alignment: mine ? .trailing : .leading, spacing: 6) {
             if !inBatch {
+                // The checkbox takes room only while selecting; the line keeps its height, so bubbles do not move.
                 HStack(spacing: 5) {
                     // Pills sit on the inner side of the time, toward the middle of the chat.
                     if mine { TagPills(tags: tagPills) }
                     MessageMetadata(message: message)
                     if !mine { TagPills(tags: tagPills) }
-                    checkmark.opacity(selection.active ? 1 : 0)
-                }.accessibilityElement(children: .combine).accessibilityActions { actions }
+                    if selection.active { checkmark }
+                }.frame(minHeight: checkSide)
+                .accessibilityElement(children: .combine).accessibilityActions { actions }
             }
             Group {
                 if let text = message.text {
@@ -171,7 +175,7 @@ struct MessageRow: View {
 
     private var checkmark: some View {
         Image(systemName: selection.selected.contains(message.id) ? "checkmark.square.fill" : "square")
-            .font(.callout).foregroundStyle(Color.accentColor).frame(width: 20).accessibilityHidden(true)
+            .font(.callout).foregroundStyle(Color.accentColor).frame(width: 20, height: checkSide).accessibilityHidden(true)
     }
 
     private var batchChoice: some View {
@@ -222,7 +226,7 @@ struct MessageRow: View {
             if preview { revealImage = true } else { saving.toggle(load: loadFile) }
         } label: {
             FileCard(file: file, symbol: preview ? "photo" : symbol) {
-                if inBatch { batchChoice.opacity(selection.active ? 1 : 0) }
+                if inBatch && selection.active { batchChoice }
                 if reserving { Color.clear.frame(width: 40, height: 40).accessibilityHidden(true) }
             }
         }.buttonStyle(.plain)
