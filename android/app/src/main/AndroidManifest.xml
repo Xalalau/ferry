@@ -9,15 +9,18 @@
     <!-- The short background wait for this device's Agent reply (AgentWaitService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- Tapping "Download complete" on a saved .apk opens the system installer, which accepts it only from an
-         app that declares this; Android still asks the user to allow installs from FerryDrop. -->
+    <!-- No permission to request package installs, on purpose: Open on a saved .apk shows the Downloads app, which installs it. -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Lets the download notification check that some app opens the saved file's type (Android 11+). -->
+    <!-- Lets the download notification check that some app opens the saved file's type, or else shows
+         Downloads (Android 11+). -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW_DOWNLOADS" />
         </intent>
     </queries>
 

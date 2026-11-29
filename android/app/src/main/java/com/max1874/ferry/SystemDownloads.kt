@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.graphics.drawable.Icon
 import android.content.Context
@@ -13,14 +14,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
 import android.webkit.MimeTypeMap
+import android.widget.Toast
 
 /**
  * Save on Android 10+ writes into the public Downloads collection, and the system shows it like any other
- * download: a progress notification, then one that opens the saved file itself (an `.apk` opens the installer),
- * or the Downloads app when no installed app opens that type.
+ * download: a progress notification, then one that opens the saved file itself, or the Downloads app when no viewer
+ * can be launched from Ferry (always for an `.apk`: see [downloadOpen]).
  *
  * The bytes still travel through the app's own authenticated transfer. `DownloadManager` cannot keep its rules:
  * it would store the device's bearer token in the system download database, it follows redirects (carrying that
@@ -39,7 +42,8 @@ interface DownloadHost {
     fun notifies(): Boolean
     /** Whether the notification permission is missing and the system prompt can still be shown (Android 13+). */
     fun requestable(): Boolean
-    /** Opens a published entry the way its "Download complete" notification does. Throws when nothing can. */
+    /** Opens a published entry the way its "Download complete" notification does, saying so when that is the
+     * Downloads app. Throws when nothing can be launched. */
     fun open(name: String, uri: String)
     /** [total] null: the size is not known in advance (a group ZIP). */
     fun progress(key: String, name: String, written: Long, total: Long?)
@@ -64,23 +68,36 @@ internal fun downloadMimeType(name: String, lookup: (String) -> String?): String
 
 internal const val APK_MIME = "application/vnd.android.package-archive"
 
-/** What tapping "Download complete" does. */
+/** What tapping "Download complete" (or an in-app Open) does. */
 internal sealed interface DownloadOpen {
     /** ACTION_VIEW on the entry with this exact type. */
     data class View(val mimeType: String) : DownloadOpen
     /** Unknown type: ACTION_VIEW with any type, through the system chooser. */
     data object Choose : DownloadOpen
-    /** Nothing opens it: the Downloads app, which lists the file. */
-    data object Downloads : DownloadOpen
+    /** No viewer can be launched from Ferry: the Downloads app, which lists the file. [install]: an APK to install there. */
+    data class Downloads(val install: Boolean) : DownloadOpen {
+        /** Shown in the app as the Downloads app opens. */
+        val notice: String get() = "Opened Downloads: tap the file there to ${if (install) "install" else "open it"}"
+    }
 }
 
 internal fun downloadOpen(name: String, lookup: (String) -> String?, canOpen: (String) -> Boolean): DownloadOpen {
     val type = downloadMimeType(name, lookup)
     return when {
-        type != null -> if (canOpen(type)) DownloadOpen.View(type) else DownloadOpen.Downloads
+        // The installer resolves ACTION_VIEW of an APK, then silently refuses it from an app without
+        // REQUEST_INSTALL_PACKAGES, which Ferry does not request. The Downloads app can start the install.
+        type == APK_MIME -> DownloadOpen.Downloads(install = true)
+        type != null -> if (canOpen(type)) DownloadOpen.View(type) else DownloadOpen.Downloads(install = false)
         canOpen(ANY_TYPE) -> DownloadOpen.Choose
-        else -> DownloadOpen.Downloads
+        else -> DownloadOpen.Downloads(install = false)
     }
+}
+
+/** The "Download complete" text for [open]; null: nothing can be launched, so the notification has no Open. */
+internal fun downloadDoneText(open: DownloadOpen?): String = when (open) {
+    is DownloadOpen.Downloads -> "Download complete. Open shows it in Downloads: tap it there to ${if (open.install) "install" else "open it"}."
+    null -> "Download complete. No app here can open it: find it in your Downloads folder."
+    else -> "Download complete"
 }
 
 private const val ANY_TYPE = "*/*"
@@ -136,7 +153,19 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
     override fun requestable() = Build.VERSION.SDK_INT >= 33 &&
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
-    override fun open(name: String, uri: String) = context.startActivity(openIntent(name, uri))
+    override fun open(name: String, uri: String) {
+        val entry = Uri.parse(uri)
+        val open = route(name, entry)
+        if (open !is DownloadOpen.Downloads) {
+            try { context.startActivity(fileIntent(open, entry)); return } catch (_: ActivityNotFoundException) {} // Gone since the check.
+        }
+        // startActivity, not the visibility-filtered resolveActivity, decides here; a refusal tries the next one.
+        val shown = downloadsIntents().any { intent ->
+            try { context.startActivity(intent); true } catch (_: ActivityNotFoundException) { false }
+        }
+        if (!shown) throw IllegalStateException("No app here can show Downloads. Find it in your Downloads folder.")
+        Toast.makeText(context, ((open as? DownloadOpen.Downloads) ?: DownloadOpen.Downloads(install = false)).notice, Toast.LENGTH_LONG).show()
+    }
 
     private fun builder(name: String, stage: DownloadStage): Notification.Builder {
         val notice = downloadNotice(stage)
@@ -145,21 +174,30 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
             .setOngoing(notice.ongoing).setAutoCancel(!notice.ongoing)
     }
 
-    private fun viewDownloads() = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /** The system Downloads app, else the Files app at its Downloads root. */
+    private fun downloadsIntents() = listOf(
+        Intent(DownloadManager.ACTION_VIEW_DOWNLOADS),
+        Intent(Intent.ACTION_VIEW).setDataAndType(DocumentsContract.buildRootUri(DOWNLOADS_DOCUMENTS, "downloads"), DocumentsContract.Root.MIME_TYPE_ITEM),
+    ).map { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
 
     private fun view(uri: Uri, type: String) = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    /** The saved file itself; the Downloads app only when no installed app can open it. */
-    private fun openIntent(name: String, uri: String): Intent {
+    /** The manifest's <queries> makes viewer apps and the Downloads apps visible to these checks on Android 11+. */
+    private fun route(name: String, entry: Uri): DownloadOpen = downloadOpen(name, { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) },
+        { type -> view(entry, type).resolveActivity(context.packageManager) != null })
+
+    private fun fileIntent(open: DownloadOpen, entry: Uri): Intent = when (open) {
+        is DownloadOpen.View -> view(entry, open.mimeType)
+        else -> Intent.createChooser(view(entry, ANY_TYPE), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    /** What the notification's Open launches, with the route it took; null when nothing can be launched. */
+    private fun notificationOpen(name: String, uri: String): Pair<Intent, DownloadOpen>? {
         val entry = Uri.parse(uri)
-        val packages = context.packageManager
-        // The manifest's <queries> makes viewer apps visible to this check on Android 11+.
-        return when (val open = downloadOpen(name, { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) },
-            { type -> view(entry, type).resolveActivity(packages) != null })) {
-            is DownloadOpen.View -> view(entry, open.mimeType)
-            DownloadOpen.Choose -> Intent.createChooser(view(entry, ANY_TYPE), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            DownloadOpen.Downloads -> viewDownloads()
+        return when (val open = route(name, entry)) {
+            is DownloadOpen.Downloads -> downloadsIntents().firstOrNull { it.resolveActivity(context.packageManager) != null }?.let { it to open }
+            else -> fileIntent(open, entry) to open
         }
     }
 
@@ -168,10 +206,15 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
         .setProgress(100, if (total == null) 0 else downloadStep(written, total).toInt(), total == null).build())
 
     override fun finished(key: String, name: String, uri: String) {
-        // The tap and the explicit "Open" action share one PendingIntent.
-        val open = PendingIntent.getActivity(context, key.hashCode(), openIntent(name, uri), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val builder = builder(name, DownloadStage.Done).setContentIntent(open)
-        for (label in downloadNotice(DownloadStage.Done).actions) builder.addAction(Notification.Action.Builder(null as Icon?, label, open).build())
+        val target = notificationOpen(name, uri)
+        val text = downloadDoneText(target?.second)
+        val builder = builder(name, DownloadStage.Done).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+        // The tap and the explicit "Open" action share one PendingIntent. Without a target there is no Open to fail silently.
+        target?.let { (intent, _) ->
+            val open = PendingIntent.getActivity(context, key.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            builder.setContentIntent(open)
+            for (label in downloadNotice(DownloadStage.Done).actions) builder.addAction(Notification.Action.Builder(null as Icon?, label, open).build())
+        }
         post(key, builder.build())
     }
 
@@ -191,5 +234,6 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
 
     private companion object {
         const val ID = 4 // FerryNotices uses 1–3.
+        const val DOWNLOADS_DOCUMENTS = "com.android.providers.downloads.documents"
     }
 }

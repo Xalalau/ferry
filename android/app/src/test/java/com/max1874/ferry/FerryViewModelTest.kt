@@ -529,11 +529,21 @@ class FerryViewModelTest {
         assertNull(downloadMimeType("trailing.", lookup))
 
         val all: (String) -> Boolean = { true }
-        assertEquals(DownloadOpen.View(APK_MIME), downloadOpen("app.apk", lookup, all))
+        // The installer resolves an APK but refuses it from Ferry, which holds no REQUEST_INSTALL_PACKAGES.
+        assertEquals(DownloadOpen.Downloads(install = true), downloadOpen("app.apk", lookup, all))
+        assertEquals(DownloadOpen.Downloads(install = true), downloadOpen("Ferry-1.2.APK", lookup) { false })
+        assertEquals("Opened Downloads: tap the file there to install", DownloadOpen.Downloads(install = true).notice)
         assertEquals(DownloadOpen.View("image/png"), downloadOpen("a.png", lookup, all))
+        assertEquals(DownloadOpen.View("application/pdf"), downloadOpen("report.pdf", lookup, all))
         assertEquals(DownloadOpen.Choose, downloadOpen("data.xyz", lookup, all))
-        assertEquals(DownloadOpen.Downloads, downloadOpen("a.png", lookup) { it != "image/png" })
-        assertEquals(DownloadOpen.Downloads, downloadOpen("data.xyz", lookup) { false })
+        assertEquals(DownloadOpen.Downloads(install = false), downloadOpen("a.png", lookup) { it != "image/png" })
+        assertEquals(DownloadOpen.Downloads(install = false), downloadOpen("data.xyz", lookup) { false })
+        assertEquals("Opened Downloads: tap the file there to open it", DownloadOpen.Downloads(install = false).notice)
+
+        assertEquals("Download complete", downloadDoneText(DownloadOpen.View("image/png")))
+        assertEquals("Download complete", downloadDoneText(DownloadOpen.Choose))
+        assertEquals("Download complete. Open shows it in Downloads: tap it there to install.", downloadDoneText(DownloadOpen.Downloads(install = true)))
+        assertEquals("Download complete. No app here can open it: find it in your Downloads folder.", downloadDoneText(null))
     }
 
     @Test fun saveToDownloadsPublishesTheEntryAndLeavesFeedbackToTheSystemNotification() = runTest {
