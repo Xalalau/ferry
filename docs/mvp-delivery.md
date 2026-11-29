@@ -2,7 +2,7 @@
 
 > English | [简体中文](mvp-delivery.zh-Hans.md)
 
-> This is the August 29, 2026 acceptance record for the loopback-only Server and Web prototype (`a58b323`), before device admission. The binary hash, recordings and test verdicts below were reported at the time; the binary and recordings are not in the source tree. Its 64 MiB boundary checks are not tests of the current 512 MiB attachment limit. For current deployment and access, see [Docker deployment](docker-deployment.md).
+> This is the August 29, 2026 acceptance record for the loopback-only Server and Web prototype (`a58b323`), before device admission. The binary hash, recordings and test verdicts below were reported at the time; the binary and recordings are not in the source tree. Its 64 MiB boundary checks are not tests of the current attachment limit (a server setting, 512 MiB by default). For current deployment and access, see [Docker deployment](docker-deployment.md).
 
 ## S0 — Confirmed scope
 

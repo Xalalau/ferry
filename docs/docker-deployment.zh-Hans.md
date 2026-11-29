@@ -34,7 +34,7 @@
 
 ### 放在反向代理后面
 
-请使用已有的、仅能从私网访问的 TLS 代理。将 `ferry.example.com` 换成你的私网域名，在 `.env` 中设置 `FERRY_TRUSTED_ORIGIN=https://ferry.example.com`，与浏览器地址的 origin 完全一致，并保留 `FERRY_HOST_IP=127.0.0.1`。代理须保留原始 `Host`（Caddy 转发到 HTTP 后端时的默认行为）。Ferry 不读取 `X-Forwarded-*`；从 Caddy 到 Ferry 这一跳是明文 HTTP。使用当前源码版上传文件时，代理的请求体上限须能容纳 512 MiB 加上 multipart 封装。
+请使用已有的、仅能从私网访问的 TLS 代理。将 `ferry.example.com` 换成你的私网域名，在 `.env` 中设置 `FERRY_TRUSTED_ORIGIN=https://ferry.example.com`，与浏览器地址的 origin 完全一致，并保留 `FERRY_HOST_IP=127.0.0.1`。代理须保留原始 `Host`（Caddy 转发到 HTTP 后端时的默认行为）。Ferry 不读取 `X-Forwarded-*`；从 Caddy 到 Ferry 这一跳是明文 HTTP。使用当前源码版上传文件时，代理的请求体上限须能容纳服务器的最大文件大小（默认 512 MiB，最高 56 GiB）加上 multipart 封装。
 
 **Caddy 在宿主机上或使用 host 网络：** 将请求转发到 Ferry 发布在回环地址的端口。如果 Ferry 不用 Docker，直接启动时加上 `-listen 127.0.0.1:42817 -trusted-origin https://ferry.example.com`，Caddyfile 相同：
 

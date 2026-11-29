@@ -2,7 +2,7 @@
 
 > English | [简体中文](native-image-paste.zh-Hans.md)
 
-> **Version boundary:** v1.0.5 already supported deliberate image paste into a single attachment slot. The tests below are the original implementation record. In the current source, Paste prepares a file, not a timeline message. iOS can append a pasted image to its queue; Android accepts one image snapshot only when the queue is empty. Only Send publishes it. Android limits pasted images to 16 MiB; the iOS source sets a 64 MiB paste limit (source review only). For larger images, attach the file instead, up to 512 MiB per file.
+> **Version boundary:** v1.0.5 already supported deliberate image paste into a single attachment slot. The tests below are the original implementation record. In the current source, Paste prepares a file, not a timeline message. iOS can append a pasted image to its queue; Android accepts one image snapshot only when the queue is empty. Only Send publishes it. Android limits pasted images to 16 MiB; the iOS source sets a 64 MiB paste limit (source review only). For larger images, attach the file instead, up to the server's maximum file size (512 MiB by default).
 
 ## Problem
 

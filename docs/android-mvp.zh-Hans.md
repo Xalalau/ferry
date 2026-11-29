@@ -73,7 +73,7 @@ Counterexample: Server A 的轮询或慢上传在用户切到 Server B 后完成
 | 用户文件访问无需宽泛权限 | Photo Picker/OpenDocument/CreateDocument URI grants | manifest 不含 storage/media permission |
 | cleartext 只来自用户输入的 Server | UI 明示 HTTP LAN warning；client never invents remote origin | 没有 endpoint 时任何 request 失败关闭 |
 
-当前源码从所选 URI 或暂存文件流式发送普通附件，每个最多 **512 MiB**。粘贴的图片则先在内存中保存快照，最多 **16 MiB**，且队列必须为空。现在清单还为录音声明麦克风权限，仍不申请宽泛的存储权限。设置已包含本机锁及共享加入密码；Web 设备列表和令牌管理器并不是 Android 页面。
+当前源码从所选 URI 或暂存文件流式发送普通附件，单个文件最大为服务器的最大文件大小（默认 **512 MiB**）。粘贴的图片则先在内存中保存快照，最多 **16 MiB**，且队列必须为空。现在清单还为录音声明麦克风权限，仍不申请宽泛的存储权限。设置已包含本机锁及共享加入密码；Web 设备列表和令牌管理器并不是 Android 页面。
 
 ## S2 — Frozen ship checklist
 

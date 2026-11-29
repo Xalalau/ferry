@@ -127,7 +127,7 @@ Seven protocol attacks:
 | Policy needs a gate | iOS 26, Liquid Glass, 10 files/800 LOC, no package | pbx/source/LOC search + build/test commands; any drift produces a visible diff or compile failure |
 | No self-certification | the App showing "sent" by itself is not evidence | the Owner API reads the exact sender/text/file, the downloaded blob matches the fixture with `cmp=0`, and after Owner DELETE 204 the XCUITest waits for the real 401 UI |
 
-**Then:** the MVP read in chunks but built the multipart body in memory for files up to 64 MiB. **Now:** the source queues up to 16 files in Default. `TransferIO.multipart` stages the request body on private temporary disk and `FerryClient` uploads from that file. The updated client requires Default history snapshots: if the server lacks them, it shows an upgrade error rather than replaying the old feed. Ordinary files may be up to 512 MiB each; pasted bytes have a separate 64 MiB ceiling. Saving a received file uses a foreground download, not a background transfer.
+**Then:** the MVP read in chunks but built the multipart body in memory for files up to 64 MiB. **Now:** the source queues up to 16 files in Default. `TransferIO.multipart` stages the request body on private temporary disk and `FerryClient` uploads from that file. The updated client requires Default history snapshots: if the server lacks them, it shows an upgrade error rather than replaying the old feed. Ordinary files may be up to the server's maximum file size each (512 MiB by default); pasted bytes have a separate 64 MiB ceiling. Saving a received file uses a foreground download, not a background transfer.
 
 ## S4 — Adversarial self-review
 

@@ -15,7 +15,7 @@ Build and test the source revision you are changing. The [README](README.md) des
 
 - Prefer platform-native code and existing repository mechanisms.
 - **Web message rendering:** change the shared `messageFrame` in `internal/webui/assets/app.js` for bubble layout and `fileBatchLayout` in `file-batches.js` for groups. Search, Favorites and the timeline’s category filter use `message-results.js` to navigate from a match to the original. Search and Favorites group only matching members. The category filter queries the server across the selected timeline and shows a flat, newest-first list without group or bulk actions. Test with a matching file outside the first 50 chat messages and a nonmatching sibling in its batch; neither paging nor **Go to message** should send the draft or advance the live-feed cursor.
-- Keep Server/OpenAPI/Web/iOS/Android contracts aligned when a wire behavior changes. To change the current attachment limit, edit `FileSizeBytes.maximum` in `api/openapi.yaml`, then run `python3 scripts/sync-file-limit.py` and commit the generated bindings. The legacy v1.0.5 read limit is fixed independently.
+- Keep Server/OpenAPI/Web/iOS/Android contracts aligned when a wire behavior changes. The attachment limit is a server setting; to change its upper bound or its default, edit `FileSizeBytes.maximum` and `FileLimitBytes` in `api/openapi.yaml` (the two maximums must match), then run `python3 scripts/sync-file-limit.py` and commit the generated bindings. The legacy v1.0.5 read limit is fixed independently.
 - Add a regression test for every confirmed defect.
 - Report failures visibly; do not hide them behind retries or loading states.
 - Preserve `CLAUDE.md` as a symlink to `AGENTS.md`.

@@ -127,7 +127,7 @@ Frozen journey：empty data dir Server prints code → iPhone 17 Pro launches �
 | Policy needs a gate | iOS 26、Liquid Glass、10 files/800 LOC、无 package | pbx/source/LOC search + build/test commands；任何漂移产生可见 diff 或编译失败 |
 | No self-certification | App 自己显示“发成功”不算证据 | Owner API 读取 exact sender/text/file，下载 blob 与 fixture `cmp=0`，Owner DELETE 204 后 XCUITest 等到真实 401 UI |
 
-**当时：** MVP 分块读取文件，但在内存中组装 multipart 请求体，单文件上限为 64 MiB。**现在：** 源码在 Default 时间线最多排队 16 个文件，`TransferIO.multipart` 在私有临时目录中组装请求体，`FerryClient` 从该文件上传。新版客户端需要 Default 历史快照；若服务端不支持，会提示升级，不会改读旧消息流。普通文件每个最多 512 MiB；粘贴的字节另限 64 MiB。保存收到的文件使用前台下载，不是后台传输。
+**当时：** MVP 分块读取文件，但在内存中组装 multipart 请求体，单文件上限为 64 MiB。**现在：** 源码在 Default 时间线最多排队 16 个文件，`TransferIO.multipart` 在私有临时目录中组装请求体，`FerryClient` 从该文件上传。新版客户端需要 Default 历史快照；若服务端不支持，会提示升级，不会改读旧消息流。普通文件单个最大为服务器的最大文件大小（默认 512 MiB）；粘贴的字节另限 64 MiB。保存收到的文件使用前台下载，不是后台传输。
 
 ## S4 — Adversarial self-review
 

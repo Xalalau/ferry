@@ -73,7 +73,7 @@ Counterexample: a poll or slow upload for Server A completes after the user has 
 | User file access needs no broad permission | Photo Picker/OpenDocument/CreateDocument URI grants | the manifest contains no storage/media permission |
 | Cleartext comes only from the Server the user entered | the UI states the HTTP LAN warning; the client never invents a remote origin | with no endpoint, every request fails closed |
 
-In the current source, ordinary attachments stream from the selected URI or a staged file, up to **512 MiB** each. A pasted image is instead snapshotted in memory, up to **16 MiB**, only into an empty queue. The manifest now also requests microphone permission for voice recording, not broad storage access. Settings now includes a local lock and shared join-password controls; the Web device list and token manager are not Android screens.
+In the current source, ordinary attachments stream from the selected URI or a staged file, up to the server's maximum file size each (**512 MiB** by default). A pasted image is instead snapshotted in memory, up to **16 MiB**, only into an empty queue. The manifest now also requests microphone permission for voice recording, not broad storage access. Settings now includes a local lock and shared join-password controls; the Web device list and token manager are not Android screens.
 
 ## S2 — Frozen ship checklist
 

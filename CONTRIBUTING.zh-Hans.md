@@ -15,7 +15,7 @@
 
 - 优先使用平台原生代码和仓库里已有的机制。
 - **Web 消息渲染：** 修改气泡布局时改 `internal/webui/assets/app.js` 中共用的 `messageFrame`；修改分组时改 `file-batches.js` 的 `fileBatchLayout`。搜索、收藏和时间线分类筛选都通过 `message-results.js` 从结果定位原消息。搜索和收藏只将匹配项分组；分类筛选在服务端查询整条选中的时间线，结果逐条显示、从新到旧，不提供分组或批量操作。请用不在聊天首屏 50 条内的匹配文件和同批不匹配的文件检查；翻页和 **Go to message**（定位消息）都不应发送草稿或推进实时更新游标。
-- 线上行为改变时，保持 Server/OpenAPI/Web/iOS/Android 各处合约一致。要修改当前的附件大小上限，请改 `api/openapi.yaml` 中的 `FileSizeBytes.maximum`，再运行 `python3 scripts/sync-file-limit.py`，将生成的各端常量一并提交。旧版 v1.0.5 读取接口的上限独立固定，不随之改变。
+- 线上行为改变时，保持 Server/OpenAPI/Web/iOS/Android 各处合约一致。附件大小上限是服务器设置；要修改其最高值或默认值，请改 `api/openapi.yaml` 中的 `FileSizeBytes.maximum` 和 `FileLimitBytes`（两者的 maximum 必须一致），再运行 `python3 scripts/sync-file-limit.py`，将生成的各端常量一并提交。旧版 v1.0.5 读取接口的上限独立固定，不随之改变。
 - 每个确认的缺陷都要加回归测试。
 - 失败要可见地报告出来；不要藏在重试或加载状态后面。
 - 保持 `CLAUDE.md` 是指向 `AGENTS.md` 的软链接。

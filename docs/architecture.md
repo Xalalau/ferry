@@ -2,7 +2,7 @@
 
 > English | [简体中文](architecture.zh-Hans.md)
 
-> **Historical design:** this is Ferry’s first Server and Web milestone, before device admission. By [v1.0.5](releases/1.0.5.md), devices joined one shared timeline and the file limit was still 64 MiB. The current source adds named timelines and raises the limit to 512 MiB per file. See the [user guide](user-guide.md) for current behavior and the [OpenAPI contract](../api/openapi.yaml) for integrations.
+> **Historical design:** this is Ferry’s first Server and Web milestone, before device admission. By [v1.0.5](releases/1.0.5.md), devices joined one shared timeline and the file limit was still 64 MiB. The current source adds named timelines and makes the file limit a server setting (512 MiB by default, up to 56 GiB). See the [user guide](user-guide.md) for current behavior and the [OpenAPI contract](../api/openapi.yaml) for integrations.
 
 ## In three sentences
 

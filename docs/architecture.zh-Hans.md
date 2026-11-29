@@ -2,7 +2,7 @@
 
 > [English](architecture.md) | 简体中文
 
-> **历史设计：**本文记录 Ferry 的首个 Server 和 Web 里程碑，当时尚无设备准入机制。到了 [v1.0.5](releases/1.0.5.zh-Hans.md)，设备加入的是同一条共享时间线，单文件上限仍为 64 MiB。当前源码新增命名时间线，并将单文件上限提高到 512 MiB。当前行为见[用户指南](user-guide.zh-Hans.md)，工具集成请参考 [OpenAPI 规范](../api/openapi.yaml)。
+> **历史设计：**本文记录 Ferry 的首个 Server 和 Web 里程碑，当时尚无设备准入机制。到了 [v1.0.5](releases/1.0.5.zh-Hans.md)，设备加入的是同一条共享时间线，单文件上限仍为 64 MiB。当前源码新增命名时间线，并将单文件上限改为服务器设置（默认 512 MiB，最高 56 GiB）。当前行为见[用户指南](user-guide.zh-Hans.md)，工具集成请参考 [OpenAPI 规范](../api/openapi.yaml)。
 
 ## 三句话说明
 

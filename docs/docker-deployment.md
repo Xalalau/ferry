@@ -34,7 +34,7 @@ The source build may fetch Go/Alpine base images and Go modules. It needs neithe
 
 ### Behind a reverse proxy
 
-Use an existing TLS proxy reachable only on your private network. Replace `ferry.example.com` with your private hostname, set `FERRY_TRUSTED_ORIGIN=https://ferry.example.com` in `.env` to match the browser origin exactly, and keep `FERRY_HOST_IP=127.0.0.1`. Preserve the original `Host` (Caddy’s default for HTTP backends). Ferry does not read `X-Forwarded-*`; the hop from Caddy to Ferry is plain HTTP. For uploads from the current source, any proxy body limit must allow 512 MiB plus multipart overhead.
+Use an existing TLS proxy reachable only on your private network. Replace `ferry.example.com` with your private hostname, set `FERRY_TRUSTED_ORIGIN=https://ferry.example.com` in `.env` to match the browser origin exactly, and keep `FERRY_HOST_IP=127.0.0.1`. Preserve the original `Host` (Caddy’s default for HTTP backends). Ferry does not read `X-Forwarded-*`; the hop from Caddy to Ferry is plain HTTP. For uploads from the current source, any proxy body limit must allow the server's maximum file size (512 MiB by default, up to 56 GiB) plus multipart overhead.
 
 **Caddy on the host or using host networking:** proxy to Ferry’s loopback-published port. For Ferry running directly without Docker, use `-listen 127.0.0.1:42817 -trusted-origin https://ferry.example.com` with the same Caddyfile:
 
