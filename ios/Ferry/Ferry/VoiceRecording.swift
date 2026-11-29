@@ -74,10 +74,10 @@ import UIKit
             throw TransferIssue("No readable audio was recorded. Try again.")
         }
         audio.close()
-        guard Int64(length) <= TransferIO.fileLimit else { throw TransferIO.tooLarge }
+        guard Int64(length) <= model.maxFileBytes else { throw TransferIO.overLimit(file.url.lastPathComponent, limit: model.maxFileBytes) }
         cancel() // Release the microphone; the local reference still owns the directory.
         guard issue == nil else { return }
-        model.queueSnapshot(SelectedFile(snapshot: file, size: Int64(length), isVoiceRecording: true))
+        try model.queueSnapshot(SelectedFile(snapshot: file, size: Int64(length), isVoiceRecording: true))
     }
 
     func cancel(_ reason: String? = nil) {

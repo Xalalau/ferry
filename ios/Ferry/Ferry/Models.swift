@@ -145,8 +145,9 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-struct AccessClaim: Decodable, Sendable { let device: Device; let token: String }
-struct SessionPayload: Decodable, Sendable { let device: Device }
+/// `max_file_bytes` is the server's maximum file size; a server without the setting omits it.
+struct AccessClaim: Decodable, Sendable { let device: Device; let token: String; var max_file_bytes: Int64? = nil }
+struct SessionPayload: Decodable, Sendable { let device: Device; let max_file_bytes: Int64? }
 struct AccessPolicy: Decodable, Sendable { let password_required: Bool }
 nonisolated struct FavoriteChange: Decodable, Sendable { let id: String; let favorite: Bool; let sequence: Int64 }
 

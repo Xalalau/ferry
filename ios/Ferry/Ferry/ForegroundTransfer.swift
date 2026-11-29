@@ -39,10 +39,17 @@ nonisolated final class TransferFile: Equatable, Identifiable, Sendable {
 }
 
 nonisolated enum TransferIO {
+    /// The largest file any server may store or serve: the bound of the server-wide setting. Uploads are also
+    /// checked against the server's current setting, `AppModel.maxFileBytes`, before they are queued or sent.
     static let fileLimit = FerryFileLimit.maxBytes
     static let pasteLimit: Int64 = 64 << 20
     static let queueLimit = 16
-    static let tooLarge = TransferIssue("Files must be \(FerryFileLimit.maxMiB) MiB or smaller.")
+    static let tooLarge = TransferIssue("Files must be \(FileLimitFormat.formatLimit(fileLimit)) or smaller.")
+
+    /// A file over the server's current maximum file size, named so a list of failures stays readable.
+    static func overLimit(_ name: String, limit: Int64) -> TransferIssue {
+        TransferIssue("“\(name)” is too large. The limit on this server is \(FileLimitFormat.formatLimit(limit)) per file.")
+    }
 
     struct Stamp: Codable, Equatable, Sendable {
         let bytes: Int64

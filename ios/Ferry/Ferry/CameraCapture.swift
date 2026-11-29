@@ -110,14 +110,15 @@ struct SystemCamera: CameraAccess {
         guard picker == request else { return }
         guard valid(request, model), model.canQueue(1) else { cancel(); return }
         do {
-            let media = try CameraMedia(info, kind: request.kind)
+            let media = try CameraMedia(info, kind: request.kind), limit = model.maxFileBytes
             phase = .preparing // Dismiss the picker. Ignore duplicate delegate callbacks.
             work = Task {
                 do {
-                    let file = try await media.snapshot(id: request.id)
+                    let file = try await media.snapshot(id: request.id, limit: limit)
                     guard attempt == request else { return }
                     guard valid(request, model), model.canQueue(1) else { cancel(); return }
-                    cancel(); model.queueSnapshot(file)
+                    cancel()
+                    do { try model.queueSnapshot(file) } catch { model.fileImportFailed(error) } // The limit changed meanwhile.
                 } catch {
                     guard attempt == request else { return }
                     if valid(request, model), model.isActive { model.fileImportFailed(error) }

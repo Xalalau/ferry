@@ -18,6 +18,10 @@ protocol FerryServicing: Sendable {
     func editText(endpoint: ServerEndpoint, token: String, message: MessagePayload, text: String) async throws -> MessagePayload
     func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange
     func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy
+    /// The server-wide maximum file size, and its write against the value the device showed. A write after another
+    /// device changed it is FerryAPIError 409 `file_limit_changed` and changes nothing.
+    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64
+    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64
     func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage
     func retract(endpoint: ServerEndpoint, token: String, id: String) async throws
     /// `expiresIn` (seconds) is sent only when set; a file's expiry travels on `SelectedFile.expiresIn`.
@@ -98,9 +102,11 @@ struct FerryClient: FerryServicing {
     init(session: URLSession = .shared) { self.session = session }
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
-        try await json(endpoint: endpoint, path: "/api/v1/access/join", method: "POST", token: nil,
-                       body: try JSONSerialization.data(withJSONObject: ["password": password, "device_name": name]),
-                       deviceKind: nativeDeviceKind)
+        let claim: AccessClaim = try await json(endpoint: endpoint, path: "/api/v1/access/join", method: "POST", token: nil,
+                                                body: try JSONSerialization.data(withJSONObject: ["password": password, "device_name": name]),
+                                                deviceKind: nativeDeviceKind)
+        guard claim.max_file_bytes.map({ FileLimitFormat.valid($0) }) ?? true else { throw ClientError.invalidResponse }
+        return claim
     }
 
     func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
@@ -118,7 +124,10 @@ struct FerryClient: FerryServicing {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await session.data(for: request)
         let payload: SessionPayload = try decode(data, response, authenticated: true)
-        return SessionInfo(device: payload.device, features: ServerFeatures(headers: response as? HTTPURLResponse))
+        // A server without the setting omits it and keeps the former fixed limit.
+        let limit = payload.max_file_bytes ?? FerryFileLimit.defaultBytes
+        guard FileLimitFormat.valid(limit) else { throw ClientError.invalidResponse }
+        return SessionInfo(device: payload.device, features: ServerFeatures(headers: response as? HTTPURLResponse), maxFileBytes: limit)
     }
 
     func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> DevicePhoto {
@@ -242,6 +251,8 @@ struct FerryClient: FerryServicing {
         defer { withExtendedLifetime(body) {} }
         try Task.checkCancellation()
         var request = ForegroundHTTP.request(endpoint.content(path: "/api/v1/messages/file"), token: token)
+        // An idle limit, not a total one. After the last byte the server allows itself a minute to sync a large file.
+        request.timeoutInterval = 75
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         if let batch = file.batchID { request.setValue(batch, forHTTPHeaderField: "X-Ferry-Batch-ID") }
@@ -327,6 +338,39 @@ struct FerryClient: FerryServicing {
 
     private var nativeDeviceKind: String {
         UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+    }
+}
+
+// The server-wide maximum file size. Server-wide route: the open timeline's scope never prefixes it.
+extension FerryClient {
+    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 {
+        let request = SmallJSON.request(endpoint.url(path: FileLimitJSON.path), method: "GET", token: token)
+        return try FileLimitJSON.value(try await SmallJSON.exchange(request, session: session, expecting: 200))
+    }
+
+    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
+        let request = SmallJSON.request(endpoint.url(path: FileLimitJSON.path), method: "PUT", token: token,
+                                        body: try FileLimitJSON.body(bytes: bytes, expected: expected))
+        let saved = try FileLimitJSON.value(try await SmallJSON.exchange(request, session: session, expecting: 200))
+        guard saved == bytes else { throw ClientError.invalidResponse } // The stored value must be the one that was sent.
+        return saved
+    }
+}
+
+nonisolated enum FileLimitJSON {
+    static let path = "/api/v1/settings/file-limit"
+
+    static func value(_ data: Data) throws -> Int64 {
+        struct Reply: Decodable { let max_file_bytes: Int64 }
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: data), FileLimitFormat.valid(reply.max_file_bytes)
+        else { throw FerryClient.ClientError.invalidResponse }
+        return reply.max_file_bytes
+    }
+
+    /// Exactly `max_file_bytes` and `expected_max_file_bytes`, both in range.
+    static func body(bytes: Int64, expected: Int64) throws -> Data {
+        guard FileLimitFormat.valid(bytes), FileLimitFormat.valid(expected) else { throw TransferIssue(FileLimitFormat.rangeMessage) }
+        return try JSONSerialization.data(withJSONObject: ["max_file_bytes": bytes, "expected_max_file_bytes": expected])
     }
 }
 

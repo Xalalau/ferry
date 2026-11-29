@@ -356,14 +356,14 @@ final class FerryTests: XCTestCase {
         let fileURL = FileManager.default.temporaryDirectory.appending(path: "oversized-\(UUID().uuidString).bin")
         FileManager.default.createFile(atPath: fileURL.path, contents: nil)
         let handle = try FileHandle(forWritingTo: fileURL)
-        try handle.truncate(atOffset: UInt64(FerryFileLimit.maxBytes + 1))
+        try handle.truncate(atOffset: UInt64(FerryFileLimit.defaultBytes + 1)) // No session yet: the default limit.
         try handle.close()
         defer { try? FileManager.default.removeItem(at: fileURL) }
 
         model.selectFile(fileURL)
 
         XCTAssertNil(model.selectedFile)
-        XCTAssertEqual(model.sendError, "Files must be \(FerryFileLimit.maxMiB) MiB or smaller.")
+        XCTAssertEqual(model.sendError, "“\(fileURL.lastPathComponent)” is too large. The limit on this server is 512 MB per file.")
     }
 
     func testSendFailureSurvivesAHealthyMessagePoll() async throws {
@@ -524,7 +524,7 @@ final class FerryTests: XCTestCase {
             )
             XCTFail("Expected the actual byte count to be rejected")
         } catch {
-            XCTAssertEqual(error.localizedDescription, "Files must be \(FerryFileLimit.maxMiB) MiB or smaller.")
+            XCTAssertEqual(error.localizedDescription, "Files must be 56 GB or smaller.") // The bound of every server.
         }
     }
 
@@ -826,6 +826,12 @@ extension ScriptedServiceAPI {
         throw FerryClient.ClientError.invalidResponse
     }
     func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy {
+        throw FerryClient.ClientError.invalidResponse
+    }
+    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 {
+        throw FerryClient.ClientError.invalidResponse
+    }
+    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
         throw FerryClient.ClientError.invalidResponse
     }
     func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {

@@ -5,7 +5,10 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-private nonisolated func snapshot(_ url: URL, name: String?, requireGrant: Bool = false, check: () throws -> Void = {}) throws -> SelectedFile {
+// `limit` is the server's maximum file size where the caller can read it (drops); the Photos importer cannot, so
+// it copies up to the bound and `AppModel.queueSnapshot` applies the server's limit.
+private nonisolated func snapshot(_ url: URL, name: String?, limit: Int64 = TransferIO.fileLimit, requireGrant: Bool = false,
+                                  check: () throws -> Void = {}) throws -> SelectedFile {
     try check(); try Task.checkCancellation()
     guard url.isFileURL else { throw TransferIssue("Drop files, not links.") }
     let scoped = url.startAccessingSecurityScopedResource()
@@ -13,13 +16,13 @@ private nonisolated func snapshot(_ url: URL, name: String?, requireGrant: Bool 
     guard scoped || !requireGrant else { throw TransferIssue("Ferry did not receive access to this dropped URL. Use Attach file instead.") }
     let info = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
     guard info.isRegularFile == true, info.isSymbolicLink != true, let bytes = info.fileSize else { throw TransferIssue("Choose a readable file, not a folder.") }
-    guard (0...TransferIO.fileLimit).contains(Int64(bytes)) else { throw TransferIO.tooLarge }
     var leaf = name.flatMap { $0.isEmpty ? nil : $0 } ?? url.lastPathComponent
     if (leaf as NSString).pathExtension.isEmpty, !url.pathExtension.isEmpty { leaf += "." + url.pathExtension }
+    guard (0...limit).contains(Int64(bytes)) else { throw TransferIO.overLimit(leaf, limit: limit) }
     let owned = try TransferFile(name: leaf), output = try owned.create()
     defer { try? output.close() }
     let input = try TransferIO.regularFile(url); defer { try? input.close() }
-    try TransferIO.read(input, into: output, limit: TransferIO.fileLimit, expected: Int64(bytes), hashing: false, check: check)
+    try TransferIO.read(input, into: output, limit: limit, expected: Int64(bytes), hashing: false, check: check)
     try output.close(); try check(); try Task.checkCancellation()
     return SelectedFile(snapshot: owned, size: Int64(bytes))
 }
@@ -77,7 +80,7 @@ private nonisolated final class DropLoad: @unchecked Sendable {
                     let file = try await get(i)
                     try Task.checkCancellation()
                     guard model.isActive, !model.localLock.locked, model.sessionID == session else { return }
-                    model.queueSnapshot(file)
+                    try model.queueSnapshot(file)
                 } catch {
                     if Task.isCancelled { break }
                     errors.append("Item \(i + 1): \(error.localizedDescription)")
@@ -99,7 +102,7 @@ private nonisolated final class DropLoad: @unchecked Sendable {
     static let dropTypes: [UTType] = [.fileURL, .image, .movie, .pdf, .audio]
     func drop(_ providers: [NSItemProvider], model: AppModel) -> Bool {
         prepare(count: providers.count, model: model) { i in
-            let provider = providers[i], job = DropLoad(), name = provider.suggestedName
+            let provider = providers[i], job = DropLoad(), name = provider.suggestedName, limit = model.maxFileBytes
             return try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { c in
                     guard job.install(c) else { return }
@@ -115,14 +118,14 @@ private nonisolated final class DropLoad: @unchecked Sendable {
                                 if let error { throw error }
                                 let url = (item as? URL) ?? (item as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
                                 guard let url else { throw TransferIssue("No readable dropped file.") }
-                                return try snapshot(url, name: nil, requireGrant: true, check: job.check)
+                                return try snapshot(url, name: nil, limit: limit, requireGrant: true, check: job.check)
                             })
                         }
                     } else if let type = representation {
                         job.watch(provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { @Sendable url, error in
                             job.complete(Result {
                                 if let error { throw error }; guard let url else { throw TransferIssue("No readable dropped file.") }
-                                return try snapshot(url, name: name, check: job.check)
+                                return try snapshot(url, name: name, limit: limit, check: job.check)
                             })
                         })
                     } else { job.complete(.failure(TransferIssue("Drop files, not text or links."))) }

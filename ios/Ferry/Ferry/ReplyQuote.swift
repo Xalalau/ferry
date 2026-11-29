@@ -37,6 +37,8 @@ nonisolated struct DevicePhoto: Equatable, Sendable {
 struct SessionInfo: Sendable {
     let device: Device
     let features: ServerFeatures
+    /// The server's maximum file size; the former fixed default on a server without the setting.
+    var maxFileBytes = FerryFileLimit.defaultBytes
 }
 
 /// The message a text replies to, resolved by the server on every read. A recalled, expired or

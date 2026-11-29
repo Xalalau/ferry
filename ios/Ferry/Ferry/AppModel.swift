@@ -31,6 +31,9 @@ final class AppModel {
     private(set) var currentDevice: Device?
     /// What this join's server advertises; reset with the session.
     private(set) var serverFeatures = ServerFeatures()
+    /// The server's maximum file size, which every pre-upload check uses: from the join and the session, refreshed
+    /// whenever Settings reads or saves it. A server without the setting keeps the former fixed default.
+    private(set) var maxFileBytes = FerryFileLimit.defaultBytes
     /// The pending reply of the next text send or prompt. Cleared by a timeline switch, the lock or a new session.
     private(set) var replyDraft: ReplyDraft?
     // A search, favorite or edit may supply a newer payload without loading the
@@ -176,6 +179,7 @@ final class AppModel {
             guard current == generation else { return }
             token = claim.token
             currentDevice = claim.device
+            maxFileBytes = claim.max_file_bytes ?? FerryFileLimit.defaultBytes
             defaults.set(endpoint.origin, forKey: Self.serverKey)
             serverAddress = endpoint.origin
             // Leaving a server forgets its credential, as Change server always did.
@@ -193,6 +197,7 @@ final class AppModel {
             // Join does not advertise features; the session read does. A failed probe leaves them off, as on an older server.
             if let info = try? await client.sessionInfo(endpoint: endpoint, token: claim.token), current == generation, info.device.id == claim.device.id {
                 serverFeatures = info.features
+                maxFileBytes = info.maxFileBytes
                 shareProfile()
             }
             guard current == generation else { return }
@@ -202,6 +207,11 @@ final class AppModel {
 
     func send() async {
         guard isActive, !localLock.locked, let endpoint = content, let token, canSend else { return }
+        // The limit may have been lowered after these files were queued; nothing is sent until they fit.
+        if let over = files.first(where: { $0.size > maxFileBytes }) {
+            sendError = TransferIO.overLimit(over.name, limit: maxFileBytes).message
+            return
+        }
         if timeline.protected { sendError = nil; await sendAgent()?.value; return }
         if files.isEmpty && draft.utf8.count > 65536 {
             sendError = "Text exceeds 65,536 UTF-8 bytes. Shorten it or queue it as a .txt file."
@@ -515,8 +525,10 @@ final class AppModel {
         return true
     }
 
-    func queueSnapshot(_ file: SelectedFile) {
+    /// Drops, photos, the camera and voice messages join the queue here, against the server's current limit.
+    func queueSnapshot(_ file: SelectedFile) throws {
         guard !isSending, canQueue(1) else { return }
+        guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
         files.append(file); sendError = nil
     }
 
@@ -537,9 +549,9 @@ final class AppModel {
         do {
             let values = try url.resourceValues(forKeys: [.fileSizeKey, .nameKey, .isRegularFileKey, .isSymbolicLinkKey])
             guard values.isRegularFile == true, values.isSymbolicLink != true, let length = values.fileSize else { throw TransferIssue("Choose a readable file, not a folder.") }
-            let size = Int64(length)
-            guard (0...TransferIO.fileLimit).contains(size) else { throw TransferIO.tooLarge }
-            files.append(SelectedFile(url: url, name: values.name ?? url.lastPathComponent, size: size))
+            let size = Int64(length), name = values.name ?? url.lastPathComponent
+            guard (0...maxFileBytes).contains(size) else { throw TransferIO.overLimit(name, limit: maxFileBytes) }
+            files.append(SelectedFile(url: url, name: name, size: size))
             sendError = nil
         } catch { sendError = error.localizedDescription }
     }
@@ -551,8 +563,7 @@ final class AppModel {
             sendError = "Pasted images must be 64 MiB or smaller."
             return
         }
-        files.append(SelectedFile(pasted: image.data, name: "image.\(image.filenameExtension)", mediaType: image.mediaType))
-        sendError = nil
+        queuePasted(SelectedFile(pasted: image.data, name: "image.\(image.filenameExtension)", mediaType: image.mediaType))
     }
 
     func queueTextFile(_ text: String) {
@@ -562,8 +573,12 @@ final class AppModel {
             return
         }
         let name = "paste-\(UUID().uuidString.prefix(8).lowercased()).txt"
-        files.append(SelectedFile(pasted: Data(text.utf8), name: name, mediaType: "text/plain"))
-        sendError = nil
+        queuePasted(SelectedFile(pasted: Data(text.utf8), name: name, mediaType: "text/plain"))
+    }
+
+    private func queuePasted(_ file: SelectedFile) {
+        guard file.size <= maxFileBytes else { sendError = TransferIO.overLimit(file.name, limit: maxFileBytes).message; return }
+        files.append(file); sendError = nil
     }
 
     func removeFile(_ id: UUID) {
@@ -772,7 +787,7 @@ final class AppModel {
         self.endpoint = endpoint
         self.token = token
         currentDevice = nil
-        serverFeatures = ServerFeatures(); replyDraft = nil
+        serverFeatures = ServerFeatures(); replyDraft = nil; maxFileBytes = FerryFileLimit.defaultBytes
         senderPhotos.reset(); photoShare?.cancel(); photoShare = nil; profileQueued = nil; photoShareIssue = nil; nameShareIssue = nil
         timelineIDs = []; records = [:]; editVersions = [:]; pageReads = []; overlappingEdits = [:]
         images = [:]
@@ -804,6 +819,7 @@ final class AppModel {
             guard current == generation else { return }
             currentDevice = info.device
             serverFeatures = info.features
+            maxFileBytes = info.maxFileBytes
             shareProfile()
             phase = .connected
             statusMessage = nil
@@ -1164,6 +1180,25 @@ final class AppModel {
     func sharedAccess(password: String?) async throws -> Bool {
         let policy = try await foreground { try await $0.accessPolicy(endpoint: $1, token: $2, password: password) }
         return policy.password_required
+    }
+
+    /// Settings' read of the server's maximum file size; it becomes the limit of every pre-upload check.
+    func readFileLimit() async throws -> Int64 {
+        let current = generation
+        let value = try await foreground { try await $0.fileLimit(endpoint: $1, token: $2) }
+        guard current == generation else { throw CancellationError() }
+        maxFileBytes = value
+        return value
+    }
+
+    /// Writes `bytes` only if the server still holds `maxFileBytes`, the value this device last read and showed.
+    /// FerryAPIError 409 `file_limit_changed` changed nothing: read again and let the user decide.
+    func saveFileLimit(_ bytes: Int64) async throws -> Int64 {
+        let current = generation, expected = maxFileBytes
+        let value = try await foreground { try await $0.setFileLimit(endpoint: $1, token: $2, bytes: bytes, expected: expected) }
+        guard current == generation else { throw CancellationError() }
+        maxFileBytes = value
+        return value
     }
 
     private func inSession<T: Sendable>(_ request: @MainActor (ServerEndpoint, String) async throws -> T) async throws -> T {

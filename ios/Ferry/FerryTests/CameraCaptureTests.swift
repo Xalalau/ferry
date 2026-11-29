@@ -154,11 +154,13 @@ extension FerryTests {
         XCTAssertEqual(try Data(contentsOf: marker), Data([7])); XCTAssertNotNil(model.sendError); XCTAssertFalse(model.camera.busy)
         let big = try TransferFile(name: "large.mp4"), output = try big.create()
         defer { withExtendedLifetime(big) {} }
-        try output.truncate(atOffset: UInt64(TransferIO.fileLimit) + 1); try output.close() // sparse; never read the contents
+        try output.truncate(atOffset: UInt64(model.maxFileBytes) + 1); try output.close() // sparse; never read the contents
         let request = try access.open(.video, in: model)
         model.camera.receive([.mediaType: UTType.movie.identifier, .mediaURL: big.url], for: request, in: model)
         await waitUntil { !model.camera.busy }
-        XCTAssertEqual(model.sendError, TransferIO.tooLarge.localizedDescription); XCTAssertTrue(model.files.isEmpty)
+        let captured = "video-\(request.id.uuidString.prefix(8).lowercased()).mp4"
+        XCTAssertEqual(model.sendError, "“\(captured)” is too large. The limit on this server is 512 MB per file.")
+        XCTAssertTrue(model.files.isEmpty)
         let filling = try access.open(.photo, in: model)
         for _ in 0..<TransferIO.queueLimit { model.queueTextFile("keep") }
         let full = model.files, permissions = access.requests

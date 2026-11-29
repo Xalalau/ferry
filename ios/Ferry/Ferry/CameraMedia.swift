@@ -29,7 +29,8 @@ nonisolated enum CameraMedia: Sendable {
         }
     }
 
-    @concurrent func snapshot(id: UUID) async throws -> SelectedFile {
+    /// `limit` is the server's maximum file size, read on the main actor when the capture arrived.
+    @concurrent func snapshot(id: UUID, limit: Int64) async throws -> SelectedFile {
         try Task.checkCancellation()
         let suffix = id.uuidString.prefix(8).lowercased()
         let file: TransferFile, size: Int64
@@ -48,18 +49,18 @@ nonisolated enum CameraMedia: Sendable {
             size = Int64(try file.url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
         case .movie(let input, let ext):
             defer { try? input.close() }
-            let length = try input.seekToEnd()
-            guard length <= UInt64(TransferIO.fileLimit) else { throw TransferIO.tooLarge }
+            let length = try input.seekToEnd(), name = "video-\(suffix).\(ext)"
+            guard length <= UInt64(max(0, limit)) else { throw TransferIO.overLimit(name, limit: limit) }
             guard length > 0 else { throw TransferIssue("The camera video is empty. Record it again.") }
             try input.seek(toOffset: 0)
-            file = try TransferFile(name: "video-\(suffix).\(ext)")
+            file = try TransferFile(name: name)
             let output = try file.create(); defer { try? output.close() }
-            size = try TransferIO.read(input, into: output, limit: TransferIO.fileLimit, expected: Int64(length), hashing: false).bytes
+            size = try TransferIO.read(input, into: output, limit: limit, expected: Int64(length), hashing: false).bytes
             try output.close()
         }
         try Task.checkCancellation()
         guard size > 0 else { throw TransferIssue("The capture is empty. Try again.") }
-        guard size <= TransferIO.fileLimit else { throw TransferIO.tooLarge }
+        guard size <= limit else { throw TransferIO.overLimit(file.url.lastPathComponent, limit: limit) }
         return SelectedFile(snapshot: file, size: size)
     }
 
