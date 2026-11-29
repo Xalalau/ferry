@@ -69,6 +69,13 @@ const exportManager = FerryExport.manager({
 const currentDeviceElement = document.querySelector("#current-device");
 const deviceList = document.querySelector("#device-list");
 const sharedAccess = createSharedAccessSettings();
+const fileLimitSettings = createFileLimitSettings({
+  form: document.querySelector('#file-limit-settings'), request: authenticatedFetch,
+  active: () => localGate.open && currentDevice && !settingsPage.hidden && !document.hidden,
+  session: () => authGeneration, writeSignal: () => authController.signal,
+  lostSession: () => showAccess('This device is no longer connected.'),
+  applied: bytes => { serverFileLimit = bytes; },
+});
 const integrations = createIntegrations({
   bridgeBinding: () => localAI.bridgeBinding, bridgeTimeline: () => localAI.bridgeTimeline,
   bridgeRevision: () => localAI.bridgeRevision,
@@ -128,6 +135,8 @@ let supportsReplies = false; // X-Ferry-Replies from this session; older servers
 let editor = null;
 let sessionLoading = null;
 let currentDevice = null;
+// The server-wide maximum file size from this session (or Settings); older servers omit it.
+let serverFileLimit = FerryFileLimit.defaultBytes;
 let deviceToken = "";
 let authGeneration = 0;
 let authController = new AbortController();
@@ -353,7 +362,7 @@ const interactions = createTimelineInteractions({
   input:textInput, send:sendButton, changed:updateComposer, currentRow:id => rendered.get(id),
   recheck() { localAI.invalidate(); void localAI.refresh(); },
   request:authenticatedFetch, lostSession:() => showAccess('This device is no longer connected.'),
-  upload:uploadMediaFile, recalled:id => retracted.has(id),
+  upload:uploadMediaFile, fileError:fileSizeError, recalled:id => retracted.has(id),
   captureFiles() {
     const chips = Array.from(attachmentQueue.children);
     return {files:chips.map(chip => queuedFiles.get(chip)), clear:() => chips.forEach(chip => chip.remove()),
@@ -564,7 +573,7 @@ function resetTimeline(supportsHistory = true) {
 }
 
 function fileSizeError(file) {
-  return file.size > FerryFileLimit.maxBytes ? `“${file.name}” is too large. The limit is ${FerryFileLimit.maxMiB} MiB per file.` : "";
+  return file.size > serverFileLimit ? `“${file.name}” is too large. The limit on this server is ${FileLimitFormat.format(serverFileLimit)} per file.` : "";
 }
 
 function setAttachmentError(message) {
@@ -660,6 +669,8 @@ function showAccess(message = "", clearCredential = true, passwordRequired = fal
   senderRuns.reset();
   localGate.clearPasswords();
   sharedAccess.disconnect();
+  fileLimitSettings.disconnect();
+  serverFileLimit = FerryFileLimit.defaultBytes;
   accessPasswordInput.value = "";
   document.querySelectorAll('.viewer').forEach(viewer => viewer.click());
   favoritesPage.hidden = true;
@@ -791,6 +802,7 @@ function selectView(view) {
     browserSettings.suspend();
     localGate.clearPasswords();
     sharedAccess.clear();
+    fileLimitSettings.clear();
   }
   if (activeView === 'timeline' && view !== 'timeline') {
     touchY = null; pager.leave(); batches.clearActions();
@@ -843,14 +855,14 @@ function selectView(view) {
   else deviceButton.removeAttribute("aria-current");
   if (settingsActive) {
     localGate.settings();
-    void sharedAccess.load(); void localAI.refresh();
+    void sharedAccess.load(); void fileLimitSettings.load(); void localAI.refresh();
   }
   syncTimelineSurface();
   if (chatVisible() && restoreChatPosition) { restoreChatPosition(); restoreChatPosition = null; }
   historyMotion.sync(); // A view switch can change the document's offset without a scroll gesture.
 }
 
-async function showApp(device, headers) {
+async function showApp(device, headers, maxFileBytes) {
   if (!localGate.open) return;
   invalidateConfirmation();
   imageGallery?.close();
@@ -865,6 +877,7 @@ async function showApp(device, headers) {
   authController = new AbortController();
   authGeneration += 1;
   currentDevice = device;
+  serverFileLimit = FileLimitFormat.valid(maxFileBytes) ? maxFileBytes : FerryFileLimit.defaultBytes;
   resetTimeline(headers.get('X-Ferry-History') === '1'); // Reset the rows and all four cursors together.
   supportsSenderPhotos = headers.get('X-Ferry-Sender-Photos') === '1';
   supportsSenderNames = headers.get('X-Ferry-Sender-Names') === '1';
@@ -2301,7 +2314,7 @@ async function loadSession() {
     if (!response.ok) throw new Error(await readError(response));
     const payload = await response.json();
     if (generation !== authGeneration || token !== deviceToken || !localGate.open) return;
-    await showApp(payload.device, response.headers);
+    await showApp(payload.device, response.headers, payload.max_file_bytes);
   } catch (error) {
     if (generation !== authGeneration || token !== deviceToken || error.name === "AbortError") return;
     showAccess(error.message, false);
@@ -2360,7 +2373,7 @@ async function joinAccess(password) {
   accessPasswordInput.value = "";
   deviceToken = payload.token;
   storageError = storeToken(payload.token) ? "" : "Browser storage is unavailable. Keep this tab open until you reconnect.";
-  await showApp(payload.device, response.headers);
+  await showApp(payload.device, response.headers, payload.max_file_bytes);
 }
 
 function pollServer() {

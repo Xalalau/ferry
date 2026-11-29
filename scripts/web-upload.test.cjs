@@ -48,3 +48,35 @@ test('a file send shows its progress and can be cancelled; the rest stays queued
   assert.ok(await box.isHidden()); assert.deepEqual(await queued(page), []);
   assert.deepEqual(errors, []);
 });
+
+test('a lowered server limit rejects larger files locally, still uploads one at the limit, and the server refuses a bypass', async t => {
+  const {page, errors} = await startFixture(t);
+  await page.locator('#settings-button').click();
+  const form = page.locator('#file-limit-settings');
+  await form.locator('#file-limit-current').filter({hasText: 'Current maximum: 512 MB per file.'}).waitFor();
+  await form.getByLabel('Size', {exact: true}).fill('2');
+  await form.getByLabel('Unit', {exact: true}).selectOption('KB');
+  await form.getByRole('button', {name: 'Save maximum file size'}).click();
+  await form.locator('#file-limit-status').filter({hasText: 'Saved. Every device on this server now accepts files up to 2 KB.'}).waitFor();
+  await page.locator('#timeline-button').click();
+  await page.locator('#file').setInputFiles([file('over.bin', 2049)]);
+  assert.match(await page.locator('#status').innerText(), /“over\.bin” is too large\. The limit on this server is 2 KB per file\./);
+  assert.deepEqual(await queued(page), []);
+  await page.locator('#file').setInputFiles([file('fits.bin', 2048)]);
+  assert.deepEqual(await queued(page), ['fits.bin']);
+  await page.locator('#send').click();
+  await article(page, 'fits.bin').waitFor();
+  // Without the app's own check, the server still enforces the current value.
+  const bypass = await page.evaluate(async () => {
+    const form = new FormData();
+    form.append('file', new File([new Uint8Array(2049)], 'bypass.bin'));
+    const response = await fetch('/api/v1/messages/file', {method: 'POST', body: form,
+      headers: {Authorization: `Bearer ${localStorage.getItem('ferry_device_token')}`}});
+    return {status: response.status, body: await response.json()};
+  });
+  assert.equal(bypass.status, 413);
+  assert.equal(bypass.body.error.code, 'payload_too_large');
+  assert.match(bypass.body.error.message, /maximum file size of 2 KB \(2048 bytes\)/);
+  assert.equal(await article(page, 'bypass.bin').count(), 0);
+  assert.deepEqual(errors, []);
+});

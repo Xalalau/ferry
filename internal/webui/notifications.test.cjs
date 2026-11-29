@@ -75,6 +75,7 @@ async function fixture(t, {site = localhost, permission = 'granted', answer = 'g
     if (p === `${api}timelines` && method === 'GET') return json({timelines:f.rooms});
     if (p === `${api}settings/local-ai`) return json({enabled:true, can_operate:true, online:true, revision:'r1', timeline_id:M, timeline_name:'Agent', commands:[]});
     if (p === `${api}settings/access`) return json({password_required:false});
+    if (p === `${api}settings/file-limit`) return json({max_file_bytes:536870912});
     if (p === `${api}settings/integrations`) return json({tokens:[]});
     const scoped = p.match(/^\/api\/v1\/timelines\/(default|[a-f0-9]{32})(?:\/(.+))?$/);
     const id = scoped ? scoped[1] : 'default', rest = scoped ? scoped[2] || '' : p.slice(api.length);

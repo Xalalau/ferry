@@ -33,6 +33,8 @@
 #expand-profile-photo { justify-self: start; margin-top: .375rem; }
 .password-row { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
 .password-row label { min-width: 0; flex: 1 1 9rem; }
+.password-row label.file-limit-unit { flex: 0 1 6rem; }
+#file-limit-slider { width: 100%; }
 
 /* Below this width the same fields stack, with live previews after the controls. */
 @container settings (min-width: 35rem) {

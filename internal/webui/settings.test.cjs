@@ -45,6 +45,7 @@ async function fixture(t, before, messages = [text], site = origin) {
         const f = form.get('file'); files.push([f.name, await f.text(), req.headers()['x-ferry-batch-id']]); return json({});
       }
       if (p === '/api/v1/devices') return json({devices:[{id:'me',name:'Joined browser',kind:'browser'}]});
+      if (p === '/api/v1/settings/file-limit') return json({max_file_bytes:536870912});
       if (p === '/api/v1/settings/access') {
         if (method === 'PUT') state.password = req.postDataJSON().password === 'shared';
         return json({password_required:state.password});

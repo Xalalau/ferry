@@ -1,6 +1,6 @@
 // The descriptor enables this layer for one active chat. Only explicit sends
 // call POST. History, rendering, draft completion and receipt checks never do.
-function createTimelineInteractions({context, input, send, prefill, accepted, captureFiles, upload, recalled, currentRow, changed, request, lostSession, recheck}) {
+function createTimelineInteractions({context, input, send, prefill, accepted, captureFiles, upload, fileError = () => '', recalled, currentRow, changed, request, lostSession, recheck}) {
   const $ = id => document.getElementById('interaction-' + id);
   const bar = $('bar'), opener = $('commands'), menu = $('menu'), check = $('check'), fresh = $('new');
   const normalHint = input.placeholder;
@@ -260,6 +260,9 @@ function createTimelineInteractions({context, input, send, prefill, accepted, ca
     if (!files.length || files.length > 16 || files.some(f => f.size > 50 * 1024 ** 2) || files.reduce((n,f) => n + f.size, 0) > 64 * 1024 ** 2) {
       draftNotice('Choose 1–16 files, up to 50 MiB each and 64 MiB together. Nothing was submitted.'); changed(); return;
     }
+    // The server's own maximum file size can be lower than the connector's.
+    const tooLarge = files.map(fileError).find(Boolean);
+    if (tooLarge) { draftNotice(`${tooLarge} Nothing was submitted.`); changed(); return; }
     if (draft && !draft.trim()) { draftNotice('Enter a caption or leave it empty.'); changed(); return; }
     if (new Blob([draft]).size > 65536) { draftNotice('Caption exceeds 64 KiB. Shorten it before sending.'); changed(); return; }
     const p = pending ||= {media, room:c.room, revision:c.cap.revision, signal:c.signal, ids:[], batch:files.length > 1 ? newID() : ''};

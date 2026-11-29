@@ -119,6 +119,7 @@ async function fixture(t, {texts=[mixed], before, onPreview, onExternal, origin=
     if (p==='/api/v1/messages/0/text' && req.method()==='PUT') return route.fulfill({json:{kind:'text',id:'0',edit_sequence:1,text:req.postDataJSON().text}});
     if (p==='/api/v1/messages/0' && req.method()==='DELETE') return route.fulfill({json:{retracted_id:'0'}});
     if (p==='/api/v1/settings/access') return route.fulfill({json:{password_required:false}});
+    if (p==='/api/v1/settings/file-limit') return route.fulfill({json:{max_file_bytes:536870912}});
     if (p.startsWith('/api/')) { errors.push(p); return route.abort(); }
     const headers=p==='/'?{'referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com/embed/; object-src 'none'"}:{};
     return route.fulfill({headers,path:path.join(__dirname,'assets',p==='/'?'index.html':p)});

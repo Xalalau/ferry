@@ -57,6 +57,7 @@ async function fixture(t, {query='', capable=true, width=1280} = {}) {
       retracted_ids:recalled.has(id) && u.searchParams.get('after_retraction') === '0' ? [msg] : [],
     }});
     if (suffix === 'settings/access') return route.fulfill({json:{password_required:false}});
+    if (suffix === 'settings/file-limit') return route.fulfill({json:{max_file_bytes:536870912}});
     if (suffix === 'devices') return route.fulfill({json:{devices:[device]}});
     f.errors.push(method+' '+p); return route.fulfill({status:404,json:{error:{message:'Unexpected route'}}});
   });

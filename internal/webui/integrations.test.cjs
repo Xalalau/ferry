@@ -26,6 +26,7 @@ async function fixture(t, site = 'http://localhost', before) {
     if (p === '/api/v1/access/join' || p === '/api/v1/session') return json({device:{id:'me', name:'Test browser'}, token:'fixture-device'});
     if (p === '/api/v1/messages') return json({messages:[], next_cursor:0});
     if (p === '/api/v1/settings/access') return json({password_required:false});
+    if (p === '/api/v1/settings/file-limit') return json({max_file_bytes:536870912});
     assert.equal(req.headers().authorization, 'Bearer fixture-device');
     if (p === '/api/v1/server/storage' && method === 'GET') return route.fulfill({status:404});
     if (p === base && method === 'GET') { state.reads++; return json({tokens:state.row ? [state.row] : []}); }
