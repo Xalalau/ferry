@@ -101,7 +101,7 @@ internal fun FerryApp(model: FerryViewModel, dropTargetVisible: Boolean, pickers
     MaterialTheme(colorScheme = if (dark) darkScheme else lightScheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             // The play bar sits above every screen and its top bar, so playback survives moving between them.
-            PlaybackHost(bar = state.display.playBar) { Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            PlaybackHost(bar = state.display.playBar, inline = state.display.inlineMedia) { Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             NowPlayingBar(model)
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 if (state.locked) OpeningScreen(state, model)
@@ -488,7 +488,7 @@ private fun NavigationMenu(state: FerryUiState, model: FerryViewModel, open: Boo
                 Modifier.padding(horizontal = 28.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
             state.timelineError?.let { Box(Modifier.padding(horizontal = 28.dp)) { ErrorText(it) } }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            NavigationDrawerItem({ Text("Tags") }, selected = false, onClick = { close(); model.openTags() },
+            if (state.display.tags) NavigationDrawerItem({ Text("Tags") }, selected = false, onClick = { close(); model.openTags() },
                 icon = { StrokeIcon(tagIconPaths, LocalContentColor.current, size = 18.dp) },
                 modifier = Modifier.padding(horizontal = 12.dp))
             NavigationDrawerItem({ Text("Export chat") }, selected = false, onClick = { close(); model.openExport() },
@@ -809,7 +809,7 @@ private fun RowScope.ComposerActions(state: FerryUiState, model: FerryViewModel,
                 leadingIcon = { StrokeIcon(filesIconPaths, LocalContentColor.current, size = 18.dp) })
         }
     }
-    if (!state.timelineProtected && state.bulkRecall == null) ExpiryButton(state, model)
+    if (!state.timelineProtected && state.bulkRecall == null && state.display.expiringMessages) ExpiryButton(state, model)
     if (separateEditor) Spacer(Modifier.weight(1f)) else MessageInput(state, model, Modifier.weight(1f).align(Alignment.CenterVertically), onFocus)
     val canCapture = state.captureEligible && !state.capturing
     CameraButton(canCapture, onCamera)

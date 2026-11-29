@@ -43,7 +43,7 @@ internal fun GroupMenuItems(members: List<FerryMessage.File>, surface: PreviewSu
         model.groupSaveRequest(members, surface)?.let(saveGroup)
     }, enabled = idle && state.downloadingMessageId == null)
     val stars = state.favorites
-    if (stars.pollCursor != null) {
+    if (state.showsFavorites) {
         val all = members.all { stars.starred(it.id) }
         DropdownMenuItem({ Text(if (all) "Unfavorite group" else "Favorite group") }, {
             close(); model.startGroupAction(if (all) GroupMode.Unfavorite else GroupMode.Favorite, members, surface)

@@ -125,7 +125,7 @@ internal fun TagPills(tags: List<TagInfo>, modifier: Modifier = Modifier) {
  * hidden on a server without tags. */
 @Composable
 internal fun TagsMenuItem(state: FerryUiState, enabled: Boolean, open: () -> Unit) {
-    if (state.tags.catalog == null && state.tags.error == null) return
+    if (!state.display.tags || state.tags.catalog == null && state.tags.error == null) return
     DropdownMenuItem({ Text("Tags") }, open, enabled = enabled && state.tags.canSet,
         trailingIcon = { Text("▸", Modifier.clearAndSetSemantics { }) },
         modifier = Modifier.semantics { stateDescription = "Submenu" })

@@ -238,6 +238,29 @@ private fun SettingsGroup(title: String, scope: String?, content: @Composable Co
 @Composable
 private fun SectionTitle(text: String) = Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 
+/** One switch per timeline feature, in the same order on every client. Each hides the feature on this device only,
+ * applies at once and never writes to the server. */
+@Composable
+private fun TimelineFeatures(display: DisplayOptions, model: FerryViewModel) {
+    SectionTitle("Timeline features")
+    Text("Off hides a feature on this device only. Nothing changes on the server.", style = MaterialTheme.typography.bodySmall)
+    val note: @Composable (String) -> Unit = { Text(it, style = MaterialTheme.typography.bodySmall) }
+    CheckOption("Favorites", display.favorites) { model.updateDisplay(display.copy(favorites = it)) }
+    note("Off hides stars and the Favorites screen here. Other devices still see your stars.")
+    CheckOption("Tags", display.tags) { model.updateDisplay(display.copy(tags = it)) }
+    note("Off hides tag pills, Tags menus, the Tags screen and the tag filter here. Tags stay on the server.")
+    CheckOption("Inline audio and video", display.inlineMedia) { model.updateDisplay(display.copy(inlineMedia = it)) }
+    note("Off shows audio and video as plain files to save, without a player.")
+    CheckOption("Play bar", display.playBar) { model.updateDisplay(display.copy(playBar = it)) }
+    note("Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.")
+    CheckOption("Compact media controls", display.compactMedia) { model.updateDisplay(display.copy(compactMedia = it)) }
+    note("Off puts Play in its own button under the file instead of a circle at the end of its bar.")
+    CheckOption("Expiring messages", display.expiringMessages) { model.updateDisplay(display.copy(expiringMessages = it)) }
+    note("Off hides the expiry timer, so new messages don’t expire. Badges stay on expiring messages: the server still deletes them.")
+    CheckOption("Auto-cleanup", display.autoCleanup) { model.updateDisplay(display.copy(autoCleanup = it)) }
+    note("Off hides Auto-cleanup in ⋮ and beside the timeline name. Auto-cleanup set on the server keeps running.")
+}
+
 @Composable
 internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhoto: () -> Unit) {
     val display = state.display; val panel = state.access ?: return
@@ -283,9 +306,6 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
             SettingsGroup("Timeline & sending", "This device · All timelines") {
                 SectionTitle("Timeline content")
                 CheckOption("Group files from the same send", display.groupFiles) { model.updateDisplay(display.copy(groupFiles = it)) }
-                CheckOption("Show a play bar while audio or video plays", display.playBar) { model.updateDisplay(display.copy(playBar = it)) }
-                Text("Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.",
-                    style = MaterialTheme.typography.bodySmall)
                 Choice("Inline images", if (display.automaticImages) "Preview automatically" else "Tap to preview", listOf("Preview automatically", "Tap to preview")) {
                     model.updateDisplay(display.copy(automaticImages = it == 0))
                 }
@@ -302,6 +322,8 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
                     "Choose Address only to skip preview requests. For YouTube videos, Ferry looks up the title and this device requests the thumbnail from Google, " +
                     "sharing your IP address and the video ID.", style = MaterialTheme.typography.bodySmall)
                 TimelineContentPreview(display)
+                HorizontalDivider()
+                TimelineFeatures(display, model)
                 HorizontalDivider()
                 SectionTitle("Writing and sending")
                 CheckOption("Offer .txt for long pasted text", display.offerTextFile) { model.updateDisplay(display.copy(offerTextFile = it)) }

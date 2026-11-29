@@ -28,7 +28,7 @@ internal fun HistoryControls(message: FerryMessage, history: HistoryActions, sta
         TextButton({ history.open(message) }, enabled = history.canOpen, modifier = Modifier.weight(1f, fill = false)) {
             Text("Go to message", style = MaterialTheme.typography.labelMedium)
         }
-        if (state.favorites.pollCursor != null) {
+        if (state.showsFavorites) {
             val starred = state.favorites.starred(message.id)
             var unstar by remember(message.id) { mutableStateOf<FavoriteChange?>(null) }
             unstar?.let { asked -> RemoveFavoriteDialog({ unstar = null }) { unstar = null; model.removeFavorite(message.id, history.surface, asked) } }

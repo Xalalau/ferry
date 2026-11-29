@@ -505,6 +505,39 @@ class TagsTest {
         model.disconnect()
     }
 
+    @Test fun turningTagsOffHidesThemHereClearsTheTagFilterAndNeverWrites() = runTest {
+        val peer = Peer().apply { rows = listOf(text(1, red), text(2)) }
+        val model = connected(peer)
+        val tagged = model.state.value.messages.first { it.id == hex(1) }
+        val plain = model.state.value.messages.first { it.id == hex(2) }
+        assertEquals(listOf(red), model.state.value.visibleTags(tagged))
+        assertEquals(setOf(green.id, red.id), model.state.value.filterTags.map { it.id }.toSet())
+        peer.searchResult = { SearchPage(listOf(text(1, red)), 0) }
+        model.changeFilter(listOf(SearchKind.LINK), listOf(red.id)); runCurrent()
+        assertEquals(SearchQuery("", listOf(SearchKind.LINK), listOf(red.id)), model.state.value.search?.query)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(tags = false)); runCurrent()
+        // The tag filter in use is cleared at once; the type filter stays and is read again without the tag.
+        assertEquals(SearchQuery("", listOf(SearchKind.LINK), emptyList()), model.state.value.search?.query)
+        assertEquals(true, model.state.value.search?.filter)
+        assertEquals(SearchQuery("", listOf(SearchKind.LINK), emptyList()), peer.searches.last())
+        assertEquals(emptyList<TagInfo>(), model.state.value.visibleTags(tagged))
+        assertEquals(emptyList<TagInfo>(), model.state.value.visibleTags(listOf(tagged, plain)))
+        assertEquals(emptyList<TagInfo>(), model.state.value.filterTags)
+        model.closeSettings()
+        model.toggleTagFilter(red.id); runCurrent()
+        assertEquals(emptyList<String>(), model.state.value.search?.query?.tags) // no tag filter while off
+        model.resetFilters(); model.openTags(); assertNull(model.state.value.tagsPanel) // no Tags screen either
+        // A peer tagging a message while tags are off breaks nothing; sync keeps running for when they come back.
+        peer.queue(tags = listOf(TagChange(hex(2), listOf(green.id), 6))); poll()
+        assertEquals(emptyList<TagInfo>(), model.state.value.visibleTags(plain))
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(tags = true)); model.closeSettings()
+        assertEquals(listOf(red), model.state.value.visibleTags(tagged))
+        assertEquals(listOf(green), model.state.value.visibleTags(model.state.value.messages.first { it.id == hex(2) }))
+        model.openTags(); assertTrue(model.state.value.tagsPanel != null)
+        assertTrue(peer.writes.isEmpty()) // switching never writes tags
+        model.disconnect()
+    }
+
     @Test fun keepOnlyHereAndDeleteConfirmWithExactUsageCounts() = runTest {
         val mine = TagInfo(hex(0xa6), "Mine", TagColor.TEAL, TagScope.TIMELINE, "default", 4)
         val peer = Peer().apply { rows = listOf(text(1)); catalogTags = listOf(green, mine, red, blue) }

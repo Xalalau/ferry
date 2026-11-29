@@ -92,6 +92,11 @@ internal class InlinePlaybackController(private val scope: CoroutineScope, priva
         private set
     fun showBar(value: Boolean) { if (bar && !value) stop(); bar = value }
 
+    /** The inline players preference. Turning it off ends playback: no row shows a player any more. */
+    var inline by mutableStateOf(true)
+        private set
+    fun showInline(value: Boolean) { if (inline && !value) stop(); inline = value }
+
     /** With the bar, any row of the playing message shows its controls, whichever surface started it. */
     fun session(message: FerryMessage.File, surface: PreviewSurface): ActivePlayback? =
         current?.takeIf { it.message.id == message.id && (bar || it.surface == surface) }
@@ -124,14 +129,14 @@ internal val LocalInlinePlayback = staticCompositionLocalOf<InlinePlaybackContro
 
 /** Owns the controller for the whole app, so playback outlives every screen change; pausing the activity ends it. */
 @Composable
-internal fun PlaybackHost(bar: Boolean, content: @Composable () -> Unit) {
+internal fun PlaybackHost(bar: Boolean, inline: Boolean = true, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current.applicationContext
     val controller = remember(scope, context) {
         InlinePlaybackController(scope) { session, url -> session.player.play(context, url, session.message.file.size, session.kind) }
     }
     LifecycleResumeEffect(controller) { onPauseOrDispose { controller.stop() } }
-    SideEffect { controller.showBar(bar) }
+    SideEffect { controller.showBar(bar); controller.showInline(inline) }
     CompositionLocalProvider(LocalInlinePlayback provides controller, content = content)
 }
 
@@ -298,10 +303,12 @@ private fun MediaPlayButton(slot: PlaySlot, description: String, onClick: (() ->
 }
 
 /** A media file row: [bar] draws the file bar with the Play control this passes it; the picture (video), the
- * seek bar and errors go below it. */
+ * seek bar and errors go below it. With [compact] off (Settings), the earlier layout: the bar has no control and
+ * Play is its own button below it, then Play/Pause, seek and time once it opens. */
 @Composable
 internal fun InlinePlayback(message: FerryMessage.File, kind: PlaybackKind, model: FerryViewModel, surface: PreviewSurface,
-                            enabled: Boolean, viewport: LayoutBoundsHolder?, bar: @Composable ((@Composable () -> Unit)?) -> Unit) {
+                            enabled: Boolean, viewport: LayoutBoundsHolder?, compact: Boolean = true,
+                            bar: @Composable ((@Composable () -> Unit)?) -> Unit) {
     val controller = LocalInlinePlayback.current ?: return bar(null)
     OnScreen(viewport) { visible ->
         val active = controller.session(message, surface)
@@ -314,10 +321,19 @@ internal fun InlinePlayback(message: FerryMessage.File, kind: PlaybackKind, mode
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         // Don't consume the parent row's selection gesture. Off screen or while selecting, the play bar carries the controls.
         // While the file opens the control takes taps without acting, so they don't fall through to the bar's Save.
-        val tap: (() -> Unit)? = if (!visible || !enabled) null else if (slot == PlaySlot.Opening) { {} }
-            else if (active == null) { { controller.start(message, kind, surface, model) { playbackForeground(lifecycle.currentState) } } }
-            else { { active.player.command(PlaybackCommand.Toggle) } }
-        bar { MediaPlayButton(slot, slot.description(kind, message.file.name), tap) }
+        val start = { controller.start(message, kind, surface, model) { playbackForeground(lifecycle.currentState) } }
+        if (compact) {
+            val tap: (() -> Unit)? = if (!visible || !enabled) null else if (slot == PlaySlot.Opening) { {} }
+                else if (active == null) start
+                else { { active.player.command(PlaybackCommand.Toggle) } }
+            bar { MediaPlayButton(slot, slot.description(kind, message.file.name), tap) }
+        } else {
+            bar(null)
+            // The layout before the compact control (b0bb6be), from git history: Play as its own button under the file bar.
+            val label = if (kind == PlaybackKind.Audio) "Play audio" else "Play video"
+            if (!visible || !enabled) Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) { Text(label) }
+            else if (active == null) TextButton(onClick = start, modifier = Modifier.semantics { contentDescription = "$label: ${message.file.name}" }) { Text(label) }
+        }
         if (visible && enabled && active == null) {
             if (controller.failed == (message.id to surface)) ErrorText("Cannot play this file. Try again or save the original.")
         } else if (visible && enabled && active != null) {
@@ -330,7 +346,7 @@ internal fun InlinePlayback(message: FerryMessage.File, kind: PlaybackKind, mode
                     }
                 }
             }
-            PlaybackControls(active, toggle = false)
+            PlaybackControls(active, toggle = !compact)
         }
     }
 }

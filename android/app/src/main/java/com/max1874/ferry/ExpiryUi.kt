@@ -247,14 +247,15 @@ internal fun AutoCleanupMenuItem(state: FerryUiState, onClick: () -> Unit) {
         enabled = state.phase == ConnectionPhase.CONNECTED && state.timelines.isNotEmpty() && state.autoCleanup == null)
 }
 
-/** Header subtitle: `<timeline> · Auto-cleanup 1d` while on. The name truncates first. */
+/** Header subtitle: `<timeline> · Auto-cleanup 1d` while on, unless Settings hides auto-cleanup ([cleanup] false).
+ * The name truncates first. */
 @Composable
-internal fun TimelineSubtitle(timeline: TimelineInfo) {
+internal fun TimelineSubtitle(timeline: TimelineInfo, cleanup: Boolean = true) {
     val style = MaterialTheme.typography.labelMedium
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Row {
         Text(timeline.name, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, color = color)
-        timeline.retentionSeconds?.let { Text(" · Auto-cleanup ${Durations.compact(it)}", style = style, maxLines = 1, color = color) }
+        timeline.retentionSeconds?.takeIf { cleanup }?.let { Text(" · Auto-cleanup ${Durations.compact(it)}", style = style, maxLines = 1, color = color) }
     }
 }
 

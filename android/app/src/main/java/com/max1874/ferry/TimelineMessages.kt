@@ -63,12 +63,12 @@ internal fun BatchBubble(row: TimelineEntry.Batch, state: FerryUiState, model: F
                 Row(Modifier.fillMaxWidth().then(groupGesture).clickable(onClickLabel = if (expanded) "Collapse files" else "Expand files", onClick = toggle)
                     .padding(horizontal = 6.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     val first = row.members.first()
-                    if (mine) TagPills(state.tags.union(row.members, state.timelineId))
+                    if (mine) TagPills(state.visibleTags(row.members))
                     if (mine) ExpiryBadge(earliestExpiry(row.members))
                     OriginIcon(first)
                     TimeLabel(first)
                     if (!mine) ExpiryBadge(earliestExpiry(row.members))
-                    if (!mine) TagPills(state.tags.union(row.members, state.timelineId))
+                    if (!mine) TagPills(state.visibleTags(row.members))
                     Text(if (row.members.size == 1) "1 file" else "${row.members.size} files", Modifier.weight(1f).padding(horizontal = 6.dp), style = MaterialTheme.typography.titleSmall)
                     Text(if (expanded) "Collapse" else "Expand", style = MaterialTheme.typography.labelMedium)
                 }
@@ -145,7 +145,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
             // The line keeps the checkbox's height in both modes, so bubbles do not move when selection starts;
             // the checkbox itself takes room only while Select messages is on.
             if (!grouped) Row(Modifier.heightIn(min = SelectionSlotSize), verticalAlignment = Alignment.CenterVertically) {
-                if (mine) TagPills(state.tags.of(message, state.timelineId))
+                if (mine) TagPills(state.visibleTags(message))
                 if (mine) ExpiryBadge(message.expiresAt)
                 if (message.agent) Text("Agent", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -155,7 +155,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                 }
                 TimeLabel(message)
                 if (!mine) ExpiryBadge(message.expiresAt)
-                if (!mine) TagPills(state.tags.of(message, state.timelineId))
+                if (!mine) TagPills(state.visibleTags(message))
                 if (batch != null) SelectionSlot(batch, selected)
             }
             when (message) {
@@ -178,7 +178,9 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                                 save = { save(id, message.file) }, open = { model.openSaved(id) }, cancel = { model.cancelDownload(id) },
                                 play = play, inset = !grouped || tile)
                         }
-                        if (kind != null) InlinePlayback(message, kind, model, surface, state.playbackRowActive(id, surface), thumbnailViewport, attachment)
+                        // Settings can turn inline players off: audio and video then show only their file row with Save.
+                        if (kind != null && state.display.inlineMedia) InlinePlayback(message, kind, model, surface, state.playbackRowActive(id, surface),
+                            thumbnailViewport, compact = state.display.compactMedia, attachment)
                         else attachment(null)
                     } }
                     if (grouped && !tile) GroupFileCard(body)
@@ -217,7 +219,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                     DropdownMenuItem({ Text("Save file") }, { menu = null; save(id, message.file) }, enabled = state.downloadingMessageId == null)
                 }
                 val stars = state.favorites
-                if (stars.pollCursor != null) DropdownMenuItem({ Text(if (stars.starred(id)) "Remove from favorites" else "Add to favorites") },
+                if (state.showsFavorites) DropdownMenuItem({ Text(if (stars.starred(id)) "Remove from favorites" else "Add to favorites") },
                     { menu = null; if (stars.starred(id)) unstar = stars.versions[id] else model.setFavorite(id, true) }, enabled = !recalling && stars.canSet(id))
                 TagsMenuItem(state, enabled = !recalling) { menu = null; tagMenu = point }
                 DropdownMenuItem({ Text("Delete", color = MaterialTheme.colorScheme.error) }, { menu = null; confirm = true }, enabled = !recalling)

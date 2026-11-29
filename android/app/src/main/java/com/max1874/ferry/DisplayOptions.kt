@@ -22,6 +22,9 @@ data class DisplayOptions(
     val automaticYouTubeThumbnails: Boolean = true,
     val showStorageIndicator: Boolean = true, val storageStyle: StorageStyle = StorageStyle.Ring,
     val playBar: Boolean = true,
+    // Settings > Timeline features: each hides a feature on this device only; the server's state is never changed.
+    val favorites: Boolean = true, val tags: Boolean = true, val inlineMedia: Boolean = true, val compactMedia: Boolean = true,
+    val expiringMessages: Boolean = true, val autoCleanup: Boolean = true,
     /** Seconds a new message lives by default; 0 = Don't expire. */
     val defaultExpiry: Long = 0,
 ) {
@@ -31,6 +34,8 @@ data class DisplayOptions(
         .put("offerTextFile", offerTextFile).put("paste", paste.name)
         .put("autoYouTubeThumbnails", automaticYouTubeThumbnails)
         .put("showStorageIndicator", showStorageIndicator).put("storageStyle", storageStyle.name).put("playBar", playBar)
+        .put("favorites", favorites).put("tags", tags).put("inlineMedia", inlineMedia).put("compactMedia", compactMedia)
+        .put("expiringMessages", expiringMessages).put("autoCleanup", autoCleanup)
         .put("defaultExpiry", defaultExpiry).toString()
 
     companion object {
@@ -44,10 +49,27 @@ data class DisplayOptions(
                 automaticYouTubeThumbnails = optBoolean("autoYouTubeThumbnails", true),
                 showStorageIndicator = optBoolean("showStorageIndicator", true), storageStyle = option("storageStyle", StorageStyle.Ring),
                 playBar = optBoolean("playBar", true),
+                // Settings saved before these switches read as on.
+                favorites = optBoolean("favorites", true), tags = optBoolean("tags", true), inlineMedia = optBoolean("inlineMedia", true),
+                compactMedia = optBoolean("compactMedia", true), expiringMessages = optBoolean("expiringMessages", true),
+                autoCleanup = optBoolean("autoCleanup", true),
                 defaultExpiry = (opt("defaultExpiry") as? Number)?.toLong()?.takeIf { Durations.valid(it) } ?: 0L)
         }
     }
 }
+
+// ---- What the Timeline features switches leave visible on this device ----------------------------
+
+/** Star actions, star marks and the Favorites screen: on a server with favorites, while Favorites is on. */
+internal val FerryUiState.showsFavorites: Boolean get() = display.favorites && favorites.pollCursor != null
+
+/** The tag pills of a message, or the union of a group's members; none while Tags is off. */
+internal fun FerryUiState.visibleTags(message: FerryMessage): List<TagInfo> = if (display.tags) tags.of(message, timelineId) else emptyList()
+internal fun FerryUiState.visibleTags(members: List<FerryMessage>): List<TagInfo> =
+    if (display.tags) tags.union(members, timelineId) else emptyList()
+
+/** The tags the chat's tag filter offers; none while Tags is off, which hides the filter. */
+internal val FerryUiState.filterTags: List<TagInfo> get() = if (display.tags) tags.catalog?.availableIn(timelineId).orEmpty() else emptyList()
 
 private const val MAX_PHOTO_ENCODING = 160_000
 

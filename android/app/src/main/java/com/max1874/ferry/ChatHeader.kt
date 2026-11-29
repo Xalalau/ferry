@@ -50,7 +50,8 @@ internal fun ChatHeader(state: FerryUiState, model: FerryViewModel, openMenu: ()
         // Favorites, Search and ⋮ (Select messages, Auto-cleanup, Clear history) don't apply to a
         // filter's results (type or tag); they return with Reset filters, as on Web.
         if (!filtering) {
-            IconButton(model::openFavorites, Modifier.semantics { contentDescription = "Favorites" }, enabled = canBrowse && state.bulkRecall == null) {
+            if (state.display.favorites) IconButton(model::openFavorites, Modifier.semantics { contentDescription = "Favorites" },
+                enabled = canBrowse && state.bulkRecall == null) {
                 StrokeIcon(starIconPaths, LocalContentColor.current, size = 20.dp)
             }
             IconButton(model::openSearch, Modifier.semantics { contentDescription = "Search history" }, enabled = canBrowse && state.bulkRecall == null) {
@@ -64,7 +65,7 @@ internal fun ChatHeader(state: FerryUiState, model: FerryViewModel, openMenu: ()
                     DropdownMenuItem({ Text("Select messages") }, { menu = false; model.startRecallSelection() },
                         leadingIcon = { StrokeIcon(selectIconPaths, LocalContentColor.current, size = 18.dp) },
                         enabled = state.messages.isNotEmpty() && state.recalling.isEmpty() && !state.isSending && !state.preparingFile)
-                    AutoCleanupMenuItem(state) { menu = false; model.openAutoCleanup() }
+                    if (state.display.autoCleanup) AutoCleanupMenuItem(state) { menu = false; model.openAutoCleanup() }
                     DropdownMenuItem({ Text("Clear history", color = MaterialTheme.colorScheme.error) }, { menu = false; model.openClearHistory() },
                         leadingIcon = { StrokeIcon(trashIconPaths, MaterialTheme.colorScheme.error, size = 18.dp) },
                         enabled = state.phase == ConnectionPhase.CONNECTED && !state.incompatible && !state.timelineBusy)
@@ -99,7 +100,7 @@ internal fun ProfileStorageHeader(state: FerryUiState, model: FerryViewModel, vi
             }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TimelineSubtitle(state.currentTimeline)
+                TimelineSubtitle(state.currentTimeline, cleanup = state.display.autoCleanup)
             }
         }
         if (style != null) Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).semantics(mergeDescendants = true) {}) {
@@ -177,7 +178,7 @@ private fun TimelineFilters(state: FerryUiState, model: FerryViewModel, enabled:
     val query = state.search?.takeIf { it.filter }?.query
     val kinds = query?.kinds.orEmpty()
     val chosenTags = query?.tags.orEmpty()
-    val available = state.tags.catalog?.availableIn(state.timelineId).orEmpty()
+    val available = state.filterTags
     var typeOpen by remember { mutableStateOf(false) }
     var tagOpen by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) { onPauseOrDispose { typeOpen = false; tagOpen = false } }

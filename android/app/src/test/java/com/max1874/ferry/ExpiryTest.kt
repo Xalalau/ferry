@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -226,6 +227,24 @@ class ExpiryTest {
         model.disconnect()
     }
 
+    @Test fun expiringMessagesOffSendsWithoutExpiryAndKeepsTheDefault() = runTest {
+        val peer = Peer()
+        val settings = Settings(display = DisplayOptions(defaultExpiry = 86_400))
+        val model = connected(peer, settings)
+        model.chooseExpiry(300); assertEquals(300L, model.state.value.expiryChoice)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(expiringMessages = false)); model.closeSettings()
+        assertFalse(settings.display.expiringMessages); assertEquals(86_400L, settings.display.defaultExpiry) // the default is kept
+        assertNull(model.state.value.expiryOverride); assertEquals(0L, model.state.value.expiryChoice)
+        model.chooseExpiry(3_600); assertEquals(0L, model.state.value.expiryChoice) // no timer to choose from
+        model.updateDraft("plain"); model.send(); runCurrent()
+        assertEquals("plain" to null, peer.texts.last())
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(expiringMessages = true)); model.closeSettings()
+        assertEquals(86_400L, model.state.value.expiryChoice)
+        model.updateDraft("expiring"); model.send(); runCurrent()
+        assertEquals("expiring" to 86_400L, peer.texts.last())
+        model.disconnect()
+    }
+
     @Test fun aFailedOrIgnoredSendKeepsTheChoice() = runTest {
         val peer = Peer().apply { textResult = { _, _ -> throw FerryApiException(500, "internal", "Server failed.") } }
         val model = connected(peer)
@@ -278,6 +297,20 @@ class ExpiryTest {
     }
 
     // ---- Auto-cleanup ---------------------------------------------------------------------------
+
+    @Test fun autoCleanupOffClosesItsDialogHereAndLeavesTheServerSetting() = runTest {
+        val peer = Peer()
+        val model = connected(peer)
+        model.openAutoCleanup(); runCurrent(); assertTrue(model.state.value.autoCleanup != null)
+        val reads = peer.reads.size
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(autoCleanup = false)); model.closeSettings()
+        assertNull(model.state.value.autoCleanup)
+        model.openAutoCleanup(); runCurrent(); assertNull(model.state.value.autoCleanup)
+        assertEquals(reads, peer.reads.size); assertTrue(peer.writes.isEmpty()) // nothing read or written for the switch
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(autoCleanup = true)); model.closeSettings()
+        model.openAutoCleanup(); runCurrent(); assertTrue(model.state.value.autoCleanup != null)
+        model.disconnect()
+    }
 
     @Test fun turningOnPreviewsAndAsksBeforeTheOneWrite() = runTest {
         val peer = Peer().apply { affected = 3 }

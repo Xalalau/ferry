@@ -1151,6 +1151,9 @@ class FerryViewModelTest {
         bar.showBar(false); runCurrent(); assertNull(bar.current); assertEquals(6, released)
         play(a); assertEquals(a, bar.session(a, timeline)?.message); assertNull(bar.session(a, PreviewSurface.Search))
         bar.showBar(true); assertEquals(a, bar.session(a, PreviewSurface.Search)?.message) // turning it on keeps playback
+        // Inline audio and video turned off: no row shows a player, so the playback ends; turning them on starts nothing.
+        bar.showInline(false); runCurrent(); assertNull(bar.current); assertEquals(7, released)
+        bar.showInline(false); bar.showInline(true); runCurrent(); assertNull(bar.current); assertEquals(7, released)
         model.disconnect()
     }
 
@@ -1806,6 +1809,23 @@ class FerryViewModelTest {
         val gone = song.copy(id = "m99", sequence = 99); peer.liveResult = { _, _, _ -> null }
         assertTrue(runCatching { model.revealMessage(gone) }.exceptionOrNull() is FerryProtocolException)
         assertNull(model.state.value.reveal)
+        model.disconnect()
+    }
+
+    @Test fun favoritesOffHidesStarsAndTheScreenHereWithoutTouchingTheServer() = runTest {
+        val peer = FakeService().apply { savedStars["m1"] = FavoriteChange("m1", true, 2) }
+        val model = connectedTimeline(peer, textMessage(1), textMessage(2))
+        assertTrue(model.state.value.showsFavorites); assertTrue(model.state.value.favorites.starred("m1"))
+        model.openFavorites(); runCurrent(); assertTrue(model.state.value.viewingFavorites)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(favorites = false)); model.closeSettings()
+        // The Favorites screen closes and stars leave every menu and mark; the star itself stays known for later.
+        assertFalse(model.state.value.viewingFavorites); assertFalse(model.state.value.showsFavorites)
+        assertTrue(model.state.value.favorites.starred("m1"))
+        model.openFavorites(); runCurrent(); assertFalse(model.state.value.viewingFavorites)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(favorites = true)); model.closeSettings()
+        assertTrue(model.state.value.showsFavorites)
+        model.openFavorites(); runCurrent(); assertEquals(listOf("m1"), model.state.value.favoriteRows.map { it.id })
+        assertTrue(peer.favoriteWrites.isEmpty()) // switching never writes a star
         model.disconnect()
     }
 

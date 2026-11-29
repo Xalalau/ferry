@@ -68,7 +68,7 @@ private fun SearchContent(panel: ChatSearch, state: FerryUiState, model: FerryVi
                             }) }
                         }
                     }
-                    TagPicker(panel.query, state) { model.updateSearch(panel.query.withTag(it)) }
+                    if (state.display.tags) TagPicker(panel.query, state) { model.updateSearch(panel.query.withTag(it)) }
                     Button(onClick = submit, enabled = !panel.busy && panel.query.validation == null) { Text("Search") }
                 }
             }

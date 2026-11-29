@@ -1240,7 +1240,7 @@ class FerryViewModel(
 
     fun openFavorites() {
         val s = state.value
-        if (!active || s.currentDevice == null || s.timelinePage.before == null || s.incompatible || s.viewingFavorites ||
+        if (!active || !s.display.favorites || s.currentDevice == null || s.timelinePage.before == null || s.incompatible || s.viewingFavorites ||
             s.search != null || s.edit != null || s.bulkRecall != null || s.export != null) return
         discardCamera(); discardVoice()
         mutableState.update { it.copy(viewingFavorites = true) }
@@ -2324,7 +2324,7 @@ class FerryViewModel(
 
     fun chooseExpiry(seconds: Long) {
         val s = state.value
-        if (!active || s.locked || s.isSending || s.timelineProtected || !(seconds == 0L || Durations.valid(seconds))) return
+        if (!active || s.locked || s.isSending || s.timelineProtected || !s.display.expiringMessages || !(seconds == 0L || Durations.valid(seconds))) return
         mutableState.update { it.copy(expiryOverride = seconds) }
     }
 
@@ -2364,7 +2364,7 @@ class FerryViewModel(
 
     fun openAutoCleanup() {
         val s = state.value
-        if (!active || s.locked || s.currentDevice == null || s.autoCleanup != null || s.phase != ConnectionPhase.CONNECTED) return
+        if (!active || s.locked || !s.display.autoCleanup || s.currentDevice == null || s.autoCleanup != null || s.phase != ConnectionPhase.CONNECTED) return
         mutableState.update { it.copy(autoCleanup = AutoCleanupPanel(s.timelineId, s.timeline.name)) }
         readRetention()
     }
@@ -2681,7 +2681,7 @@ class FerryViewModel(
             (s.search != null && s.search.filter != true) || s.edit != null || s.bulkRecall != null || s.export != null) return
         if (kinds.any { it !in SearchKind.filters } || kinds.distinct() != kinds || tags.distinct() != tags) return
         // The tag filter offers only the tags available in this timeline; the server returns nothing for any other.
-        if (tags.any { s.tags.catalog?.get(it)?.availableIn(s.timelineId) != true }) return
+        if (tags.any { s.tags.catalog?.get(it)?.availableIn(s.timelineId) != true } || tags.isNotEmpty() && !s.display.tags) return
         val query = SearchQuery("", kinds, tags)
         if (current != null && current.kinds.toSet() == kinds.toSet() && current.tags.toSet() == tags.toSet()) return
         discardCamera(); discardVoice()
@@ -2705,12 +2705,14 @@ class FerryViewModel(
     fun resetFilters() = changeFilter(emptyList(), emptyList())
 
     /** The catalog changed. A chosen tag that was deleted or left this timeline cannot be read again: it drops out of
-     * the filter, and the rest stays applied. */
+     * the filter, and the rest stays applied. Tags turned off on this device drop every tag; a type filter stays. */
     private fun pruneTagFilter() {
         val s = state.value
         val query = s.search?.takeIf { it.filter }?.query ?: return
-        val catalog = s.tags.catalog ?: return
-        val kept = query.tags.filter { catalog[it]?.availableIn(s.timelineId) == true }
+        val kept = if (!s.display.tags) emptyList() else {
+            val catalog = s.tags.catalog ?: return
+            query.tags.filter { catalog[it]?.availableIn(s.timelineId) == true }
+        }
         if (kept.size == query.tags.size) return
         if (query.kinds.isEmpty() && kept.isEmpty()) { closeSearch(); return }
         cancelSearchRequest()
@@ -2877,7 +2879,7 @@ class FerryViewModel(
 
     fun openTags() {
         val s = state.value
-        if (!active || s.locked || endpoint == null || token == null || s.currentDevice == null || s.tagsPanel != null ||
+        if (!active || s.locked || !s.display.tags || endpoint == null || token == null || s.currentDevice == null || s.tagsPanel != null ||
             s.access != null || s.bulkRecall != null) return
         discardCamera(); discardVoice()
         mutableState.update { it.copy(tagsPanel = TagsPanel()) }
@@ -3250,6 +3252,14 @@ class FerryViewModel(
             if (!value.showStorageIndicator) stopStorageRead(clear = true)
             mutableState.update { it.copy(display = value, settingsMessage = null) }
             if (old.alias != value.alias || old.photo != value.photo) shareProfile()
+            // A timeline feature turned off on this device leaves its screens and choices; nothing is sent.
+            if (old.favorites && !value.favorites && state.value.viewingFavorites) closeFavorites()
+            if (old.tags && !value.tags) {
+                closeTags(); pruneTagFilter()
+                state.value.search?.takeIf { !it.filter && it.query.tags.isNotEmpty() }?.let { updateSearch(it.query.copy(tags = emptyList())) }
+            }
+            if (old.expiringMessages && !value.expiringMessages) resetExpiryChoice()
+            if (old.autoCleanup && !value.autoCleanup) closeAutoCleanup()
         } catch (error: Exception) { settingsNotice(readable(error)) }
     }
 

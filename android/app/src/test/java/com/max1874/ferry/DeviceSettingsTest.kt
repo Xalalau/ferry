@@ -38,6 +38,23 @@ class DeviceSettingsTest {
         assertEquals(off, DisplayOptions.decode(off.encode())); assertTrue(DisplayOptions.decode(off.copy(playBar = true).encode()).playBar)
     }
 
+    @Test fun timelineFeatureSwitchesDefaultOnAndEachOptOutPersists() {
+        // Settings saved before the switches keep their own choices and read every switch as on.
+        val legacy = DisplayOptions.decode("""{"alias":"Tablet","playBar":false,"defaultExpiry":3600}""")
+        assertTrue(legacy.favorites && legacy.tags && legacy.inlineMedia && legacy.compactMedia && legacy.expiringMessages && legacy.autoCleanup)
+        assertFalse(legacy.playBar); assertEquals(3_600L, legacy.defaultExpiry); assertEquals("Tablet", legacy.alias)
+        val offs = listOf<(DisplayOptions) -> DisplayOptions>({ it.copy(favorites = false) }, { it.copy(tags = false) },
+            { it.copy(inlineMedia = false) }, { it.copy(compactMedia = false) }, { it.copy(expiringMessages = false) }, { it.copy(autoCleanup = false) })
+        for (off in offs) {
+            val value = off(DisplayOptions())
+            assertNotEquals(DisplayOptions(), value); assertEquals(value, DisplayOptions.decode(value.encode()))
+        }
+        val all = offs.fold(DisplayOptions()) { display, off -> off(display) }
+        assertEquals(all, DisplayOptions.decode(all.encode()))
+        assertEquals(DisplayOptions(), DisplayOptions.decode(all.copy(favorites = true, tags = true, inlineMedia = true, compactMedia = true,
+            expiringMessages = true, autoCleanup = true).encode()))
+    }
+
     @Test fun serverStorageDefaultsOnAndRingAndKeepsItsLocalStyleWhileDisabled() {
         val legacy = DisplayOptions.decode("""{"alias":"Tablet"}""")
         assertTrue(legacy.showStorageIndicator); assertEquals(StorageStyle.Ring, legacy.storageStyle)
