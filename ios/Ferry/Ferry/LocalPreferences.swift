@@ -101,7 +101,12 @@ nonisolated enum ImageSample {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    static func profilePhoto(_ url: URL) throws -> Data {
+    /// The stored profile photo's side in pixels.
+    static let profileSide = 128
+
+    /// The profile photo editor's working copy of a PNG or JPEG up to 2 MiB and 4096 pixels per side: upright
+    /// (ImageIO applies the EXIF orientation) and downsampled to at most 1024 pixels, never the original or its metadata.
+    static func profilePhotoSource(_ url: URL) throws -> CGImage {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let handle = try FileHandle(forReadingFrom: url)
@@ -110,9 +115,30 @@ nonisolated enum ImageSample {
         guard try handle.seekToEnd() <= maxBytes else { throw FerryClient.ClientError.rejected("Choose a photo up to 2 MiB.") }
         try handle.seek(toOffset: 0)
         guard let data = try handle.read(upToCount: maxBytes + 1), data.count <= maxBytes,
-              let photo = decode(data, maxPixel: 128, rasterTypes: [UTType.png.identifier, UTType.jpeg.identifier])?.jpegData(compressionQuality: 0.85), photo.count <= 64 << 10 else {
+              let image = thumbnail(data, maxPixel: 1024, rasterTypes: [UTType.png.identifier, UTType.jpeg.identifier]) else {
             throw FerryClient.ClientError.rejected("Choose a PNG or JPEG up to 4096 pixels on each side.")
         }
-        return photo // store a small re-encode, never the original or its metadata
+        return image
+    }
+
+    /// Render the editor's square like the Web's canvas into the stored photo: a small re-encode (128 × 128 JPEG at
+    /// 0.85, at most 64 KiB), as before the editor existed.
+    @MainActor static func framedProfilePhoto(_ image: CGImage, frame: PhotoFrame) throws -> Data {
+        let crop = PhotoCrop(width: image.width, height: image.height), framed = crop.clamped(frame)
+        let side = CGFloat(profileSide), scale = Double(profileSide) / crop.side(framed)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let source = UIImage(cgImage: image)
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).jpegData(withCompressionQuality: 0.85) { context in
+            let canvas = context.cgContext
+            canvas.interpolationQuality = .high
+            canvas.translateBy(x: side / 2, y: side / 2)
+            canvas.rotate(by: CGFloat(framed.degrees * .pi / 180))
+            canvas.scaleBy(x: scale, y: scale)
+            canvas.translateBy(x: -framed.cx, y: -framed.cy)
+            source.draw(at: .zero)
+        }
+        guard photo.count <= 64 << 10 else { throw FerryClient.ClientError.rejected("The framed photo is too large to store.") }
+        return photo
     }
 }

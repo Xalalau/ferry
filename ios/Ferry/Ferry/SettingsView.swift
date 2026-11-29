@@ -7,6 +7,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pickingPhoto = false
     @State private var photoError: String?
+    /// A chosen photo in the editor; the stored photo changes only on its Save.
+    @State private var photoDraft: PhotoDraft?
     @State private var previewLimits = false
 
     // Same task groups, order and scopes as the Web and Android Settings.
@@ -129,9 +131,20 @@ struct SettingsView: View {
         .onChange(of: prefs.alias) { model.shareProfile(photo: false, name: true) }
         .navigationTitle("Settings")
         .fileImporter(isPresented: $pickingPhoto, allowedContentTypes: [.png, .jpeg]) { result in
-            do { prefs.photo = try ImageSample.profilePhoto(result.get()); photoError = nil }
-            catch { photoError = error.localizedDescription }
+            do {
+                let image = try ImageSample.profilePhotoSource(result.get())
+                photoDraft = PhotoDraft(image: image); photoError = nil
+            }
+            catch { photoError = "Photo not saved. \(error.localizedDescription)" }
         }
+        .sheet(item: $photoDraft) { draft in
+            PhotoEditorView(draft: draft, save: { photo in prefs.photo = photo; photoError = nil; photoDraft = nil },
+                            cancel: { photoDraft = nil })
+                .interactiveDismissDisabled()
+        }
+        // Locking or another session closes the editor unsaved.
+        .onChange(of: model.localLock.locked) { _, locked in if locked { photoDraft = nil } }
+        .onChange(of: model.sessionID) { photoDraft = nil }
         .sheet(isPresented: Binding(get: { model.integrations.manager != nil }, set: { if !$0 { model.integrations.closeTokens() } })) {
             TokenManagerSheet(model: model)
         }
