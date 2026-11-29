@@ -17,8 +17,10 @@ import (
 const (
 	MaxTextBytes   = 64 << 10
 	MaxSenderBytes = 64
-	MaxFileBytes   = limits.MaxFileBytes
-	MaxFileName    = 255
+	MaxFileBytes   = limits.MaxFileBytes // highest value of the server-wide maximum file size
+	// DefaultMaxFileBytes applies until a device changes the setting.
+	DefaultMaxFileBytes = limits.DefaultMaxFileBytes
+	MaxFileName         = 255
 )
 
 var (

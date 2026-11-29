@@ -180,6 +180,7 @@ paths:
                 required: [device]
                 properties:
                   device: { $ref: "#/components/schemas/Device" }
+                  max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: "The server's current maximum file size, for validating files before an upload. Older servers omit it; assume FileLimitBytes.default then. The upload route stays authoritative." }
                 additionalProperties: false
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
@@ -232,6 +233,49 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/settings/file-limit:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
+      summary: Read the server-wide maximum file size
+      description: Joined devices, and integration tokens that may send files. Applies to every file upload on this server, in every timeline.
+      responses:
+        "200":
+          description: The current maximum (FileLimitBytes.default when no device has changed it).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileLimitSetting' }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      summary: Change the maximum file size for every device on this server
+      description: |
+        Joined devices only; integration tokens get 403. Send expected_max_file_bytes as the value
+        the user saw; never retry automatically on file_limit_changed. Files already stored keep
+        their size; only later uploads are checked against the new value.
+      requestBody:
+        required: true
+        description: Exactly these two integer fields in one JSON object, at most 2048 bytes. No extra or duplicate fields.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [max_file_bytes, expected_max_file_bytes]
+              additionalProperties: false
+              properties:
+                max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes' }
+                expected_max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: The stored value the user reviewed. }
+      responses:
+        "200":
+          description: The stored setting.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileLimitSetting' }
+        "400": { $ref: '#/components/responses/Error', description: 'invalid_request — malformed JSON, a missing, extra, duplicate or non-integer field, or a value outside 1 to FileLimitBytes.maximum.' }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: '#/components/responses/Error', description: 'file_limit_changed — expected_max_file_bytes no longer matches the stored value; nothing changed. Review the current setting.' }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
   /api/v1/settings/local-ai:
@@ -1356,7 +1400,7 @@ paths:
                 file:
                   type: string
                   contentMediaType: application/octet-stream
-                  description: Exactly one part named file with a filename (stored basename at most 255 UTF-8 bytes). FileSizeBytes bounds the file itself; the entire request including framing may be at most FileSizeBytes.maximum plus 1 MiB.
+                  description: Exactly one part named file with a filename (stored basename at most 255 UTF-8 bytes). The server's current maximum file size (GET /api/v1/settings/file-limit) bounds the file itself; the entire request including framing may be at most that value plus 1 MiB.
               additionalProperties: false
       responses:
         "201":
@@ -1368,7 +1412,7 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "413": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error", description: "payload_too_large — the file exceeds the server's current maximum file size; the message states that limit." }
   /api/v1/messages/tags:
     post:
       security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
@@ -2396,6 +2440,12 @@ components:
       type: integer
       description: 0 for off, otherwise CleanupSeconds.
       anyOf: [{ const: 0 }, { $ref: '#/components/schemas/CleanupSeconds' }]
+    FileLimitSetting:
+      type: object
+      required: [max_file_bytes]
+      additionalProperties: false
+      properties:
+        max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes' }
     RetentionSetting:
       type: object
       required: [retention_seconds]
@@ -2646,7 +2696,10 @@ components:
         file: { $ref: "#/components/schemas/ExportFile" }
         expires_at: { $ref: '#/components/schemas/ExpiresAt', description: 'Present only for an expiring message. Not part of entry, so the transcript format is unchanged; older servers omit it.' }
       additionalProperties: false
-    FileSizeBytes: { type: integer, minimum: 0, maximum: 536870912 }
+    FileSizeBytes: { type: integer, minimum: 0, maximum: 60129542144 }
+    # The server-wide maximum file size (1 byte to 56 GiB; 512 MiB until a device changes it).
+    # Its maximum is the FileSizeBytes bound. scripts/sync-file-limit.py generates both client constants.
+    FileLimitBytes: { type: integer, minimum: 1, maximum: 60129542144, default: 536870912 }
     ExportFile:
       type: object
       required: [name, path, size, download_url]

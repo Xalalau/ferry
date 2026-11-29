@@ -449,7 +449,7 @@ func TestSweepCrashResumesAtStartup(t *testing.T) {
 		t.Fatal(err)
 	}
 	device := syntheticDevice(t, store)
-	m, err := store.createExpiringBatchFile(ctx, device, "crash.txt", "text/plain", "", 60, strings.NewReader("crash bytes"))
+	m, err := store.createExpiringBatchFile(ctx, device, "crash.txt", "text/plain", "", 60, DefaultMaxFileBytes, strings.NewReader("crash bytes"))
 	if err != nil {
 		t.Fatal(err)
 	}

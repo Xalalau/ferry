@@ -2,5 +2,5 @@
 
 package limits
 
-const MaxFileBytes = 536870912
-const MaxFileMiB = MaxFileBytes >> 20
+const MaxFileBytes int64 = 60129542144
+const DefaultMaxFileBytes int64 = 536870912

@@ -61,7 +61,7 @@ func (s *server) downloadZIP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.zipLinks.finish(hash)
-	if err := setFileDeadlines(w, false); err != nil {
+	if err := setFileDeadlines(w, false, 0); err != nil {
 		s.internalError(w, err)
 		return
 	}

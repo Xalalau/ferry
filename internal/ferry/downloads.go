@@ -36,6 +36,7 @@ type downloadLink struct {
 	timelineID  string
 	expiresAt   time.Time // admission deadline, never extended
 	statusUntil time.Time
+	size        int64  // sets the transfer budget of a full GET
 	active      int    // full GETs only; HEAD and Range probes are not attempts
 	result      string // pending, failed, or sent; active attempts take precedence
 }
@@ -73,7 +74,7 @@ func (l *downloadLinks) start(hash [32]byte, now time.Time, fullGET bool) (downl
 	}
 	if fullGET {
 		link.active++
-		link.statusUntil = now.Add(fileTransferTimeout + downloadResultGrace)
+		link.statusUntil = now.Add(transferTimeout(link.size) + downloadResultGrace)
 		l.entries[hash] = link
 	}
 	return link, true
@@ -198,7 +199,7 @@ func (s *server) createDownloadLink(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
-	_, file, err := s.store.OpenFile(ctx, link.messageID)
+	message, file, err := s.store.OpenFile(ctx, link.messageID)
 	if errors.Is(err, ErrNotFound) {
 		writeError(w, http.StatusNotFound, "not_found", "file message was not found")
 		return
@@ -208,6 +209,7 @@ func (s *server) createDownloadLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	file.Close()
+	link.size = message.File.Size
 	// A ticket has the same canonical 256-bit encoding as a device token, and
 	// like a device token only its hash is kept.
 	ticket, hash, err := newDeviceToken()

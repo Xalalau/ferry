@@ -17,12 +17,13 @@ type uploadFile struct {
 	*multipart.Part
 	parts *multipart.Reader
 	body  io.Reader
+	limit int64
 }
 
-func openUpload(w http.ResponseWriter, r *http.Request) (*uploadFile, error) {
-	const maxBody = MaxFileBytes + multipartOverhead
+func openUpload(w http.ResponseWriter, r *http.Request, limit int64) (*uploadFile, error) {
+	maxBody := limit + multipartOverhead
 	if r.ContentLength > maxBody {
-		return nil, fmt.Errorf("%w: upload body exceeds %d bytes", ErrTooLarge, maxBody)
+		return nil, fileTooLarge(limit)
 	}
 	mediaType, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	boundary := params["boundary"]
@@ -37,9 +38,9 @@ func openUpload(w http.ResponseWriter, r *http.Request) (*uploadFile, error) {
 	parts := multipart.NewReader(io.MultiReader(body, strings.NewReader("\r\n\r\n")), boundary)
 	part, err := parts.NextPart()
 	if err != nil || part.FormName() != "file" || part.FileName() == "" {
-		return nil, uploadFormError(err)
+		return nil, uploadFormError(err, limit)
 	}
-	return &uploadFile{Part: part, parts: parts, body: body}, nil
+	return &uploadFile{Part: part, parts: parts, body: body, limit: limit}, nil
 }
 
 func (f *uploadFile) Read(p []byte) (int, error) {
@@ -57,13 +58,13 @@ func (f *uploadFile) Read(p []byte) (int, error) {
 			}
 		}
 	}
-	return n, uploadFormError(err)
+	return n, uploadFormError(err, f.limit)
 }
 
-func uploadFormError(err error) error {
+func uploadFormError(err error, limit int64) error {
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) || errors.Is(err, multipart.ErrMessageTooLarge) {
-		return fmt.Errorf("%w: file upload is too large", ErrTooLarge)
+		return fileTooLarge(limit)
 	}
 	return fmt.Errorf("%w: multipart body must contain exactly one complete file part named file", ErrInvalid)
 }

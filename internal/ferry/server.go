@@ -101,6 +101,9 @@ func (s *server) routes(boundary boundaryPolicy) http.Handler {
 	api.HandleFunc("DELETE /api/v1/devices/{device_id}/name", s.deleteDeviceName)
 	api.HandleFunc("GET /api/v1/settings/access", s.accessSettings)
 	api.HandleFunc("PUT /api/v1/settings/access", s.updateAccessSettings)
+	// Integrations that may send files may read the limit they are held to.
+	api.route("GET /api/v1/settings/file-limit", writeContent, s.fileLimitSettings)
+	api.HandleFunc("PUT /api/v1/settings/file-limit", s.updateFileLimitSettings)
 	api.HandleFunc("GET /api/v1/settings/integrations", s.listIntegrations)
 	api.HandleFunc("POST /api/v1/settings/integrations", s.createIntegration)
 	api.HandleFunc("POST /api/v1/settings/integrations/{integration_id}/regenerate", s.regenerateIntegration)
@@ -335,8 +338,13 @@ func setCapabilityHeaders(w http.ResponseWriter) {
 }
 
 func (s *server) session(w http.ResponseWriter, r *http.Request) {
+	limit, err := s.store.maxFileBytes(r.Context())
+	if err != nil {
+		s.internalError(w, err)
+		return
+	}
 	setCapabilityHeaders(w)
-	writeJSON(w, http.StatusOK, map[string]Device{"device": currentDevice(r)})
+	writeJSON(w, http.StatusOK, map[string]any{"device": currentDevice(r), "max_file_bytes": limit})
 }
 
 type accessJoinRequest struct {
@@ -739,16 +747,23 @@ func (s *server) createFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "X-Ferry-Expires-In must be one decimal integer from 60 to 31536000")
 		return
 	}
-	if err := setFileDeadlines(w, true); err != nil {
+	// Read the server-wide limit once, so the body cap and the stored file
+	// are checked against the same value even if a device changes it now.
+	limit, err := s.store.maxFileBytes(r.Context())
+	if err != nil {
 		s.internalError(w, err)
 		return
 	}
-	file, err := openUpload(w, r)
+	if err := setFileDeadlines(w, true, limit+multipartOverhead); err != nil {
+		s.internalError(w, err)
+		return
+	}
+	file, err := openUpload(w, r, limit)
 	if err != nil {
 		s.domainError(w, err)
 		return
 	}
-	message, err := s.store.createExpiringBatchFile(r.Context(), currentDevice(r), file.FileName(), file.Header.Get("Content-Type"), r.Header.Get("X-Ferry-Batch-ID"), expiresIn, file)
+	message, err := s.store.createExpiringBatchFile(r.Context(), currentDevice(r), file.FileName(), file.Header.Get("Content-Type"), r.Header.Get("X-Ferry-Batch-ID"), expiresIn, limit, file)
 	if errors.Is(err, ErrUnauthorized) {
 		s.unauthorized(w)
 		return
@@ -766,11 +781,21 @@ func (s *server) createFile(w http.ResponseWriter, r *http.Request) {
 }
 
 // Give authenticated file transfers the same minimum sustained rate as the
-// former 64 MiB / 5 minute budget. Other requests keep the server defaults.
-const fileTransferTimeout = 40 * time.Minute
+// former 64 MiB / 5 minute budget: 40 minutes up to 512 MiB, and longer for
+// a larger file, so a raised maximum file size still fits a slow LAN. Other
+// requests keep the server defaults.
+const (
+	fileTransferTimeout       = 40 * time.Minute
+	minTransferBytesPerSecond = (64 << 20) / 300
+)
 
-func setFileDeadlines(w http.ResponseWriter, upload bool) error {
-	deadline := time.Now().Add(fileTransferTimeout)
+func transferTimeout(size int64) time.Duration {
+	return max(fileTransferTimeout, time.Duration(size/minTransferBytesPerSecond)*time.Second)
+}
+
+// size is the largest body the transfer may carry.
+func setFileDeadlines(w http.ResponseWriter, upload bool, size int64) error {
+	deadline := time.Now().Add(transferTimeout(size))
 	controller := http.NewResponseController(w)
 	if upload {
 		if err := controller.SetReadDeadline(deadline); err != nil && !errors.Is(err, http.ErrNotSupported) {
@@ -802,7 +827,7 @@ func (s *server) serveFile(w http.ResponseWriter, r *http.Request, messageID str
 		return false
 	}
 	defer file.Close()
-	if err := setFileDeadlines(w, false); err != nil {
+	if err := setFileDeadlines(w, false, message.File.Size); err != nil {
 		s.internalError(w, err)
 		return false
 	}

@@ -257,7 +257,7 @@ func (s *server) aiAttachment(w http.ResponseWriter, r *http.Request) {
 	}
 	// The open descriptor is an authorized in-flight read. Do not hold a
 	// writer reservation while streaming; recall blocks all subsequent reads.
-	if err := setFileDeadlines(w, false); err != nil {
+	if err := setFileDeadlines(w, false, aiMediaMaxFileBytes); err != nil {
 		s.internalError(w, err)
 		return
 	}

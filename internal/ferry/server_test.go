@@ -3,6 +3,7 @@ package ferry
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"mime/multipart"
@@ -208,17 +209,25 @@ func TestHTTPFileSizeBoundary(t *testing.T) {
 	if testing.Short() {
 		t.Skip("streams real multipart bodies at the attachment limit")
 	}
+	// Bodies come from a zero reader. A raised limit admits a file past the
+	// former fixed 512 MiB; one more byte is still refused.
+	raised := DefaultMaxFileBytes + 1
 	for _, tc := range []struct {
 		name   string
+		limit  int64 // 0 keeps the default
 		size   int64
 		status int
 	}{
-		{"exact", MaxFileBytes, http.StatusCreated},
-		{"one_byte_over", MaxFileBytes + 1, http.StatusRequestEntityTooLarge},
+		{"default_one_byte_over", 0, DefaultMaxFileBytes + 1, http.StatusRequestEntityTooLarge},
+		{"raised_exact", raised, raised, http.StatusCreated},
+		{"raised_one_byte_over", raised, raised + 1, http.StatusRequestEntityTooLarge},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := openTestStore(t)
 			handler := testHandlerForStore(t, store)
+			if tc.limit != 0 {
+				assertStatus(t, requestJSON(t, handler, http.MethodPut, "/api/v1/settings/file-limit", fmt.Sprintf(`{"max_file_bytes":%d,"expected_max_file_bytes":%d}`, tc.limit, DefaultMaxFileBytes)), http.StatusOK)
+			}
 			body, contentType := streamingMultipart(t, "large.bin", tc.size)
 			request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/file", body)
 			request.Header.Set("Content-Type", contentType)

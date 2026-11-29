@@ -121,7 +121,7 @@ func (s *Store) migrateSchema(ctx context.Context) error {
 		return fmt.Errorf("begin schema migration: %w", err)
 	}
 	defer transaction.Rollback()
-	if _, err := transaction.ExecContext(ctx, schema+favoritesSchema+devicePhotosSchema+deviceNamesSchema+maintenanceSchema); err != nil {
+	if _, err := transaction.ExecContext(ctx, schema+favoritesSchema+devicePhotosSchema+deviceNamesSchema+maintenanceSchema+fileLimitSchema); err != nil {
 		return fmt.Errorf("initialize schema: %w", err)
 	}
 	columns := []struct {
@@ -513,7 +513,11 @@ func (s *Store) createText(ctx context.Context, requesterID, senderName string, 
 }
 
 func (s *Store) CreateFile(ctx context.Context, senderName, fileName, mediaType string, source io.Reader) (Message, error) {
-	return s.createFile(ctx, "", senderName, inferDeviceKind(senderName), fileName, mediaType, "", 0, source)
+	limit, err := s.maxFileBytes(ctx)
+	if err != nil {
+		return Message{}, err
+	}
+	return s.createFile(ctx, "", senderName, inferDeviceKind(senderName), fileName, mediaType, "", 0, limit, source)
 }
 
 func (s *Store) CreateFileForDevice(ctx context.Context, device Device, fileName, mediaType string, source io.Reader) (Message, error) {
@@ -521,10 +525,15 @@ func (s *Store) CreateFileForDevice(ctx context.Context, device Device, fileName
 }
 
 func (s *Store) createBatchFileForDevice(ctx context.Context, device Device, fileName, mediaType, clientBatch string, source io.Reader) (Message, error) {
-	return s.createExpiringBatchFile(ctx, device, fileName, mediaType, clientBatch, 0, source)
+	limit, err := s.maxFileBytes(ctx)
+	if err != nil {
+		return Message{}, err
+	}
+	return s.createExpiringBatchFile(ctx, device, fileName, mediaType, clientBatch, 0, limit, source)
 }
 
-func (s *Store) createExpiringBatchFile(ctx context.Context, device Device, fileName, mediaType, clientBatch string, expiresIn int64, source io.Reader) (Message, error) {
+// limit is the server-wide maximum file size read when the upload began.
+func (s *Store) createExpiringBatchFile(ctx context.Context, device Device, fileName, mediaType, clientBatch string, expiresIn, limit int64, source io.Reader) (Message, error) {
 	if !validID(device.ID) || !validDeviceKind(device.Kind) {
 		return Message{}, ErrUnauthorized
 	}
@@ -532,10 +541,10 @@ func (s *Store) createExpiringBatchFile(ctx context.Context, device Device, file
 	if err != nil {
 		return Message{}, err
 	}
-	return s.createFile(ctx, device.ID, device.Name, device.Kind, fileName, mediaType, batch, expiresIn, source)
+	return s.createFile(ctx, device.ID, device.Name, device.Kind, fileName, mediaType, batch, expiresIn, limit, source)
 }
 
-func (s *Store) createFile(ctx context.Context, requesterID, senderName string, senderKind DeviceKind, fileName, mediaType, batch string, expiresIn int64, source io.Reader) (Message, error) {
+func (s *Store) createFile(ctx context.Context, requesterID, senderName string, senderKind DeviceKind, fileName, mediaType, batch string, expiresIn, limit int64, source io.Reader) (Message, error) {
 	senderName, err := normalizeSenderName(senderName)
 	if err != nil {
 		return Message{}, err
@@ -550,6 +559,9 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 	}
 	if expiresIn != 0 && !validCleanupSeconds(expiresIn) {
 		return Message{}, fmt.Errorf("%w: invalid expiry", ErrInvalid)
+	}
+	if !validFileLimit(limit) {
+		return Message{}, fmt.Errorf("maximum file size %d is outside 1 to %d bytes", limit, MaxFileBytes)
 	}
 
 	id, err := newID()
@@ -569,14 +581,20 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 		}
 	}()
 
-	written, copyErr := io.Copy(file, io.LimitReader(source, MaxFileBytes+1))
+	// Stop reading at the first byte past the limit; never stream the rest.
+	written, copyErr := io.Copy(file, io.LimitReader(source, limit+1))
+	var tooLarge fileTooLargeError
+	if errors.As(copyErr, &tooLarge) {
+		file.Close()
+		return Message{}, copyErr
+	}
 	if copyErr != nil {
 		file.Close()
 		return Message{}, fmt.Errorf("write blob: %w", copyErr)
 	}
-	if written > MaxFileBytes {
+	if written > limit {
 		file.Close()
-		return Message{}, fmt.Errorf("%w: file exceeds %d bytes", ErrTooLarge, MaxFileBytes)
+		return Message{}, fileTooLarge(limit)
 	}
 	if err := file.Sync(); err != nil {
 		file.Close()
