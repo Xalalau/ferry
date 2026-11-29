@@ -48,6 +48,11 @@ interface FerryService {
     /** Streams one exact group ZIP of [ids] into [destinationUri]; [limit] bounds the response bytes. */
     suspend fun saveGroup(endpoint: ServerEndpoint, token: String, ids: List<String>, batch: String, destinationUri: String, limit: Long,
                           onProgress: (Long) -> Unit = {}): Unit = unsupported()
+    /** The name the Web's export ZIP download gets (Ferry-<archive_id>.zip), read from [endpoint]'s export manifest. */
+    suspend fun exportZipName(endpoint: ServerEndpoint, token: String): String = unsupported()
+    /** Streams [endpoint]'s timeline as the server's full export ZIP (transcript and originals, the Web's ZIP) into
+     * [destinationUri]. No size bound: the server's maximum file size limits stored files, not exports. */
+    suspend fun exportZip(endpoint: ServerEndpoint, token: String, destinationUri: String, onProgress: (Long) -> Unit = {}): Unit = unsupported()
     suspend fun integrations(endpoint: ServerEndpoint, token: String): List<IntegrationToken> = unsupported()
     suspend fun createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?): IssuedToken = unsupported()
     suspend fun regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String): IssuedToken = unsupported()
@@ -405,10 +410,27 @@ class FerryClient(
     private fun endpointScope(id: String) = require(id == ServerEndpoint.DEFAULT_TIMELINE || Regex("^[0-9a-f]{32}$").matches(id))
 
     override suspend fun saveGroup(endpoint: ServerEndpoint, token: String, ids: List<String>, batch: String,
-                                   destinationUri: String, limit: Long, onProgress: (Long) -> Unit) = withContext(dispatcher) {
+                                   destinationUri: String, limit: Long, onProgress: (Long) -> Unit) =
+        streamZip(endpoint, destinationUri, "group ZIP", limit, onProgress) {
+            jsonRequest(endpoint.content("/api/v1/export/group-zip-link"), "POST", token, TimelineJson.groupBody(ids, batch),
+                limit = 4096, expectedStatus = 201)
+        }
+
+    override suspend fun exportZipName(endpoint: ServerEndpoint, token: String): String =
+        "Ferry-${exportPage(endpoint, token, 0, null).archiveId}.zip"
+
+    // An empty authenticated POST, exactly as the Web asks for its ZIP; the ticket binds this timeline and revision.
+    override suspend fun exportZip(endpoint: ServerEndpoint, token: String, destinationUri: String, onProgress: (Long) -> Unit) =
+        streamZip(endpoint, destinationUri, "export ZIP", Long.MAX_VALUE, onProgress) {
+            jsonRequest(endpoint.content("/api/v1/export/zip-link"), "POST", token, limit = 4096, expectedStatus = 201)
+        }
+
+    /** Issues a ZIP ticket with [ticket], then streams the ticket URL into [destinationUri]. Any failure, cancellation
+     * included, removes the partial destination (also when the ticket itself was refused). */
+    private suspend fun streamZip(endpoint: ServerEndpoint, destinationUri: String, label: String, limit: Long, onProgress: (Long) -> Unit,
+                                  ticket: suspend () -> ByteArray) = withContext(dispatcher) {
         try {
-            val path = TimelineJson.zipPath(jsonRequest(endpoint.content("/api/v1/export/group-zip-link"), "POST", token,
-                TimelineJson.groupBody(ids, batch), limit = 4096, expectedStatus = 201))
+            val path = TimelineJson.zipPath(ticket())
             // The ticket selects the timeline. Navigate to it exactly as issued, without a bearer.
             val connection = configured(endpoint.url(path), "GET", null)
             val cancellation = disconnectOnCancellation(connection)
@@ -426,12 +448,12 @@ class FerryClient(
                             val count = input.read(buffer)
                             if (count < 0) break
                             written += count
-                            if (written > limit) throw FerryProtocolException("The group ZIP is larger than its files allow.")
+                            if (written > limit) throw FerryProtocolException("The $label is larger than its files allow.")
                             output.write(buffer, 0, count)
                             onProgress(written)
                         }
                         // A ZIP that was not sealed ends before its central directory.
-                        if (written < 22) throw FerryProtocolException("The group ZIP ended early.")
+                        if (written < 22) throw FerryProtocolException("The $label ended early.")
                     }
                 }
             } finally {
@@ -439,8 +461,12 @@ class FerryClient(
                 connection.disconnect()
             }
         } catch (error: Exception) {
-            if (contentStore.delete(destinationUri)) throw error
-            val message = (error.message ?: "Group ZIP failed") + " The incomplete destination file could not be removed."
+            if (contentStore.delete(destinationUri)) {
+                // Cancelling disconnects the read; report the cancellation, not the I/O error it caused.
+                currentCoroutineContext().ensureActive()
+                throw error
+            }
+            val message = (error.message ?: "${label.replaceFirstChar { it.uppercase() }} failed") + " The incomplete destination file could not be removed."
             throw if (error is FerryApiException) FerryApiException(error.status, error.code, message, cleanupFailed = true)
             else FerryProtocolException(message, error)
         }

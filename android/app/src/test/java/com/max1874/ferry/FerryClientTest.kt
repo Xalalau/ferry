@@ -756,6 +756,99 @@ class FerryClientTest {
         assertEquals("POST", connection.requestMethod); assertTrue(connection.disconnected.count == 0L)
     }
 
+    private val zipTicket = "Ab_-".repeat(10) + "xyz"
+    private fun zipLink() = FakeConnection(201,
+        """{"url":"/api/v1/export/downloads/$zipTicket","expires_at":"2026-11-29T10:02:00Z"}""".toByteArray(), "application/json")
+
+    @Test fun exportZipPostsAnEmptyTicketRequestInTheOpenTimelineThenStreamsTheTicketWithoutTheBearer() = runBlocking {
+        val timeline = "ab".repeat(16)
+        val link = zipLink()
+        val zip = ByteArray(600_000) { (it % 251).toByte() }
+        val body = FakeConnection(200, zip, "application/zip")
+        val queue = ArrayDeque(listOf(link, body))
+        val urls = mutableListOf<String>()
+        val store = MemoryContentStore()
+        val client = FerryClient(store, openConnection = { urls += it.toString(); queue.removeFirst() })
+        val progress = mutableListOf<Long>()
+
+        client.exportZip(ServerEndpoint.parse("http://10.0.0.2:42817").scoped(timeline), "device-token", "destination") { progress += it }
+
+        // The Web's request: the timeline's zip-link route with the device bearer, then the unprefixed ticket URL without it.
+        assertEquals(listOf("http://10.0.0.2:42817/api/v1/timelines/$timeline/export/zip-link",
+            "http://10.0.0.2:42817/api/v1/export/downloads/$zipTicket"), urls)
+        assertEquals("POST", link.requestMethod)
+        assertEquals("Bearer device-token", link.getRequestProperty("Authorization"))
+        assertEquals(0, link.sent.size()) // No JSON: the server refuses a body.
+        assertEquals("GET", body.requestMethod)
+        assertNull(body.getRequestProperty("Authorization"))
+        assertEquals("application/zip", body.getRequestProperty("Accept"))
+        assertEquals("identity", body.getRequestProperty("Accept-Encoding"))
+        assertEquals(false, body.instanceFollowRedirects)
+        // Streamed buffer by buffer, never held whole: each step reports the bytes written so far.
+        assertEquals(listOf(262_144L, 524_288L, 600_000L), progress)
+        assertTrue(zip.contentEquals(store.saved))
+        assertTrue(store.deleted.isEmpty())
+
+        val defaultUrls = mutableListOf<String>()
+        val again = ArrayDeque(listOf(zipLink(), FakeConnection(200, ByteArray(22), "application/zip")))
+        FerryClient(MemoryContentStore(), openConnection = { defaultUrls += it.toString(); again.removeFirst() })
+            .exportZip(ServerEndpoint.parse("http://10.0.0.2:42817"), "device-token", "destination")
+        assertEquals("http://10.0.0.2:42817/api/v1/export/zip-link", defaultUrls.first()) // Default keeps the unprefixed route.
+    }
+
+    @Test fun theExportZipIsNamedLikeTheWebDownloadFromTheTimelinesManifest() = runBlocking {
+        val archive = "cd".repeat(16)
+        val page = FakeConnection(200, """{"archive_id":"$archive","revision":"r1","items":[],"next_cursor":0,"has_more":false}""".toByteArray(),
+            "application/json")
+        var url = ""
+        val client = FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); page })
+        assertEquals("Ferry-$archive.zip", client.exportZipName(ServerEndpoint.parse("http://10.0.0.2:42817").scoped("ef".repeat(16)), "device-token"))
+        assertEquals("http://10.0.0.2:42817/api/v1/timelines/${"ef".repeat(16)}/export?after=0&limit=2", url)
+        assertEquals("Bearer device-token", page.getRequestProperty("Authorization"))
+    }
+
+    @Test fun aRefusedShortOrCancelledExportZipRemovesThePartialFile() = runBlocking {
+        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
+        // A refused ticket: the destination the user chose is removed as well.
+        val store = MemoryContentStore()
+        val refused = FakeConnection(429, """{"error":{"code":"export_busy","message":"busy"}}""".toByteArray(), "application/json")
+        assertTrue(runCatching { FerryClient(store, openConnection = { refused }).exportZip(endpoint, "t", "refused") }
+            .exceptionOrNull() is FerryApiException)
+        // An archive that ends before its end record was never sealed.
+        val short = ArrayDeque(listOf(zipLink(), FakeConnection(200, ByteArray(21), "application/zip")))
+        assertTrue(runCatching { FerryClient(store, openConnection = { short.removeFirst() }).exportZip(endpoint, "t", "short") }
+            .exceptionOrNull() is FerryProtocolException)
+        assertEquals(listOf("refused", "short"), store.deleted)
+
+        // Cancel mid-stream: the blocked read is disconnected and the partial file removed.
+        val stall = StallingConnection(ByteArray(100))
+        val queue = ArrayDeque(listOf(zipLink(), stall))
+        val partial = MemoryContentStore()
+        val progress = mutableListOf<Long>()
+        val job = launch(Dispatchers.IO) {
+            FerryClient(partial, openConnection = { queue.removeFirst() }).exportZip(endpoint, "t", "partial") { progress += it }
+        }
+        assertTrue(stall.stalled.await(2, TimeUnit.SECONDS))
+        job.cancelAndJoin()
+        assertEquals(listOf(100L), progress)
+        assertEquals(listOf("partial"), partial.deleted)
+    }
+
+    /** Sends [first], then blocks until disconnected. */
+    private class StallingConnection(private val first: ByteArray) : FakeConnection(200, ByteArray(0), "application/zip") {
+        val stalled = CountDownLatch(1)
+        override fun getInputStream() = object : java.io.InputStream() {
+            private var sent = false
+            override fun read(): Int = throw UnsupportedOperationException()
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (!sent) { sent = true; first.copyInto(b, off); return first.size }
+                stalled.countDown()
+                check(disconnected.await(2, TimeUnit.SECONDS)) { "Read was not disconnected on cancellation" }
+                throw java.io.IOException("disconnected")
+            }
+        }
+    }
+
     private open class FakeConnection(
         private val status: Int,
         val response: ByteArray,

@@ -11,6 +11,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -785,6 +786,159 @@ class FerryViewModelTest {
         assertNull(model.state.value.downloads.asking)
         assertNull(model.confirmDownload()); runCurrent()
         assertTrue(downloads.events.isEmpty())
+        model.disconnect()
+    }
+
+    private val zipName = "Ferry-${"cd".repeat(16)}.zip"
+
+    @Test fun theExportChoiceDefaultsToOneFileAtATimeAndChangesOnlyWhileIdle() = runTest {
+        val name = CompletableDeferred<String>()
+        val model = connectedForDownloads(FakeService().apply { zipNameResult = { name.await() } }, FakeDownloads())
+        model.openExport()
+        assertFalse(model.state.value.export!!.zip) // The existing folder export, unchanged.
+        assertEquals("One ZIP: a single file with the transcript and originals.", EXPORT_ZIP_LINE)
+        assertEquals("One file at a time: a folder you choose; can resume later.", EXPORT_FOLDER_LINE)
+        model.chooseExportZip(true)
+        assertTrue(model.state.value.export!!.zip)
+
+        model.exportChat(); runCurrent()
+        assertTrue(model.state.value.export!!.busy)
+        assertEquals("Preparing ZIP…", model.state.value.export!!.message)
+        model.chooseExportZip(false)
+        assertTrue(model.state.value.export!!.zip) // Not while it runs.
+        model.stopExport(); runCurrent()
+        assertFalse(model.state.value.export!!.busy)
+        assertEquals("ZIP export cancelled. Nothing was saved.", model.state.value.export!!.message)
+        assertNull(model.state.value.downloads.asking)
+
+        model.chooseExportZip(false)
+        assertFalse(model.state.value.export!!.zip)
+        assertNull(model.state.value.export!!.message)
+        model.chooseExportZip(true); model.closeExport(); model.openExport()
+        assertFalse(model.state.value.export!!.zip) // Chosen per export, never remembered.
+        model.disconnect()
+    }
+
+    @Test fun oneZipAsksThenStreamsIntoDownloadsWithByteProgressAndASavedResult() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val downloads = FakeDownloads()
+        val service = FakeService().apply {
+            zipNameResult = { zipName }
+            zipResult = { progress -> progress(1L shl 20); progress((1L shl 20) + 5); progress(3L shl 20); gate.await() }
+        }
+        val model = connectedForDownloads(service, downloads)
+        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
+        val ask = model.state.value.downloads.asking as DownloadAsk.Export
+        assertEquals("Download this timeline as one ZIP?", ask.title)
+        assertEquals("$zipName · the transcript and original files of “Default”", ask.detail)
+        assertFalse(model.state.value.export!!.busy)
+        assertTrue(downloads.events.isEmpty() && service.zipCalls.isEmpty()) // Nothing starts before Download.
+
+        assertNull(model.confirmDownload()); runCurrent() // Android 10+: straight into Downloads/Ferry.
+        assertEquals(listOf("default" to "content://media/downloads/1"), service.zipCalls)
+        val panel = model.state.value.export!!
+        assertTrue(panel.busy)
+        assertEquals("Downloading $zipName… ${byteCount(3L shl 20)}", panel.message)
+        assertEquals(3L shl 20, model.state.value.downloads.active.getValue(EXPORT_DOWNLOAD).written)
+        assertEquals("Downloading $zipName…", model.state.value.downloads.banner!!.title)
+        val key = "download:$EXPORT_DOWNLOAD"
+        // One notification update per visible MiB step, not per buffer.
+        assertEquals(listOf("create $zipName", "progress $key 0/null", "progress $key ${1L shl 20}/null", "progress $key ${3L shl 20}/null"),
+            downloads.events)
+        model.closeExport()
+        assertTrue(model.state.value.export!!.busy) // Its Stop stays on screen while it runs.
+
+        gate.complete(Unit); runCurrent()
+        val done = model.state.value.export!!
+        assertFalse(done.busy)
+        assertEquals("Saved $zipName to Downloads/Ferry.", done.message)
+        assertEquals(SavedDownload(zipName, "content://media/downloads/1"), done.saved)
+        assertEquals(listOf("publish content://media/downloads/1", "finished $key $zipName content://media/downloads/1"), downloads.events.takeLast(2))
+        assertTrue(EXPORT_DOWNLOAD in model.state.value.downloads.saved)
+        assertEquals(3L shl 20, (model.state.value.downloads.outcome as DownloadOutcome.Done).size)
+        model.disconnect()
+    }
+
+    @Test fun stopLockAndDisconnectCancelARunningZipAndDropItsLateCallbacks() = runTest {
+        val downloads = FakeDownloads()
+        var late: ((Long) -> Unit)? = null
+        val service = FakeService().apply { zipNameResult = { zipName }; zipResult = { progress -> late = progress; awaitCancellation() } }
+        val model = connectedForDownloads(service, downloads)
+        val cancelled = "ZIP export cancelled. Nothing was saved."
+        model.openExport(); model.chooseExportZip(true)
+        fun start() { model.exportChat(); runCurrent(); model.confirmDownload(); runCurrent(); assertTrue(model.state.value.export!!.busy) }
+
+        start()
+        model.stopExport(); runCurrent()
+        assertEquals(cancelled, model.state.value.export!!.message)
+        assertTrue(model.state.value.downloads.active.isEmpty())
+        assertNull(model.state.value.downloads.outcome)
+        assertEquals("dismiss download:$EXPORT_DOWNLOAD", downloads.events.last())
+        late!!.invoke(5L shl 20)
+        assertTrue(model.state.value.downloads.active.isEmpty())
+        assertEquals(cancelled, model.state.value.export!!.message)
+
+        start() // Leaving the app (and the lock) stops it the same way.
+        model.setActive(false); runCurrent()
+        assertFalse(model.state.value.export!!.busy)
+        assertEquals(cancelled, model.state.value.export!!.message)
+        model.setActive(true); runCurrent()
+
+        start()
+        model.disconnect(); runCurrent()
+        assertNull(model.state.value.export)
+        late!!.invoke(9L shl 20)
+        assertTrue(model.state.value.downloads.active.isEmpty())
+        assertNull(model.state.value.export)
+        assertEquals(3, service.zipCalls.size)
+    }
+
+    @Test fun aTimelineSwitchDropsAPendingZipQuestionAndARunningZipBlocksTheSwitch() = runTest {
+        val work = TimelineInfo("11".repeat(16), "Work")
+        val service = FakeService().apply { zipNameResult = { zipName }; zipResult = { awaitCancellation() }
+            timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
+        val model = connectedForDownloads(service, FakeDownloads())
+        model.loadTimelines(); runCurrent()
+        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
+        assertTrue(model.state.value.downloads.asking is DownloadAsk.Export)
+        model.requestTimeline(work); runCurrent()
+        assertNull(model.state.value.downloads.asking)
+        assertNull(model.state.value.export)
+        assertNull(model.confirmDownload()); runCurrent()
+        assertTrue(service.zipCalls.isEmpty())
+
+        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
+        model.confirmDownload(); runCurrent()
+        assertEquals(listOf(work.id to "content://media/downloads/1"), service.zipCalls) // The ZIP of the timeline it was asked in.
+        model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
+        assertEquals(work.id, model.state.value.timelineId) // Stop the export first.
+        assertTrue(model.state.value.export!!.busy)
+        model.disconnect()
+    }
+
+    @Test fun belowAndroid10OneZipSavesWhereThePickerChose() = runTest {
+        val service = FakeService().apply { joinResult = { AccessClaim(device(), "token") }; zipNameResult = { zipName }; zipResult = { it(30) } }
+        val content = MemoryContentStore()
+        val model = model(service, this, content)
+        model.updateServerAddress("http://10.0.0.2:42817"); model.updateDeviceName("Pixel"); model.connect(); runCurrent()
+        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
+        val ask = model.confirmDownload() as DownloadAsk.Export // The activity opens "Save to" with this name.
+        assertEquals(zipName, ask.request.name)
+        assertTrue(model.startPicker(PickKind.ExportZip, null, zip = ask.request))
+        model.pickerResult(PickKind.ExportZip, listOf("content://picked/zip")); runCurrent()
+        assertEquals(listOf("default" to "content://picked/zip"), service.zipCalls)
+        assertEquals("Saved $zipName.", model.state.value.export!!.message)
+        assertNull(model.state.value.export!!.saved)
+
+        // An answer for an export that moved on removes the file the picker created and starts nothing.
+        model.exportChat(); runCurrent()
+        val again = model.confirmDownload() as DownloadAsk.Export
+        assertTrue(model.startPicker(PickKind.ExportZip, null, zip = again.request))
+        model.chooseExportZip(false)
+        model.pickerResult(PickKind.ExportZip, listOf("content://picked/stale")); runCurrent()
+        assertEquals(1, service.zipCalls.size)
+        assertEquals(listOf("content://picked/stale"), content.deleted)
+        assertEquals(EXPORT_ZIP_STALE, model.state.value.export!!.message)
         model.disconnect()
     }
 
@@ -2395,6 +2549,14 @@ class FerryViewModelTest {
         override suspend fun linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) = previewResult(id, url)
         var accessResult: suspend (String?) -> Boolean = { false }
         override suspend fun access(endpoint: ServerEndpoint, token: String, newPassword: String?) = accessResult(newPassword)
+        var zipNameResult: suspend () -> String = { error("unexpected ZIP name request") }
+        val zipCalls = mutableListOf<Pair<String, String>>()
+        var zipResult: suspend ((Long) -> Unit) -> Unit = { error("unexpected ZIP request") }
+        override suspend fun exportZipName(endpoint: ServerEndpoint, token: String) = zipNameResult()
+        override suspend fun exportZip(endpoint: ServerEndpoint, token: String, destinationUri: String, onProgress: (Long) -> Unit) {
+            zipCalls += endpoint.timeline to destinationUri
+            zipResult(onProgress)
+        }
         var downloadProgress: List<Long> = emptyList()
         override suspend fun download(endpoint: ServerEndpoint, token: String, file: FerryFile, destinationUri: String, onProgress: (Long) -> Unit) {
             downloadProgress.forEach(onProgress)

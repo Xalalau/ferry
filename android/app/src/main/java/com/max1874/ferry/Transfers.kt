@@ -16,6 +16,9 @@ sealed interface DownloadOutcome {
 /** Group ZIP saves share the map with single files; message IDs never start with this. */
 internal const val GROUP_DOWNLOAD = "group:"
 
+/** The Export screen's One ZIP, in the same map; at most one runs, and only from the open timeline. */
+internal const val EXPORT_DOWNLOAD = "export:zip"
+
 /** A Save waiting for the confirmation's Download or Cancel; nothing has started yet. */
 sealed interface DownloadAsk {
     val title: String
@@ -32,6 +35,12 @@ sealed interface DownloadAsk {
         private val files get() = if (request.ids.size == 1) "1 file" else "${request.ids.size} files"
         override val title get() = "Download $files?"
         override val detail get() = "$files as one ZIP · ${byteCount(size)}"
+    }
+
+    /** The Export screen's One ZIP. Its size is known only once the server has streamed it. */
+    data class Export(val request: ExportZip) : DownloadAsk {
+        override val title get() = "Download this timeline as one ZIP?"
+        override val detail get() = "${request.name} · the transcript and original files of “${request.timelineName}”"
     }
 }
 

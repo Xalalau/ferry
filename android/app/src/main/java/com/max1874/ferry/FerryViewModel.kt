@@ -1114,6 +1114,14 @@ class FerryViewModel(
                 if (!systemDownloads) return ask
                 saveGroupToDownloads(ask.request)
             }
+            is DownloadAsk.Export -> {
+                if (exportZipPanel(ask.request) == null) {
+                    mutableState.update { it.copy(export = it.export?.copy(message = EXPORT_ZIP_STALE)) }
+                    return null
+                }
+                if (!systemDownloads) return ask
+                saveExportZipToDownloads(ask.request)
+            }
         }
         return null
     }
@@ -1548,7 +1556,15 @@ class FerryViewModel(
         mutableState.update { it.copy(export = next.copy(picker = null)) }
     }
 
+    /** The Export screen's choice for this export: One ZIP ([zip]) or One file at a time (the folder export). */
+    fun chooseExportZip(zip: Boolean) = mutableState.update { s ->
+        val panel = s.export
+        if (panel == null || panel.busy || panel.picker != null || panel.zip == zip) s
+        else s.copy(export = panel.copy(zip = zip, message = null, saved = null))
+    }
+
     fun exportChat() {
+        if (mutableState.value.export?.zip == true) { prepareExportZip(); return }
         val destination = exportDestination ?: return
         val parsed = content ?: return
         val credential = token ?: return
@@ -1584,6 +1600,113 @@ class FerryViewModel(
     fun stopExport() {
         mutableState.update { if (it.export?.busy != true) it else it.copy(export = it.export.copy(stopping = true, message = "Stopping export…")) }
         exportJob?.cancel()
+    }
+
+    /** One ZIP, step 1: read the name the Web's download gets, then ask "Download this timeline as one ZIP?". Stop
+     * cancels the read. Nothing is created and no ZIP ticket is issued until the question is answered. */
+    private fun prepareExportZip() {
+        val parsed = content ?: return
+        val credential = token ?: return
+        val s = mutableState.value
+        val panel = s.export ?: return
+        if (!active || s.locked || !panel.zip || panel.busy || panel.picker != null || exportJob?.isCompleted == false ||
+            s.downloads.asking != null || EXPORT_DOWNLOAD in s.downloads.active) return
+        val current = generation
+        val run = java.util.UUID.randomUUID().toString()
+        val timelineName = s.currentTimeline.name
+        mutableState.update { it.copy(export = panel.copy(run = run, message = "Preparing ZIP…", saved = null)) }
+        exportJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var message: String? = "ZIP export cancelled. Nothing was saved."
+            try {
+                val name = service.exportZipName(parsed, credential)
+                if (current != generation || mutableState.value.export?.run != run) return@launch
+                message = null
+                mutableState.update { it.copy(downloads = it.downloads.copy(asking = DownloadAsk.Export(ExportZip(name, parsed.timeline, timelineName)))) }
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) {
+                if (current == generation && isUnauthorized(error)) handle(error, current, authenticated = true)
+                message = "Could not prepare the ZIP. ${readable(error)}"
+            } finally {
+                mutableState.update { if (it.export?.run != run) it else it.copy(export = it.export.copy(run = null, stopping = false, message = message)) }
+            }
+        }
+    }
+
+    /** The open, idle Export panel the ZIP [request] was prepared in, or null when the view moved on. */
+    private fun exportZipPanel(request: ExportZip): ExportPanel? {
+        val s = state.value
+        val panel = s.export ?: return null
+        return panel.takeIf { active && !s.locked && it.zip && !it.busy && it.picker == null && s.timelineId == request.timeline &&
+            content?.timeline == request.timeline && token != null && exportJob?.isCompleted != false && EXPORT_DOWNLOAD !in s.downloads.active }
+    }
+
+    /** One ZIP on Android 10+: into Downloads/Ferry, like Save group, with the system's download notifications. */
+    fun saveExportZipToDownloads(request: ExportZip) {
+        val host = downloads?.takeIf { it.available } ?: return
+        if (exportZipPanel(request) == null) return
+        val uri = try { host.create(request.name) } catch (error: Exception) {
+            mutableState.update { it.copy(export = it.export?.copy(message = "Could not save to Downloads/Ferry: ${readable(error)}")) }
+            return
+        }
+        promptForDownloadNotices(host)
+        saveExportZip(request, uri, host)
+    }
+
+    /** One ZIP, step 2: stream the server's export ZIP into [destinationUri] with byte progress here, in the banner and
+     * in the notification. Stop, lock, a timeline switch and disconnect cancel it; the transfer removes the partial file. */
+    private fun saveExportZip(request: ExportZip, destinationUri: String, system: DownloadHost? = null) {
+        val parsed = content
+        val credential = token
+        val panel = exportZipPanel(request)
+        if (panel == null || parsed == null || credential == null) {
+            val removed = contentStore.delete(destinationUri)
+            mutableState.update { it.copy(export = it.export?.copy(message = if (removed) EXPORT_ZIP_STALE
+                else "$EXPORT_ZIP_STALE Remove the empty ${request.name}.")) }
+            return
+        }
+        val current = generation
+        val run = java.util.UUID.randomUUID().toString()
+        val ticket = ++downloadToken
+        val key = "download:$EXPORT_DOWNLOAD"
+        val name = request.name
+        mutableState.update { it.copy(export = panel.copy(run = run, message = "Downloading $name…", saved = null),
+            downloads = it.downloads.start(EXPORT_DOWNLOAD, name, null, ticket)) }
+        var shown = 0L
+        // From the transfer thread; the ticket and run gates drop a callback from a cancelled or replaced export.
+        val progress: (Long) -> Unit = { written ->
+            val step = downloadStep(written, null)
+            if (step != shown) {
+                shown = step
+                system?.progress(key, name, written, null)
+                mutableState.update { s -> s.copy(downloads = s.downloads.progress(EXPORT_DOWNLOAD, ticket, written),
+                    export = s.export?.takeIf { it.run == run && !it.stopping }?.copy(message = "Downloading $name… ${byteCount(written)}") ?: s.export) }
+            }
+        }
+        exportJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var message = "ZIP export cancelled. Nothing was saved."
+            var saved: SavedDownload? = null
+            try {
+                system?.progress(key, name, 0, null)
+                service.exportZip(parsed, credential, destinationUri, progress)
+                // A failed or cancelled transfer already removed the pending entry; a finished one becomes visible.
+                if (system != null) try { system.publish(destinationUri) } catch (error: Exception) { contentStore.delete(destinationUri); throw error }
+                if (system?.notifies() == true) system.finished(key, name, destinationUri) else system?.dismiss(key)
+                val done = SavedDownload(name, destinationUri)
+                saved = done
+                message = if (system != null) "Saved $name to Downloads/Ferry." else "Saved $name."
+                if (current == generation) mutableState.update { it.copy(downloads = it.downloads.finish(EXPORT_DOWNLOAD, ticket, done)) }
+            } catch (error: CancellationException) { system?.dismiss(key); throw error }
+            catch (error: Exception) {
+                system?.failed(key, name, readable(error))
+                if (current == generation && isUnauthorized(error)) handle(error, current, authenticated = true)
+                message = "ZIP export failed. ${readable(error)}"
+                if (current == generation) mutableState.update { it.copy(downloads = it.downloads.fail(EXPORT_DOWNLOAD, ticket, readable(error))) }
+            } finally {
+                if (current == generation) mutableState.update { s -> s.copy(downloads = s.downloads.drop(EXPORT_DOWNLOAD, ticket),
+                    export = s.export?.takeIf { it.run == run }?.copy(run = null, stopping = false, message = message,
+                        saved = saved?.takeIf { system != null }) ?: s.export) }
+            }
+        }
     }
 
     // ---- Timelines -------------------------------------------------------------------------------
@@ -3503,15 +3626,16 @@ class FerryViewModel(
         }
     }
 
-    internal fun startPicker(kind: PickKind, message: FerryMessage.File?, group: GroupSave? = null): Boolean {
+    internal fun startPicker(kind: PickKind, message: FerryMessage.File?, group: GroupSave? = null, zip: ExportZip? = null): Boolean {
         if (!active || state.value.locked || state.value.capturing || pick != null) return false
         if (kind == PickKind.GroupZip && group == null) return false
+        if (kind == PickKind.ExportZip && zip == null) return false
         val ticket = when (kind) {
             PickKind.Photos, PickKind.Files -> beginFilePick()
             PickKind.Folder -> beginExportPick() ?: return false
             else -> null
         }
-        pick = PickRequest(kind, ticket, message, group); return true
+        pick = PickRequest(kind, ticket, message, group, zip); return true
     }
     internal fun pickerResult(kind: PickKind, uris: List<String?>) {
         if (pick?.kind != kind) return
@@ -3527,6 +3651,7 @@ class FerryViewModel(
             PickKind.Folder -> finishExportPick(request.ticket, uri)
             PickKind.Save -> request.message?.let { if (uri != null) download(it.file, it.id, uri) }
             PickKind.GroupZip -> request.group?.let { if (uri != null) saveGroup(it, uri) }
+            PickKind.ExportZip -> request.zip?.let { if (uri != null) saveExportZip(it, uri) }
             PickKind.HeaderPhoto -> if (uri != null && state.value.access != null) {
                 photoJob?.cancel()
                 photoJob = scope.launch {

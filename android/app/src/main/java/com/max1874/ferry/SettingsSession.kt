@@ -10,9 +10,9 @@ data class AccessPanel(val required: Boolean? = null, val busy: Boolean = false,
 /** The Settings row for the server-wide maximum file size. [loaded]: read in Settings, so Save may write against it. */
 data class FileLimitPanel(val loaded: Boolean = false, val busy: Boolean = false, val error: String? = null, val notice: String? = null)
 
-internal enum class PickKind { Photos, Files, HeaderPhoto, Save, Folder, GroupZip }
+internal enum class PickKind { Photos, Files, HeaderPhoto, Save, Folder, GroupZip, ExportZip }
 internal data class PickRequest(val kind: PickKind, val ticket: String? = null, val message: FerryMessage.File? = null,
-                                val group: GroupSave? = null)
+                                val group: GroupSave? = null, val zip: ExportZip? = null)
 
 /** Stable registrations even when the private composition is removed. Request identity lives only in
  * the retained model: rotation can finish a request, process recreation cannot resurrect one. */
@@ -34,6 +34,10 @@ internal class Pickers(activity: ComponentActivity, private val model: FerryView
         model.pickerResult(PickKind.GroupZip, listOfNotNull(it.data?.data?.takeIf { uri ->
             it.resultCode == android.app.Activity.RESULT_OK && uri.scheme == "content" }?.toString()))
     }
+    private val exportZip = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        model.pickerResult(PickKind.ExportZip, listOfNotNull(it.data?.data?.takeIf { uri ->
+            it.resultCode == android.app.Activity.RESULT_OK && uri.scheme == "content" }?.toString()))
+    }
     private val folder = activity.registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
         model.pickerResult(PickKind.Folder, listOfNotNull(it?.takeIf { uri -> uri.scheme == "content" }?.toString()))
     }
@@ -50,12 +54,13 @@ internal class Pickers(activity: ComponentActivity, private val model: FerryView
         when (val ask = model.confirmDownload()) {
             is DownloadAsk.File -> pick(PickKind.Save, ask.message)
             is DownloadAsk.Group -> pick(PickKind.GroupZip, group = ask.request)
+            is DownloadAsk.Export -> pick(PickKind.ExportZip, zip = ask.request)
             null -> Unit
         }
     }
 
-    private fun pick(kind: PickKind, message: FerryMessage.File? = null, group: GroupSave? = null) {
-        if (!model.startPicker(kind, message, group)) return
+    private fun pick(kind: PickKind, message: FerryMessage.File? = null, group: GroupSave? = null, zip: ExportZip? = null) {
+        if (!model.startPicker(kind, message, group, zip)) return
         try {
             when (kind) {
                 PickKind.Photos -> photos.launch(PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo).setOrderedSelection(true).build())
@@ -66,6 +71,11 @@ internal class Pickers(activity: ComponentActivity, private val model: FerryView
                     addCategory(android.content.Intent.CATEGORY_OPENABLE)
                     type = "application/zip"
                     putExtra(android.content.Intent.EXTRA_TITLE, requireNotNull(group).zipName)
+                })
+                PickKind.ExportZip -> exportZip.launch(android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                    type = "application/zip"
+                    putExtra(android.content.Intent.EXTRA_TITLE, requireNotNull(zip).name)
                 })
                 PickKind.Save -> save.launch(android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(android.content.Intent.CATEGORY_OPENABLE)
