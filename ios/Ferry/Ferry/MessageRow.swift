@@ -96,6 +96,7 @@ struct MessageRow: View {
             }
             .font(prefs.textSize.font)
             .modifier(RowBubble(mine: mine, enabled: !inBatch, padded: !bareImage))
+            .modifier(GroupFileCard(enabled: inBatch && !tile))
             if let reply { ReplyKeyboard(menu: reply) }
             if let history {
                 HStack {
@@ -204,12 +205,12 @@ struct MessageRow: View {
                     .task(id: active && imageVisible) { if active && imageVisible { await loadImage() } }
             }
         } else if let kind = file.playbackKind {
-            // Play sits at the trailing end of the media bar, over a slot the card keeps free for it.
+            // Play sits at the trailing end of the media bar, over the slot the bar keeps free for it.
             AttachmentPlayer(playback: playback, messageID: message.id, name: file.name, kind: kind,
                              active: (playerActive ?? active) && !selection.active && !recalling, ticket: playbackTicket,
                              message: message, bar: { control in
                 AnyView(fileButton(file, symbol: kind == .audio ? "music.note" : "film", reserving: true)
-                    .overlay(alignment: .trailing) { control.padding(.trailing, 14) })
+                    .overlay(alignment: .trailing) { control })
             })
         } else { fileButton(file) }
     }
@@ -220,9 +221,9 @@ struct MessageRow: View {
         return Button {
             if preview { revealImage = true } else { saving.toggle(load: loadFile) }
         } label: {
-            FileCard(file: file, symbol: preview ? "photo" : symbol, chrome: inBatch) {
+            FileCard(file: file, symbol: preview ? "photo" : symbol) {
                 if inBatch { batchChoice.opacity(selection.active ? 1 : 0) }
-                if reserving { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
+                if reserving { Color.clear.frame(width: 40, height: 40).accessibilityHidden(true) }
             }
         }.buttonStyle(.plain)
             .accessibilityHint(preview ? "Preview image" : saving.busy ? "Cancel download" : "Save original file")
@@ -348,8 +349,6 @@ private struct EditMessageView: View {
 private struct FileCard<Trailing: View>: View {
     let file: FileInfo
     let symbol: String
-    /// Its own card only inside a file group; a single row's bubble is the card otherwise.
-    let chrome: Bool
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
@@ -364,14 +363,21 @@ private struct FileCard<Trailing: View>: View {
             Spacer(minLength: 0)
             trailing()
         }
-        .modifier(FileCardChrome(enabled: chrome))
     }
 }
 
-private struct FileCardChrome: ViewModifier {
+/// A file inside a group (its bar and player together; image tiles excepted) is a card of its own on the
+/// group's bubble: the plain background colour, a step from both bubble fills (white on the light ones, black under
+/// the dark ones), so each file reads apart from the group. A single row's bubble is its card instead.
+private struct GroupFileCard: ViewModifier {
     let enabled: Bool
     func body(content: Content) -> some View {
-        if enabled { content.padding(14).glassEffect(.regular, in: .rect(cornerRadius: 18)) } else { content }
+        if enabled {
+            VStack(alignment: .leading, spacing: 6) { content }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.systemBackground), in: .rect(cornerRadius: 12))
+        } else { content }
     }
 }
 

@@ -180,7 +180,7 @@ struct AttachmentPlayer: View {
 
     var body: some View {
         let phase = playback.owner == source ? playback.phase : .idle
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             if let bar { bar(AnyView(barControl(phase))) }
             switch phase {
             case .idle: if bar == nil { playButton(retry: false) }
@@ -190,9 +190,15 @@ struct AttachmentPlayer: View {
             case .opening:
                 if bar == nil { HStack { ProgressView("Opening…"); closeButton } } else { closeButton }
             case .playing(let player):
-                NativePlaybackControls(player: player)
-                    .frame(maxWidth: .infinity).frame(height: kind == .video ? 200 : 120)
-                    .clipShape(.rect(cornerRadius: 12))
+                // Audio under a media bar: the bar's control plays and pauses, so the row only needs the seek track.
+                // Video keeps the native surface for its picture, with AVKit's own controls over it.
+                if bar != nil && kind == .audio {
+                    if playback.duration > 0 { SeekTrack(playback: playback, name: name) }
+                } else {
+                    NativePlaybackControls(player: player)
+                        .frame(maxWidth: .infinity).frame(height: kind == .video ? 200 : 120)
+                        .clipShape(.rect(cornerRadius: 12))
+                }
                 closeButton
             }
         }
@@ -216,32 +222,90 @@ struct AttachmentPlayer: View {
     }
 
     private func barPlay(retry: Bool) -> some View {
-        Button(playTitle(retry: retry), systemImage: retry ? "arrow.clockwise" : "play.fill") { start() }
+        Button { start() } label: { barCircle(Image(systemName: retry ? "arrow.clockwise" : "play.fill")) }
             .disabled(!eligible).accessibilityLabel("Play \(name)")
     }
 
-    /// The trailing block of the media bar: Play (or Retry), then Opening…, then Pause/Play, always in one spot.
-    /// Its own tinted fill sets it apart from the rest of the bar in light and dark mode.
+    /// The compact 40pt circle of the media bar's control: a translucent tint of the accent colour, so it reads on a
+    /// bubble and on a group's file card alike, with the glyph in the accent colour. The whole circle takes the tap.
+    private func barCircle(_ glyph: some View) -> some View {
+        glyph.font(.system(size: 17, weight: .semibold)).foregroundStyle(.tint)
+            .frame(width: 40, height: 40)
+            .background(Color.accentColor.opacity(0.18), in: .circle)
+            .contentShape(.circle)
+    }
+
+    /// The trailing control of the media bar: Play (or Retry), then a spinner while opening, then Pause/Play, always
+    /// the same size in the same spot.
     private func barControl(_ phase: AttachmentPlayback.Phase) -> some View {
         Group {
             switch phase {
             case .idle: barPlay(retry: false)
             case .failed: barPlay(retry: true)
             case .opening:
-                ProgressView().accessibilityLabel("Opening \(name)")
+                barCircle(ProgressView().controlSize(.small).tint(.accentColor)).accessibilityLabel("Opening \(name)")
             case .playing:
-                Button(playback.playing ? "Pause" : "Play", systemImage: playback.playing ? "pause.fill" : "play.fill") { playback.toggle() }
+                Button { playback.toggle() } label: { barCircle(Image(systemName: playback.playing ? "pause.fill" : "play.fill")) }
                     .accessibilityLabel("\(playback.playing ? "Pause" : "Play") \(name)")
             }
         }
-        .labelStyle(.iconOnly).buttonStyle(.plain).font(.title3).foregroundStyle(.tint)
-        .frame(width: 44, height: 44)
-        .background(Color.accentColor.opacity(0.16), in: .rect(cornerRadius: 12))
+        .buttonStyle(.plain)
         .accessibilityIdentifier("media-play")
     }
 
     private var closeButton: some View {
         Button("Close player", systemImage: "xmark") { playback.stop(ifOwnedBy: source) }.buttonStyle(.borderless)
+    }
+}
+
+/// The seek track under a playing audio row, drawn here rather than by a system Slider, whose pale unplayed track
+/// can vanish on a bubble: a 4pt track in the primary colour at 30% for the rest and the accent colour for the
+/// played part, with a round 16pt accent thumb, inset from the card or bubble edge. Shown only for the owner.
+private struct SeekTrack: View {
+    let playback: AttachmentPlayback
+    let name: String
+    @State private var scrubbing: Double?
+
+    var body: some View {
+        let duration = playback.duration
+        let shown = min(max(0, scrubbing ?? playback.elapsed), duration)
+        HStack(spacing: 8) {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                let x = duration > 0 ? width * CGFloat(shown / duration) : 0
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.3)).frame(height: 4)
+                    Capsule().fill(Color.accentColor).frame(width: x, height: 4)
+                    Circle().fill(Color.accentColor).frame(width: 16, height: 16)
+                        .offset(x: min(max(0, x - 8), max(0, width - 16)))
+                }
+                .frame(width: width, height: proxy.size.height)
+                .contentShape(.rect)
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        guard width > 0, duration > 0 else { return }
+                        scrubbing = Double(min(max(0, drag.location.x / width), 1)) * duration
+                    }
+                    .onEnded { _ in
+                        if let target = scrubbing { playback.seek(to: target) }
+                        scrubbing = nil
+                    })
+            }
+            .frame(height: 28)
+            Text(verbatim: "\(PlaybackBar.clock(shown)) / \(PlaybackBar.clock(duration))")
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 8)
+        .accessibilityElement()
+        .accessibilityLabel("Seek in \(name)")
+        .accessibilityValue("\(PlaybackBar.clock(shown)) of \(PlaybackBar.clock(duration))")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: playback.seek(to: playback.elapsed + 10)
+            case .decrement: playback.seek(to: playback.elapsed - 10)
+            @unknown default: break
+            }
+        }
     }
 }
 
@@ -295,7 +359,7 @@ struct PlaybackBar: View {
         .accessibilityIdentifier("play-bar")
     }
 
-    private static func clock(_ seconds: Double) -> String {
+    fileprivate static func clock(_ seconds: Double) -> String {
         let total = seconds.isFinite ? Int(max(0, seconds)) : 0
         return "\(total / 60):" + String(format: "%02d", total % 60)
     }
