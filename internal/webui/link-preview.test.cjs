@@ -299,8 +299,10 @@ test('one gesture on the actual poster plays inline on LAN HTTP; scroll, navigat
   await checkDescription(frameEl); await capture(page,'player-playing.png');
   const firstPlayer = page.frames().find(f => f.url()===embed);
   // Make room to scroll entirely beyond the message, then return to it.
+  // The driver reports the destroyed browsing context after the element has left the DOM: wait for that event.
+  const destroyed = page.waitForEvent('framedetached', f => f === firstPlayer);
   await page.evaluate(() => {document.body.style.minHeight='220vh'; scrollTo(0,document.body.scrollHeight);});
-  await frameEl.waitFor({state:'detached'}); assert.ok(firstPlayer.isDetached());
+  await frameEl.waitFor({state:'detached'}); await destroyed; assert.ok(firstPlayer.isDetached());
   await poster.scrollIntoViewIfNeeded(); await page.evaluate(() => document.body.style.minHeight='');
   await frame(page); assert.deepEqual(external,[thumbnail,embed]);
   await page.setViewportSize({width:320,height:660});

@@ -252,7 +252,9 @@ test('a joined browser manages an integration with optional fresh local proof; i
   assert.ok(first.startsWith('ferry_int_')); assert.equal(await apiStatus(first), 200);
   await el('done').click(); assert.ok(!await el('secret').inputValue()); await el('close').click();
   await page.locator('#lock-new').fill(localProof); await page.locator('#lock-save').click();
-  await page.locator('#lock-state').filter({hasText:'Local password set.'}).waitFor();
+  // Match the whole line: a substring also matches "No local password set." while the save is still deriving the key,
+  // and token management refuses to open until the lock setting finishes.
+  await page.locator('#lock-state').filter({hasText:/^Local password set\.$/}).waitFor();
   await open(); const row = el('list').getByRole('listitem').filter({hasText:'Archive reader'});
   await row.waitFor(); assert.ok(!(await row.innerText()).includes(first));
   if (process.env.FERRY_SCREENSHOTS) await el('dialog').screenshot({path:path.join(process.env.FERRY_SCREENSHOTS, 'integration-list.png')});
@@ -1256,7 +1258,10 @@ test('a maximum-size file arrives byte-for-byte; one extra byte cannot be sent',
   const {page, peer, errors} = await startFixture(t);
   const dir = await mkdtemp(path.join(tmpdir(), 'ferry-boundary-'));
   t.after(() => rm(dir, {recursive: true, force: true}));
-  const {maxBytes: size, maxMiB} = globalThis.FerryFileLimit;
+  // A new server starts at the default maximum, which the browser learns when it joins.
+  const size = globalThis.FerryFileLimit.defaultBytes;
+  assert.equal(await page.evaluate(async () => (await (await fetch('/api/v1/settings/file-limit',
+    {headers: {Authorization: `Bearer ${localStorage.getItem('ferry_device_token')}`}})).json()).max_file_bytes), size);
   const source = path.join(dir, 'boundary.bin');
   const file = await open(source, 'w');
   try {
@@ -1276,7 +1281,7 @@ test('a maximum-size file arrives byte-for-byte; one extra byte cannot be sent',
   const oversized = await open(path.join(dir, 'too-big.bin'), 'w');
   try { await oversized.truncate(size + 1); } finally { await oversized.close(); }
   await page.locator('#file').setInputFiles(path.join(dir, 'too-big.bin'));
-  await page.locator('#status').filter({hasText: `${maxMiB} MiB per file`}).waitFor();
+  await page.locator('#status').filter({hasText: 'The limit on this server is 512 MB per file.'}).waitFor();
   assert.equal(await page.locator('#send').isDisabled(), true);
   assert.equal(uploads, 1);
   assert.equal(await page.locator('article.message').count(), 1);

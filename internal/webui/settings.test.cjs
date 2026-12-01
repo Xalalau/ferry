@@ -63,7 +63,8 @@ async function fixture(t, before, messages = [text], site = origin) {
         window.addEventListener('fixture-poll', fn); return 0;
       };
     });
-    if (before) await ctx.addInitScript(before);
+    // A context script also runs in a new page's initial about:blank, which has neither storage nor SubtleCrypto.
+    if (before) await ctx.addInitScript(`if (location.protocol !== 'about:') (${before})();`);
     return ctx;
   }
   const ctx = await context(), page = await ctx.newPage();

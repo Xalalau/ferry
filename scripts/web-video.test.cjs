@@ -103,7 +103,10 @@ test('inline uploaded video: idle listings, native decode and controls, shared a
       await page.waitForFunction(([m, src, first]) => m.currentSrc === src && !m.paused && !m.error && m.currentTime > first + 0.5 &&
         (!(m instanceof HTMLVideoElement) || (m.videoWidth === 160 && m.videoHeight === 90 &&
           m.getVideoPlaybackQuality().totalVideoFrames - m.getVideoPlaybackQuality().droppedVideoFrames >= 2)), [el, src, first], {timeout:10000});
-      assert.ok(await card.locator(`.${type}-toggle`).isHidden());
+      // Video hands over to its native controls; audio keeps the same button in place as Pause.
+      const gate = card.locator(`.${type}-toggle`);
+      if (type === 'video') assert.ok(await gate.isHidden());
+      else { assert.ok(await gate.isVisible()); assert.match(await gate.getAttribute('aria-label'), /^Pause /); }
     }
     const req = transfers.find(r => r.method() === 'GET' && r.url() === src);
     assert.equal(req?.resourceType(), 'media', `${name}: native player read its own ticket`);

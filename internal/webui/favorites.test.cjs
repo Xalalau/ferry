@@ -291,8 +291,13 @@ for (const view of ['favorites', 'search']) test(`${view}: only admitted origina
     localStorage.setItem(key,JSON.stringify(value)); dispatchEvent(new StorageEvent('storage',{key, storageArea:localStorage}));
   }, {id,value});
   await pref('text-size','large'); await pref('density','compact'); await pref('theme','dark');
-  assert.deepEqual(await card.evaluate(el => [getComputedStyle(el).alignItems,getComputedStyle(el.querySelector('p')).fontSize,
-    getComputedStyle(el.querySelector('.message-body')).backgroundColor,getComputedStyle(el.closest('.messages')).gap]), ['flex-end','19px','rgb(20, 20, 20)','6px']);
+  // Browsers serialize flex-end differently (Chrome 158 reports flow-end): compare with what this one computes for it.
+  assert.deepEqual(await card.evaluate(el => {
+    const probe = document.createElement('i'); probe.style.alignItems = 'flex-end'; document.body.append(probe);
+    const end = getComputedStyle(probe).alignItems; probe.remove();
+    return [getComputedStyle(el).alignItems === end,getComputedStyle(el.querySelector('p')).fontSize,
+      getComputedStyle(el.querySelector('.message-body')).backgroundColor,getComputedStyle(el.closest('.messages')).gap];
+  }), [true,'19px','rgb(20, 20, 20)','6px']);
   await pref('links','address');
   assert.equal(await card.locator('.link-preview').count(), 0); assert.equal(await card.locator('.message-text a').count(), 2);
   await pref('auto-youtube-thumbnails',false); await pref('links','card');

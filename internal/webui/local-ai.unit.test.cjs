@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const {webcrypto} = require('node:crypto');
 const source = name => readFileSync(join(__dirname,'assets',name),'utf8');
 // Shipped modules in index.html order; the rest are synthetic stand-ins below.
-const loaded = new Set(['file-limit','voice-recorder','link-preview','message-results','timeline-filter','timelines','integrations','local-ai','turn-activity',
+const loaded = new Set(['file-limit','file-limit-settings','voice-recorder','link-preview','message-results','timeline-filter','timelines','integrations','local-ai','turn-activity',
   'reply-quote','timeline-interactions','sender-runs','agent-progress','expiry','auto-cleanup','tags','app']);
 const order = [...source('index.html').matchAll(/<script src="\/([\w.-]+)\.js"/g)].map(m=>m[1]);
 for (const name of loaded) assert.ok(order.includes(name), name+' is no longer shipped');
@@ -102,6 +102,7 @@ function fixture({room=A, capability=true, timers={}} = {}) {
       if(p===settings) return Response.json(f.state);
       if(p===base+'/settings/integrations' && r.method==='GET') return Response.json({tokens:f.tokens || []});
       if(p===base+'/timelines') return Response.json({timelines:f.rooms});
+      if(p===base+'/settings/file-limit') return Response.json({max_file_bytes:536870912}); // Settings reads the server's limit.
       if(p.endsWith('/interactions')) return Response.json({id:body.id,state:'queued'},{status:201});
       if(p.endsWith('/messages/text')) return Response.json({},{status:201});
       throw Error('Unexpected fixture path: '+p);

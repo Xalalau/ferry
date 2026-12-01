@@ -229,6 +229,8 @@ test('expiry badge in Search, Favorites and filter results; one shared minute ti
   await choose(page, '1 week');
   await page.setViewportSize({width: 320, height: 640});
   await page.locator('#sidebar-toggle[aria-expanded="false"]').waitFor();
+  // The narrow styles are laid out with the next frame; before it the composer still has part of the wide layout.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const row = await page.evaluate(() => ['#attach', '#expiry-button', '#text', '#voice-record', '#send'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
   for (let i = 1; i < row.length; i++) assert.ok(row[i - 1].right <= row[i].left + 0.5 && row[i].right <= 320, `control ${i} overlaps or overflows`);
   assert.ok(row[1].width <= 42 && row[2].width >= 40, JSON.stringify(row.map(r => r.width)));

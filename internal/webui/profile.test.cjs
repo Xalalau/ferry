@@ -29,6 +29,7 @@ async function fixture(t, width) {
       }
       if (op === 'PUT /api/v1/settings/access') shared = Boolean(req.postDataJSON().password);
       if (url.pathname === '/api/v1/settings/access') return json({password_required:shared});
+      if (op === 'GET /api/v1/settings/file-limit') return json({max_file_bytes:536870912}); // Settings shows the server's maximum file size.
     }
     errors.push(op); return route.abort();
   }
