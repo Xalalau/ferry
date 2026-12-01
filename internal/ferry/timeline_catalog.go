@@ -463,7 +463,7 @@ func (s *server) catalogError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, errTimelineCleanup):
 		s.logger.Printf("timeline cleanup failed: %v", err)
-		writeError(w, http.StatusInternalServerError, "timeline_cleanup_incomplete", "recalls were recorded but cleanup is incomplete; check server logs before restarting to resume")
+		writeError(w, http.StatusInternalServerError, "timeline_cleanup_incomplete", "deletions were recorded but cleanup is incomplete; check server logs before restarting to resume")
 	case errors.Is(err, ErrUnauthorized):
 		s.unauthorized(w)
 	case errors.Is(err, ErrTimelineNotFound):

@@ -331,8 +331,8 @@ function createTimelines({session, request, lostSession, onReadyChange, onLost, 
       if (remove && !canChangeRoom()) { feedback.textContent = 'This timeline cannot be removed.'; return; }
       const count = detail.message_count;
       summary.textContent = `“${detail.name}” — ${count} ${count === 1 ? 'message' : 'messages'}. ` + (remove ?
-        'This permanently removes the timeline itself and recalls its entire history from joined devices.' :
-        'This recalls its entire history, including attachments and favorites, from joined devices. The timeline itself stays.');
+        'This permanently removes the timeline itself and deletes its entire history from joined devices.' :
+        'This deletes its entire history, including attachments and favorites, from joined devices. The timeline itself stays.');
       if (busy() || remove && dirty()) {
         feedback.textContent = busy() ? 'Wait for the current change or transfer to finish, then reopen this dialog.' :
           'Send or discard your draft, edits and queued files before permanently removing this timeline.';

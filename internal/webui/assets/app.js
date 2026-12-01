@@ -430,7 +430,7 @@ function recoverRecalledEdit(e) {
   const value = e.input.value, matches = posted => value === posted.replace(/\r\n?/g, '\n');
   if (!value || matches(e.baseText) || matches(e.row.message.text)) return;
   recallToolbar.after(recovery);
-  const area = recoverText('Unsent edit of a recalled message', value);
+  const area = recoverText('Unsent edit of a deleted message', value);
   const discard = document.createElement('button');
   discard.type = 'button'; discard.className = 'secondary'; discard.textContent = 'Discard unsent edit';
   discard.onclick = () => {
@@ -1392,7 +1392,7 @@ function removeMessage(id) {
   if (editor?.row.message.id === id) {
     recovered = recoverRecalledEdit(editor);
     closeEditor();
-    sendError = 'The message you were editing was recalled.';
+    sendError = 'The message you were editing was deleted.';
     renderStatus();
   }
   for (const figure of article?.querySelectorAll("figure") || []) disposeFigure(figure);
@@ -1529,7 +1529,7 @@ async function recallMessage(id, signal = authController.signal) {
     const ack = await response.json();
     if (generation !== authGeneration) return;
     signal.throwIfAborted();
-    if (ack?.retracted_id !== id) throw new Error('The server did not confirm this recall.');
+    if (ack?.retracted_id !== id) throw new Error('The server did not confirm this deletion.');
   }
   removeMessage(id);
 }
@@ -1545,7 +1545,7 @@ function retractControl(row) {
       action: 'Delete message', destructive: true, returnFocus: row.article}) !== true || !eligible()) return;
     button.disabled = true;
     setRecallResult();
-    setActionLabel(button, "Recalling…");
+    setActionLabel(button, "Deleting…");
     renderRecallToolbar();
     try {
       await recallMessage(id);
@@ -1554,7 +1554,7 @@ function retractControl(row) {
       renderStatus();
     } catch (error) {
       if (generation !== authGeneration || error.name === "AbortError") return;
-      sendError = `Could not recall message: ${error.message}`;
+      sendError = `Could not delete message: ${error.message}`;
       renderStatus();
     } finally {
       button.disabled = false;
@@ -1680,7 +1680,7 @@ recallSelectedButton.addEventListener("click", async () => {
         batches.reveal(row);
         const failure = row.querySelector(".recall-failure") || document.createElement("span");
         failure.className = "recall-failure";
-        failure.textContent = `Recall failed: ${error.message}`;
+        failure.textContent = `Delete failed: ${error.message}`;
         row.append(failure);
       }
     }
@@ -1695,7 +1695,7 @@ recallSelectedButton.addEventListener("click", async () => {
   } else {
     resetMessageSelection();
   }
-  setRecallResult(`Recalled ${ids.length - failed} of ${ids.length}.${failed ? ` ${failed} failed.` : ""}`, failed > 0);
+  setRecallResult(`Deleted ${ids.length - failed} of ${ids.length}.${failed ? ` ${failed} failed.` : ""}`, failed > 0);
   renderRecallToolbar();
   if (activeView === "timeline" && document.activeElement === document.body) {
     const next = failed ? recallSelectedButton : (rendered.size ? chatMenu.button : textInput);

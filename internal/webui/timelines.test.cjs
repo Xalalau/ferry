@@ -435,7 +435,7 @@ test('peer clear leaves an unpublished edit available for local copy only, separ
   await clickChatAction(peer, '#clear-history'); await fillProof(peer); await peer.locator('#timeline-confirm').click();
   await waitText(peer,'#recall-result','Cleared 82');
   await p.bringToFront(); await poll(p); await row.waitFor({state:'detached'});
-  const recovery = p.getByLabel('Unsent edit of a recalled message'); await recovery.waitFor();
+  const recovery = p.getByLabel('Unsent edit of a deleted message'); await recovery.waitFor();
   await recovery.press('Control+a');
   assert.deepEqual(await recovery.evaluate(el=>[el.readOnly,el.value.slice(el.selectionStart,el.selectionEnd),el.form]),[true,'my unpublished\ncorrection',null]);
   assert.equal(await p.locator('#text').inputValue(),'different unsent draft');

@@ -180,10 +180,10 @@ test('filtered group deletion: cancel, bad ACK, failure-only retry after dissolu
   await Promise.all([answer(page,true,recallNotice(2)),act(page,group,'Delete group')]);
   api.feed.push(file(4)); await poll(); await page.locator(`#messages article[data-message-id="${id(4)}"]`).waitFor({state:'attached'});
   held.resolve({json:{retracted_id:id(3)}}); await feedback(page,'1 not confirmed');
-  assert.deepEqual(api.deletes,[3,1]); await feedback(page,'file-1.txt: The server did not confirm this recall');
+  assert.deepEqual(api.deletes,[3,1]); await feedback(page,'file-1.txt: The server did not confirm this deletion');
   api.del = n => ({json:{retracted_id:id(n)}});
   await Promise.all([answer(page,true,recallNotice(1)),page.getByRole('button',{name:'Retry failed deletions'}).click()]);
-  await feedback(page,'Recalled 1 of 1'); assert.deepEqual(api.deletes,[3,1,1]);
+  await feedback(page,'Deleted 1 of 1'); assert.deepEqual(api.deletes,[3,1,1]);
   assert.deepEqual(await page.locator('#messages article').evaluateAll(els => els.map(el => el.dataset.messageId)), [id(2),id(4)]);
 });
 
@@ -196,7 +196,7 @@ test('same count, different favorites: changing membership before acceptance req
   assert.deepEqual(await group.locator('article').evaluateAll(els => els.map(el => el.dataset.messageId)), [3,2].map(id));
   await page.locator('#app-confirm-accept').click(); await feedback(page,'group changed'); assert.deepEqual(api.deletes,[]);
   await Promise.all([answer(page,true,recallNotice(2)),act(page,group,'Delete group')]);
-  await feedback(page,'Recalled 2 of 2'); assert.deepEqual(api.deletes,[3,2]);
+  await feedback(page,'Deleted 2 of 2'); assert.deepEqual(api.deletes,[3,2]);
 });
 
 test('a peer unstar or recall withdraws that Favorites row from a confirmed queue; a new star never joins it', async t => {
@@ -209,7 +209,7 @@ test('a peer unstar or recall withdraws that Favorites row from a confirmed queu
   await Promise.all([page.waitForRequest(r => r.method() === 'DELETE'), answer(page,true,recallNotice(3)), act(page,group,'Delete group')]);
   api.changes.push(change(1,false,++api.rev),change(4,true,++api.rev)); api.recalled.push(id(2)); await poll();
   await page.locator(`#favorites-results [data-message-id="${id(4)}"]`).waitFor();
-  held.resolve(); await feedback(page,'Recalled'); assert.deepEqual(api.deletes,[3]); await feedback(page,'2 no longer in this view');
+  held.resolve(); await feedback(page,'Deleted'); assert.deepEqual(api.deletes,[3]); await feedback(page,'2 no longer in this view');
 });
 
 test('a revoked session stops group writes; a superseded search cannot hand off an old ZIP', async t => {

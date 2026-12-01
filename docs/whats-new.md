@@ -30,7 +30,7 @@ On Web, **Reply** in a message’s menu quotes it above your answer; click the q
 
 ## 3. Organize messages and files
 
-Right-click or long-press the group to act on its files together. The outline shows the target. Opening a file tile’s menu acts only on that original. In Search or Favorites, a group action excludes siblings not represented there. Use **Select messages** to pick a different set: a dash in the group checkbox means only some members are selected. The Ferry delete dialog names the scope and defaults to **Cancel**; confirming recalls the originals for everyone, not external copies.
+Right-click or long-press the group to act on its files together. The outline shows the target. Opening a file tile’s menu acts only on that original. In Search or Favorites, a group action excludes siblings not represented there. Use **Select messages** to pick a different set: a dash in the group checkbox means only some members are selected. The Ferry delete dialog names the scope and defaults to **Cancel**; confirming deletes the originals for everyone, not external copies.
 
 [![The outlined file group and its actions](images/features/group-actions.png)](images/features/group-actions.png)
 

@@ -105,7 +105,7 @@ function createGroupActions(list) {
         if (!sameTargets()) { start('The group changed. Review the remaining files before trying again.'); finish(); return; }
       }
       if (!current()) return;
-      const note = start((deleting ? `Recalling ${scope}…` : `Updating favorites for ${scope}…`) + ' Keep this view open.');
+      const note = start((deleting ? `Deleting ${scope}…` : `Updating favorites for ${scope}…`) + ' Keep this view open.');
       const failures = [];
       let confirmed = 0;
       try {
@@ -127,7 +127,7 @@ function createGroupActions(list) {
         // retry an unstarred Favorites sibling or a result from an old query.
         const remaining = failures.filter(({item}) => live(item));
         const skipped = count - confirmed - remaining.length;
-        note.textContent = `${deleting ? 'Recalled' : 'Updated'} ${confirmed} of ${scope}.` +
+        note.textContent = `${deleting ? 'Deleted' : 'Updated'} ${confirmed} of ${scope}.` +
           (skipped ? ` ${skipped} no longer in this view.` : '');
         if (remaining.length) {
           const errors = document.createElement('ul');

@@ -227,17 +227,17 @@ test('cancel sends nothing; partial failure retains just the failed selection fo
   await row(page, 'd').waitFor();
   assert.equal(await row(page, 'd').getByRole('checkbox').isDisabled(), true);
   unblock();
-  await page.getByText('Recalled 2 of 3. 1 failed.').waitFor();
+  await page.getByText('Deleted 2 of 3. 1 failed.').waitFor();
   assert.deepEqual(requests, ['a', 'b']);
   assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
-  await row(page, 'a').getByText('Recall failed: File is busy').waitFor();
+  await row(page, 'a').getByText('Delete failed: File is busy').waitFor();
   assert.equal(await row(page, 'b').count(), 0);
   assert.equal(await row(page, 'c').count(), 0);
   assert.equal(await row(page, 'd').getByRole('checkbox').isChecked(), false);
 
   fail = false;
   await Promise.all([decideConfirmation(page), recall.click()]);
-  await page.getByText('Recalled 1 of 1.').waitFor();
+  await page.getByText('Deleted 1 of 1.').waitFor();
   assert.deepEqual(requests, ['a', 'b', 'a']);
   assert.equal(await row(page, 'a').count(), 0);
   assert.equal(await row(page, 'd').count(), 1);

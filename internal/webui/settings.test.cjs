@@ -581,7 +581,7 @@ test('only authoritative send members group; jumps open originals and recall sel
   assert.deepEqual(await flat(),[2,3,4,5].map(id));
   await settings(page); await page.locator('#group-files').check(); await timeline(page);
   assert.equal(await row(page,2).getByRole('checkbox').isChecked(),true);
-  await Promise.all([decideConfirmation(page), page.locator('#recall-selected').click()]); await status(page,'#recall-result','Recalled 1 of 1');
+  await Promise.all([decideConfirmation(page), page.locator('#recall-selected').click()]); await status(page,'#recall-result','Deleted 1 of 1');
   assert.deepEqual(requests.filter(s=>s.startsWith('DELETE')),[`DELETE /api/v1/messages/${id(2)}`]);
   assert.deepEqual(await flat(),[3,4,5].map(id));
 });

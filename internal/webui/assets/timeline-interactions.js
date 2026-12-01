@@ -177,7 +177,7 @@ function createTimelineInteractions({context, input, send, prefill, accepted, ca
     if (notice && !sameDraft(notice.scope)) notice = null;
     const message = [feedback, notice?.message].filter(Boolean).join(' ');
     const staleBatch = pending?.media && c.cap && pending.revision !== c.cap.revision;
-    const text = c.ordinary ? '' : pending?.media && pending.ids.some(recalled) ? 'An uploaded file was recalled. This set cannot be submitted.' :
+    const text = c.ordinary ? '' : pending?.media && pending.ids.some(recalled) ? 'An uploaded file was deleted. This set cannot be submitted.' :
       staleBatch ? 'The connector binding changed. This file draft cannot be submitted.' :
       !c.files && c.cap?.can_operate && c.cap.online ? '' : c.status;
     if ($('state').textContent !== text) $('state').textContent = text;

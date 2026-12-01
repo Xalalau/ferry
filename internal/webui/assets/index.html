@@ -499,7 +499,7 @@
             <p>Keep an incremental copy. Choose the same parent folder next time to update the transcript and skip attachments already saved there.</p>
           </div>
           <details class="export-details"><summary>Folder details</summary>
-            <p>Ferry creates an export folder with attachments in files/. Keep this tab visible and leave that folder unchanged until the export finishes. Saved files stay on your computer after recall.</p>
+            <p>Ferry creates an export folder with attachments in files/. Keep this tab visible and leave that folder unchanged until the export finishes. Saved files stay on your computer after their messages are deleted.</p>
           </details>
           <div class="settings-buttons" id="export-folder-actions">
             <button class="secondary" id="export-start" type="button">Choose folder and export</button>
@@ -517,7 +517,7 @@
             </div>
             <details class="export-details" id="export-help"><summary>Download details</summary>
               <p>Attachments keep their original names. Your browser controls where each download is saved.</p>
-              <p>Starting over may download another copy. Files already saved survive recall. The ferry-export command-line tool reads only the Default timeline.</p>
+              <p>Starting over may download another copy. Files already saved survive deletion. The ferry-export command-line tool reads only the Default timeline.</p>
             </details>
             <button class="secondary" id="export-prepare" type="button">List separate files</button>
             <output id="export-status" role="status"></output>
@@ -919,7 +919,7 @@
               </header>
               <div id="integration-scopes" class="panel-copy">
                 <p><strong>Read only</strong> can read and search messages across all shared timelines and read files and export manifests directly.</p>
-                <p><strong>Read and write</strong> can also post text and files, edit text, add or remove shared favorites, and recall individual messages.</p>
+                <p><strong>Read and write</strong> can also post text and files, edit text, add or remove shared favorites, and delete individual messages.</p>
                 <p>Neither scope can manage devices, settings or timelines, or issue download tickets.</p>
               </div>
               <div id="integration-catalog" hidden>
