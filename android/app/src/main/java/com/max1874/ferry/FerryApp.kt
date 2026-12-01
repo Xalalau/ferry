@@ -288,6 +288,7 @@ private fun TimelineScreen(
     val editor = state.edit
     val target = state.editTarget
     if (editor != null && target != null) EditDialog(editor, target, state.statusMessage?.takeIf { state.phase == ConnectionPhase.OFFLINE }, model)
+    state.selectTextTarget?.let { SelectTextDialog(it, state.display, model::closeSelectText) }
     val confirmDisconnect = false // Change server opens a cancellable form; it confirms only before connecting.
     state.pendingTimeline?.let { next -> AlertDialog(
         onDismissRequest = model::cancelTimelineSwitch, title = { Text("Leave this timeline?") },

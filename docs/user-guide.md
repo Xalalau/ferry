@@ -215,7 +215,7 @@ In the Web app, [Settings → Writing and sending](images/features/paste-options
 
 ### Correct, star or delete a message (Web)
 
-Right-click or long-press a message, or focus it and press **Shift+F10**. The outline shows which original the menu acts on. On Web, Android and iOS the menu lists **Reply**, **Edit**, **Copy**, **Add to favorites**, **Tags** and **Delete**, in that order, for the actions that apply. **Edit** changes posted text without changing its sender, time or position. If another device edited first, compare **Latest posted text** with your draft before choosing **Use latest version as base** and saving, or cancel to leave their version alone.
+Right-click or long-press a message, or focus it and press **Shift+F10**. The outline shows which original the menu acts on. On Web, Android and iOS the menu lists **Reply**, **Edit**, **Copy**, **Add to favorites**, **Tags** and **Delete**, in that order, for the actions that apply. On Android and iOS, **Select text** comes right after **Copy** for a message that has text: it opens the whole text so you can select and copy any part of it. **Edit** changes posted text without changing its sender, time or position. If another device edited first, compare **Latest posted text** with your draft before choosing **Use latest version as base** and saving, or cancel to leave their version alone.
 
 ### Reply to a message (Web)
 

@@ -215,7 +215,7 @@ Web 版的 [Settings → Writing and sending](images/features/paste-options.png)
 
 ### 修改、收藏或删除一条消息（Web）
 
-右击或长按消息，也可聚焦后按 **Shift+F10**；外框标明菜单针对哪条原消息。Web、Android 和 iOS 的菜单按 **Reply**、**Edit**、**Copy**、**Add to favorites**、**Tags**、**Delete** 的顺序列出适用的操作。用 **Edit** 修改已发布的文本，不会改变原发送者、时间或位置。如果另一台设备先保存，对照 **Latest posted text** 和自己的草稿，再选 **Use latest version as base** 后保存，或取消以保留对方的版本。
+右击或长按消息，也可聚焦后按 **Shift+F10**；外框标明菜单针对哪条原消息。Web、Android 和 iOS 的菜单按 **Reply**、**Edit**、**Copy**、**Add to favorites**、**Tags**、**Delete** 的顺序列出适用的操作。在 Android 和 iOS 上，带文字的消息在 **Copy** 之后还有 **Select text**：它会打开完整的消息文字，可以选择并复制其中任意一部分。用 **Edit** 修改已发布的文本，不会改变原发送者、时间或位置。如果另一台设备先保存，对照 **Latest posted text** 和自己的草稿，再选 **Use latest version as base** 后保存，或取消以保留对方的版本。
 
 ### 回复一条消息（Web）
 

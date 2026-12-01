@@ -215,6 +215,8 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                 if (message is FerryMessage.Text) {
                     DropdownMenuItem({ Text("Edit") }, { menu = null; model.beginEdit(id) }, enabled = !recalling)
                     DropdownMenuItem({ Text("Copy") }, { menu = null; clipboard.setText(AnnotatedString(message.text)) })
+                    // The long-press belongs to this menu, so part of the text is selected in a dialog of its own.
+                    if (state.offersSelectText(message)) DropdownMenuItem({ Text("Select text") }, { menu = null; model.beginSelectText(id) })
                 } else if (message is FerryMessage.File) {
                     DropdownMenuItem({ Text("Save file") }, { menu = null; save(id, message.file) }, enabled = state.downloadingMessageId == null)
                 }

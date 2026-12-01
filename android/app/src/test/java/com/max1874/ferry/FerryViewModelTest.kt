@@ -1456,6 +1456,75 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun selectTextIsOfferedForAMessageWithTextOutsideBulkSelection() = runTest {
+        val model = connectedTimeline(FakeService(), textMessage(1), fileMessage(2, batch = null))
+        val text = model.state.value.messages.filterIsInstance<FerryMessage.Text>().single()
+        val file = model.state.value.messages.filterIsInstance<FerryMessage.File>().single()
+        assertTrue(model.state.value.offersSelectText(text))
+        assertFalse(model.state.value.offersSelectText(file)) // A file has no text.
+        assertFalse(model.state.value.offersSelectText(text.copy(text = "")))
+        model.beginSelectText(file.id); assertNull(model.state.value.selectText)
+        model.beginSelectText("missing"); assertNull(model.state.value.selectText)
+        model.startRecallSelection()
+        assertFalse(model.state.value.offersSelectText(text)) // Bulk selection has no message menu.
+        model.beginSelectText(text.id); assertNull(model.state.value.selectText)
+        model.cancelBulkRecall()
+        model.beginSelectText(text.id)
+        assertEquals(text, model.state.value.selectTextTarget)
+        model.closeSelectText()
+        assertNull(model.state.value.selectText); assertNull(model.state.value.selectTextTarget)
+        model.disconnect()
+    }
+
+    @Test fun selectTextShowsTheCurrentTextAndClosesWhenItsMessageIsDeletedOrTheChatChanges() = runTest {
+        val row = textMessage(1)
+        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), work) }; retractResult = { } }
+        val model = connectedTimeline(peer, row, textMessage(2), textMessage(3))
+        model.beginSelectText(row.id)
+        assertEquals("Text 1", model.state.value.selectTextTarget?.text)
+        // Another device edits the message: the dialog stays on it and shows what the timeline shows.
+        peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after,
+            editedMessages = listOf(row.copy(text = "their revision", editSequence = 6, editedBy = "Web")), nextEditCursor = 6) }
+        advanceTimeBy(2_000); runCurrent()
+        assertEquals("their revision", model.state.value.selectTextTarget?.text)
+        // Another device deletes it: nothing is left to select, and the choice does not outlive the message.
+        peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf(row.id), 1) }
+        advanceTimeBy(2_000); runCurrent()
+        assertNull(model.state.value.selectTextTarget); assertNull(model.state.value.selectText)
+        // Deleted from this device.
+        peer.messagesResult = { after, retraction, _ -> MessagesPage(emptyList(), after, nextRetractionCursor = retraction) }
+        model.beginSelectText("m2"); assertEquals("m2", model.state.value.selectTextTarget?.id)
+        model.recall(model.state.value.selectTextTarget!!); runCurrent()
+        assertNull(model.state.value.selectText)
+        // Leaving the timeline, or the session, closes it too.
+        model.beginSelectText("m3"); assertEquals("m3", model.state.value.selectText)
+        model.requestTimeline(work); runCurrent()
+        assertEquals(work.id, model.state.value.timelineId); assertNull(model.state.value.selectText)
+        model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
+        model.beginSelectText("m3"); assertEquals("m3", model.state.value.selectTextTarget?.id)
+        model.disconnect()
+        assertNull(model.state.value.selectText)
+    }
+
+    @Test fun selectTextSurvivesLeavingTheAppButNotTheLocalLock() = runTest {
+        val model = connectedTimeline(FakeService(), textMessage(1))
+        model.beginSelectText("m1")
+        // No lock: a rotation does not touch the retained model, and a trip to the background keeps the dialog.
+        model.setActive(false); model.setActive(true); runCurrent()
+        assertEquals("m1", model.state.value.selectTextTarget?.id)
+        model.openSettings(); model.changeLock("", "local"); runCurrent(); model.closeSettings()
+        assertTrue(model.state.value.lockConfigured); assertEquals("m1", model.state.value.selectText)
+        // With a lock, leaving seals the opening (as MainActivity does on pause) and the text goes with it.
+        model.setActive(false, keepOpening = true)
+        assertNull(model.state.value.selectText)
+        model.setActive(true); runCurrent()
+        model.beginSelectText("m1"); assertEquals("m1", model.state.value.selectText)
+        model.setActive(false)
+        assertTrue(model.state.value.locked); assertNull(model.state.value.selectText)
+        model.beginSelectText("m1"); assertNull(model.state.value.selectText) // Nothing opens behind the lock.
+        model.disconnect()
+    }
+
     @Test fun drainsEditPagesIndependentlyInCreationOrderAndTombstonesBeatEveryStream() = runTest {
         val a = textMessage(1)
         val b = textMessage(2)

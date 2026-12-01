@@ -151,6 +151,8 @@ data class FerryUiState(
     val fileLimit: FileLimitPanel = FileLimitPanel(),
     /** Reply with a quote: the original chosen with Reply, until sent, cancelled or the chat changes. */
     val reply: PendingReply? = null,
+    /** Select text: the chat message whose text is open for partial selection, until closed, locked or the chat changes. */
+    val selectText: String? = null,
     /** Sender runs: each device's newest read photo revision and display name, and decoded photos by "device:revision" (null = failed). */
     val senders: Map<String, SenderSeen> = emptyMap(),
     val senderPhotos: Map<String, Bitmap?> = emptyMap(),
@@ -827,6 +829,13 @@ class FerryViewModel(
 
     fun cancelEdit() = mutableState.update { if (it.edit?.saving == true) it else it.copy(edit = null) }
 
+    /** Select text, from the message menu: the dialog follows this message until it is closed. */
+    fun beginSelectText(id: String) = mutableState.update { state ->
+        if (state.messages.any { it.id == id && state.offersSelectText(it) }) state.copy(selectText = id) else state
+    }
+
+    fun closeSelectText() = mutableState.update { if (it.selectText == null) it else it.copy(selectText = null) }
+
     // Bind to the exact version shown in the dialog, not a newer poll arriving between render and tap.
     fun reviewLatestEdit(shownSequence: Long) = mutableState.update { state ->
         val edit = state.edit
@@ -981,7 +990,8 @@ class FerryViewModel(
             val search = state.search?.invalidate(id)?.let {
                 if (it.jump?.id == id) it.copy(jump = null, error = "That message is no longer available.") else it
             }
-            state.copy(messages = messages, images = state.images - id, favoriteRows = state.favoriteRows.filterNot { it.id == id }, favorites = state.favorites.remove(id), search = search, bulkRecall = batch, edit = state.edit?.takeUnless { it.id == id })
+            state.copy(messages = messages, images = state.images - id, favoriteRows = state.favoriteRows.filterNot { it.id == id }, favorites = state.favorites.remove(id), search = search, bulkRecall = batch, edit = state.edit?.takeUnless { it.id == id },
+                selectText = state.selectText?.takeUnless { it == id })
         }
         updateTags { it.remove(id) } // A recall wins over any tag change.
     }
@@ -1796,7 +1806,7 @@ class FerryViewModel(
         mutableState.update {
             it.copy(timeline = target, pendingTimeline = null, timelineError = null, messages = emptyList(), timelinePage = PagePosition(),
                 favorites = Favorites(), viewingFavorites = false, favoriteRows = emptyList(), favoritePage = PagePosition(),
-                incompatible = false, search = null, images = emptyMap(), recalling = emptySet(), edit = null, bulkRecall = null,
+                incompatible = false, search = null, images = emptyMap(), recalling = emptySet(), edit = null, selectText = null, bulkRecall = null,
                 export = null, downloads = Downloads(), draft = "", files = emptyList(), pasteOffer = null, sendError = null,
                 statusMessage = null, isSending = false, stoppingUploads = false, upload = null, clear = null, group = null, agent = AgentPanel(), reply = null)
         }
@@ -3208,7 +3218,7 @@ class FerryViewModel(
         if (state.value.preparingFile) cancelPreparation()
         stopTagWork(); updateTags { it.copy(pending = emptySet(), loading = false) }
         mutableState.update { s -> s.copy(locked = s.locked || !keepOpening, password = "", lockError = null, lockBusy = false,
-            pasteOffer = null, edit = null, bulkRecall = null, recalling = emptySet(), search = null, reply = null,
+            pasteOffer = null, edit = null, selectText = null, bulkRecall = null, recalling = emptySet(), search = null, reply = null,
             clear = null, pendingTimeline = null, group = s.group?.takeUnless { it.busy || it.phase == GroupPhase.Confirming },
             timelineEditor = null, agent = s.agent.copy(status = null, progress = AgentProgress(), pending = s.agent.pending?.let { p -> if (p.busy) p.copy(busy = false, unknown = true) else p },
                 feedback = if (s.agent.pending?.busy == true) "Outcome unknown: interrupted. Check the receipt before starting another turn." else s.agent.feedback,
@@ -3768,7 +3778,7 @@ class FerryViewModel(
         editCursor = 0
         editJob?.cancel(); editJob = null
         retracted.clear()
-        mutableState.update { it.copy(images = emptyMap(), recalling = emptySet(), edit = null, bulkRecall = null, isSending = false, stoppingUploads = false, upload = null,
+        mutableState.update { it.copy(images = emptyMap(), recalling = emptySet(), edit = null, selectText = null, bulkRecall = null, isSending = false, stoppingUploads = false, upload = null,
             downloads = Downloads()) }
         shareJob?.cancel(); shareJob = null; dropSenders()
     }
