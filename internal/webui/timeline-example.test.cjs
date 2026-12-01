@@ -52,40 +52,41 @@ test('timeline example follows local settings at 320px without navigation or req
   await page.setViewportSize({width: 320, height: 800});
   if (captures) await section.screenshot({path: path.join(captures, 'timeline-content-320.png')});
 
-  for (const grouped of [true, false]) {
+  // Photos and links are independent illustrations. Cover every state of each,
+  // without repeating their assertions for the full cross-product.
+  for (const [grouped, images, automatic, mode] of [
+    [true, 'auto', true, 'address'],
+    [true, 'tap', false, 'card'],
+    [false, 'auto', true, 'card'],
+    [false, 'tap', false, 'address'],
+  ]) {
     await section.getByLabel('Group files from the same send').setChecked(grouped);
-    for (const images of ['auto', 'tap']) {
-      await section.getByLabel('Inline images').selectOption(images);
-      for (const automatic of [true, false]) {
-        await section.getByLabel('Supported links').selectOption('card');
-        const youtube = section.getByLabel('Show YouTube video previews');
-        await youtube.setChecked(automatic);
-        for (const mode of ['card', 'address']) {
-          await section.getByLabel('Supported links').selectOption(mode);
-          assert.equal(await photos.count(), grouped ? 1 : 2);
-          assert.equal(await example.getByRole('group', {name: 'Grouped photos'}).count(), +grouped);
-          for (const [i, name] of ['Pier.jpg', 'Cove.jpg'].entries()) {
-            const photo = photos.nth(grouped ? 0 : i);
-            assert.equal(await photo.getByRole('img', {name: new RegExp(name)}).count(), +(images === 'auto'));
-            assert.equal(await photo.getByText(`${name} · Preview on tap`, {exact: true}).count(), +(images === 'tap'));
-          }
-          assert.equal(await youtube.isDisabled(), mode === 'address');
-          assert.equal(await link.getByRole('img', {name: /Sample video thumbnail/}).count(), +(mode === 'card' && automatic));
-          assert.equal(await link.getByText('Harbor tour', {exact: true}).count(), +(mode === 'card' && automatic));
-          assert.equal(await link.getByText('YouTube video link', {exact: true}).count(), 1);
-          assert.equal(await example.locator('a,button,input,[tabindex],[src],[href]').count(), 0);
-          const bounds = await example.evaluate(el => {
-            const {left, right, height} = el.getBoundingClientRect();
-            const fits = [...el.querySelectorAll('.example-bubble, svg, span, strong')].every(node => {
-              const r = node.getBoundingClientRect(); return r.width > 0 && r.left >= left && r.right <= right;
-            });
-            return {left, right, height, fits};
-          });
-          assert.ok(bounds.left >= 0 && bounds.right <= 320 && bounds.height < 225 && bounds.fits,
-            `320px: ${[grouped, images, automatic, mode]} ${JSON.stringify(bounds)}`);
-        }
-      }
+    await section.getByLabel('Inline images').selectOption(images);
+    await section.getByLabel('Supported links').selectOption('card');
+    const youtube = section.getByLabel('Show YouTube video previews');
+    await youtube.setChecked(automatic);
+    await section.getByLabel('Supported links').selectOption(mode);
+    assert.equal(await photos.count(), grouped ? 1 : 2);
+    assert.equal(await example.getByRole('group', {name: 'Grouped photos'}).count(), +grouped);
+    for (const [i, name] of ['Pier.jpg', 'Cove.jpg'].entries()) {
+      const photo = photos.nth(grouped ? 0 : i);
+      assert.equal(await photo.getByRole('img', {name: new RegExp(name)}).count(), +(images === 'auto'));
+      assert.equal(await photo.getByText(name + ' · Preview on tap', {exact: true}).count(), +(images === 'tap'));
     }
+    assert.equal(await youtube.isDisabled(), mode === 'address');
+    assert.equal(await link.getByRole('img', {name: /Sample video thumbnail/}).count(), +(mode === 'card' && automatic));
+    assert.equal(await link.getByText('Harbor tour', {exact: true}).count(), +(mode === 'card' && automatic));
+    assert.equal(await link.getByText('YouTube video link', {exact: true}).count(), 1);
+    assert.equal(await example.locator('a,button,input,[tabindex],[src],[href]').count(), 0);
+    const bounds = await example.evaluate(el => {
+      const {left, right, height} = el.getBoundingClientRect();
+      const fits = [...el.querySelectorAll('.example-bubble, svg, span, strong')].every(node => {
+        const r = node.getBoundingClientRect(); return r.width > 0 && r.left >= left && r.right <= right;
+      });
+      return {left, right, height, fits};
+    });
+    assert.ok(bounds.left >= 0 && bounds.right <= 320 && bounds.height < 225 && bounds.fits,
+      '320px: ' + JSON.stringify({grouped, images, automatic, mode, bounds}));
   }
   await link.getByText('YouTube video link').click();
   assert.equal(ctx.pages().length, 1);

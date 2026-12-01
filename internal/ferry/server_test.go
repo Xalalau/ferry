@@ -106,40 +106,28 @@ func TestHTTPTextRequiresJSONContentType(t *testing.T) {
 	}
 }
 
-func TestRequestBoundaryRejectsCrossOriginWrite(t *testing.T) {
+func TestRequestBoundaryRejectsForeignOrigins(t *testing.T) {
 	handler := newTestHandler(t)
-	request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/text", strings.NewReader(`{"text":"hello"}`))
-	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Origin", "https://evil.example")
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusForbidden || errorCode(t, response) != "cross_origin_denied" {
-		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
-	}
-}
-
-func TestRequestBoundaryRejectsCrossSchemeWrite(t *testing.T) {
-	handler := newTestHandler(t)
-	request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/text", strings.NewReader(`{"text":"hello"}`))
-	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Origin", "https://127.0.0.1")
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusForbidden || errorCode(t, response) != "cross_origin_denied" {
-		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
-	}
-}
-
-func TestRequestBoundaryRejectsMultipleOrigins(t *testing.T) {
-	handler := newTestHandler(t)
-	request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/text", strings.NewReader(`{"text":"hello"}`))
-	request.Header.Set("Content-Type", "application/json")
-	request.Header.Add("Origin", "http://127.0.0.1")
-	request.Header.Add("Origin", "https://evil.example")
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusForbidden || errorCode(t, response) != "cross_origin_denied" {
-		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
+	for _, tc := range []struct {
+		name    string
+		origins []string
+	}{
+		{"cross origin", []string{"https://evil.example"}},
+		{"cross scheme", []string{"https://127.0.0.1"}},
+		{"multiple origins", []string{"http://127.0.0.1", "https://evil.example"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/text", strings.NewReader(`{"text":"hello"}`))
+			request.Header.Set("Content-Type", "application/json")
+			for _, origin := range tc.origins {
+				request.Header.Add("Origin", origin)
+			}
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != http.StatusForbidden || errorCode(t, response) != "cross_origin_denied" {
+				t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
+			}
+		})
 	}
 }
 
@@ -205,57 +193,35 @@ func TestHTTPRejectsUnexpectedMultipartField(t *testing.T) {
 	}
 }
 
-func TestHTTPFileSizeBoundary(t *testing.T) {
+func TestHTTPUploadsBeyondFormerFileLimit(t *testing.T) {
 	if testing.Short() {
-		t.Skip("streams real multipart bodies at the attachment limit")
+		t.Skip("streams a file past the former fixed 512 MiB limit")
 	}
-	// Bodies come from a zero reader. A raised limit admits a file past the
-	// former fixed 512 MiB; one more byte is still refused.
-	raised := DefaultMaxFileBytes + 1
-	for _, tc := range []struct {
-		name   string
-		limit  int64 // 0 keeps the default
-		size   int64
-		status int
-	}{
-		{"default_one_byte_over", 0, DefaultMaxFileBytes + 1, http.StatusRequestEntityTooLarge},
-		{"raised_exact", raised, raised, http.StatusCreated},
-		{"raised_one_byte_over", raised, raised + 1, http.StatusRequestEntityTooLarge},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			store := openTestStore(t)
-			handler := testHandlerForStore(t, store)
-			if tc.limit != 0 {
-				assertStatus(t, requestJSON(t, handler, http.MethodPut, "/api/v1/settings/file-limit", fmt.Sprintf(`{"max_file_bytes":%d,"expected_max_file_bytes":%d}`, tc.limit, DefaultMaxFileBytes)), http.StatusOK)
-			}
-			body, contentType := streamingMultipart(t, "large.bin", tc.size)
-			request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/file", body)
-			request.Header.Set("Content-Type", contentType)
-			response := httptest.NewRecorder()
-			handler.ServeHTTP(response, request)
-			assertStatus(t, response, tc.status)
-			if tc.status != http.StatusCreated {
-				if got := errorCode(t, response); got != "payload_too_large" {
-					t.Fatalf("error code = %s", got)
-				}
-				assertNoUpload(t, store)
-				return
-			}
-			var message Message
-			decodeResponse(t, response, &message)
-			if message.File == nil || message.File.Size != tc.size {
-				t.Fatalf("created file metadata = %#v", message.File)
-			}
-			// OpenFile verifies that the committed row and actual blob size agree.
-			stored, file, err := store.OpenFile(t.Context(), message.ID)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer file.Close()
-			if stored.File.Size != tc.size {
-				t.Fatalf("stored size = %d, want %d", stored.File.Size, tc.size)
-			}
-		})
+	// Keep one real large upload to catch a hard-coded legacy limit. Exact
+	// and over-limit rejection are covered with small files in file_limit_test.go.
+	const size = DefaultMaxFileBytes + 1
+	store := openTestStore(t)
+	handler := testHandlerForStore(t, store)
+	assertStatus(t, requestJSON(t, handler, http.MethodPut, fileLimitPath, fmt.Sprintf(`{"max_file_bytes":%d,"expected_max_file_bytes":%d}`, size, DefaultMaxFileBytes)), http.StatusOK)
+	body, contentType := streamingMultipart(t, "large.bin", size)
+	request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/file", body)
+	request.Header.Set("Content-Type", contentType)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	assertStatus(t, response, http.StatusCreated)
+	var message Message
+	decodeResponse(t, response, &message)
+	if message.File == nil || message.File.Size != size {
+		t.Fatalf("created file metadata = %#v", message.File)
+	}
+	// OpenFile verifies that the committed row and actual blob size agree.
+	stored, file, err := store.OpenFile(t.Context(), message.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if stored.File.Size != size {
+		t.Fatalf("stored size = %d, want %d", stored.File.Size, size)
 	}
 }
 

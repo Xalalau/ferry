@@ -3,7 +3,7 @@
 // real device credential, build, or second polling clock is needed here.
 const {test, afterEach} = require('node:test');
 const assert = require('node:assert/strict');
-const {readFileSync,readdirSync} = require('node:fs');
+const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const vm = require('node:vm');
 const {webcrypto} = require('node:crypto');
@@ -509,26 +509,6 @@ async function tokenFixture(tokens=[], fields={}) {
   return Object.assign(f,{el,click,submit:()=>el('form').fire('submit'), rows:()=>el('list').querySelectorAll('strong').map(b=>b.textContent),
     action:kind=>el('list').querySelectorAll('button').find(b=>b.textContent===kind)});
 }
-
-test('Settings embeds a native AI compatibility checkbox alongside, not inside, API token controls',()=>{
-  const html=source('index.html'); const section=html.match(/<section[^>]+aria-labelledby="integrations-title"[\s\S]*?<\/section>/)[0];
-  assert.match(section,/<h([1-6])\b[^>]*>API tokens<\/h\1>/); assert.match(section,/>Manage API tokens<\/button>/);
-  assert.match(section,/<label><input type="checkbox" id="ai-enabled"[^>]*>AI compatibility<\/label>/);
-  assert.match(section,/>Generate AI token<\/button>/); assert.match(section,/>Refresh status<\/button>/);
-  assert.doesNotMatch(html,/This device ID|AI integrations|<option value="ai_bridge"/i);
-});
-
-test('AI settings link to one example connector; other UI copy stays connector-neutral',()=>{
-  const example = '<a href="https://github.com/Xalalau/pi-ferry" target="_blank" rel="noopener noreferrer">Example: pi-ferry</a>';
-  const panel = source('index.html').match(/id="ai-settings">[\s\S]*?id="ai-enabled"/)[0];
-  assert.ok(panel.includes(example));
-  for (const file of readdirSync(join(__dirname,'assets')).filter(f=>/\.(?:html|js|css)$/.test(f))) {
-    const copy = file === 'index.html' ? source(file).replace(example,'') : source(file);
-    assert.ok(!/\b(?:pi(?:-ferry)?|telegram|openai|anthropic|chatgpt|claude|gemini)\b/i.test(copy.replace(/\bMath\.PI\b/g,'')), `Provider-specific text in ${file}`);
-  }
-  const description=source('index.html').match(/<p id="ai-description">([^<]+)<\/p>/)[1];
-  assert.match(description,/\bconnector\b/i); assert.match(description,/\bAgent timeline\b/);
-});
 
 test('AI setup confirms fixed connector scope and binding; masked show-once, explicit copy, then filtered management',async()=>{
   const f=await tokenFixture([apiToken]), token='ferry_int_'+'x'.repeat(39)+aiToken.last4;

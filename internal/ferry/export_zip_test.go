@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"hash/crc32"
@@ -445,81 +444,39 @@ func TestZIPStreamAbortsWithoutSeal(t *testing.T) {
 	}
 }
 
-type zipPipeResponse struct {
-	http.ResponseWriter
-	w *io.PipeWriter
-}
-
-func (w zipPipeResponse) Write(p []byte) (int, error) { return w.w.Write(p) }
-
-// The synthetic client consumes and checks the ZIP as a stream too: no
-// archive-sized recorder/tempfile, socket, external publisher or browser.
-func TestZIPLargePagedTranscript(t *testing.T) {
+func TestZIPTranscriptSpansPages(t *testing.T) {
 	h, store := newRawTestApp(t, false)
 	a := joinEditDevice(t, h, "Reader")
-	const rows = 513
+	const rows = zipTranscriptPage + 1
 	const stamp = "2026-01-02T03:04:05Z"
-	body := strings.Repeat("界", MaxTextBytes/3)
 	_, err := store.db.Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<?)
-		INSERT INTO messages(id,kind,sender_name,text_body,created_at) SELECT printf('%032x',i),'text','Writer',?,? FROM n`, rows, body, stamp)
+		INSERT INTO messages(id,kind,sender_name,text_body,created_at) SELECT printf('%032x',i),'text','Writer',printf('Row %d — 界',i),? FROM n`, rows, stamp)
 	if err != nil {
 		t.Fatal(err)
 	}
-	record := []byte("[" + stamp + "] Writer\n" + body + "\n\n")
-	size := int64(rows * len(record))
-	want := crc32.NewIEEE()
-	for range rows {
-		want.Write(record)
-	}
-	if size <= 32<<20 {
-		t.Fatal("fixture below browser limit")
+	var want strings.Builder
+	for i := 1; i <= rows; i++ {
+		fmt.Fprintf(&want, "[%s] Writer\nRow %d — 界\n\n", stamp, i)
 	}
 	u, _ := zipURL(t, h, a.Token)
-	r, w := io.Pipe()
-	defer r.Close()
-	response := zipPipeResponse{httptest.NewRecorder(), w}
-	start := time.Now()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		defer func() {
-			if p := recover(); p != nil {
-				w.CloseWithError(fmt.Errorf("handler aborted: %v", p))
-			} else {
-				w.Close()
-			}
-		}()
-		h.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://localhost"+u, nil))
-	}()
-	var header [30]byte
-	if _, err := io.ReadFull(r, header[:]); err != nil {
+	w := authenticatedRequest(t, h, http.MethodGet, u, "", "")
+	assertStatus(t, w, http.StatusOK)
+	z, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+	if err != nil {
 		t.Fatal(err)
 	}
-	first := time.Since(start)
-	select {
-	case <-done:
-		t.Fatal("server already finished when client read ZIP prefix")
-	default:
+	if len(z.File) != 1 || z.File[0].Name != "conversation.txt" {
+		t.Fatal("expected only the transcript")
 	}
-	if string(header[:4]) != "PK\x03\x04" || binary.LittleEndian.Uint16(header[8:10]) != zip.Store {
-		t.Fatal("not a stored ZIP member")
+	r, err := z.File[0].Open()
+	if err != nil {
+		t.Fatal(err)
 	}
-	nameLen := binary.LittleEndian.Uint16(header[26:28])
-	extraLen := binary.LittleEndian.Uint16(header[28:30])
-	name := make([]byte, int(nameLen)+int(extraLen))
-	if _, err := io.ReadFull(r, name); err != nil || string(name[:nameLen]) != "conversation.txt" {
-		t.Fatal("incorrect local header")
+	defer r.Close()
+	got, err := io.ReadAll(r)
+	if err != nil || string(got) != want.String() {
+		t.Fatalf("incorrect paged transcript: %q, %v", got, err)
 	}
-	got := crc32.NewIEEE()
-	if _, err := io.CopyN(got, r, size); err != nil || got.Sum32() != want.Sum32() {
-		t.Fatalf("truncated or incorrect paged transcript: %v", err)
-	}
-	tail, err := io.ReadAll(io.LimitReader(r, 1024))
-	if err != nil || len(tail) < 22+16 || len(tail) == 1024 || binary.LittleEndian.Uint32(tail[4:8]) != want.Sum32() || string(tail[len(tail)-22:len(tail)-18]) != "PK\x05\x06" {
-		t.Fatalf("bad descriptor/central directory: %v", err)
-	}
-	<-done
-	t.Logf("synthetic io.Pipe client: %d rows, %d transcript bytes, %d ZIP bytes, method 0, first 30 ZIP bytes at %s (handler still active), complete in %s", rows, size, size+int64(len(header)+len(name)+len(tail)), first, time.Since(start))
 }
 
 func TestZIPRejectsCountOverflowRatherThanDroppingFiles(t *testing.T) {

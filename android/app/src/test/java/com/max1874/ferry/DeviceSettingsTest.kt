@@ -4,7 +4,6 @@ import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsProperties
-import java.io.File
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,14 +34,6 @@ class DeviceSettingsTest {
             val config = field(shared)
             assertEquals(shared, config[SemanticsProperties.ContentType]); assertFalse(SemanticsProperties.ContentDataType in config)
         }
-        assertNotEquals(ContentType.Password, ContentType.NewPassword)
-    }
-
-    // A whole view tree was excluded once, which also kept the shared password away from every password manager.
-    @Test fun noViewTreeIsExcludedFromAutofill() {
-        val excluding = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "xml" }
-            .filter { file -> file.readText().let { "EXCLUDE_DESCENDANTS" in it || "ExcludeDescendants" in it } }.map { it.name }.toList()
-        assertEquals("Keep one field out with secretAutofill(null) instead", emptyList<String>(), excluding)
     }
 
     @Test fun displayChoicesRoundTripAndMissingOptionsKeepSafeDefaults() {

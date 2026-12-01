@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -156,6 +157,11 @@ func TestUploadsEnforceTheCurrentLimit(t *testing.T) {
 	if err != nil || len(before) != 2 {
 		t.Fatalf("accepted uploads = %d, %v", len(before), err)
 	}
+	over := multipartRequest(t, handler, "one-over.bin", make([]byte, limit+1), nil)
+	assertStatus(t, over, http.StatusRequestEntityTooLarge)
+	if code := errorCode(t, over); code != "payload_too_large" {
+		t.Fatalf("one byte over the limit = %s", code)
+	}
 	// Unknown length: the server must stop reading soon after the limit,
 	// not drain the remaining 64 MiB, and must name the limit.
 	body, contentType := streamingMultipart(t, "over.bin", 64<<20)
@@ -184,6 +190,9 @@ func TestUploadsEnforceTheCurrentLimit(t *testing.T) {
 	after, _, err := store.ListMessages(t.Context(), 0, 10)
 	if err != nil || len(after) != 2 {
 		t.Fatalf("messages after rejected uploads = %d, %v", len(after), err)
+	}
+	if blobs, err := os.ReadDir(store.blobsDir); err != nil || len(blobs) != len(before) {
+		t.Fatalf("blobs after rejected uploads = %v, %v", blobs, err)
 	}
 }
 

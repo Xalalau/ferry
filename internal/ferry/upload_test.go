@@ -1,6 +1,7 @@
 package ferry
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -43,7 +44,9 @@ func TestHTTPUploadEnvelopeLimit(t *testing.T) {
 	handler := testHandlerForStore(t, store)
 	// Even a tiny valid file cannot smuggle an unbounded epilogue. Check both
 	// the Content-Length preflight and an unknown-length body.
-	const over = DefaultMaxFileBytes + multipartOverhead + 1
+	const limit = 1024
+	assertStatus(t, requestJSON(t, handler, http.MethodPut, fileLimitPath, fmt.Sprintf(`{"max_file_bytes":%d,"expected_max_file_bytes":%d}`, limit, DefaultMaxFileBytes)), http.StatusOK)
+	const over = limit + multipartOverhead + 1
 	for _, length := range []int64{over, -1} {
 		prefix := uploadHeader + "x\r\n--test--\r\n"
 		body := io.MultiReader(strings.NewReader(prefix), io.LimitReader(zeroReader{}, over-int64(len(prefix))))

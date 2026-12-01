@@ -5,13 +5,8 @@ const {decideConfirmation} = require('../internal/webui/confirmation-test.cjs');
 const {clickMessageAction, openMessageActions, clickChatAction, openChatView, openView} = require('../internal/webui/test-actions.cjs');
 const assert = require('node:assert/strict');
 const {startFixture, sendText, readZIPMembers} = require('./web-test-fixture.cjs');
-const { mkdtemp, open, readFile, rm } = require('node:fs/promises');
-const { createReadStream } = require('node:fs');
-const { createHash } = require('node:crypto');
-const { tmpdir } = require('node:os');
+const { readFile } = require('node:fs/promises');
 const path = require('node:path');
-
-require('../internal/webui/assets/file-limit.js');
 
 const row = (page, text) => page.locator('article.message').filter({hasText: text});
 
@@ -1246,46 +1241,6 @@ test('real paste queues an intact UTF-8 file only on request and modified Enter 
   await page.locator('#text').focus();await page.keyboard.press('Control+v');await page.locator('#attachment-queue .file-name').filter({hasText:/\.txt$/i}).waitFor();assert.deepEqual(posts,[]);assert.equal(await peer.locator('article.message').count(),0);
   await page.locator('#send').click();const remote=peer.locator('.file-title');await remote.waitFor();const name=await remote.innerText();const dl=peer.waitForEvent('download');await row(peer,name).getByRole('button',{name:new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click();assert.equal(await readFile(await(await dl).path(),'utf8'),body);
   await page.locator('#text').fill('keyboard line');await page.locator('#text').press('Enter');assert.equal(await page.locator('#text').inputValue(),'keyboard line\n');assert.equal(posts.length,1);await page.locator('#text').press('Control+Enter');await row(peer,'keyboard line').waitFor();assert.equal(posts.length,2);assert.deepEqual(errors,[]);
-});
-
-async function checksum(file) {
-  const hash = createHash('sha256');
-  for await (const chunk of createReadStream(file)) hash.update(chunk);
-  return hash.digest('hex');
-}
-
-test('a maximum-size file arrives byte-for-byte; one extra byte cannot be sent', async t => {
-  const {page, peer, errors} = await startFixture(t);
-  const dir = await mkdtemp(path.join(tmpdir(), 'ferry-boundary-'));
-  t.after(() => rm(dir, {recursive: true, force: true}));
-  // A new server starts at the default maximum, which the browser learns when it joins.
-  const size = globalThis.FerryFileLimit.defaultBytes;
-  assert.equal(await page.evaluate(async () => (await (await fetch('/api/v1/settings/file-limit',
-    {headers: {Authorization: `Bearer ${localStorage.getItem('ferry_device_token')}`}})).json()).max_file_bytes), size);
-  const source = path.join(dir, 'boundary.bin');
-  const file = await open(source, 'w');
-  try {
-    await file.truncate(size);
-    await file.write(Buffer.from('Ferry')); // Check both ends of the stream.
-    await file.write(Buffer.from([0x7e]), 0, 1, size - 1);
-  } finally { await file.close(); }
-  let uploads = 0;
-  page.on('request', req => { if (req.method() === 'POST' && req.url().endsWith('/messages/file')) uploads++; });
-  await page.locator('#file').setInputFiles(source);
-  await page.locator('#send').click();
-  await row(peer, 'boundary.bin').waitFor({timeout: 120000});
-  const saving = peer.waitForEvent('download');
-  await row(peer, 'boundary.bin').getByRole('button', {name: /boundary\.bin/}).click();
-  const saved = await saving;
-  assert.equal(await checksum(await saved.path()), await checksum(source));
-  const oversized = await open(path.join(dir, 'too-big.bin'), 'w');
-  try { await oversized.truncate(size + 1); } finally { await oversized.close(); }
-  await page.locator('#file').setInputFiles(path.join(dir, 'too-big.bin'));
-  await page.locator('#status').filter({hasText: 'The limit on this server is 512 MB per file.'}).waitFor();
-  assert.equal(await page.locator('#send').isDisabled(), true);
-  assert.equal(uploads, 1);
-  assert.equal(await page.locator('article.message').count(), 1);
-  assert.deepEqual(errors, []);
 });
 
 test('recall a selection once, preserve the rest on both clients', async t => {

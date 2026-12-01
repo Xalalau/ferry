@@ -59,11 +59,11 @@ class PlaybackMediaTest {
     private val url = URL("https://ferry.invalid:42817/api/v1/downloads/${"A".repeat(43)}?play=1")
     private val length = PlaybackDataSource.BLOCK_SIZE + 10
     private fun byteAt(p: Int) = ((p * 7) % 251).toByte()
-    private open inner class RangeConnection : HttpURLConnection(url) {
+    private open inner class RangeConnection(private val fileLength: Int = length) : HttpURLConnection(url) {
         val start get() = getRequestProperty("Range").substringAfter('=').substringBefore('-').toInt()
         val end get() = getRequestProperty("Range").substringAfter('-').toInt()
         var disconnected = false
-        override fun getHeaderField(name: String) = if (name == "Content-Range") "bytes $start-$end/$length" else null
+        override fun getHeaderField(name: String) = if (name == "Content-Range") "bytes $start-$end/$fileLength" else null
         override fun getContentLengthLong() = (end - start + 1).toLong()
         override fun getInputStream() = ByteArrayInputStream(ByteArray(end - start + 1) { byteAt(it + start) })
         override fun getResponseCode() = 206
@@ -90,6 +90,30 @@ class PlaybackMediaTest {
             assertFalse(c.instanceFollowRedirects); assertFalse(c.useCaches); assertFalse(c.disconnected)
         }
         reader.close(); assertThrows(IOException::class.java) { reader.readAt(0, buffer, 0, 1) }; assertEquals(2, calls.size)
+    }
+
+    @Test fun cacheKeepsActiveRegionsAndEvictsTheLeastRecentlyReadBlock() {
+        val blockSize = PlaybackDataSource.BLOCK_SIZE
+        val capacity = PlaybackDataSource.CACHED_BLOCKS
+        val fileLength = blockSize * (capacity + 1)
+        val calls = mutableListOf<RangeConnection>()
+        PlaybackDataSource(url.toString(), fileLength.toLong()) { RangeConnection(fileLength).also(calls::add) }.use { reader ->
+            fun read(block: Int) {
+                val position = block * blockSize
+                val buffer = ByteArray(1)
+                assertEquals(1, reader.readAt(position.toLong(), buffer, 0, 1))
+                assertEquals(byteAt(position), buffer[0])
+            }
+            for (block in 0 until capacity) read(block)
+            read(0)
+            read(capacity - 1)
+            assertEquals(capacity, calls.size) // Alternating regions reuse the cached ranges.
+            read(capacity)
+            read(0)
+            assertEquals(capacity + 1, calls.size) // The recently read first block survived eviction.
+            read(1)
+            assertEquals((0..capacity).map { it * blockSize } + blockSize, calls.map { it.start })
+        }
     }
 
     @Test fun invalidOrExpiredRangeNeverSuppliesMediaBytesOrExposesTheTicketInTheError() {

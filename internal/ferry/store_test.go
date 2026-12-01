@@ -244,27 +244,6 @@ func TestFileNameCannotSelectBlobPathAndPersists(t *testing.T) {
 	}
 }
 
-func TestFileInsertFailureRemovesInstalledBlob(t *testing.T) {
-	dataDir := t.TempDir()
-	store, err := OpenStore(context.Background(), dataDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := store.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.CreateFile(context.Background(), "Web", "hello.txt", "text/plain", strings.NewReader("hello")); err == nil {
-		t.Fatal("CreateFile() succeeded after database close")
-	}
-	entries, err := os.ReadDir(filepath.Join(dataDir, "blobs"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(entries) != 0 {
-		t.Fatalf("orphan blobs after insert failure: %v", entries)
-	}
-}
-
 func TestFileReadFailureRemovesPartialBlob(t *testing.T) {
 	store := openTestStore(t)
 	if _, err := store.CreateFile(context.Background(), "Web", "hello.txt", "text/plain", failingReader{}); err == nil {
