@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var host: TimelineDropHost
+    private lateinit var screen: ComposeView
     private lateinit var pickers: Pickers
     private lateinit var camera: SystemCamera
     private var dropVisible by mutableStateOf(false)
@@ -66,6 +67,21 @@ class MainActivity : ComponentActivity() {
         camera = SystemCamera(this, model, savedInstanceState?.getString("camera-ticket"))
         host = TimelineDropHost(this, model) { dropVisible = it }
         setContentView(host)
+        // The content is defined once, here. onResume only puts the view back: a ComposeView composes this same
+        // content again each time it returns to the window, after onPause removed it and disposed its composition.
+        screen = ComposeView(this).apply {
+            setContent {
+                val state by model.state.collectAsStateWithLifecycle()
+                val secure = state.lockConfigured || state.access != null || state.phase == ConnectionPhase.SETUP || state.phase == ConnectionPhase.CONNECTING
+                SideEffect {
+                    if (secure != (window.attributes.flags and FLAG_SECURE != 0)) {
+                        if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
+                    }
+                }
+                // Retain private state in the VM across rotation, never in the task's saved instance bundle.
+                CompositionLocalProvider(LocalSaveableStateRegistry provides null) { FerryApp(model, dropVisible, pickers, state, camera::launch) }
+            }
+        }
         model.notificationPrompt = notificationPrompt
         if (savedInstanceState == null) openNotification(intent) // A recreated activity already handled its intent.
     }
@@ -100,19 +116,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 29) model.setWindowFocused(true)
         model.setActive(true)
         model.start()
-        if (host.childCount == 0) host.addView(ComposeView(this).apply {
-            setContent {
-                val state by model.state.collectAsStateWithLifecycle()
-                val secure = state.lockConfigured || state.access != null || state.phase == ConnectionPhase.SETUP || state.phase == ConnectionPhase.CONNECTING
-                SideEffect {
-                    if (secure != (window.attributes.flags and FLAG_SECURE != 0)) {
-                        if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
-                    }
-                }
-                // Retain private state in the VM across rotation, never in the task's saved instance bundle.
-                CompositionLocalProvider(LocalSaveableStateRegistry provides null) { FerryApp(model, dropVisible, pickers, state, camera::launch) }
-            }
-        })
+        if (host.childCount == 0) host.addView(screen)
     }
 
     override fun onPause() {
@@ -123,8 +127,7 @@ class MainActivity : ComponentActivity() {
         if (model.state.value.lockConfigured || model.state.value.access != null) {
             // Remove synchronously, including dialog windows. A lifecycle-collected flow alone
             // could draw its last private frame before collection restarts on the next opening.
-            val view = host.getChildAt(0) as? ComposeView
-            host.removeAllViews(); view?.disposeComposition()
+            host.removeAllViews(); screen.disposeComposition()
             // A camera return is an external opening, including if the activity rotates while covered.
             model.setActive(false, keepOpening = model.state.value.cameraTicket == null)
         } else if (model.state.value.cameraTicket != null) model.setActive(false)

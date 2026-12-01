@@ -134,7 +134,8 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
     override val available = Build.VERSION.SDK_INT >= 29
 
     override fun create(name: String): String {
-        check(Build.VERSION.SDK_INT >= 29) { "Downloads needs Android 10 or later." }
+        // An early exit rather than check(): lint follows it, so the API 29 calls below are verified, not assumed.
+        if (Build.VERSION.SDK_INT < 29) throw IllegalStateException("Downloads needs Android 10 or later.")
         val values = ContentValues().apply {
             // No MIME_TYPE: MediaStore then derives it from the name. Given a type whose usual extension differs
             // (text/plain for notes.md), it would append that extension and change the original filename.
