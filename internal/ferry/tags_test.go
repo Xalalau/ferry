@@ -740,7 +740,7 @@ func TestSearchSeveralKindsAndTags(t *testing.T) {
 	search(base+"kind=media&kind=link", img2, l2, img, l1)
 	search(base+"tag="+x.ID+"&tag="+y.ID, img, l1, t1)
 	search(base+"kind=media&kind=link&tag="+x.ID+"&tag="+y.ID, img, l1)
-	search(base+"kind=link&tag="+x.ID)
+	search(base + "kind=link&tag=" + x.ID)
 	search(base+"q=one&kind=media&kind=link&tag="+x.ID+"&tag="+y.ID, l1)
 	// Paging keeps the whole query.
 	first := search(base+"kind=media&kind=link&tag="+x.ID+"&tag="+y.ID+"&limit=1", img)
@@ -749,7 +749,7 @@ func TestSearchSeveralKindsAndTags(t *testing.T) {
 	}
 	search(base+"kind=media&kind=link&tag="+x.ID+"&tag="+y.ID+"&limit=1&before="+fmt.Sprint(first.NextBefore), l1)
 	// A tag that exists but is not available here matches nothing; an unknown one is 404.
-	search(base+"tag="+away.ID)
+	search(base + "tag=" + away.ID)
 	search(base+"tag="+x.ID+"&tag="+away.ID, img, t1)
 	a.callCode("GET", base+"tag="+x.ID+"&tag="+strings.Repeat("a", 32), "", 404, "not_found")
 	// Limits and malformed repeats.

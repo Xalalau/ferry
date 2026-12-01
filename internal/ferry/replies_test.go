@@ -259,7 +259,7 @@ func TestReplyToGroupQuotesTheWholeSend(t *testing.T) {
 		t.Fatalf("recalled first file = %s", raw)
 	}
 	// Every read counts each group reply's send: by index, never by walking the timeline.
-	rows, err := f.store.db.Query(`EXPLAIN QUERY PLAN SELECT ` + replyGroupCount + ` FROM messages q WHERE q.id = ?`, files[0].ID)
+	rows, err := f.store.db.Query(`EXPLAIN QUERY PLAN SELECT `+replyGroupCount+` FROM messages q WHERE q.id = ?`, files[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
