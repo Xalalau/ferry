@@ -76,7 +76,7 @@ internal fun GroupFeedback(action: GroupAction, model: FerryViewModel) {
     Surface(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
             val running = when (action.mode) {
-                GroupMode.Delete -> "Recalling ${action.scope}… Keep this view open."
+                GroupMode.Delete -> "Deleting ${action.scope}… Keep this view open."
                 GroupMode.Save -> action.message ?: "Saving group ZIP…"
                 else -> "Updating favorites for ${action.scope}… Keep this view open."
             }

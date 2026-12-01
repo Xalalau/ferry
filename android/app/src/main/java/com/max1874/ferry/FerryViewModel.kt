@@ -894,7 +894,7 @@ class FerryViewModel(
             } catch (error: Exception) {
                 if (current == generation) {
                     if (isUnauthorized(error)) handle(error, current, authenticated = true)
-                    else mutableState.update { it.copy(sendError = "Could not recall message: ${readable(error)}") }
+                    else mutableState.update { it.copy(sendError = "Could not delete message: ${readable(error)}") }
                 }
             } finally {
                 if (current == generation) mutableState.update { it.copy(recalling = it.recalling - message.id) }
@@ -2584,7 +2584,7 @@ class FerryViewModel(
                 }
             } finally {
                 if (current == generation) mutableState.update { s ->
-                    val verb = if (action.mode == GroupMode.Delete) "Recalled" else "Updated"
+                    val verb = if (action.mode == GroupMode.Delete) "Deleted" else "Updated"
                     val note = "$verb $confirmed of ${action.scope}." + (if (skipped > 0) " $skipped no longer in this view." else "") +
                         (if (failures.isNotEmpty()) " ${failures.size} not confirmed." else "")
                     s.copy(group = action.copy(phase = GroupPhase.Done, confirmed = confirmed, skipped = skipped, failures = failures, message = note))

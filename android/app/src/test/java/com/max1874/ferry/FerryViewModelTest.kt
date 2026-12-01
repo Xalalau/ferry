@@ -1241,6 +1241,15 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun aDeleteThatFailsSaysDeleteAndKeepsTheMessage() = runTest {
+        val service = FakeService().apply { retractResult = { throw FerryApiException(503, "unavailable", "Disk unavailable") } }
+        val model = connectedTimeline(service, textMessage(1))
+        model.recall(model.state.value.messages.single()); runCurrent()
+        assertEquals("Could not delete message: Disk unavailable", model.state.value.sendError)
+        assertEquals(listOf("m1"), model.state.value.messages.map { it.id }); assertTrue(model.state.value.recalling.isEmpty())
+        model.disconnect()
+    }
+
     @Test fun partialRecallKeepsOnlyFailedRowsSelectedAndRetriesOnlyThoseIds() = runTest {
         val service = FakeService().apply {
             retractResult = { if (it == "m2") throw FerryApiException(503, "unavailable", "Disk unavailable") }
@@ -2870,7 +2879,7 @@ class FerryViewModelTest {
         assertEquals(GroupPhase.Done, result.phase)
         assertEquals(1, result.confirmed)
         assertEquals(setOf("f2"), result.failures.keys)
-        assertEquals("Recalled 1 of 2 files. 1 not confirmed.", result.message)
+        assertEquals("Deleted 1 of 2 files. 1 not confirmed.", result.message)
         assertEquals(listOf("f2", "f3"), model.state.value.messages.map { it.id })
         model.disconnect()
     }

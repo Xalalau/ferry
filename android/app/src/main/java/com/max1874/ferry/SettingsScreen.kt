@@ -537,7 +537,7 @@ private fun TokenDialog(manager: TokenManager, state: FerryUiState, model: Ferry
 @Composable
 private fun ScopeHelp() {
     Text("Read only can read and search messages across all shared timelines and read files and export manifests directly.", style = MaterialTheme.typography.bodySmall)
-    Text("Read and write can also post text and files, edit text, add or remove shared favorites, and recall individual messages.", style = MaterialTheme.typography.bodySmall)
+    Text("Read and write can also post text and files, edit text, add or remove shared favorites, and delete individual messages.", style = MaterialTheme.typography.bodySmall)
     Text("Neither scope can manage devices, settings or timelines, or issue download tickets.", style = MaterialTheme.typography.bodySmall)
 }
 

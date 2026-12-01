@@ -437,9 +437,9 @@ private fun TimelineScreen(
             if (batch.attemptSize == 0) {
                 Text("Check the messages you want to delete.")
             } else {
-                val progress = "${batch.attemptSize - batch.selectedIds.size} of ${batch.attemptSize} recalled."
-                Text(if (batch.busy) "Recalling… $progress" else progress)
-                if (batch.failures.isNotEmpty()) ErrorText("${messageCount(batch.failures.size)} could not be recalled.")
+                val progress = "${batch.attemptSize - batch.selectedIds.size} of ${batch.attemptSize} deleted."
+                Text(if (batch.busy) "Deleting… $progress" else progress)
+                if (batch.failures.isNotEmpty()) ErrorText("${messageCount(batch.failures.size)} could not be deleted.")
                 val unattempted = batch.selectedIds.size - batch.failures.size
                 if (batch.phase == BulkRecallPhase.STOPPING) Text("Stopping after the current request.")
                 else if (!batch.busy && unattempted > 0) Text("${messageCount(unattempted)} not attempted.")
@@ -524,7 +524,7 @@ private fun TimelineEditorDialog(editor: TimelineEditor, state: FerryUiState, mo
                 val detail = editor.detail
                 if (detail == null && editor.error == null) Text("Checking “${state.timeline.name}”…")
                 if (detail != null) {
-                    Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This permanently removes the timeline itself and recalls " +
+                    Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This permanently removes the timeline itself and deletes " +
                         "its entire history from joined devices.")
                     OutlinedTextField(phrase, { phrase = it }, enabled = !editor.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text("Type ${TimelineJson.REMOVE_PHRASE} exactly to confirm") }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
@@ -557,7 +557,7 @@ private fun ClearHistoryDialog(review: ClearReview, model: FerryViewModel) {
             val detail = review.detail
             if (detail == null && review.error == null) Text("Reviewing this timeline…")
             if (detail != null) {
-                Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This recalls its entire history, including attachments " +
+                Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This deletes its entire history, including attachments " +
                     "and favorites, from joined devices. The timeline itself stays.")
                 Text("Copies, downloads and backups outside Ferry remain.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(phrase, { phrase = it }, enabled = !review.clearing, singleLine = true, modifier = Modifier.fillMaxWidth(),
