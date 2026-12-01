@@ -68,7 +68,7 @@ flowchart LR
 | Server 重启后历史保留 | SQLite 与 blob 都位于显式 data directory | 关闭后用同一 data dir 启动，消息和下载仍可读 |
 | 未鉴权服务只能位于 loopback，且不接受网页跨站写入或 DNS rebinding Host | 启动配置拒绝非 loopback 监听；所有 Host 限定为 localhost/loopback；带 Origin 的写请求必须同源 | `-listen 0.0.0.0:8080` 启动失败；`Host: evil.example` 返回 421；跨站 POST 返回 403 |
 
-崩溃发生在 blob 完成写入、关闭与 SQLite insert 之间时可能留下不可访问的孤儿 blob；第一纵切不承诺崩溃原子性。当前启动时会处理有记录的撤回与 AI 产物，另有周期性清理任务撤回已过期以及超过时间线自动清理时长的消息（见[消息撤回](message-recall.zh-Hans.md)）；两者都不会扫描清除所有孤儿 blob。直接启动时数据根目录默认为 `./ferry-data`；Compose 把 `ferry-data` 卷挂载到 `/data`。两种布局都在根目录下保存 `ferry.db` 和 `blobs/<id>.blob`。导出的文本记录与附件不是数据库备份。
+上传的内容直接写入 `blobs/<id>.blob`，写完之后才插入对应的消息；因此在上传途中崩溃，或在写入完成与 SQLite insert 之间崩溃，都会留下没有任何消息引用的 blob。下次启动时，Server 在开始处理请求之前，会删除所有不被任何时间线中的消息引用的普通 `<id>.blob` 文件。只有在独占数据库时才会这样做：如果另一个 Ferry 进程打开了同一个数据目录，则跳过清扫，因为那个进程中尚未完成的上传还没有对应的消息。如果 blob 目录中有文件，而数据库不存在，或其中没有可读取的 `messages` 表，Server 会拒绝启动，而不是清空该目录。有记录的撤回和 Agent 产物的暂存目录（`blobs/.ai-<ticket>/`）仍由各自的启动恢复流程处理，另有周期性清理任务撤回已过期以及超过时间线自动清理时长的消息（见[消息撤回](message-recall.zh-Hans.md)）。直接启动时数据根目录默认为 `./ferry-data`；Compose 把 `ferry-data` 卷挂载到 `/data`。两种布局都在根目录下保存 `ferry.db` 和 `blobs/<id>.blob`。导出的文本记录与附件不是数据库备份。
 
 ## API 合约
 

@@ -107,6 +107,9 @@ func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
 }
 
 // A crash can leave the final file on disk before its message is committed.
+// An upload is written straight to that final name, so one cut short is found
+// the same way. Agent staging directories (.ai-<ticket>) are not candidates:
+// cleanupAIArtifacts owns them through their intake record.
 func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 	entries, err := os.ReadDir(blobsDir)
 	if err != nil {
@@ -146,6 +149,8 @@ func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 	defer db.ExecContext(context.Background(), "ROLLBACK")
 	// Read every reference before unlinking anything. A missing or unreadable
 	// messages table must never make a populated blob directory appear unreferenced.
+	// Every stored file is a messages row, whatever its timeline, group or expiry,
+	// including Agent artifacts and files whose recall has not finished.
 	rows, err := db.QueryContext(ctx, "SELECT blob_name FROM messages WHERE blob_name IS NOT NULL")
 	if err != nil {
 		return err

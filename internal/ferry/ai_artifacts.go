@@ -12,8 +12,11 @@ import (
 )
 
 // A durable, exclusive intake slot bounds uncommitted disk use across uploads.
-// The ticket also locates exactly the private files to reconcile after a crash;
-// never sweep the blob directory (ordinary device uploads may be in flight).
+// The ticket also locates exactly the private files to reconcile, after a
+// failed commit while serving as well as after a crash. Reconciling must never
+// sweep the blob directory: ordinary device uploads may be in flight. Only
+// OpenStore sweeps it (cleanupOrphanBlobs), and only while no other Store has
+// the database open.
 const aiArtifactSchema = `
 CREATE TABLE IF NOT EXISTS ai_artifact_intake (
  singleton INTEGER PRIMARY KEY CHECK(singleton=1), ticket TEXT NOT NULL, generation TEXT NOT NULL
