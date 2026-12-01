@@ -164,7 +164,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                     MessageBubble(mine) {
                         Column {
                             message.replyTo?.let { ReplyQuote(it, model, enabled = interactive) }
-                            MessageText(message, state.contentDisplay, viewport, Modifier, interactive, surface, model)
+                            MessageText(message, state.display, viewport, Modifier, interactive, surface, model)
                         }
                     }
                 }

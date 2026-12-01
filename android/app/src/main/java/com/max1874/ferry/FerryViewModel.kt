@@ -161,8 +161,8 @@ data class FerryUiState(
     /** The single-file Save in flight (one at a time); a group ZIP is tracked under its own key. */
     val downloadingMessageId: String? get() = downloads.active.keys.firstOrNull { !it.startsWith(GROUP_DOWNLOAD) }
     val currentTimeline: TimelineInfo get() = timeline
-    // The managed AI timeline accepts deliberate turns, never ordinary content, and its links stay
-    // address-only: the server must not fetch previews there.
+    // The managed AI timeline accepts deliberate turns, never ordinary content. Its links follow this
+    // device's link preview setting, as in every other timeline.
     val timelineProtected: Boolean get() = currentTimeline.protected
     /** The binding for the open managed timeline, never another timeline's. */
     val agentStatus: LocalAiStatus? get() = agent.status?.takeIf { timelineProtected && it.timelineId == timelineId }
@@ -171,8 +171,6 @@ data class FerryUiState(
     /** A reply choice needs a ready connector, nothing pending and an empty composer. */
     val agentChoiceReady: Boolean get() = agentReady && agent.pending == null && agent.media == null && draft.isEmpty() && files.isEmpty()
     val agentFiles: Boolean get() = agentStatus?.mediaVersion == 1
-    internal val contentDisplay: DisplayOptions get() =
-        if (timelineProtected) display.copy(linkCards = false, automaticYouTubeThumbnails = false) else display
     /** Unsent work that a timeline switch would discard. */
     val hasUnsentWork: Boolean get() = draft.isNotBlank() || files.isNotEmpty() || edit != null || voice != null || cameraTicket != null ||
         agent.media != null || agent.pending?.unknown == true // A switch would drop an unresolved turn.
@@ -1036,7 +1034,7 @@ class FerryViewModel(
         val current = generation
         val link = messageLinks(message.text).firstOrNull { it.url == url } ?: throw CancellationException("Link changed")
         fun live() = active && current == generation && visible() && state.value.let {
-            link.enabled(it.contentDisplay) && message.id !in it.recalling && it.owns(surface, message)
+            link.enabled(it.display) && message.id !in it.recalling && it.owns(surface, message)
         }
         return memory.load(message, url, ::live) { fetch(link, ::live) }
     }

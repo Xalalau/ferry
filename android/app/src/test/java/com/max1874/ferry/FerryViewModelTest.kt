@@ -2830,7 +2830,7 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
-    @Test fun managedAgentTimelineIsReadOnlyAndAddressOnly() = runTest {
+    @Test fun managedAgentTimelineIsReadOnly() = runTest {
         val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), agent) } }
         val model = connectedTimeline(peer)
         model.requestTimeline(agent); runCurrent()
@@ -2839,7 +2839,35 @@ class FerryViewModelTest {
         assertTrue(!model.state.value.canSend)
         model.send(); runCurrent()
         assertTrue(peer.sentTo.isEmpty())
-        assertTrue(!model.state.value.contentDisplay.linkCards)
+        model.disconnect()
+    }
+
+    @Test fun managedAgentTimelineFollowsTheLinkPreviewSettingLikeAnyOtherTimeline() = runTest {
+        val site = "https://example.org/map"
+        val video = "https://youtu.be/aB_c-123456"
+        val row = textMessage(1).copy(text = "See $site and $video")
+        val calls = mutableListOf<String>(); val thumbnails = mutableListOf<String>()
+        val peer = FakeService().apply {
+            timelinesResult = { listOf(TimelineInfo("default", "Default"), agent) }
+            previewResult = { _, raw -> calls += raw; LinkPreview("Map", null, null) }
+        }
+        val model = connectedTimeline(peer, row)
+        suspend fun thumbnail() = model.loadVideoThumbnail(row, video, PreviewSurface.Timeline, { true }) { thumbnails += it.id; error("no image") }
+        model.requestTimeline(agent); runCurrent()
+        assertTrue(model.state.value.timelineProtected)
+        assertEquals(listOf(row), model.state.value.messages)
+        // Automatic previews (the default): the site card and the video thumbnail are read, as in any timeline.
+        assertEquals("Map", model.loadLinkPreview(row, site)?.title); assertEquals(listOf(site), calls)
+        assertNull(thumbnail()); assertEquals(listOf("aB_c-123456"), thumbnails)
+        // YouTube previews off: only the video is left as an address.
+        model.openSettings(); model.updateDisplay(DisplayOptions(automaticYouTubeThumbnails = false)); model.closeSettings()
+        assertTrue(runCatching { thumbnail() }.isFailure)
+        assertEquals("Map", model.loadLinkPreview(row, site)?.title)
+        // Address only: nothing is read for any link.
+        model.openSettings(); model.updateDisplay(DisplayOptions(linkCards = false)); model.closeSettings()
+        assertTrue(runCatching { model.loadLinkPreview(row, site) }.isFailure)
+        assertTrue(runCatching { thumbnail() }.isFailure)
+        assertEquals(listOf(site), calls); assertEquals(1, thumbnails.size)
         model.disconnect()
     }
 
