@@ -60,11 +60,10 @@ CREATE TABLE IF NOT EXISTS access_settings (
 `
 
 type Store struct {
-	db          *sql.DB
-	blobsDir    string
-	aiOperators aiOperatorPolicy
-	aiTokenKey  []byte // keyed credential fingerprints, persisted across restarts
-	presence    devicePresence
+	db         *sql.DB
+	blobsDir   string
+	aiTokenKey []byte // keyed credential fingerprints, persisted across restarts
+	presence   devicePresence
 }
 
 func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
@@ -85,7 +84,7 @@ func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
 	}
 	db.SetMaxOpenConns(1)
 
-	store := &Store{db: db, blobsDir: blobsDir, aiOperators: parseAIOperators(os.Getenv("FERRY_AI_OPERATOR_DEVICE_IDS"))}
+	store := &Store{db: db, blobsDir: blobsDir}
 	if err := store.initialize(ctx); err != nil {
 		db.Close()
 		return nil, err

@@ -6,7 +6,7 @@
 
 ## 操作者快速入门
 
-1. 从[当前 Ferry 源码构建](docker-deployment.zh-Hans.md)服务端和 Web 应用；Ferry v1.0.5 未实现此协议。照常加入 Ferry，在 Web **Settings**（设置）中点 **Access**（访问）跳转到 **Integrations**（集成）所在分区，勾选 **AI compatibility**，再点 **Generate AI token**。仅开启不会签发令牌或提交任务。默认策略下，已加入的设备不必另行登记或重启服务端；若配置了操作者白名单，仍受其限制（见 `can_operate`）。如有本机启动锁，请按提示确认。
+1. 从[当前 Ferry 源码构建](docker-deployment.zh-Hans.md)服务端和 Web 应用；Ferry v1.0.5 未实现此协议。照常加入 Ferry，在 Web **Settings**（设置）中点 **Access**（访问）跳转到 **Integrations**（集成）所在分区，勾选 **AI compatibility**，再点 **Generate AI token**。仅开启不会签发令牌或提交任务。任何已加入的设备都可以用自己的设备令牌完成这些操作（见 `can_operate`），不必另行登记或重启服务端。如有本机启动锁，请按提示确认。
 2. 将**专用 AI 令牌**（`ai_bridge`）交给一个受信任的连接器，不要给它其他凭据。令牌绑定托管时间线的 **ID**，而非显示名（可能为 `Agent (2)`）。它不能读历史、代用户提交交互或管理 Ferry。**API 令牌**（`read`、`read_write`）用于共享内容；API 令牌和设备令牌都不能领取任务。提问和回复都是共享记录，不是私聊。
 3. 在 Ferry 主机上运行[下方示例](#用-python-试运行连接器)，或将已确认的 Ferry 源地址和密钥配置给自己的连接器。首选回环地址。否则只在操作者允许的私有网络内与受信任的对端通信；明文 HTTP 会使路径上的节点有机会读取令牌。部署者在私网中自设 HTTPS 反向代理时，需为 Ferry 配置 `-trusted-origin`。**不要在浏览器中粘贴任意模型服务地址。** 不要转发 Ferry 令牌或携带它跟随重定向。提问和文件只能交给操作者已授权的处理方。
 4. 出现 **Connector online**（连接器在线）后，打开托管时间线，发送你自己的文本。使用本示例发送 `Hello Ferry`，会看到 `Local text check (11 UTF-8 bytes):`，下一行是 `Hello Ferry`。点 **Check sample** 会收到第二条带来源标记的回复。这验证了真实的领取、发布和按钮交互，不模拟模型推理。读历史、单纯上传文件、编辑和在普通时间线发送内容都不会产生任务。本示例只协商文本协议。
@@ -83,11 +83,11 @@ except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
 | 调用方 | 请求 | 含义 |
 | --- | --- | --- |
 | 已加入的操作者 | `GET /settings/local-ai`，再用 `{enabled:true, revision}` 调用 `PUT /settings/local-ai` | 检查 `can_operate`；使用返回的 `timeline_id` 和当前 `revision`，不要按名称查找。启用不等于收到有效心跳；禁用时 `online` 为 false。 |
-| 签发设备 | `POST /settings/integrations`，请求体 `{name, scope:"ai_bridge", timeline_id}` | `201` 返回仅显示一次的 `token` 和令牌元数据。每条托管时间线最多绑定一个 AI 令牌。无请求体的 `POST /settings/integrations/{integration_id}/regenerate` 返回替代密钥；无请求体的 `DELETE /settings/integrations/{integration_id}` 撤销令牌。两者都要求签发设备仍有操作权限。 |
+| 签发设备 | `POST /settings/integrations`，请求体 `{name, scope:"ai_bridge", timeline_id}` | `201` 返回仅显示一次的 `token` 和令牌元数据。每条托管时间线最多绑定一个 AI 令牌。无请求体的 `POST /settings/integrations/{integration_id}/regenerate` 返回替代密钥；无请求体的 `DELETE /settings/integrations/{integration_id}` 撤销令牌。 |
 | 已加入的操作者 | `POST /timelines/{timeline_id}/interactions`，请求体 `{id, revision, kind, text}` 或 `{id, revision, kind:"action", callback_data}` | 每次明确提交时生成随机 `id`。`prompt` 始终是字面文本；`command` 必须匹配已公布的命令及参数。新提交返回 `201`，确认之前完全相同的提交返回 `200`。 |
 | 连接器 | `POST /ai/claim`，请求体 `{client_id, busy}`，可加 `controls_version` | `200 {generation, queue_count, job}`。支持媒体的 V2 客户端还可按下节协商媒体 v1。首次用新的随机 `client_id` 轮询会绑定本次连接并返回 `job:null`。之后当前无任务可领时也返回 `job:null`（不是 `204`，也不是错误）。否则 `job` 为 `{id, lease, kind, text}`。`queue_count` 只统计本次领取后仍等待的轮次，不含控制命令或已领取轮次。领取 `/stop` 或 `/queue clear` 时还会返回 `cleared_count`，即使其为零。 |
 | 连接器 | 以 JSON 调用 `POST /ai/result`，请求体 `{client_id, generation, id, lease, text}` | 原样带回领取时的标识符。结果只能是非空白的最终显示文本（≤65,536 UTF-8 字节）；不要发内部推理、流片段、工具事件或密钥。进行中的工作走可选的[实时进度](#可选的实时进度)通道，它永远不能代替这次发布。可附 `inline_keyboard`；已知失败用安全的 `text` 和 `error:true`，不带按钮。`200 {message_id}` 标识实际的助手消息。已接受的相同发布可再次确认而不重复生成消息；不要重新执行任务。 |
-| 发起交互的设备 | `GET /timelines/{timeline_id}/interactions/{id}` | 仍有操作权限时，即使已禁用或离线也可查询自己的回执：`queued`、`claimed`、`completed`、`failed`、`cancelled` 或 `unknown`。超时、确认丢失或结果不确定时，**停止并按 ID 核对**；不要重发、回放历史、降级领取或再次执行结果未知的轮次。清空托管时间线也会删除回执；`404` 不能证明任务从未执行。 |
+| 发起交互的设备 | `GET /timelines/{timeline_id}/interactions/{id}` | 即使已禁用或离线也可查询自己的回执：`queued`、`claimed`、`completed`、`failed`、`cancelled` 或 `unknown`。超时、确认丢失或结果不确定时，**停止并按 ID 核对**；不要重发、回放历史、降级领取或再次执行结果未知的轮次。清空托管时间线也会删除回执；`404` 不能证明任务从未执行。 |
 
 **心跳与调度。** 轮询间隔必须短于 15 秒，忙碌时也一样。实际连接器在长轮次中须用 `busy:true` 继续轮询：可以领控制命令，不会领到另一轮次或会话切换任务。同一时刻只发一个领取请求。领取非轮次命令后，不结算就不能领取其他任务。连接器进程退出后，先等待其心跳过期，再启动新进程。心跳过期会取消排队任务，将已领取任务标为未知，并停用该 `client_id`。代号变化（包括重启、清空托管时间线、关闭 AI 或轮换令牌）会使旧结果失效。失败时不要转投其他时间线、后端或会话。
 
@@ -108,7 +108,7 @@ except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
 
 每份快照都按发布结果的标准重新核验权限：有效的 AI 令牌、当前 `generation`、心跳新鲜的 `client_id`、领取时的确切 `lease`，以及仍然有效的来源。否则返回 `409 ai_stale`；任务一旦已发布、已取消或变为未知，之后的快照都已过期，应停止发送。进度不会续期心跳或租约，也不改变任务：照常轮询，并用 `/ai/result` 发布最终回答。不支持此接口的服务端会拒绝该路径（`403 insufficient_scope` 或 `404`）；本次激活应视为不支持，继续照常发布结果。
 
-**谁能看到。** 轮次进行期间，每台能打开托管时间线的 AI 操作设备都能实时看到这些快照，包括思考过程、工具输入和工具输出。只发送你愿意让这些人看到的内容：隐去密钥、令牌、凭据和个人数据，过长的输出请改为摘要。进度是临时的：Ferry 只把它保存在服务端内存中，从不写入数据库、历史、搜索、导出或备份，重启即丢失。设备通过 `GET /timelines/{timeline_id}/ai/progress` 读取（仅限设备令牌、须有当前操作权限、须为已启用的托管时间线）。带上前一次响应中的 `epoch` 和 `after` 时，最多等待 25 秒直到有变化；否则立即返回。列出的每个轮次都标明其来源消息：任务仍处于已领取状态时为 `working`，发布后的 120 秒内为 `completed` 并带回复的 `message_id`。响应中从不包含任务 ID、租约、客户端 ID 或所属设备。
+**谁能看到。** 轮次进行期间，每台已加入的设备都能在托管时间线中实时看到这些快照，包括思考过程、工具输入和工具输出。只发送你愿意让这些人看到的内容：隐去密钥、令牌、凭据和个人数据，过长的输出请改为摘要。进度是临时的：Ferry 只把它保存在服务端内存中，从不写入数据库、历史、搜索、导出或备份，重启即丢失。设备通过 `GET /timelines/{timeline_id}/ai/progress` 读取（仅限设备令牌、须为已启用的托管时间线）。带上前一次响应中的 `epoch` 和 `after` 时，最多等待 25 秒直到有变化；否则立即返回。列出的每个轮次都标明其来源消息：任务仍处于已领取状态时为 `working`，发布后的 120 秒内为 `completed` 并带回复的 `message_id`。响应中从不包含任务 ID、租约、客户端 ID 或所属设备。
 
 ### 有类型的控制：选择协议版本，而非自定义命令列表
 
@@ -121,7 +121,7 @@ except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
 
 **可选的 V2 队列扩展。** 领取 `/next` 时，`queue_ready_count` 排除了标记跳过的轮次；即使为零也用此值，仅在缺少该字段时才用 `queue_count`。领取 `/queue` 及其条目或翻页回调时，可能返回 `queue_snapshot:{page,total,items,selected?,stale?,session_change_pending?}`。没有快照就只显示计数。若本次轮询已确认支持只读票据，`session_change_pending:true` 表示有未结的边界操作，不计入等待轮次。若本次未声明该能力，即使有未结变更也不会返回此字段。每项含 `source`、`version`、`position`、`label`、`priority`、`skipped` 和 `continuation`。`label` 预览共享来源消息，而非私有提问。Ferry 负责应用操作，再以 `job.text:"/queue"` 交给连接器展示；不要再次执行回调。
 
-有操作权限的设备可在共享时间线中使用有效按钮，不限于提交等待轮次的那台设备；`read` 和 `read_write` 只能按各自的内容权限访问，不能操作队列。对于条目按钮，Ferry 会同时核验来源回复对应的操作者和目标轮次所有者的权限。队列最多接受 16 个等待轮次，另有 8 个等待控制的名额；队列已满时提交返回 `429 ai_capacity`。
+任何已加入的设备都可在共享时间线中使用有效按钮，不限于提交等待轮次的那台设备；`read` 和 `read_write` 只能按各自的内容权限访问，不能操作队列。对于条目按钮，Ferry 会同时核验来源回复和目标轮次各自对应的设备是否仍处于已加入状态。队列最多接受 16 个等待轮次，另有 8 个等待控制的名额；队列已满时提交返回 `429 ai_capacity`。
 
 快照授权的操作**只能通过按钮触发**，且只有初次发布该租约结果时才能注册。在列表页（每页四项），可为所列条目注册 `/queue show SOURCE VERSION`，用 `/queue page N` 转到相邻且存在的页面。对于已选条目，可注册 `/queue keep|skip SOURCE VERSION`；非续写条目还可将 `keep|skip` 换为 `normal|priority`；返回按钮回到该条目所在页。每个命令只用一个动词，必须引用不可变的来源消息 ID 和确切的条目版本，不要按位置操作或猜测 ID。跳过标记在调度前可撤销；优先项先调度，同一优先级内按先进先出。快照已过期不代表可以换一个目标、重试或恢复旧菜单。应重新查看 `/queue`；`/next` 和 `/queue clear` 要求用户重新明确提交，不能附在快照按钮上。
 

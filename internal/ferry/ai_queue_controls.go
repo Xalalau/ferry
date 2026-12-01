@@ -81,18 +81,15 @@ type aiQueueSnapshot struct {
 // inspections can coexist; serve them while busy, not ahead of an idle switch.
 func (s *Store) aiQueueHead(ctx context.Context, tx *sql.Tx, gen string, busy bool) (aiJob, string, error) {
 	var j aiJob
-	var owner, lane string
+	var lane string
 	for i := 0; i <= aiQueueLimit; i++ {
 		var skip bool
-		err := tx.QueryRowContext(ctx, `SELECT j.id,j.kind,CASE WHEN j.q_skip=1 THEN '' ELSE j.payload END,j.owner,j.lane,j.q_skip FROM ai_jobs j JOIN ai_valid_sources v ON j.id=v.id
+		err := tx.QueryRowContext(ctx, `SELECT j.id,j.kind,CASE WHEN j.q_skip=1 THEN '' ELSE j.payload END,j.lane,j.q_skip FROM ai_jobs j JOIN ai_valid_sources v ON j.id=v.id
 		 WHERE j.generation=? AND j.state='queued' AND NOT EXISTS(SELECT 1 FROM ai_jobs WHERE generation=? AND state='claimed' AND lane<>'turn')
 		 AND (j.lane='control' OR (?=0 AND NOT EXISTS(SELECT 1 FROM ai_jobs WHERE generation=? AND state='claimed')))
-		 ORDER BY (j.lane='boundary') DESC,(j.lane='control') DESC,j.q_priority DESC,j.rowid LIMIT 1`, gen, gen, busy, gen).Scan(&j.ID, &j.Kind, &j.Text, &owner, &lane, &skip)
+		 ORDER BY (j.lane='boundary') DESC,(j.lane='control') DESC,j.q_priority DESC,j.rowid LIMIT 1`, gen, gen, busy, gen).Scan(&j.ID, &j.Kind, &j.Text, &lane, &skip)
 		if err != nil {
 			return j, lane, err
-		}
-		if !s.aiOperators.allows(owner) {
-			return j, lane, errAIStale
 		}
 		if !skip {
 			return j, lane, nil
@@ -113,11 +110,11 @@ const aiWaitingFrom = ` FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id JOIN
 // Both admission and claim recheck this grant under the same writer fence as
 // aiConsume/aiNext. The origin reply itself can outlive its recalled source.
 func (s *Store) aiQueueChoice(ctx context.Context, tx *sql.Tx, timeline, gen, origin, cmd string) error {
-	var owner string
-	err := tx.QueryRowContext(ctx, `SELECT j.owner FROM ai_replies a JOIN ai_jobs j ON j.id=a.job JOIN ai_valid_sources v ON v.id=j.id
+	var granted int
+	err := tx.QueryRowContext(ctx, `SELECT 1 FROM ai_replies a JOIN ai_jobs j ON j.id=a.job JOIN ai_valid_sources v ON v.id=j.id
 	 JOIN ai_clients c ON c.client=j.client AND c.generation=j.generation, json_each(j.q_grants) g
-	 WHERE a.message=? AND j.state='completed' AND j.timeline=? AND j.generation=? AND `+aiFresh+` AND g.value=?`, origin, timeline, gen, cmd).Scan(&owner)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !s.aiOperators.allows(owner)) {
+	 WHERE a.message=? AND j.state='completed' AND j.timeline=? AND j.generation=? AND `+aiFresh+` AND g.value=?`, origin, timeline, gen, cmd).Scan(&granted)
+	if errors.Is(err, sql.ErrNoRows) {
 		return errAIStale
 	}
 	if err != nil {
@@ -129,9 +126,9 @@ func (s *Store) aiQueueChoice(ctx context.Context, tx *sql.Tx, timeline, gen, or
 	return nil
 }
 func (s *Store) aiQueueTarget(ctx context.Context, tx *sql.Tx, timeline, gen string, match []string) error {
-	var owner string
-	err := tx.QueryRowContext(ctx, `SELECT j.owner`+aiWaitingFrom+` AND j.source=? AND j.q_version=?`, timeline, gen, match[2], match[3]).Scan(&owner)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !s.aiOperators.allows(owner)) {
+	var waiting int
+	err := tx.QueryRowContext(ctx, `SELECT 1`+aiWaitingFrom+` AND j.source=? AND j.q_version=?`, timeline, gen, match[2], match[3]).Scan(&waiting)
+	if errors.Is(err, sql.ErrNoRows) {
 		return errAIStale
 	}
 	return err
@@ -141,18 +138,14 @@ func (s *Store) aiQueueClaim(ctx context.Context, tx *sql.Tx, r *aiClaimValue) e
 	cmd := r.Job.Text
 	if cmd == "/next" {
 		ready := 0
-		rows, err := tx.QueryContext(ctx, `SELECT j.owner FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
+		rows, err := tx.QueryContext(ctx, `SELECT 1 FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
 		 WHERE j.generation=? AND j.state='queued' AND j.lane='turn' AND q_skip=0 LIMIT ?`, r.Generation, aiQueueLimit+1)
 		if err != nil {
 			return err
 		}
 		defer rows.Close()
 		for rows.Next() {
-			var owner string
-			if err := rows.Scan(&owner); err != nil {
-				return err
-			}
-			if !s.aiOperators.allows(owner) || ready == aiQueueLimit {
+			if ready == aiQueueLimit {
 				return errAIStale
 			}
 			ready++
@@ -213,7 +206,7 @@ func (s *Store) aiQueueClaim(ctx context.Context, tx *sql.Tx, r *aiClaimValue) e
 func (s *Store) aiCollectQueue(ctx context.Context, tx *sql.Tx, timeline, gen, collector string, view *aiQueueSnapshot) error {
 	// No job payload, origin menu, question values, session info, or hidden
 	// history. Labels come only from the still-live *shared* source message.
-	rows, err := tx.QueryContext(ctx, `SELECT j.source,j.q_version,j.owner,substr(m.text_body,1,513),j.q_priority,j.q_skip,j.kind='command'`+aiWaitingFrom+`
+	rows, err := tx.QueryContext(ctx, `SELECT j.source,j.q_version,substr(m.text_body,1,513),j.q_priority,j.q_skip,j.kind='command'`+aiWaitingFrom+`
 	 ORDER BY j.q_priority DESC,j.rowid LIMIT ?`, timeline, gen, aiQueueLimit+1)
 	if err != nil {
 		return err
@@ -221,12 +214,8 @@ func (s *Store) aiCollectQueue(ctx context.Context, tx *sql.Tx, timeline, gen, c
 	defer rows.Close()
 	for rows.Next() {
 		var item aiQueueItem
-		var owner string
-		if err = rows.Scan(&item.Source, &item.Version, &owner, &item.Label, &item.Priority, &item.Skipped, &item.Continuation); err != nil {
+		if err = rows.Scan(&item.Source, &item.Version, &item.Label, &item.Priority, &item.Skipped, &item.Continuation); err != nil {
 			return err
-		}
-		if !s.aiOperators.allows(owner) {
-			return errAIStale
 		}
 		view.Total++
 		if view.Total > aiQueueLimit {

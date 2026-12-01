@@ -339,7 +339,7 @@ test('auto-cleanup: preview, destructive confirmation, PUT bound to the value re
 });
 
 test('the managed Agent timeline hides the composer timer but keeps Auto-cleanup', async t => {
-  const {page, errors} = await startFixture(t, null, null, {enrollOperator: true, contextOptions: {reducedMotion: 'reduce'}});
+  const {page, errors} = await startFixture(t, null, null, {contextOptions: {reducedMotion: 'reduce'}});
   assert.ok(await timer(page).isVisible());
   // An empty ordinary timeline explains sending and offers to connect a device; Agent explains the connector instead.
   const guide = () => page.evaluate(() => [document.querySelector('#welcome-text').textContent, document.querySelector('#welcome-connect').hidden]);

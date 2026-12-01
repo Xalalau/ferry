@@ -401,18 +401,17 @@ func (s *Store) aiPublicationGrant(ctx context.Context, tx *sql.Tx, timeline, ge
 	if err := clientCheck(ctx, tx, generation, p.Client); err != nil {
 		return g, err
 	}
-	var owner string
 	var artifactPrompt bool
-	err := tx.QueryRowContext(ctx, `SELECT j.state,j.owner,(j.kind='prompt' AND j.lane='turn'),j.publication,m.id,`+aiNativeMenuGrant+` FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
+	err := tx.QueryRowContext(ctx, `SELECT j.state,(j.kind='prompt' AND j.lane='turn'),j.publication,m.id,`+aiNativeMenuGrant+` FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
  LEFT JOIN messages m ON m.id=j.reply AND m.timeline_id=j.timeline AND m.history_starred IS NOT NULL
- WHERE j.id=? AND j.timeline=? AND j.generation=? AND j.lease=? AND j.client=?`, p.ID, timeline, generation, p.Lease, p.Client).Scan(&g.state, &owner, &artifactPrompt, &g.existing, &g.reply, &g.native)
+ WHERE j.id=? AND j.timeline=? AND j.generation=? AND j.lease=? AND j.client=?`, p.ID, timeline, generation, p.Lease, p.Client).Scan(&g.state, &artifactPrompt, &g.existing, &g.reply, &g.native)
 	if errors.Is(err, sql.ErrNoRows) {
 		return g, errAIStale
 	}
 	if err != nil {
 		return g, err
 	}
-	if !s.aiOperators.allows(owner) || (artifacts && !artifactPrompt) || (g.state != "claimed" && !g.reply.Valid) {
+	if (artifacts && !artifactPrompt) || (g.state != "claimed" && !g.reply.Valid) {
 		return g, errAIStale
 	}
 	return g, s.aiCheckSourceFiles(ctx, tx, p.ID)

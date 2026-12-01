@@ -48,8 +48,8 @@ test('packaged Ferry → exclusive Pi session → local streaming provider; stat
   const model=`http://${await addressOf(provider)}`;
   const probe=net.createServer(), address=await addressOf(probe); await new Promise(r=>probe.close(r));
   const origin=`http://${address}`, env={PATH:process.env.PATH,LANG:'C.UTF-8',HOME:dir,TMPDIR:dir,XDG_CONFIG_HOME:dir,PI_CODING_AGENT_DIR:path.join(dir,'empty-pi')};
-  async function boot(operators=''){
-    server=child(bin,['-listen',address,'-data-dir',path.join(dir,'ferry')],{cwd:dir,env:{...env,FERRY_AI_OPERATOR_DEVICE_IDS:operators}});
+  async function boot(){
+    server=child(bin,['-listen',address,'-data-dir',path.join(dir,'ferry')],{cwd:dir,env});
     await until(()=>{assert.equal(server.p.exitCode,null,'Disposable Ferry exited during startup');return server.startedAt(address);},'owned Ferry bind');
   }
   async function api(route,token,method='GET',body){
@@ -59,7 +59,6 @@ test('packaged Ferry → exclusive Pi session → local streaming provider; stat
   await boot();
   const join=async name=>verify(await api('/access/join',null,'POST',{device_name:name,password:''}),201);
   const owner=await join('Desktop fixture'), phone=await join('Phone fixture');
-  await server.stop(); await boot(`${owner.device.id},${phone.device.id}`);
   const state=async()=>verify(await api('/settings/local-ai',owner.token),200);
   const base=await state(); assert.equal(base.enabled,false);
   const settings=verify(await api('/settings/local-ai',owner.token,'PUT',{enabled:true,revision:base.revision}),200), tag=settings.timeline_id;

@@ -9,7 +9,7 @@ const path = require('node:path');
 const {setTimeout: delay} = require('node:timers/promises');
 const {chromium} = require(process.env.FERRY_BROWSER_DRIVER || 'playwright');
 
-async function startFixture(t, onExternal, onPreview, {independentPeer = false, contextOptions = {}, launchArgs = [], seedStore, enrollOperator = false} = {}) {
+async function startFixture(t, onExternal, onPreview, {independentPeer = false, contextOptions = {}, launchArgs = [], seedStore} = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'ferry-web-test-'));
   let browser, secondBrowser, server, stopped;
   t.after(async () => {
@@ -23,11 +23,9 @@ async function startFixture(t, onExternal, onPreview, {independentPeer = false, 
   const address = `127.0.0.1:${probe.address().port}`;
   await new Promise(resolve => probe.close(resolve));
   const url = `http://${address}`;
-  async function boot(operatorID) {
-    const env = {...process.env}; delete env.FERRY_AI_OPERATOR_DEVICE_IDS;
-    if (operatorID) env.FERRY_AI_OPERATOR_DEVICE_IDS = operatorID;
+  async function boot() {
     server = spawn(path.resolve(process.env.FERRY_BIN || './ferry-test'), ['-listen', address, '-data-dir', dir], {
-      env, stdio: ['ignore', 'inherit', 'pipe']});
+      stdio: ['ignore', 'inherit', 'pipe']});
     let serverLog = '';
     server.stderr.on('data', chunk => { serverLog = (serverLog + chunk).slice(-4096); });
     await once(server, 'spawn');
@@ -70,17 +68,6 @@ async function startFixture(t, onExternal, onPreview, {independentPeer = false, 
     return page;
   }
   const page = await join(browser);
-  if (enrollOperator) {
-    // Optional legacy deployment with a restrictive allowlist: the peer must not gain operator rights.
-    const id = await page.evaluate(async () => {
-      const res = await fetch('/api/v1/session', {headers:{Authorization:`Bearer ${localStorage.getItem('ferry_device_token')}`}});
-      if (!res.ok) throw Error(`Fixture session: ${res.status}`);
-      return (await res.json()).device.id;
-    });
-    assert.match(id, /^[0-9a-f]{32}$/);
-    server.kill(); await stopped; await boot(id);
-    await page.reload(); await page.locator('#composer').waitFor();
-  }
   return {page, peer: await join(secondBrowser || browser), errors, previewRequests, fixtureContext};
 }
 

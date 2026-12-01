@@ -21,7 +21,7 @@ type aiFixture struct {
 
 func newJobsFixture(t *testing.T) *aiFixture {
 	t.Helper()
-	h, s := newDefaultAITestApp(t)
+	h, s := newRawTestApp(t, false)
 	f := &aiFixture{t: t, h: h, store: s, client: testAIID(t)}
 	f.peer = joinEditDevice(t, h, "Peer")
 	f.owner = joinEditDevice(t, h, "Owner") // need not be the first device

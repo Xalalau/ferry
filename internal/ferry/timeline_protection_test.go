@@ -7,7 +7,7 @@ import (
 )
 
 func TestManagedTimelineCatalogVisibilityIsNotAnACL(t *testing.T) {
-	h, s := newDefaultAITestApp(t)
+	h, s := newRawTestApp(t, false)
 	owner, peer := catalogJoin(t, h), catalogJoin(t, h)
 	ordinary := catalogCreate(t, h, owner.Token, "Agent")
 	checkCatalog := func(token, visibleManagedID string) {
@@ -67,7 +67,7 @@ func TestManagedTimelineCatalogVisibilityIsNotAnACL(t *testing.T) {
 }
 
 func TestManagedTimelineRejectsIdentityChangesButAllowsClear(t *testing.T) {
-	h, s := newDefaultAITestApp(t)
+	h, s := newRawTestApp(t, false)
 	owner, peer := catalogJoin(t, h), catalogJoin(t, h)
 	on := aiTestToggle(t, h, owner.Token, aiTestStatus(t, h, owner.Token).Revision, true, 200)
 	// A server upgraded from a version that allowed renames may already

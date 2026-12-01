@@ -11,9 +11,7 @@ The storage indicator reports capacity on the filesystem backing the attachment 
 
 The source build may fetch Go/Alpine base images and Go modules. It needs neither `COMPOSE_FILE` nor `FERRY_IMAGE`. The old `compose.build.yaml` override is a no-op; a stale `FERRY_IMAGE` in `.env` does not turn the checkout into a release deployment.
 
-[AI compatibility](user-guide.md#ai-compatibility) is off by default. On an authorized joined device, check **AI compatibility** under **Settings → Integrations**, then select **Generate AI token**. Give the token only to a trusted connector implementing the [Ferry wire protocol](ai-connector-protocol.md); do not put it in `.env`. Enabling the feature needs no rebuild or restart. Compose starts neither a connector nor a model service. The browser submits to Ferry; the connector polls Ferry for work and chooses how and where to process it. Keep Ferry on the trusted private network as before.
-
-**Existing device restrictions:** If your deployment already uses a nonempty `FERRY_AI_OPERATOR_DEVICE_IDS`, preserve it when updating. Source Compose passes it through: only the listed joined devices may operate AI. A malformed nonempty list authorizes none; an absent or blank value uses ordinary joined-device integration permissions. This policy does not enable AI.
+[AI compatibility](user-guide.md#ai-compatibility) is off by default. On a joined device, check **AI compatibility** under **Settings → Integrations**, then select **Generate AI token**. Give the token only to a trusted connector implementing the [Ferry wire protocol](ai-connector-protocol.md); do not put it in `.env`. Enabling the feature needs no rebuild or restart. Compose starts neither a connector nor a model service. The browser submits to Ferry; the connector polls Ferry for work and chooses how and where to process it. Keep Ferry on the trusted private network as before.
 
 **Phone on the LAN + host connector that needs loopback (e.g. standalone pi-ferry):** a port published only on the private LAN IP is not available on host loopback. Keep `FERRY_HOST_IP` set to the specific private LAN address and add `-f compose.yaml -f compose.ai-loopback.yaml` to the source Compose commands. Before starting, inspect `docker compose -f compose.yaml -f compose.ai-loopback.yaml config`: it should publish only the chosen private address and `127.0.0.1` on the same Ferry port. The phone uses the former; the connector uses the latter. Do not publish the model port to the LAN. Skip this override if Ferry is already published on loopback, e.g. with a private TLS proxy for browsers. A connector in a separate bridge container has its own loopback and cannot use the host mapping directly.
 
@@ -94,7 +92,7 @@ If you select files with `-f` or `COMPOSE_FILE`, include `compose.override.yaml`
 
 ## History: the 2026-08-30 test-server delivery
 
-> Admission was changed on 2026-08-30: current Ferry joins directly and optionally uses the password configured in Web settings. Pairing-code journey notes below are historical deployment evidence; `docs/password-access.md` governs the live access contract. The deployment variables do not set the product password. In the current source, `FERRY_AI_OPERATOR_DEVICE_IDS` can also restrict AI operation.
+> Admission was changed on 2026-08-30: current Ferry joins directly and optionally uses the password configured in Web settings. Pairing-code journey notes below are historical deployment evidence; `docs/password-access.md` governs the live access contract. The deployment variables do not set the product password.
 
 ### Delivery record
 

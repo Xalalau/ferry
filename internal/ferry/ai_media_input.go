@@ -166,12 +166,12 @@ func (s *Store) aiCheckMediaPrompt(ctx context.Context, tx *sql.Tx, timeline, ge
 	if q.generation != generation {
 		return errAIStale
 	}
-	var owner string
-	err := tx.QueryRowContext(ctx, `SELECT j.owner FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
+	var claimed int
+	err := tx.QueryRowContext(ctx, `SELECT 1 FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
 	 JOIN ai_clients c ON c.client=j.client AND c.generation=j.generation
 	 WHERE j.id=? AND j.lease=? AND j.client=? AND j.timeline=? AND j.generation=? AND j.state='claimed' AND j.kind='prompt' AND j.lane='turn'
-	 AND c.media_version=1 AND c.controls_version=2 AND `+aiFresh, q.id, q.lease, q.client, timeline, generation).Scan(&owner)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !s.aiOperators.allows(owner)) {
+	 AND c.media_version=1 AND c.controls_version=2 AND `+aiFresh, q.id, q.lease, q.client, timeline, generation).Scan(&claimed)
+	if errors.Is(err, sql.ErrNoRows) {
 		return errAIStale
 	}
 	if err != nil {

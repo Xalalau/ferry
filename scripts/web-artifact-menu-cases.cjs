@@ -34,7 +34,8 @@ module.exports = ({enable,sendTurn,call,ok}) => test('artifact-only result: repl
   await page.locator('#settings-button').click(); await page.locator('#group-files').check(); await page.locator('#timeline-button').click();
   await batch.locator('.batch-photos .reply-keyboard').waitFor();
   await peer.goto(new URL(`/?timeline=${id}`,origin).href); await peer.locator('#messages '+tile).waitFor();
-  assert.equal(await peer.locator('#messages .reply-keyboard').count(),0,'read-only device saw a keyboard');
+  // The keyboard belongs to the shared timeline: any joined device may use it.
+  await peer.locator('#messages .reply-keyboard').waitFor(); assert.equal(await peer.locator('#messages .reply-keyboard').count(),1);
   await claim();
 
   // Only the managed chat owns controls. Even while this same file is mounted

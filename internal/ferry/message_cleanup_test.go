@@ -667,7 +667,7 @@ func TestTimelineRetentionRoutesAndSweep(t *testing.T) {
 }
 
 func TestManagedTimelineRetention(t *testing.T) {
-	h, store := newDefaultAITestApp(t)
+	h, store := newRawTestApp(t, false)
 	owner := joinEditDevice(t, h, "AI Mac")
 	st := aiTestToggle(t, h, owner.Token, aiTestStatus(t, h, owner.Token).Revision, true, 200)
 	if !validID(st.TimelineID) {

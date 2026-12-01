@@ -31,7 +31,6 @@ test('Integrations: distinguish existing API tokens and provision, regenerate an
   const poll=(token)=>call(origin,token,'/api/v1/ai/claim','POST',{client_id:ID(),busy:false});
   await page.locator('#settings-button').click();
   const section=page.getByRole('region',{name:'Integrations',exact:true}); await section.waitFor();
-  assert.ok(!(await section.innerText()).includes('FERRY_AI_OPERATOR_DEVICE_IDS'));
   const example=section.getByRole('link',{name:'Example: pi-ferry',exact:true});
   assert.equal(await example.getAttribute('href'),'https://github.com/Xalalau/pi-ferry');
   assert.doesNotMatch((await section.innerText()).replace(await example.innerText(),''),/This device ID|\bpi-ferry\b|\bTelegram\b|\bPi\b/i);
@@ -65,7 +64,7 @@ test('Integrations: distinguish existing API tokens and provision, regenerate an
 });
 
 async function enable(t, media = false) {
-  const f = await startFixture(t, null, null, {enrollOperator:true, contextOptions:{hasTouch:true, reducedMotion:'reduce'}});
+  const f = await startFixture(t, null, null, {contextOptions:{hasTouch:true, reducedMotion:'reduce'}});
   const {page, peer} = f, origin = page.url(), device = await bearer(page), other = await bearer(peer);
   const state = () => call(origin, device, settingsPath).then(r => ok(r,200));
   assert.equal((await state()).enabled, false);
@@ -110,7 +109,7 @@ async function enable(t, media = false) {
 require('./web-artifact-menu-cases.cjs')({enable,sendTurn,call,ok});
 
 test('Manage timelines protects Default and the bound Agent; disabling hides only Agent and clearing keeps its ID', async t => {
-  const {page,peer,errors} = await startFixture(t,null,null,{enrollOperator:true,contextOptions:{hasTouch:true,colorScheme:'dark',reducedMotion:'reduce'}});
+  const {page,peer,errors} = await startFixture(t,null,null,{contextOptions:{hasTouch:true,colorScheme:'dark',reducedMotion:'reduce'}});
   const origin = page.url(), device = await bearer(page), api = (route,method,body) => call(origin,device,route,method,body);
   const catalog = '/api/v1/timelines', state = async () => ok(await api(settingsPath),200);
   const list = async () => ok(await api(catalog),200).timelines;
@@ -174,7 +173,6 @@ test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, 
   // Ordinary rooms and deliberate plain-message writes (including old clients) are not AI submissions.
   await sendText(peer,'/status'); assert.equal((await claim()).job,null);
   ok(await call(origin,other,root+'/messages/text','POST',{text:'/stop'}),201); assert.equal((await claim()).job,null);
-  assert.equal((await call(origin,other,root+'/interactions','POST',{id:ID(),revision,kind:'prompt',text:'not authorized'})).status,403);
 
   const cmd = await sendTurn(page,root,'/status'), status = await claim();
   assert.equal(status.job.id,cmd.id); assert.equal(status.job.kind,'command'); assert.equal(status.job.text,'/status');

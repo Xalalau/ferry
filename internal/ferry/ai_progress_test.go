@@ -351,9 +351,8 @@ func TestAIProgressReadAuthority(t *testing.T) {
 	decodeResponse(t, f.req("POST", integrationSettingsPath, f.owner.Token, map[string]string{"name": "reader", "scope": "read"}, 201), &reader)
 	f.watch(reader.Token, "", 403)
 	f.watch("", "", 401)
-	// Only current AI operators may watch.
-	f.store.aiOperators = parseAIOperators(f.owner.Device.ID)
-	f.watch(f.peer.Token, "", 403)
+	// Any joined device may watch, not only the one that submitted the turn.
+	f.watch(f.peer.Token, "", 200)
 	f.watch(f.owner.Token, "", 200)
 	f.toggle(false)
 	f.watch(f.owner.Token, "", 409)

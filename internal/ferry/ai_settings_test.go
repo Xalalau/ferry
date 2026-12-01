@@ -6,9 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -47,40 +45,8 @@ func aiTestIssue(t *testing.T, h http.Handler, token, timeline string, want int)
 	return issued
 }
 
-const legacyAIPolicyEnv = "FERRY_AI_OPERATOR_DEVICE_IDS"
-
-func newDefaultAITestApp(t *testing.T) (http.Handler, *Store) {
-	t.Helper()
-	// Exercise an unconfigured installation even on an explicitly restricted host.
-	if _, set := os.LookupEnv(legacyAIPolicyEnv); set {
-		t.Setenv(legacyAIPolicyEnv, "") // save the inherited value for test cleanup
-		if err := os.Unsetenv(legacyAIPolicyEnv); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return newRawTestApp(t, false)
-}
-
-func TestParseAIOperators(t *testing.T) {
-	a, b := strings.Repeat("a", 32), strings.Repeat("b", 32)
-	for _, blank := range []string{"", " \t "} {
-		if policy := parseAIOperators(blank); !policy.allows(a) || !policy.allows(b) || policy.allows("") {
-			t.Fatal("blank setting should use the joined-device policy")
-		}
-	}
-	for _, value := range []string{"*", "first", strings.ToUpper(a), ",", a + ",unknown", a + ","} {
-		if policy := parseAIOperators(value); policy.allows(a) || policy.allows(b) {
-			t.Fatalf("accepted malformed operator config %q", value)
-		}
-	}
-	if policy := parseAIOperators(" " + a + ", " + b + "," + a); !policy.allows(a) || !policy.allows(b) || policy.allows(strings.Repeat("c", 32)) {
-		t.Fatal("valid allowlist not recognized")
-	}
-}
-
-func TestLocalAIStartupPolicy(t *testing.T) {
+func TestLocalAIJoinedDevicesOperateAcrossRestart(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv(legacyAIPolicyEnv, "") // existing Compose default
 	s := openIntegrationStore(t, dir)
 	h := NewHandler(s, HandlerOptions{})
 	first := catalogJoin(t, h)
@@ -90,25 +56,15 @@ func TestLocalAIStartupPolicy(t *testing.T) {
 		t.Fatalf("default status = %+v", st)
 	}
 	on := aiTestToggle(t, h, first.Token, st.Revision, true, 200)
-	bridge := aiTestIssue(t, h, first.Token, on.TimelineID, 201)
-	t.Setenv(legacyAIPolicyEnv, peer.Device.ID)
+	aiTestIssue(t, h, first.Token, on.TimelineID, 201)
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s = openIntegrationStore(t, dir)
-	h = NewHandler(s, HandlerOptions{})
-	allowed := aiTestStatus(t, h, peer.Token)
-	if !allowed.CanOperate || !allowed.Enabled || allowed.TimelineID != on.TimelineID || aiTestStatus(t, h, first.Token).CanOperate {
-		t.Fatal("restart did not load operator policy")
+	h = NewHandler(openIntegrationStore(t, dir), HandlerOptions{})
+	kept := aiTestStatus(t, h, peer.Token)
+	if !kept.CanOperate || !kept.Enabled || kept.TimelineID != on.TimelineID || !aiTestStatus(t, h, first.Token).CanOperate {
+		t.Fatalf("restart changed the binding or who may operate it: %+v", kept)
 	}
-	aiTestToggle(t, h, first.Token, allowed.Revision, false, 403)
-	aiTestIssue(t, h, first.Token, on.TimelineID, 403)
-	tail := integrationSettingsPath + "/" + bridge.ID
-	aiTestCall(t, h, first.Token, "POST", tail+"/regenerate", "", 403)
-	aiTestCall(t, h, first.Token, "DELETE", tail, "", 403)
-	aiTestCall(t, h, bridge.Token, "POST", "/api/v1/ai/claim", fmt.Sprintf(`{"client_id":%q,"busy":false}`, oldFileID), 403)
-	invoke := fmt.Sprintf(`{"id":%q,"revision":%q,"kind":"prompt","text":"test"}`, oldMessageID, allowed.Revision)
-	aiTestCall(t, h, first.Token, "POST", catalogPath+"/"+on.TimelineID+"/interactions", invoke, 403)
 	r := aiTestCall(t, h, peer.Token, "GET", "/api/v1/session", "", 200)
 	if r.Header().Get("X-Ferry-Local-AI") != "1" {
 		t.Fatal("missing capability")
@@ -116,21 +72,14 @@ func TestLocalAIStartupPolicy(t *testing.T) {
 	for _, b := range []string{`{}`, `{"enabled":true,"revision":null}`, fmt.Sprintf(`{"enabled":null,"revision":%q}`, st.Revision), fmt.Sprintf(`{"enabled":true,"Enabled":true,"revision":%q}`, st.Revision), fmt.Sprintf(`{"enabled":false,"enabled":true,"revision":%q}`, st.Revision)} {
 		aiTestCall(t, h, peer.Token, "PUT", localAIPath, b, 400)
 	}
-	off := aiTestToggle(t, h, peer.Token, allowed.Revision, false, 200)
-	if err := s.Close(); err != nil {
-		t.Fatal(err)
+	// A device that did not enable AI or issue its token may still switch it off.
+	if off := aiTestToggle(t, h, peer.Token, kept.Revision, false, 200); off.Enabled || !off.CanOperate || off.TimelineID != on.TimelineID {
+		t.Fatalf("peer toggle = %+v", off)
 	}
-	t.Setenv(legacyAIPolicyEnv, peer.Device.ID+",bad")
-	h = NewHandler(openIntegrationStore(t, dir), HandlerOptions{})
-	denied := aiTestStatus(t, h, peer.Token)
-	if denied.CanOperate || denied.Enabled || denied.TimelineID != off.TimelineID {
-		t.Fatal("malformed nonempty policy must deny even its valid entries")
-	}
-	aiTestToggle(t, h, peer.Token, denied.Revision, true, 403)
 }
 
 func TestLocalAIToggleAndCatalogFence(t *testing.T) {
-	h, s := newDefaultAITestApp(t)
+	h, s := newRawTestApp(t, false)
 	owner := catalogJoin(t, h)
 	peer := catalogJoin(t, h)
 	catalogCreate(t, h, owner.Token, "aGeNt")
@@ -227,7 +176,7 @@ func aiTestGrant(t *testing.T, s *Store, ctx context.Context, want error) string
 }
 
 func TestLocalAIConnectorBoundariesAndCredentialFences(t *testing.T) {
-	h, s := newDefaultAITestApp(t)
+	h, s := newRawTestApp(t, false)
 	owner, other := catalogJoin(t, h), catalogJoin(t, h)
 	st := aiTestToggle(t, h, owner.Token, aiTestStatus(t, h, owner.Token).Revision, true, 200)
 	path := catalogPath + "/" + st.TimelineID + "/interactions"

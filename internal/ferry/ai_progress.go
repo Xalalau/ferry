@@ -146,11 +146,11 @@ func (s *Store) aiProgressGrant(ctx context.Context, tx *sql.Tx, timeline, gener
 	if err := aiCurrentClient(ctx, tx, generation, p.Client); err != nil {
 		return "", err
 	}
-	var source, owner string
-	err := tx.QueryRowContext(ctx, `SELECT j.source,j.owner FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
+	var source string
+	err := tx.QueryRowContext(ctx, `SELECT j.source FROM ai_jobs j JOIN ai_valid_sources v ON v.id=j.id
 	 WHERE j.id=? AND j.timeline=? AND j.generation=? AND j.lease=? AND j.client=? AND j.state='claimed' AND j.lane='turn'`,
-		p.ID, timeline, generation, p.Lease, p.Client).Scan(&source, &owner)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !s.aiOperators.allows(owner)) {
+		p.ID, timeline, generation, p.Lease, p.Client).Scan(&source)
+	if errors.Is(err, sql.ErrNoRows) {
 		return "", errAIStale
 	}
 	return source, err

@@ -11,9 +11,7 @@
 
 存储指示器显示附件目录（按上述挂载方式为 `/data/blobs`）所在文件系统的容量；同一文件系统上的其他数据也占用空间。它既不统计卷中 Ferry 文件的大小，也不是单条时间线的配额。
 
-[AI 兼容](user-guide.zh-Hans.md#ai-兼容)默认关闭。在有操作权限的已加入设备上打开 **Settings → Integrations**，勾选 **AI compatibility**，再点 **Generate AI token**。请只将令牌交给实现 [Ferry 通信协议](ai-connector-protocol.zh-Hans.md)且你信任的连接器，不要写进 `.env`。开启此功能不需要重新构建或重启。Compose 不会启动连接器或模型服务。浏览器向 Ferry 提交请求，连接器向 Ferry 轮询领取任务，并决定如何处理、在哪里处理。Ferry 仍须部署在可信私网内。
-
-**已有的设备限制：**如果部署中已有非空的 `FERRY_AI_OPERATOR_DEVICE_IDS`，升级时请保留原值。源码 Compose 会将其传给服务端：只有列出的已加入设备才能操作 AI。非空但格式错误时，所有设备都无权操作 AI；未设置或留空时，使用已加入设备的常规集成权限。该策略本身不会开启 AI。
+[AI 兼容](user-guide.zh-Hans.md#ai-兼容)默认关闭。在已加入设备上打开 **Settings → Integrations**，勾选 **AI compatibility**，再点 **Generate AI token**。请只将令牌交给实现 [Ferry 通信协议](ai-connector-protocol.zh-Hans.md)且你信任的连接器，不要写进 `.env`。开启此功能不需要重新构建或重启。Compose 不会启动连接器或模型服务。浏览器向 Ferry 提交请求，连接器向 Ferry 轮询领取任务，并决定如何处理、在哪里处理。Ferry 仍须部署在可信私网内。
 
 **手机通过局域网访问、宿主机上的连接器需要回环地址时（例如独立版 pi-ferry）：** 仅发布在私有局域网 IP 上的端口不能通过宿主机回环地址访问。将 `FERRY_HOST_IP` 设为具体的私有局域网 IP，并在源码部署的 Compose 命令中加上 `-f compose.yaml -f compose.ai-loopback.yaml`。启动前运行 `docker compose -f compose.yaml -f compose.ai-loopback.yaml config`，确认同一个 Ferry 端口只发布在所选私有地址和 `127.0.0.1` 上。手机使用前者，连接器使用后者。不要将模型端口发布到局域网。如果 Ferry 已发布在回环地址上（例如浏览器通过私网 TLS 代理访问），无需添加此覆盖文件。运行在另一个 bridge 容器中的连接器有自己的回环地址，不能直接用宿主机的这项端口映射。
 
@@ -94,7 +92,7 @@ ferry.example.com {
 
 ## 历史：2026-08-30 的测试服务器交付
 
-> 准入方式在 2026-08-30 已改变：当前的 Ferry 直接加入，并可选使用在 Web 设置里配置的密码。下文关于配对码的旅程记录是历史部署证据；当前的接入合约以 `docs/password-access.md` 为准。部署变量不设置产品密码。在当前源码中，`FERRY_AI_OPERATOR_DEVICE_IDS` 还可限制 AI 操作权限。
+> 准入方式在 2026-08-30 已改变：当前的 Ferry 直接加入，并可选使用在 Web 设置里配置的密码。下文关于配对码的旅程记录是历史部署证据；当前的接入合约以 `docs/password-access.md` 为准。部署变量不设置产品密码。
 
 ### 交付记录
 

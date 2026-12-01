@@ -2,7 +2,7 @@
 # Render the models only: no daemon, pulls, builds, ports or volumes needed.
 set -eu
 cd "$(dirname "$0")/.."
-unset COMPOSE_FILE FERRY_HOST_IP FERRY_PORT FERRY_LISTEN_HOST FERRY_TRUSTED_ORIGIN FERRY_AI_OPERATOR_DEVICE_IDS
+unset COMPOSE_FILE FERRY_HOST_IP FERRY_PORT FERRY_LISTEN_HOST FERRY_TRUSTED_ORIGIN
 export FERRY_IMAGE=invalid.example/unrelated/ferry:stale
 
 model() {
@@ -22,7 +22,6 @@ jq -en --argjson src "$checkout" --argjson legacy "$legacy" --argjson rel "$rele
         and (.volumes | any(.type == "volume" and .source == "ferry-data" and .target == "/data"))) and
     $src.volumes["ferry-data"].name == "ferry-contract_ferry-data" and
     ($rel.services.ferry | .image == env.FERRY_IMAGE and .build == null) and
-    ($src.services.ferry.environment.FERRY_AI_OPERATOR_DEVICE_IDS == "") and
-    (($src | runtime | del(.services.ferry.environment.FERRY_AI_OPERATOR_DEVICE_IDS)) == ($rel | runtime))
+    (($src | runtime) == ($rel | runtime))
 ' >/dev/null || { echo 'checkout, legacy override or release Compose model is incorrect' >&2; exit 1; }
 echo 'Compose deployment contracts passed'

@@ -23,9 +23,9 @@ def run(old, new, scratch):
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     @contextlib.contextmanager
-    def server(exe, directory, operators=''):
+    def server(exe, directory):
         proc = subprocess.Popen([exe, '-listen', addr, '-data-dir', directory], cwd=scratch,
-                                env={'HOME': str(scratch), 'FERRY_AI_OPERATOR_DEVICE_IDS': operators},
+                                env={'HOME': str(scratch)},
                                 stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
         try:
             for line in proc.stderr:
@@ -55,7 +55,7 @@ def run(old, new, scratch):
 
     with server(old, db):
         claim = request('/access/join', method='POST', data={'device_name':'Backup rehearsal','password':''}, expect=201)
-        user, operator_id = claim['token'], claim['device']['id']
+        user = claim['token']
         read, write = [request('/settings/integrations', user, 'POST', {'name':s, 'scope':s}, 201)['token'] for s in ('read', 'read_write')]
         # A pre-existing room with that name is ordinary content, never adopted as the Agent.
         name = request('/timelines', user, 'POST', {'name':'Agent'}, 201)
@@ -78,7 +78,7 @@ def run(old, new, scratch):
         assert {t['scope'] for t in request('/settings/integrations', user)['tokens']} == {'read','read_write'}
         request('/messages/text', read, 'POST', {'text':'read-only denied'}, 403)
 
-    with server(new, db, operator_id):
+    with server(new, db):
         preserved()
         state = request('/settings/local-ai', user)
         assert state['enabled'] is False and not state['timeline_id']

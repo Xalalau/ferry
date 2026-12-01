@@ -511,7 +511,7 @@ test('Settings embeds a native AI compatibility checkbox alongside, not inside, 
   assert.match(section,/<h([1-6])\b[^>]*>API tokens<\/h\1>/); assert.match(section,/>Manage API tokens<\/button>/);
   assert.match(section,/<label><input type="checkbox" id="ai-enabled"[^>]*>AI compatibility<\/label>/);
   assert.match(section,/>Generate AI token<\/button>/); assert.match(section,/>Refresh status<\/button>/);
-  assert.doesNotMatch(html,/This device ID|FERRY_AI_OPERATOR_DEVICE_IDS|AI integrations|<option value="ai_bridge"/i);
+  assert.doesNotMatch(html,/This device ID|AI integrations|<option value="ai_bridge"/i);
 });
 
 test('AI settings link to one example connector; other UI copy stays connector-neutral',()=>{

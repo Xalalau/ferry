@@ -291,17 +291,13 @@ func (s *server) aiMenu(w http.ResponseWriter, r *http.Request) {
 		if err := aiCurrentClient(ctx, tx, generation, client); err != nil {
 			return nil, 0, err
 		}
-		var owner string
 		var native bool
-		err := tx.QueryRowContext(ctx, `SELECT j.owner,`+aiNativeMenuGrant+aiOwnedMenuFrom+`WHERE `+aiOwnedMenuWhere+` AND j.client=? AND a.message=? AND a.version=?`, timeline, generation, client, id, expected).Scan(&owner, &native)
+		err := tx.QueryRowContext(ctx, `SELECT `+aiNativeMenuGrant+aiOwnedMenuFrom+`WHERE `+aiOwnedMenuWhere+` AND j.client=? AND a.message=? AND a.version=?`, timeline, generation, client, id, expected).Scan(&native)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, 0, errAIStale
 		}
 		if err != nil {
 			return nil, 0, err
-		}
-		if !s.store.aiOperators.allows(owner) {
-			return nil, 0, errAIStale
 		}
 		version, err := aiEditMenu(ctx, tx, timeline, id)
 		if err == nil {

@@ -61,7 +61,7 @@ info:
     every other timeline, and deleting a tag removes all its assignments. Removing a timeline
     deletes its local tags.
 
-    AI compatibility is off by default. Under the standard policy a joined device can
+    AI compatibility is off by default. A joined device can
     check AI compatibility in Settings → Integrations and choose Generate AI token
     for any connector implementing the [Ferry wire protocol](../docs/ai-connector-protocol.md).
     Manage AI token is on the issuing device. Use can_operate to
@@ -1880,7 +1880,7 @@ paths:
         every snapshot after publication. Each request is a full snapshot that replaces the stored one when its
         sequence is greater; the response reports the latest stored sequence. Progress never renews the
         heartbeat or lease, never changes the job and is not a publication: publish the answer with /ai/result.
-        Every AI operator who can open the managed timeline can watch it live, including tool inputs and
+        Every joined device can watch it live in the managed timeline, including tool inputs and
         outputs; send only what those people may see and redact secrets. Kept only in server memory, never in
         the database, history, search, exports or backups, and lost on restart. Servers without this operation
         refuse it (403 insufficient_scope or 404).
@@ -2079,7 +2079,7 @@ components:
     deviceBearer:
       type: http
       scheme: bearer
-      description: Device token issued at join. Required to manage the device’s own API or AI tokens. The ai_operator role is available to joined devices by default (FERRY_AI_OPERATOR_DEVICE_IDS absent or blank). An existing nonempty policy restricts AI operations to the listed joined devices; malformed nonempty policies deny all AI operators.
+      description: Device token issued at join. Required to manage the device’s own API or AI tokens. Every joined device holds the ai_operator role with its own device token; an integration token never does.
     integrationBearer:
       type: http
       scheme: bearer
@@ -2128,7 +2128,7 @@ components:
         timeline_id: { type: string, pattern: '^([0-9a-f]{32})?$' }
         timeline_name: { type: string, description: 'Empty if not yet bound; otherwise the current display name of the bound ID, not necessarily Agent.' }
         revision: { $ref: '#/components/schemas/AIGeneration' }
-        can_operate: { type: boolean, description: Whether this joined device may operate AI under the effective device policy. }
+        can_operate: { type: boolean, description: Whether this credential may operate AI. True for a joined device using its own device token. }
         online: { type: boolean, description: Presence of a fresh connector heartbeat for the active binding; not proof of model success. }
         media_version: { $ref: '#/components/schemas/AIMediaVersion', description: Omitted unless the current live V2 connector negotiated media v1. Online alone is not sufficient. }
         commands:
