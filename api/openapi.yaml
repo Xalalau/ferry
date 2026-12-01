@@ -1228,8 +1228,9 @@ paths:
         optionally one same-origin JPEG or PNG. No redirects, Ferry credentials or
         preview cache. Address-only mode makes no requests. Disabling YouTube
         previews suppresses both video metadata and independent client thumbnail
-        requests. The original link remains usable without preview data. The server
-        does not fetch previews for the managed AI timeline, even when AI is off.
+        requests. The original link remains usable without preview data. The managed
+        AI timeline is no exception: its links are previewed like any other
+        timeline's, whether AI is on or off.
       parameters:
         - name: message_id
           in: path

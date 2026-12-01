@@ -175,7 +175,7 @@ const agentProgress = createAgentProgress({
   request: authenticatedFetch, lostSession: () => showAccess('This device is no longer connected.'),
   list: document.querySelector('#agent-progress'), row: id => rendered.get(id),
   paintText(host, text) {
-    // The same address-only projection as final Agent replies, never HTML.
+    // Live progress is not a stored message yet, so there is nothing to ask a card for: addresses only, never HTML.
     renderMessageLinks(host, {text}, {links: 'address'});
     host.querySelector('.message-text').formatAnswer?.(text);
   },
@@ -322,7 +322,6 @@ const historyMotion = createHistoryPrefetch({
 });
 
 const serverNotice = document.getElementById('server-notice'), ordinaryNotice = serverNotice.textContent;
-let allowPreviews = true;
 const localAI = createLocalAI({
   session: () => currentDevice && localGate.open && authController.signal,
   room: () => timelines.id, refreshTokens: () => integrations.refreshSummary(true),
@@ -341,14 +340,6 @@ const localAI = createLocalAI({
     welcomeConnectButton.hidden = !!localAI.managed;
     serverNotice.textContent = localAI.managed ? 'Shared on Ferry. The AI connector receives submitted turns and may forward them to a connected service.' :
       localAI.ordinary ? ordinaryNotice : 'Shared on this Ferry server.';
-    if (allowPreviews !== localAI.ordinary) {
-      allowPreviews = localAI.ordinary;
-      syncLinkPreviews();
-      if (currentDevice) {
-        favorites.preferenceChanged('links'); messageSearch.preferenceChanged('links'); timelineFilter.preferenceChanged('links');
-        for (const {body, message} of rendered.values()) if (message.kind === 'text') renderPreviewText(body, message);
-      }
-    }
     integrations.bindingChanged(); updateComposer();
   },
 });
@@ -635,7 +626,7 @@ function syncLinkPreviews() {
     else if (!favoritesPage.hidden) root = document.querySelector('#favorites-results');
   }
   FerryMedia.check();
-  FerryLinkPreview.setActiveView(localAI.ordinary && preferences.links === 'card' ? root : null);
+  FerryLinkPreview.setActiveView(preferences.links === 'card' ? root : null);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { invalidateConfirmation(); localAI.invalidate(); interactions.closeMenu(); imageGallery?.close(); }
@@ -897,7 +888,7 @@ async function showApp(device, headers, maxFileBytes) {
   accessError.textContent = "";
   supportsReplies = headers.get('X-Ferry-Replies') === '1';
   interactions.reset(); localAI.reset(headers.get('X-Ferry-Local-AI') === '1');
-  if (!localAI.ordinary) await localAI.refresh(); // Classify named drafts and links before opening history.
+  if (!localAI.ordinary) await localAI.refresh(); // Classify named drafts and Agent answers before opening history.
   if (currentDevice !== device || !localGate.open) return;
   await timelines.connect(headers.get('X-Ferry-Timelines') === '1');
   if (currentDevice === device && localGate.open) {
@@ -1236,7 +1227,7 @@ function receiveEdit(message, creationCursor = Infinity) {
 // Shared by message rows and active result views. Pass the original message text,
 // not a truncated search snippet: the server authorizes the exact source token.
 function renderPreviewText(body, message) {
-  renderMessageLinks(body, message, localAI.ordinary ? preferences : {links:'address'}, async (url, signal) => {
+  renderMessageLinks(body, message, preferences, async (url, signal) => {
     const response = await authenticatedFetch(`/api/v1/messages/${encodeURIComponent(message.id)}/link-preview`, {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}), cache: 'no-store', signal,
     });
@@ -1244,7 +1235,7 @@ function renderPreviewText(body, message) {
     if (response.status === 401) showAccess('This device is no longer connected.');
     return response;
   });
-  // Progressive display only, after Ferry has applied its address-only policy.
+  // Progressive display only: the answer reuses the anchors painted above, and their cards follow the same setting.
   if (!localAI.ordinary && message.kind === 'text' && message.agent === true) {
     body.querySelector('.message-text').formatAnswer?.(message.text);
   }

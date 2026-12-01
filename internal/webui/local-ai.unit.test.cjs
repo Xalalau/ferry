@@ -137,7 +137,7 @@ test('ID, not name: ordinary named and Default sends stay literal, including old
   }
 });
 
-test('failed, disabled, unauthorized or offline descriptor never downgrades an AI draft or its links to ordinary text',async()=>{
+test('failed, disabled, unauthorized or offline descriptor never downgrades an AI draft to ordinary text; its links follow the link setting',async()=>{
   const f=fixture();f.handle=r=>{if(r.p===settings) throw Error('network down');};await f.open(); await f.type('private draft');
   const row=f.row(message()); assert.equal(row.querySelectorAll('fieldset').length,0);
   f.run(`createResultList(document.getElementById('search-results')).add(testMessage, ()=>{});
@@ -147,7 +147,10 @@ test('failed, disabled, unauthorized or offline descriptor never downgrades an A
     await f.send();assert.ok(f.get('send').disabled);assert.equal(f.get('text').value,'private draft');
     if(state?.online===false) assert.match(f.get('interaction-state').textContent,/Connector offline/);
   }
-  assert.deepEqual(post(f),[]);assert.deepEqual(f.previewCards,[]);
+  assert.deepEqual(post(f),[]);
+  // The Agent timeline has no link rule of its own: cards in chat, Search and Favorites while the setting says so, none in Address only.
+  assert.deepEqual(f.previewCards,Array(3).fill(message().text));
+  f.run(`preferences.links='address'`); f.row(message({id:'n'})); assert.equal(f.previewCards.length,3);
   assert.ok(f.get('ai-enabled').disabled);assert.equal(f.run('localAI.bridgeBinding'),'');
   for(const list of ['search-results','favorites-results']) assert.equal(f.get(list).querySelectorAll('fieldset').length,0);
 });

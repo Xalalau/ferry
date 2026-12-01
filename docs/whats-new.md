@@ -60,7 +60,7 @@ Open a video’s **title** to visit YouTube, or its **thumbnail** to play it her
 
 [![A video preview and a website preview in one message](images/features/card.png)](images/features/card.png)
 
-[Preview settings](images/features/timeline-content.png): turn off YouTube previews separately, or choose **Address only** to skip link-preview requests. Links in the managed Agent timeline are always address-only in the current Web app.
+[Preview settings](images/features/timeline-content.png): turn off YouTube previews separately, or choose **Address only** to skip link-preview requests. The same setting applies in the managed Agent timeline.
 
 An **attached video** is different: **Play** streams the file from your Ferry server; the file heading downloads the original. Supported audio also plays on request. Codec support varies, and MKV is download-only on Web, Android and iOS; Ferry does not transcode it.
 

@@ -77,7 +77,7 @@ function createLocalAI({session, room, settingsOpen, request, lostSession, liste
         (!d.enabled && d.timeline_id && listed(d.timeline_id));
       binding = {id:d.timeline_id, enabled:d.enabled};
       // A document owns one immutable timeline ID. Never downgrade a known
-      // managed conversation (or its draft/links) to ordinary text on failure.
+      // managed conversation (or its draft/answers) to ordinary text on failure.
       managed ||= !!d.timeline_id && d.timeline_id === room();
       failure = '';
     } catch {

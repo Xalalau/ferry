@@ -60,7 +60,7 @@
 
 [![同一条消息中的视频预览和网站预览](images/features/card.png)](images/features/card.png)
 
-[预览设置](images/features/timeline-content.png)：可单独关闭 YouTube 预览，也可选 **Address only** 来避免链接预览请求。在当前 Web 版中，托管 Agent 时间线的链接一律只显示地址。
+[预览设置](images/features/timeline-content.png)：可单独关闭 YouTube 预览，也可选 **Address only** 来避免链接预览请求。托管 Agent 时间线同样遵循这项设置。
 
 **视频附件**和视频链接不同：点 **Play** 从你的 Ferry 服务器播放附件，点文件标题则下载原件。受支持的音频也是点播放才加载。不同设备支持的编码不同；MKV 在 Web、Android 和 iOS 上均只提供下载，Ferry 不会转码。
 

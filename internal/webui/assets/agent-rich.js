@@ -1,6 +1,8 @@
 // A display projection, not a Markdown transport. renderMessageLinks has already
-// painted address-only text; reuse those exact anchors, never infer a destination
-// from a label or create a preview. On budget overflow leave that DOM untouched.
+// painted the text and its link anchors; reuse those exact anchors, never infer a
+// destination from a label or add a link. A link card belongs to its anchor: an
+// address shown as code is not a link and loads no card. On budget overflow leave
+// that DOM untouched.
 class FerryAgentText extends HTMLElement {
   formatAnswer(raw) {
     if (raw.length > MAX_LINK_TEXT) return;

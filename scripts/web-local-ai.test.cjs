@@ -63,8 +63,8 @@ test('Integrations: distinguish existing API tokens and provision, regenerate an
   assert.deepEqual(errors,[]);
 });
 
-async function enable(t, media = false) {
-  const f = await startFixture(t, null, null, {contextOptions:{hasTouch:true, reducedMotion:'reduce'}});
+async function enable(t, media = false, onExternal = null) {
+  const f = await startFixture(t, onExternal, null, {contextOptions:{hasTouch:true, reducedMotion:'reduce'}});
   const {page, peer} = f, origin = page.url(), device = await bearer(page), other = await bearer(peer);
   const state = () => call(origin, device, settingsPath).then(r => ok(r,200));
   assert.equal((await state()).enabled, false);
@@ -169,7 +169,10 @@ async function sendTurn(page, root, text) {
 }
 
 test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, one-shot click, literal Default', async t => {
-  const {page,peer,root,revision,origin,other,id,claim,result,previewRequests,errors} = await enable(t);
+  // Link cards are on by default and apply in the Agent timeline too; the fixture stands in for the thumbnail host.
+  const external = [];
+  const {page,peer,root,revision,origin,other,id,claim,result,previewRequests,errors} = await enable(t, false,
+    route => { external.push(route.request().url()); return route.fulfill({status:404}); });
   // Ordinary rooms and deliberate plain-message writes (including old clients) are not AI submissions.
   await sendText(peer,'/status'); assert.equal((await claim()).job,null);
   ok(await call(origin,other,root+'/messages/text','POST',{text:'/stop'}),201); assert.equal((await claim()).job,null);
@@ -182,6 +185,7 @@ test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, 
   assert.equal(prompt.job.id,turn.id); assert.equal(prompt.job.kind,'prompt');
   const answer = 'Try this: https://youtu.be/dQw4w9WgXcQ';
   const keys = [[{text:'Details',prompt:'private follow-up details'}, {text:'Shorter',prompt:'private follow-up shorter'}]];
+  const lookup = page.waitForRequest(r => r.method()==='POST' && new URL(r.url()).pathname.endsWith('/link-preview'));
   await result(prompt,answer,keys);
   const bubble = row(page,answer); await bubble.getByRole('button',{name:'Shorter',exact:true}).waitFor();
   assert.ok(await bubble.getByRole('button',{name:'Details',exact:true}).isVisible());
@@ -189,6 +193,8 @@ test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, 
   if (process.env.FERRY_SCREENSHOTS) await page.screenshot({path:path.join(process.env.FERRY_SCREENSHOTS,'agent-buttons-phone.png')});
   const before = ok(await call(origin,other,root+'/messages'),200).messages.find(m=>m.text===answer);
   assert.ok(before?.agent); assert.ok(!JSON.stringify(before).includes('private follow-up'));
+  const previewPath = `${root}/messages/${before.id}/link-preview`;
+  assert.equal(new URL((await lookup).url()).pathname, previewPath, 'The answer link asks for its card through the Agent timeline');
   const {callback_data} = before.reply_markup.inline_keyboard[0][1];
   const ack = page.waitForResponse(r => r.request().method()==='POST' && new URL(r.url()).pathname===root+'/interactions');
   await bubble.getByRole('button',{name:'Shorter',exact:true}).tap(); assert.ok((await ack).ok());
@@ -199,7 +205,9 @@ test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, 
   assert.ok([404,409,410].includes(replay.status)); assert.equal((await claim()).job,null);
   await peer.goto(new URL(`/?timeline=${id}`,origin).href); await row(peer,'Concise answer.').waitFor();
   assert.equal(await row(peer,answer).getByRole('button',{name:'Shorter'}).count(),0);
-  assert.deepEqual(previewRequests.map(r=>new URL(r.url()).pathname),[]); assert.deepEqual(errors,[]);
+  assert.ok(previewRequests.every(r=>new URL(r.url()).pathname===previewPath), 'Only the answer link is looked up');
+  assert.ok(external.every(u=>u==='https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'), external.join(' '));
+  assert.deepEqual(errors,[]);
 });
 
 test('Agent composer: completion, busy rejection and explicit /queue via Send and Enter', async t => {

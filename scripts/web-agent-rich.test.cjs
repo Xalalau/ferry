@@ -9,7 +9,12 @@ const {clickMessageAction, openChatView} = require('../internal/webui/test-actio
 
 const id = () => randomBytes(16).toString('hex');
 test('only attributed final text gets rich display; chat, search, favorites and export share the original', async t => {
-  const {page, peer, errors, previewRequests} = await startFixture(t);
+  // The answer's link follows the link setting like any timeline. The fixture answers for the publisher:
+  // the packaged server never fetches a page here, and the thumbnail host says no.
+  const external = [], title = 'Harbor crossing';
+  const {page, peer, errors, previewRequests} = await startFixture(t,
+    route => { external.push(route.request().url()); return route.fulfill({status:404}); },
+    route => route.fulfill({json:{title}}));
   const origin = new URL(page.url()).origin;
   async function api(route, token, method = 'GET', body) {
     const r = await fetch(origin + '/api/v1' + route, {method, redirect:'error', headers:{Authorization:`Bearer ${token}`,
@@ -47,7 +52,10 @@ test('only attributed final text gets rich display; chat, search, favorites and 
     assert.equal(await bubble.locator('li strong').textContent(), 'Published');
     assert.equal(await bubble.locator('pre code').textContent(), code);
     assert.equal(await bubble.locator('blockquote a').getAttribute('href'), url);
-    assert.equal(await bubble.locator('.message-body :is(img,video,audio,iframe,ferry-link-preview)').count(), 0);
+    // The answer embeds nothing of its own; its link gets the one card the link setting asks for.
+    await bubble.locator('ferry-link-preview[data-provider=youtube]').getByRole('link', {name:title, exact:true}).waitFor();
+    assert.equal(await bubble.locator('ferry-link-preview').count(), 1);
+    assert.equal(await bubble.locator('.message-body :is(img,video,audio,iframe)').count(), 0);
   }
   await checkRich(row); await row.getByRole('button', {name:'More', exact:true}).waitFor();
   assert.equal(await peer.locator('#messages p.message-text').textContent(), prompt); // Same managed timeline
@@ -71,11 +79,21 @@ test('only attributed final text gets rich display; chat, search, favorites and 
   await peer.locator('#export-button').click(); await peer.locator('#export-prepare').click();
   const [download] = await Promise.all([peer.waitForEvent('download'), peer.locator('#export-transcript').click()]);
   assert.ok((await readFile(await download.path(),'utf8')).includes(raw));
-  await peer.locator('#timeline-button').click(); await clickMessageAction(row, 'Edit');
+  await peer.locator('#timeline-button').click(); await checkRich(row);
+  // One lookup served chat, Search and Favorites, through the Agent timeline's own route.
+  assert.deepEqual(previewRequests.map(r => `${r.method()} ${new URL(r.url()).pathname}`), [`POST /api/v1${root}/messages/${message_id}/link-preview`]);
+  assert.deepEqual(previewRequests.map(r => r.postDataJSON()), [{url}]);
+  assert.deepEqual(external, [`https://i.ytimg.com/vi/${url.split('/').pop()}/hqdefault.jpg`]);
+  // Address only applies here as everywhere: the card goes, the link stays, nothing more is asked.
+  await peer.locator('#settings-button').click(); await peer.locator('#links').selectOption('address');
+  await peer.locator('#timeline-button').click(); await row.getByRole('heading',{name:'Result',level:2}).waitFor();
+  assert.equal(await row.locator('ferry-link-preview').count(), 0);
+  assert.equal(await row.locator('blockquote a').getAttribute('href'), url);
+  await clickMessageAction(row, 'Edit');
   const edit = 'Now **revised**.'; await row.locator('.edit-text').fill(edit); await row.locator('.edit-save').click();
   await row.locator('.edit-text').waitFor({state:'detached'}); assert.equal(await row.locator('strong').textContent(), 'revised');
   await peer.locator('body').evaluate(el => { delete el.dataset.denyCopy; });
   await clickMessageAction(row, /^(Copy|Copied|Text selected; press your copy shortcut)$/);
   assert.equal(await peer.locator('body').getAttribute('data-copied'), edit);
-  assert.equal((await claim()).job, null); assert.deepEqual(previewRequests, []); assert.deepEqual(errors, []);
+  assert.equal((await claim()).job, null); assert.equal(previewRequests.length, 1); assert.equal(external.length, 1); assert.deepEqual(errors, []);
 });

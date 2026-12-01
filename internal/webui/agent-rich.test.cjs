@@ -98,3 +98,30 @@ test('pipe tables: header, alignment, inline formatting and links in cells; near
   // A delimiter row with a different cell count is not a table either.
   assert.deepEqual(await el.locator('.agent-rich > p').evaluateAll(ps => ps.slice(2).map(p => p.textContent)), ['a | b\n---', '| x | y |\n|---|---|---|']);
 });
+
+test('an answer link keeps its card through the rich projection; an address shown as code is not a link and asks for none', async t => {
+  const browser = await chromium.launch({executablePath:process.env.FERRY_CHROMIUM}); t.after(() => browser.close());
+  const page = await browser.newPage(), unexpected = [];
+  await page.route('**/*', route => { unexpected.push(route.request().url()); return route.abort(); });
+  page.on('pageerror', e => unexpected.push(e.message)); t.after(() => assert.deepEqual(unexpected, []));
+  await page.setContent('<main><article><div class="message-body"><ferry-agent-text class="message-text"></ferry-agent-text></div></article></main>');
+  for (const file of ['link-preview.js','site-preview.js','agent-rich.js']) await page.addScriptTag({path:path.join(__dirname, 'assets', file)});
+  const prose = 'https://docs.example.org/guide', code = 'https://code.example.org/inert', cell = 'https://table.example.org/row';
+  const raw = [`See ${prose} first.`, '', `\`${code}\` stays code.`, '', '| Site |', '| --- |', `| ${cell} |`].join('\n');
+  await page.evaluate(raw => {
+    window.editVersion = () => 0; window.asked = [];
+    const body = document.querySelector('.message-body');
+    // What app.js does for an Agent reply while the link setting is Automatic previews.
+    renderMessageLinks(body, {id:'m', text:raw}, {links:'card'}, async url => { asked.push(url); return Response.json({title:`Card for ${url}`}); });
+    body.firstElementChild.formatAnswer(raw);
+    FerryLinkPreview.setActiveView(document.querySelector('main'));
+  }, raw);
+  const body = page.locator('.message-body');
+  for (const url of [prose, cell]) await body.locator('ferry-link-preview').getByText(`Card for ${url}`, {exact:true}).waitFor();
+  assert.equal(await body.locator('p a').getAttribute('href'), prose); assert.equal(await body.locator('td a').getAttribute('href'), cell);
+  assert.equal(await body.locator('code').textContent(), code); assert.equal(await body.locator('code a').count(), 0);
+  // Give a mistaken third lookup the chance to start.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.deepEqual(await page.evaluate(() => asked), [prose, cell]);
+  assert.equal(await body.locator('ferry-link-preview:not(:empty)').count(), 2);
+});

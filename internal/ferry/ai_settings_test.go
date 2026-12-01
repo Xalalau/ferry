@@ -119,7 +119,8 @@ func TestLocalAIToggleAndCatalogFence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.checkPreviewLink(withTimeline(t.Context(), a.TimelineID), peer.Device.ID, msg.ID, *msg.Text); !errors.Is(err, ErrNotFound) {
+	// Link previews follow the device's setting in the managed timeline as in any other.
+	if err := s.checkPreviewLink(withTimeline(t.Context(), a.TimelineID), peer.Device.ID, msg.ID, *msg.Text); err != nil {
 		t.Fatalf("managed preview %v", err)
 	}
 	aiTestToggle(t, h, owner.Token, st.Revision, false, 409)
@@ -127,8 +128,8 @@ func TestLocalAIToggleAndCatalogFence(t *testing.T) {
 	if off.Enabled || off.TimelineID != a.TimelineID || off.Revision == a.Revision || catalogGetDetail(t, h, peer.Token, a.TimelineID, true).MessageCount != 1 {
 		t.Fatalf("disable lost identity/history: %+v", off)
 	}
-	if err := s.checkPreviewLink(withTimeline(t.Context(), off.TimelineID), peer.Device.ID, msg.ID, *msg.Text); !errors.Is(err, ErrNotFound) {
-		t.Fatal("disabled managed timeline allowed preview")
+	if err := s.checkPreviewLink(withTimeline(t.Context(), off.TimelineID), peer.Device.ID, msg.ID, *msg.Text); err != nil {
+		t.Fatalf("disabled managed timeline preview %v", err)
 	}
 	back := aiTestToggle(t, h, owner.Token, off.Revision, true, 200)
 	if back.TimelineID != a.TimelineID || back.Revision == off.Revision {
