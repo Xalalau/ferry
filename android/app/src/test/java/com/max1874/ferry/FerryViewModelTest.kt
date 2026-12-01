@@ -2087,6 +2087,36 @@ class FerryViewModelTest {
         assertTrue(model.state.value.sendError!!.contains("64 KiB")); assertTrue(sends.isEmpty()); assertTrue(peer.batches.isEmpty()); model.disconnect()
     }
 
+    @Test fun aKeyboardImageIsReadUnderItsLeaseAndWaitsForSendLikeAPastedOne() = runTest {
+        val sent = mutableListOf<SelectedContent>()
+        val peer = FakeService().apply { sendFileResult = { sent += it; textMessage(sent.size) } }
+        val content = LentImageStore(); val model = connectedComposer(content, peer); model.updateDraft("caption")
+        model.pasteContent("content://keyboard/1", "image/gif", content.lease); runCurrent()
+        assertTrue(model.state.value.preparingFile); assertEquals(0, content.returned) // Still reading: the loan stands.
+        content.ready.complete(Unit); runCurrent()
+        val file = model.state.value.files.single().file
+        assertEquals(1, content.returned); assertEquals("image/gif", file.mediaType); assertTrue(file.bytes!!.contentEquals(byteArrayOf(1, 2, 3)))
+        assertTrue(sent.isEmpty()); assertEquals("caption", model.state.value.draft); assertNull(model.state.value.sendError)
+        // One snapshot at a time, as for Paste: a second image is not read, and its loan is handed straight back.
+        var second = 0; model.pasteContent("content://keyboard/2", "image/gif") { second++ }; runCurrent()
+        assertEquals(1, second); assertEquals(1, content.opened); assertEquals(file, model.state.value.files.single().file)
+        model.send(); runCurrent() // Only Send publishes, from the bytes taken while the loan stood.
+        assertTrue(sent.single().bytes!!.contentEquals(byteArrayOf(1, 2, 3))); assertEquals(1, content.opened); model.disconnect()
+    }
+
+    @Test fun aKeyboardImageMeetsThePasteLimitAndItsMessage() = runTest {
+        val content = LentImageStore(size = MAX_PASTED_IMAGE_BYTES + 1).apply { ready.complete(Unit) }
+        val model = connectedComposer(content)
+        model.pasteContent("content://keyboard/1", "image/gif", content.lease); runCurrent()
+        assertTrue(model.state.value.files.isEmpty()); assertTrue(!model.state.value.preparingFile)
+        assertEquals(1, content.returned); assertEquals(0, content.opened)
+        assertEquals("Not queued:\nImages above 16 MiB cannot be pasted. Attach the image from Files instead.", model.state.value.sendError)
+        val exact = LentImageStore(size = MAX_PASTED_IMAGE_BYTES).apply { ready.complete(Unit) }
+        val allowed = connectedComposer(exact); allowed.pasteContent("content://keyboard/2", "image/gif", exact.lease); runCurrent()
+        assertEquals(1, allowed.state.value.files.size); assertNull(allowed.state.value.sendError)
+        model.disconnect(); allowed.disconnect()
+    }
+
     @Test fun newFilesAddedToRetryAreNotAdoptedByOldBatch() = runTest {
         var uploads = 0; val peer = FakeService().apply { sendFileResult = { if (++uploads == 2) error("offline"); textMessage(uploads) } }
         val model = connectedComposer(MemoryContentStore(), peer); model.pick("a", "b"); runCurrent(); model.send(); runCurrent()
@@ -2632,6 +2662,20 @@ class FerryViewModelTest {
         override fun open(uri: String) = ByteArrayInputStream(ByteArray(0))
         override fun create(uri: String) = ByteArrayOutputStream()
         override fun delete(uri: String): Boolean { deleted += uri; return true }
+    }
+
+    /** An image lent by the keyboard: readable only until its loan is handed back, and never reopened. */
+    private class LentImageStore(private val size: Long? = null) : ContentStore {
+        val ready = CompletableDeferred<Unit>()
+        var returned = 0; var opened = 0
+        val lease = Closeable { returned++ }
+        override suspend fun describe(uri: String): SelectedContent { ready.await(); return SelectedContent(uri, "sticker", "application/octet-stream", size) }
+        override fun open(uri: String): java.io.InputStream {
+            check(returned == 0) { "read after the keyboard took its permission back" }
+            opened++; return ByteArrayInputStream(byteArrayOf(1, 2, 3))
+        }
+        override fun create(uri: String) = ByteArrayOutputStream()
+        override fun delete(uri: String) = true
     }
 
     private class DeferredContentStore(

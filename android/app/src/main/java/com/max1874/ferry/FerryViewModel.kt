@@ -401,11 +401,13 @@ class FerryViewModel(
         if (uris.isNotEmpty() && canPrepare(uris.size)) prepare(uris) { contentStore.describe(it) }
     }
 
-    fun pasteContent(uri: String, declaredType: String? = null) {
+    /** A pasted image, or one the keyboard inserted. [lease] is the source's read permission when it does not outlive
+     * the call by itself: it is held until the bytes are in memory, then handed back. */
+    fun pasteContent(uri: String, declaredType: String? = null, lease: Closeable? = null) {
         // Keep at most one in-memory clipboard snapshot. Picker/drop additions stream from URI or disk.
-        if (mutableState.value.files.isNotEmpty() || !canPrepare(1)) return
-        prepare(listOf(uri)) {
-            val file = contentStore.snapshot(it)
+        if (mutableState.value.files.isNotEmpty() || !canPrepare(1)) { lease?.close(); return }
+        prepare(listOf(uri)) { source ->
+            val file = lease.use { contentStore.snapshot(source) }
             if (declaredType != null && !file.mediaType.startsWith("image/")) file.copy(mediaType = declaredType) else file
         }
     }

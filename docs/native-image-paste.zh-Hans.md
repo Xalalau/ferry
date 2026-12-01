@@ -2,7 +2,7 @@
 
 > [English](native-image-paste.md) | 简体中文
 
-> **版本区别：**v1.0.5 已支持主动粘贴图片，输入区一次只容纳一个附件。下文的测试是最初实现时的记录。当前源码中，粘贴只准备文件，不生成时间线消息。iOS 可把图片追加到队列，Android 只在队列为空时接收一份图片快照。只有点发送才会发布。Android 可粘贴最大 16 MiB 的图片；iOS 源码设定的粘贴上限为 64 MiB（仅做过源码审查）。更大的图片请从文件选择器添加，单个文件最大为服务器的最大文件大小（默认 512 MiB）。
+> **版本区别：**v1.0.5 已支持主动粘贴图片，输入区一次只容纳一个附件。下文的测试是最初实现时的记录。当前源码中，粘贴只准备文件，不生成时间线消息。iOS 可把图片追加到队列，Android 只在队列为空时接收一份图片快照。当前 Android 源码中，从键盘插入的图片（GIF 或贴纸）与粘贴的图片按同样的方式准备（仅有单元测试，未在真机上检查）。只有点发送才会发布。Android 可粘贴最大 16 MiB 的图片；iOS 源码设定的粘贴上限为 64 MiB（仅做过源码审查）。更大的图片请从文件选择器添加，单个文件最大为服务器的最大文件大小（默认 512 MiB）。
 
 ## 问题
 
@@ -19,7 +19,7 @@
 ## 机制
 
 - iOS：消息框改为 `UITextView`（`MessageInput.swift`）。`paste(_:)` 从剪贴板取第一张图片；PNG、JPEG、GIF、WebP 保留原字节，其他格式（HEIC、TIFF）有透明通道时重新编码为 PNG，否则为 JPEG。字节放在选择项里（`SelectedFile.Contents.pasted`），因为没有文件承载它们。`canPerformAction` 用 `hasImages` 判断是否提供「粘贴」；图片字节在 `paste(_:)` 内读取，不做定时轮询。64 MiB 上限针对最终编码的数据，不代表解码或转码时的峰值内存。
-- Android：`86ded73` 使用带 `contentReceiver` 的 `TextFieldState` 输入框。当前 `MessageInput.kt` 在 Compose 中嵌入原生 `EditText`（`PasteEditor`）。粘贴和接收剪贴内容的处理优先取第一个 `content://` 图片 URI，忽略附带文字。`FerryViewModel.pasteContent` 在准备阶段、授权仍可用时调用 `ContentStore.snapshot`，检查报告的大小并逐块统计实际字节，将快照保存在 `SelectedContent` 中，发送时无需重新打开剪贴板 URI。有文件排队时输入框不可编辑。
+- Android：`86ded73` 使用带 `contentReceiver` 的 `TextFieldState` 输入框。当前 `MessageInput.kt` 在 Compose 中嵌入原生 `EditText`（`PasteEditor`）。粘贴和接收内容的处理优先取第一个 `content://` 图片 URI，忽略附带文字。键盘插入的图片与粘贴的图片走同一条路径，自动填充建议带来的图片也一样；输入框只处理粘贴的文字，拖放的内容不会到达输入框（`TimelineDropHost`）。`FerryViewModel.pasteContent` 在准备阶段、授权仍可用时调用 `ContentStore.snapshot`。键盘的读取授权只在携带它的载荷存活期间有效，因此模型会持有该载荷，直到字节读完。它检查报告的大小并逐块统计实际字节，将快照保存在 `SelectedContent` 中，发送时无需重新打开该 URI。有文件排队时输入框不可编辑。
 - 两端最初沿用单个 64 MiB 附件位。现在都通过普通文件队列发送，粘贴不会发布消息，也不会清掉已有文字草稿。
 
 ## 验证中遇到的坑
