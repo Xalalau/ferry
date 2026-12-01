@@ -445,7 +445,7 @@ private struct ScopeHelp: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Read only can read and search messages across all shared timelines and read files and export manifests directly.")
-            Text("Read and write can also post text and files, edit text, add or remove shared favorites, and recall individual messages.")
+            Text("Read and write can also post text and files, edit text, add or remove shared favorites, and delete individual messages.")
             Text("Neither scope can manage devices, settings or timelines, or issue download tickets.")
         }.font(.footnote).foregroundStyle(.secondary)
     }

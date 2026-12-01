@@ -24,7 +24,7 @@ struct ClearHistoryView: View {
                     if review.detail == nil && review.error == nil { ProgressView("Reviewing this timeline…") }
                     if let detail = review.detail {
                         Section {
-                            Text(verbatim: "“\(detail.name)” — \(AppModel.messageCount(detail.messageCount)). This recalls its entire history, including attachments and favorites, from joined devices. The timeline itself stays.")
+                            Text(verbatim: "“\(detail.name)” — \(AppModel.messageCount(detail.messageCount)). This deletes its entire history, including attachments and favorites, from joined devices. The timeline itself stays.")
                             Text("Copies, downloads and backups outside Ferry remain.").font(.footnote).foregroundStyle(.secondary)
                         }
                         Section {

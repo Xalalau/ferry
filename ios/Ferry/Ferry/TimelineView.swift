@@ -516,7 +516,7 @@ struct TimelineView: View {
     private func reveal(_ target: MessagePayload, group: Bool = false, proxy: ScrollViewProxy) {
         if let batch = target.batchID { collapsed.remove("batch:" + batch) }
         guard let block = blocks.first(where: { $0.members.contains { $0.id == target.id } }) else {
-            model.fileImportFailed(TransferIssue("That message was recalled.")); return
+            model.fileImportFailed(TransferIssue("That message was deleted.")); return
         }
         readingID = target.id
         readingGroup = group

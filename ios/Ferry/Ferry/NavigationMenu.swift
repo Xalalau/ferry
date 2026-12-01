@@ -163,7 +163,7 @@ struct TimelineEditorView: View {
         if editor.reviewing { ProgressView { Text(verbatim: "Checking “\(model.timeline.name)”…") } }
         if let detail = editor.detail {
             Section {
-                Text(verbatim: "“\(detail.name)” — \(AppModel.messageCount(detail.messageCount)). This permanently removes the timeline itself and recalls its entire history from joined devices.")
+                Text(verbatim: "“\(detail.name)” — \(AppModel.messageCount(detail.messageCount)). This permanently removes the timeline itself and deletes its entire history from joined devices.")
                 Text("Copies, downloads and backups outside Ferry remain.").font(.footnote).foregroundStyle(.secondary)
             }
             Section {

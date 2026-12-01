@@ -446,12 +446,12 @@ final class AppModel {
         sendError = nil
         do { try await recallOne(message.id) }
         catch is CancellationError { }
-        catch { if current == generation { sendError = "Could not recall message: \(error.localizedDescription)" } }
+        catch { if current == generation { sendError = "Could not delete message: \(error.localizedDescription)" } }
     }
 
     func recallOne(_ id: String) async throws {
         if retracted.contains(id) { return }
-        guard !retracting.contains(id) else { throw TransferIssue("Recall is already in progress.") }
+        guard !retracting.contains(id) else { throw TransferIssue("Delete is already in progress.") }
         let current = generation
         if playback.owner?.messageID == id { playback.stop() }
         retracting.insert(id)

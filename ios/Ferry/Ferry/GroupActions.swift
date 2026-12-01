@@ -24,7 +24,7 @@ nonisolated struct GroupAction: Identifiable, Sendable {
 
     /// Counts what the server confirmed; a partial run is never reported as complete.
     var summary: String {
-        let verb = mode == .delete ? "Recalled" : "Updated"
+        let verb = mode == .delete ? "Deleted" : "Updated"
         return "\(verb) \(confirmed) of \(scope)." + (skipped > 0 ? " \(skipped) no longer in this view." : "")
             + (failures.isEmpty ? "" : " \(failures.count) not confirmed.")
     }
@@ -307,7 +307,7 @@ struct GroupFeedback: View {
 
     private func running(_ action: GroupAction) -> String {
         switch action.mode {
-        case .delete: "Recalling \(action.scope)… Keep this view open."
+        case .delete: "Deleting \(action.scope)… Keep this view open."
         case .save: action.message ?? "Saving group ZIP…"
         case .favorite, .unfavorite: "Updating favorites for \(action.scope)… Keep this view open."
         }

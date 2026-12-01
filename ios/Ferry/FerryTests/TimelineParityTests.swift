@@ -262,7 +262,7 @@ extension FerryTests {
         await waitUntil { groups.action?.phase == .done }
         let done = try XCTUnwrap(groups.action)
         XCTAssertEqual(service.recalls, [Parity.id(1), Parity.id(2), Parity.id(3)], "Sequential, one request per file")
-        XCTAssertEqual(done.message, "Recalled 2 of 3 files. 1 not confirmed.")
+        XCTAssertEqual(done.message, "Deleted 2 of 3 files. 1 not confirmed.")
         XCTAssertEqual(done.failures[Parity.id(2)], "Recall refused")
         XCTAssertEqual(model.messages.map(\.id), [Parity.id(2)])
     }
@@ -273,7 +273,7 @@ extension FerryTests {
         action.confirmed = 1; action.skipped = 1; action.failures = [Parity.id(3): "Offline"]
         XCTAssertEqual(action.summary, "Updated 1 of 3 files. 1 no longer in this view. 1 not confirmed.")
         let single = GroupAction(mode: .delete, surface: .timeline, targets: [targets[0]], phase: .done, confirmed: 1)
-        XCTAssertEqual(single.summary, "Recalled 1 of 1 file.")
+        XCTAssertEqual(single.summary, "Deleted 1 of 1 file.")
     }
 
     func testGroupConfirmationRevalidatesTheFrozenFiles() async throws {

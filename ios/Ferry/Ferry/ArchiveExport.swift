@@ -99,7 +99,7 @@ struct ArchiveExportView: View {
                     .pickerStyle(.inline).labelsHidden().disabled(job != nil || zip != nil)
                 }
                 if method == .folder {
-                    Text("Save the transcript as \(ArchiveDestination.transcriptName) and each attachment as a separate file. A repeat export checks completed files instead of downloading them again. Recalled files already saved are kept.")
+                    Text("Save the transcript as \(ArchiveDestination.transcriptName) and each attachment as a separate file. A repeat export checks completed files instead of downloading them again. Deleted files already saved are kept.")
                     Section("Destination") {
                         if let folder { Label(folder.lastPathComponent, systemImage: "folder") }
                         Button("Choose folder…") { pickerSession = model.sessionID; picking = true }.disabled(job != nil)
