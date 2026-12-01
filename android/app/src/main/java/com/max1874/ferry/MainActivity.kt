@@ -61,8 +61,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Protect the task snapshot as well as private dialog windows (which inherit this flag).
-        window.addFlags(FLAG_SECURE) // Fail private until the first surface is known.
+        // The flag keeps the window out of the task snapshot and of screenshots; dialog windows inherit it.
+        secureWindow(protectsScreen(null)) // Fail private until the first surface is known.
         pickers = Pickers(this, model)
         camera = SystemCamera(this, model, savedInstanceState?.getString("camera-ticket"))
         host = TimelineDropHost(this, model) { dropVisible = it }
@@ -72,18 +72,20 @@ class MainActivity : ComponentActivity() {
         screen = ComposeView(this).apply {
             setContent {
                 val state by model.state.collectAsStateWithLifecycle()
-                val secure = state.lockConfigured || state.access != null || state.phase == ConnectionPhase.SETUP || state.phase == ConnectionPhase.CONNECTING
-                SideEffect {
-                    if (secure != (window.attributes.flags and FLAG_SECURE != 0)) {
-                        if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
-                    }
-                }
+                val secure = protectsScreen(state)
+                SideEffect { secureWindow(secure) }
                 // Retain private state in the VM across rotation, never in the task's saved instance bundle.
                 CompositionLocalProvider(LocalSaveableStateRegistry provides null) { FerryApp(model, dropVisible, pickers, state, camera::launch) }
             }
         }
         model.notificationPrompt = notificationPrompt
         if (savedInstanceState == null) openNotification(intent) // A recreated activity already handled its intent.
+    }
+
+    private fun secureWindow(secure: Boolean) {
+        if (secure != (window.attributes.flags and FLAG_SECURE != 0)) {
+            if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -124,7 +126,7 @@ class MainActivity : ComponentActivity() {
         model.setWindowFocused(false)
         // A permission prompt can pause us before capture starts. Never retain a live mic.
         model.state.value.voice?.takeIf { it.recording }?.let { model.interruptVoice(it.ticket) }
-        if (model.state.value.lockConfigured || model.state.value.access != null) {
+        if (protectsScreen(model.state.value)) {
             // Remove synchronously, including dialog windows. A lifecycle-collected flow alone
             // could draw its last private frame before collection restarts on the next opening.
             host.removeAllViews(); screen.disposeComposition()
