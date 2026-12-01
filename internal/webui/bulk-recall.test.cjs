@@ -130,6 +130,36 @@ for (const width of [1280, 320]) test(`bulk mode adds the checkbox on the sender
   assert.deepEqual(await page.locator('#recall-toolbar').getByRole('button').evaluateAll(es => es.map(e => e.id)), ['cancel-selection','recall-selected']);
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('checkbox').count(), 0);
+  // A click on a row chooses it and leaves focus on the page; Escape still leaves selection, and nothing has moved.
+  await select();
+  await row(page,'c').getByText('Text c').click();
+  assert.equal(await row(page,'c').getByRole('checkbox').isChecked(), true);
+  assert.equal(await page.locator('#selection-count').innerText(), '1 selected');
+  assert.equal(await del.innerText(), 'Delete');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('checkbox').count(), 0);
+  assert.deepEqual(await geometry(), before);
+  assert.deepEqual(requests, []);
+});
+
+test('Escape keeps the composer; a peer recalling the focused row moves focus to Cancel', async t => {
+  const {page, feed, requests} = await fixture(t);
+  const focused = selector => page.locator(selector).evaluate(el => el === document.activeElement);
+  await clickChatAction(page, '#select-messages');
+  await page.locator('#text').focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('checkbox').count(), 3, 'Escape in the composer does not cancel selection');
+  const a = row(page, 'a').getByRole('checkbox');
+  await a.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await a.isChecked(), true);
+  feed.retracted_ids = ['a'];
+  await row(page, 'a').waitFor({state: 'detached'});
+  assert.ok(await focused('#cancel-selection'));
+  assert.equal(await page.locator('#selection-count').innerText(), '0 selected');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('checkbox').count(), 0);
+  assert.ok(await focused('#chat-more'), 'Leaving selection returns to More options, where it was entered');
   assert.deepEqual(requests, []);
 });
 
@@ -226,11 +256,19 @@ test('cancel sends nothing; partial failure retains just the failed selection fo
   feed.messages = [message('d')];
   await row(page, 'd').waitFor();
   assert.equal(await row(page, 'd').getByRole('checkbox').isDisabled(), true);
+  await row(page, 'a').focus(); await page.keyboard.press('Escape'); // A confirmed batch cannot be dismissed halfway.
+  assert.equal(await page.locator('#cancel-selection').isDisabled(), true);
+  assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
   unblock();
   await page.getByText('Deleted 2 of 3. 1 failed.').waitFor();
   assert.deepEqual(requests, ['a', 'b']);
   assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
   await row(page, 'a').getByText('Delete failed: File is busy').waitFor();
+  // The reason belongs to its row: inside it, below the content.
+  assert.ok(await row(page, 'a').locator('.recall-failure').evaluate(el => {
+    const article = el.closest('article'), body = article.querySelector('.message-body').getBoundingClientRect(), box = el.getBoundingClientRect();
+    return box.height > 0 && box.top >= body.bottom && box.bottom <= article.getBoundingClientRect().bottom + 1;
+  }));
   assert.equal(await row(page, 'b').count(), 0);
   assert.equal(await row(page, 'c').count(), 0);
   assert.equal(await row(page, 'd').getByRole('checkbox').isChecked(), false);
