@@ -371,8 +371,8 @@ const interactions = createTimelineInteractions({
   prefill(text) { textInput.value = text; resizeComposer(); updateComposer(); },
   accepted(draft) {
     if (draft !== undefined && textInput.value === draft) { textInput.value = ''; resizeComposer(); }
-    // Use the existing live poll/follow policy; a click in older history must not jump to the bottom.
-    void loadMessages();
+    // Follow by the one rule (followsNewest); a click in older history must not jump to the bottom.
+    void showSent();
   },
 });
 
@@ -2099,10 +2099,41 @@ function updateJumpToBottom() {
   jumpToBottom.hidden = !chatVisible() || !rendered.size || nearChatBottom();
 }
 
-function applyFeed(page, limit, more) {
-  const follow = chatVisible() && !imageGallery && !selectingMessages && !editor &&
+// The place this device's Send in flight was chosen from: {atEnd}, else null.
+// A Send resizes the composer, and with it the page under the reader: the
+// status line, the upload bar, the queue, the cleared draft. Its rows are
+// followed by where the reader was when they chose Send, not by where that
+// resizing left them.
+let sendPlace = null, lastScroll = null;
+const scrollPlace = () => ({y: window.scrollY, extent: document.documentElement.scrollHeight, viewport: window.innerHeight});
+
+// The one rule for moving to a new message, whoever sent it: the reader is at the newest one.
+function followsNewest() {
+  return chatVisible() && !imageGallery && !selectingMessages && !editor &&
     !document.activeElement?.closest('article.message, .file-batch, #history-paging') &&
-    nearChatBottom();
+    (sendPlace ? sendPlace.atEnd : nearChatBottom());
+}
+
+// The reader's own travel during a Send returns the decision to where they are
+// now: up from the end, or back down to it. A resized page is not travel: a
+// shorter one clamps the reader upward, a taller one is anchored or pinned downward.
+function readerTravelled() {
+  const old = lastScroll, now = lastScroll = scrollPlace();
+  if (!sendPlace || !old || now.viewport !== old.viewport) return;
+  if (sendPlace.atEnd ? now.y < old.y && now.extent >= old.extent : now.y > old.y && now.extent <= old.extent) sendPlace = null;
+}
+
+// Read what this device just sent. The place held since Send stays in force
+// until this read has put the rows on screen.
+async function showSent() {
+  const place = sendPlace;
+  if (place) place.reading = true;
+  try { await loadMessages(); }
+  finally { if (sendPlace === place) sendPlace = null; }
+}
+
+function applyFeed(page, limit, more) {
+  const follow = followsNewest();
   const restore = !follow && chatVisible() && (page.edited_messages || []).some(m =>
     rendered.has(m.id) && (m.reply_markup || rendered.get(m.id).message.reply_markup)) ? resultAnchor(messagesElement) : null;
   timelineEdits.commit(page);
@@ -2180,7 +2211,7 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey && e.target === document.body)) historyMotion.upward(window.innerHeight);
   else if (e.key === 'ArrowUp') historyMotion.upward(40);
 });
-window.addEventListener('scroll', () => { historyMotion.scrolled(); updateJumpToBottom(); }, {passive: true});
+window.addEventListener('scroll', () => { historyMotion.scrolled(); readerTravelled(); updateJumpToBottom(); }, {passive: true});
 window.addEventListener('resize', updateJumpToBottom);
 const chatLayout = new ResizeObserver(entries => {
   // Keep the last message above even a multiline draft or attachment preview.
@@ -2190,6 +2221,7 @@ const chatLayout = new ResizeObserver(entries => {
     conversationElement.style.setProperty('--composer-clearance', `${composerShell.offsetHeight + 8}px`);
     if (atEnd && root.scrollHeight > oldHeight) window.scrollTo({top: root.scrollHeight, behavior: 'instant'});
   }
+  lastScroll = scrollPlace(); // The page was resized; the reader did not travel.
   updateJumpToBottom();
 });
 chatLayout.observe(messagesElement);
@@ -2742,12 +2774,24 @@ composer.addEventListener("submit", async (event) => {
   const text = textInput.value;
   if (!currentDevice || !timelines.ready || activeView !== 'timeline' || !chatVisible() || !localGate.open || sendProgress ||
     voice.busy || document.querySelector('dialog[open]') || (!total && !text.trim())) return;
-  if (!localAI.ordinary) {
-    notifications.agentTurn(localAI.capability);
-    if (total) { setAttachmentMenuOpen(false); await interactions.sendMedia(); }
-    else await interactions.sendDraft();
-    return;
+  // Sample the reader's place now, before this Send changes the composer's height.
+  const place = sendPlace = {atEnd: nearChatBottom()};
+  lastScroll = scrollPlace();
+  try {
+    if (localAI.ordinary) await sendOrdinary(total, text);
+    else {
+      notifications.agentTurn(localAI.capability);
+      if (total) { setAttachmentMenuOpen(false); await interactions.sendMedia(); }
+      else await interactions.sendDraft();
+    }
+  } finally {
+    // A Send that was not confirmed has no rows to wait for.
+    if (!place.reading && sendPlace === place) sendPlace = null;
   }
+});
+
+// An ordinary timeline's Send: the text, or the queue one file at a time.
+async function sendOrdinary(total, text) {
   const generation = authGeneration, expiry = expiryComposer.seconds;
   let expiryIgnored = false;
   // Cancel aborts only this Send's upload; losing the session aborts it too.
@@ -2827,11 +2871,8 @@ composer.addEventListener("submit", async (event) => {
       if (cancelFocused) composer.focus({preventScroll: true}); // The bar and its Cancel are gone.
     } else renderUpload();
   }
-  await loadMessages();
-  if (generation === authGeneration && activeView === "timeline" && chatVisible() && !sendProgress) {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  }
-});
+  await showSent();
+}
 
 textInput.addEventListener("input", () => {
   interactions.inputChanged();
