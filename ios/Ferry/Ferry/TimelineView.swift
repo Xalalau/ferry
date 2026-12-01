@@ -459,6 +459,7 @@ struct TimelineView: View {
                             .disabled(model.phase != .connected || model.timelineBefore == nil || model.timelineBusy || prep.busy)
                     }
                 } label: { Label("More options", systemImage: "ellipsis") }
+                .accessibilityIdentifier("more-options")
             }
         }
     }

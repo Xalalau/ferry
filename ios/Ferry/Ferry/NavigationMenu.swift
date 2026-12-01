@@ -74,7 +74,9 @@ struct NavigationMenu: View {
             }
             .navigationTitle("FerryDrop")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.accessibilityIdentifier("close-menu") }
+            }
         }
         .presentationDetents([.medium, .large])
     }
