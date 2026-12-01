@@ -54,8 +54,13 @@ final class AppModel {
     private(set) var favorites: [String: FavoriteChange] = [:]
     private var editCursor: Int64 = 0
     private var favoriteCursor: Int64 = 0
-    private(set) var timelineBefore: Int64? // nil until the first snapshot succeeds; 0 at end
+    private(set) var timelineBefore: Int64? // nil until the first snapshot succeeds (or the plain feed is read to its end); 0 at end
     private(set) var needsHistoryUpgrade = false
+    /// How this session reads the chat, decided once by the server's answer to the first history read.
+    private(set) var historyMode = HistoryMode.undecided
+    /// The server has no paged history (the released v1.0.5, for example): the session reads the plain feed, and
+    /// everything such a server lacks is left out instead of being asked for.
+    var plainFeed: Bool { historyMode == .plain }
     private var refreshTicket: UUID?
     private var earlierTicket: UUID?
     private(set) var unknownStarRevision = 0
@@ -778,6 +783,7 @@ final class AppModel {
         playback.stop()
         foregroundJobs.values.forEach { $0() }
         timelineBefore = nil; refreshTicket = nil; earlierTicket = nil; needsHistoryUpgrade = false; stoppingQueue = false
+        historyMode = .undecided // A new session asks the server again; it may have been updated since.
         unknownStarRevision = 0
         pollTask?.cancel()
         pollTask = nil
@@ -861,9 +867,32 @@ final class AppModel {
         defer { if refreshTicket == ticket { refreshTicket = nil } }
         do {
             let pollImmediately: Bool
-            if timelineBefore == nil {
-                let snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .timeline, before: 0) }
+            if historyMode == .plain {
+                // Forward from zero until a page comes back short, then the same request is the live read:
+                // new messages after `cursor`, deletions after `retractionCursor`.
+                let after = cursor, afterRetraction = retractionCursor
+                let page = try await client.plainFeed(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction)
                 guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
+                let step = page.step(after: after, afterRetraction: afterRetraction)
+                removeMessages(page.retractedIDs)
+                mergeTimeline(page.messages)
+                cursor = step.cursor
+                retractionCursor = step.retractionCursor
+                pollImmediately = step.more
+                // Loaded once the whole feed has been read. Nothing is earlier than its start: no older page to ask for.
+                if !step.more && timelineBefore == nil { timelineBefore = 0 }
+            } else if timelineBefore == nil {
+                let snapshot: HistorySnapshot
+                do {
+                    snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .timeline, before: 0) }
+                } catch FerryClient.ClientError.plainFeedOnly where historyMode == .undecided {
+                    // The session's first answered history read is a plain feed page: read that feed instead.
+                    guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
+                    enterPlainFeed()
+                    return true
+                }
+                guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
+                historyMode = historyMode.deciding(plainAnswer: false)
                 pollImmediately = true // Start live reads at the snapshot, not at zero.
                 mergeTimeline(snapshot.results.messages)
                 snapshot.results.favorite_changes.forEach(mergeFavorite)
@@ -905,13 +934,24 @@ final class AppModel {
             return false
         } catch {
             guard refreshTicket == ticket, !Task.isCancelled else { return false }
-            if error as? FerryClient.ClientError == .pagedHistoryUnavailable {
+            // `plainFeedOnly` reaches here only in a session already reading paged history: nothing is switched
+            // under loaded rows, and nothing is retried on its own.
+            if error as? FerryClient.ClientError == .pagedHistoryUnavailable || error as? FerryClient.ClientError == .plainFeedOnly {
                 needsHistoryUpgrade = true
                 pollTask?.cancel(); pollTask = nil
             }
             handle(error, generation: current)
             return false
         }
+    }
+
+    /// The server answered the session's first history read with a plain feed page. From here the session
+    /// reads only that feed, from zero; what such a server lacks is switched off, never asked for.
+    private func enterPlainFeed() {
+        historyMode = historyMode.deciding(plainAnswer: true)
+        guard plainFeed else { return }
+        maxFileBytes = min(maxFileBytes, PlainFeed.maxFileBytes)
+        tags.noteUnavailable()
     }
 
     // Remember the revision, not every corrected text encountered by polling.
@@ -1000,6 +1040,7 @@ final class AppModel {
     /// Any of `kinds` (none is All) AND any of `tags`, which are available in the open timeline.
     func search(_ term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
         let current = generation
+        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
         guard timelineBefore != nil else { throw TransferIssue("Load the timeline before searching.") }
         let read = beginPageRead(); defer { endPageRead(read) }
         let result = try await foreground { try await $0.search(endpoint: $1, token: $2, term: term, kinds: kinds, tags: tags, before: before) }
@@ -1012,6 +1053,7 @@ final class AppModel {
 
     func loadFavorites(before: Int64) async throws -> HistorySnapshot {
         let current = generation
+        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
         guard timelineBefore != nil else { throw TransferIssue("Load the timeline before opening Favorites.") }
         let read = beginPageRead(); defer { endPageRead(read) }
         let snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .favorites, before: before) }
@@ -1158,7 +1200,7 @@ final class AppModel {
         let result = try await foreground { client, endpoint, token in
             try await self.previewReads.read {
                 // Eligibility may have changed while waiting behind another visible row.
-                guard session == self.generation, self.isActive, !self.localLock.locked,
+                guard session == self.generation, self.isActive, !self.localLock.locked, !self.plainFeed,
                       !self.retracting.contains(message.id), self.isCurrentHit(message) else { throw CancellationError() }
                 return try await client.linkPreview(endpoint: endpoint, token: token, id: message.id, url: url)
             }
@@ -1167,8 +1209,9 @@ final class AppModel {
         return result
     }
 
+    /// nil on a plain feed server too: it has no storage route, so the indicator stays unknown without asking.
     var storageSession: UUID? {
-        phase == .connected && currentDevice != nil && isActive && !localLock.locked ? generation : nil
+        phase == .connected && currentDevice != nil && isActive && !localLock.locked && !plainFeed ? generation : nil
     }
 
     var serverStorage: ServerStorage? {
@@ -1255,7 +1298,8 @@ final class AppModel {
 
     /// Read the shared catalog. A server without named timelines leaves the app on Default only.
     func loadTimelines() {
-        guard isActive, !localLock.locked, currentDevice != nil, catalogTicket == nil else { return }
+        // A plain feed server has no catalog route: the app stays on Default without asking.
+        guard isActive, !localLock.locked, currentDevice != nil, catalogTicket == nil, !plainFeed else { return }
         let ticket = UUID(), current = generation
         catalogTicket = ticket
         Task {
@@ -1336,7 +1380,7 @@ final class AppModel {
     // ---- Clear history ---------------------------------------------------------------------------
 
     func openClearHistory() {
-        guard isActive, !localLock.locked, currentDevice != nil, clear == nil, timelineBefore != nil else { return }
+        guard isActive, !localLock.locked, currentDevice != nil, clear == nil, timelineBefore != nil, !plainFeed else { return }
         let review = ClearReview(), current = generation, id = timeline.id
         clear = review
         Task {
@@ -1393,13 +1437,14 @@ final class AppModel {
 
     var expiryChoice: Int? {
         // Expiring messages turned off on this device: nothing is sent with an expiry, whatever the default.
-        guard featureEnabled(LocalPreferences.expiringMessagesKey) else { return nil }
+        // Nor on a plain feed server, which refuses a text send that carries anything but its text.
+        guard featureEnabled(LocalPreferences.expiringMessagesKey), !plainFeed else { return nil }
         if let picked = expiryOverride { return picked }
         return expiryDefault
     }
 
     func chooseExpiry(_ seconds: Int?) {
-        guard !localLock.locked, !isSending, !timeline.protected, featureEnabled(LocalPreferences.expiringMessagesKey),
+        guard !localLock.locked, !isSending, !timeline.protected, !plainFeed, featureEnabled(LocalPreferences.expiringMessagesKey),
               MessageExpiry.valid(seconds) else { return }
         expiryOverride = .some(seconds)
     }
@@ -2417,6 +2462,9 @@ final class AppModel {
             } catch { return .skipped }
         }
         guard let session = found else { return .skipped }
+        // The session in memory reads the plain feed: its server has neither the catalog nor the snapshot a
+        // check starts from, so nothing is polled.
+        if !session.cold && plainFeed { return .skipped }
         let access = await notifier.authorization()
         if notificationAccess != access { notificationAccess = access }
         // Nothing can be shown: start again from fresh seeds once it can, never from a stale backlog.
@@ -2515,7 +2563,7 @@ final class AppModel {
     /// Asks iOS for an opportunistic check while either option is on and notifications are not refused; iOS alone
     /// decides when it runs.
     private func scheduleNotificationRefresh(signedIn: Bool) {
-        guard NotifyRules.wantsBackgroundChecks(notifySettings, access: notificationAccess) else { FerryBackgroundRefresh.cancel(); return }
+        guard NotifyRules.wantsBackgroundChecks(notifySettings, access: notificationAccess), !plainFeed else { FerryBackgroundRefresh.cancel(); return }
         guard signedIn else { return }
         do { try FerryBackgroundRefresh.submit(); notificationIssue = nil }
         catch let issue as TransferIssue { notificationIssue = issue.message }

@@ -422,7 +422,8 @@ struct TimelineView: View {
         ToolbarItemGroup(placement: .topBarLeading) {
             Button("Open menu", systemImage: "line.3.horizontal", action: openMenu)
                 .labelStyle(.iconOnly).accessibilityIdentifier("open-menu")
-            typeFilterMenu
+            // The type filter is a search; a plain feed server has none (nor tags, Favorites or Clear history below).
+            if !model.plainFeed { typeFilterMenu }
             tagFilterMenu
             if !query.isEmpty {
                 Button("Reset filters", systemImage: "xmark.circle") { closeFilter() }
@@ -434,25 +435,29 @@ struct TimelineView: View {
             // Favorites, Search and ⋮ (Select messages, Auto-cleanup, Clear history) don't apply to a type
             // or tag filter's results; they return with All, as on Web.
             if filter == nil {
-                if prefs.favorites {
+                if prefs.favorites && !model.plainFeed {
                     Button("Favorites", systemImage: "star") { tool = .favorites }
                         .disabled(model.timelineBefore == nil)
                         .accessibilityIdentifier("open-favorites")
                 }
-                Button("Search history", systemImage: "magnifyingglass") { tool = .search }
-                    .disabled(model.timelineBefore == nil)
+                if !model.plainFeed {
+                    Button("Search history", systemImage: "magnifyingglass") { tool = .search }
+                        .disabled(model.timelineBefore == nil)
+                }
                 Menu {
                     Button("Select messages", systemImage: "checklist") { composerFocused = false; selection.active = true }
                         .disabled(model.messages.isEmpty || model.isSending || prep.busy || !model.retracting.isEmpty)
-                    if prefs.autoCleanup {
+                    if prefs.autoCleanup && !model.plainFeed {
                         Button(AutoCleanupReview.menuTitle(model.retentionSeconds), systemImage: "timer") {
                             composerFocused = false; model.openAutoCleanup()
                         }
                         .disabled(model.phase != .connected || !model.canConfigureAutoCleanup)
                         .accessibilityIdentifier("auto-cleanup")
                     }
-                    Button("Clear history", systemImage: "trash", role: .destructive) { composerFocused = false; model.openClearHistory() }
-                        .disabled(model.phase != .connected || model.timelineBefore == nil || model.timelineBusy || prep.busy)
+                    if !model.plainFeed {
+                        Button("Clear history", systemImage: "trash", role: .destructive) { composerFocused = false; model.openClearHistory() }
+                            .disabled(model.phase != .connected || model.timelineBefore == nil || model.timelineBusy || prep.busy)
+                    }
                 } label: { Label("More options", systemImage: "ellipsis") }
             }
         }
@@ -881,7 +886,7 @@ struct TimelineView: View {
                 HStack(alignment: .bottom, spacing: 6) {
                     attachMenu
                     // Ordinary sends only: never the managed timeline's turns, never while selecting.
-                    if !model.timeline.protected && !selection.active && prefs.expiringMessages {
+                    if !model.timeline.protected && !selection.active && prefs.expiringMessages && !model.plainFeed {
                         ComposerExpiryMenu(model: model, disabled: model.isSending || captureBusy || !model.isActive,
                                            sheet: $expirySheet)
                     }

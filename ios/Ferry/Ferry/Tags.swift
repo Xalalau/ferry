@@ -478,6 +478,12 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
         advance(to: page.nextTagCursor)
     }
 
+    /// A server without paged history has no tags either: no catalog read, no Tags menu.
+    func noteUnavailable() {
+        if supported != false { supported = false }
+        cursor = nil
+    }
+
     // Unchanged polls must not invalidate every row that reads the store.
     private func markSupported() { if supported != true { supported = true } }
     private func advance(to mark: Int64) { if mark > (cursor ?? -1) { cursor = mark } }

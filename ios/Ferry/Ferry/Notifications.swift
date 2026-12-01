@@ -315,6 +315,10 @@ struct NotificationSettingsSection: View {
                 }
             }
             if let issue = model.notificationIssue { Text(issue).font(.footnote).foregroundStyle(.red) }
+            if model.plainFeed {
+                Text("This Ferry server cannot be checked for notifications. Update your Ferry server to use them.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         } header: {
             Text("Notifications")
         } footer: {

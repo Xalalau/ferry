@@ -805,6 +805,10 @@ extension ScriptedServiceAPI {
     func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
         try JSONDecoder().decode(HistorySnapshot.self, from: Data(#"{"messages":[],"has_more":false,"next_before":0,"favorite_changes":[],"next_cursor":0,"next_edit_cursor":0,"next_favorite_cursor":0,"next_retraction_cursor":0}"#.utf8))
     }
+    // Only a double that plays a server without paged history answers the plain feed.
+    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage {
+        throw FerryClient.ClientError.invalidResponse
+    }
     func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload { throw FerryClient.ClientError.invalidResponse }
     func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults { throw FerryClient.ClientError.invalidResponse }
     func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage { throw FerryClient.ClientError.invalidResponse }

@@ -49,7 +49,10 @@ struct NavigationMenu: View {
                         .foregroundStyle(.primary)
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
-                    if model.timelines.isEmpty && model.timelineError == nil {
+                    if model.plainFeed {
+                        Text(PlainFeed.updateNote).font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("plain-feed-note")
+                    } else if model.timelines.isEmpty && model.timelineError == nil {
                         Text("Only Default is available on this server.").font(.footnote).foregroundStyle(.secondary)
                     }
                     if let error = model.timelineError { Text(error).font(.footnote).foregroundStyle(.red) }
@@ -61,8 +64,9 @@ struct NavigationMenu: View {
                     }
                 }
                 Section {
-                    if prefs.tags { Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil) }
-                    Button("Export chat", systemImage: "square.and.arrow.down") { choose(.export) }
+                    // Tags and the export need routes a plain feed server does not have.
+                    if prefs.tags && !model.plainFeed { Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil) }
+                    if !model.plainFeed { Button("Export chat", systemImage: "square.and.arrow.down") { choose(.export) } }
                     Button("Devices", systemImage: "iphone") { choose(.devices) }.disabled(model.currentDevice == nil)
                     Button("Settings", systemImage: "slider.horizontal.3") { choose(.settings) }
                     Button("Change server", systemImage: "server.rack") { choose(.changeServer) }

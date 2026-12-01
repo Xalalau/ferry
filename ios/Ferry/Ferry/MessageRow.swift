@@ -26,6 +26,9 @@ struct MessageRow: View {
     var history: HistoryRowActions?
     var inBatch = false
     var highlighted = false
+    /// The session reads the plain feed of a server without paged history: no Edit, no Favorite, links stay
+    /// addresses and media stays files to save, because that server has none of those routes.
+    var plainFeed = false
     /// Where a tap may start the player when it differs from `active`: transient in-app chrome over the
     /// list (menus, the navigation menu, popovers, confirmation dialogs) doesn't disable Play.
     var playerActive: Bool?
@@ -88,7 +91,7 @@ struct MessageRow: View {
                     // One body: the quote sits above the reply inside the same bubble.
                     VStack(alignment: .leading, spacing: 6) {
                         if let quote = message.replyTo { ReplyQuoteBlock(ref: quote) }
-                        let linked = previewMemory.linked(text, previews: prefs.linkCards, videos: prefs.autoYouTubeThumbnails)
+                        let linked = previewMemory.linked(text, previews: prefs.linkCards && !plainFeed, videos: prefs.autoYouTubeThumbnails)
                         LinkedChatText(linked: linked, mine: mine, message: message, memory: previewMemory,
                                        active: active && !recalling, loadPreview: loadPreview)
                             .id(message.editSequence)
@@ -207,7 +210,7 @@ struct MessageRow: View {
                     .onScrollVisibilityChange(threshold: 0.01) { imageVisible = $0 }
                     .task(id: active && imageVisible) { if active && imageVisible { await loadImage() } }
             }
-        } else if let kind = file.playbackKind, prefs.inlineMedia {
+        } else if let kind = file.playbackKind, prefs.inlineMedia, !plainFeed {
             let symbol = kind == .audio ? "music.note" : "film"
             let playable = (playerActive ?? active) && !selection.active && !recalling
             if prefs.compactMedia {
@@ -226,7 +229,8 @@ struct MessageRow: View {
                 }
             }
         } else if let kind = file.playbackKind {
-            // Inline audio and video off in Settings: only the file row, which saves, like any other file.
+            // Inline audio and video off in Settings, or a plain feed server (its downloads cannot be streamed):
+            // only the file row, which saves, like any other file.
             fileButton(file, symbol: kind == .audio ? "music.note" : "film")
         } else { fileButton(file) }
     }
@@ -256,7 +260,7 @@ struct MessageRow: View {
             Button("Reply", systemImage: "arrowshape.turn.up.left", action: startReply).accessibilityIdentifier("reply-message")
         }
         if let text = message.text {
-            Button("Edit", systemImage: "pencil") { editing = message }.accessibilityIdentifier("edit-message")
+            if !plainFeed { Button("Edit", systemImage: "pencil") { editing = message }.accessibilityIdentifier("edit-message") }
             Button("Copy", systemImage: "square.on.square") { copy(text) }.accessibilityIdentifier("copy-message")
             // A long press opens this menu, so part of the text is selected in a sheet instead of in the bubble.
             if let selectText, SelectText.offered(message, selecting: selection.active) != nil {
@@ -274,7 +278,7 @@ struct MessageRow: View {
                 saving.toggle(load: loadFile)
             }.accessibilityIdentifier("save-file")
         }
-        if prefs.favorites {
+        if prefs.favorites && !plainFeed {
             Button(favorite ? "Remove favorite" : "Favorite", systemImage: favorite ? "star.slash" : "star") {
                 // Adding needs no confirmation; removing a shared star asks first.
                 if favorite { confirmingRemoval = removal; return }
@@ -322,7 +326,7 @@ extension MessageRow {
                   },
                   edit: { try await model.edit($0, text: $1) },
                   selection: selection, history: history, inBatch: inBatch, highlighted: highlighted,
-                  playerActive: playable.map { $0 && foreground },
+                  plainFeed: model.plainFeed, playerActive: playable.map { $0 && foreground },
                   reply: history == nil ? model.replyMenu(for: message) : nil,
                   tagPills: model.tags.shown(message, in: model.timeline.id),
                   tagMenu: history == nil ? TagMenuContext(model: model, members: [message], key: message.id) : nil,

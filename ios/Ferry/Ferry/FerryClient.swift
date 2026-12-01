@@ -13,7 +13,11 @@ protocol FerryServicing: Sendable {
     func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws -> String
     /// Set (`name`) or remove (nil) this device's own shared display name.
     func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws
+    /// A server without paged history ignores `history` and answers with a plain feed page: `ClientError.plainFeedOnly`.
     func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot
+    /// The plain forward feed of such a server: only `after`, `after_retraction` and `limit`, read until a page
+    /// comes back short. Used only by a session that `plainFeedOnly` put on that feed.
+    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage
     func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?, limit: Int) async throws -> MessagesPage
     func editText(endpoint: ServerEndpoint, token: String, message: MessagePayload, text: String) async throws -> MessagePayload
     func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange
@@ -91,6 +95,8 @@ struct FerryClient: FerryServicing {
         case rejected(String)
         case invalidResponse
         case pagedHistoryUnavailable
+        /// The server answered a history read with a plain feed page: it has the plain feed and nothing newer.
+        case plainFeedOnly
 
         var errorDescription: String? {
             switch self {
@@ -98,6 +104,7 @@ struct FerryClient: FerryServicing {
             case .rejected(let message): message
             case .invalidResponse: "The Ferry Server returned an invalid response."
             case .pagedHistoryUnavailable: "Paged history is unavailable. Update your Ferry server and try again."
+            case .plainFeedOnly: "This Ferry server does not support that yet. Update your Ferry server and try again."
             }
         }
     }
@@ -115,6 +122,11 @@ struct FerryClient: FerryServicing {
 
     func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
         try await LibraryAPI(endpoint: endpoint, token: token, session: session).history(source, before: before)
+    }
+
+    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage {
+        try await json(endpoint: endpoint, path: "/api/v1/messages", token: token,
+                       query: PlainFeed.query(after: after, afterRetraction: afterRetraction), content: true)
     }
 
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device {

@@ -143,6 +143,12 @@ struct LibraryAPI {
     let session: URLSession
 
     private func page<T: Decodable>(_ path: String, _ query: [URLQueryItem], as: T.Type, byteLimit: Int64 = 8 << 20) async throws -> T {
+        let data = try await body(path, query, byteLimit: byteLimit)
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    /// The page's bytes, for a caller that needs more than the decoded value.
+    private func body(_ path: String, _ query: [URLQueryItem], byteLimit: Int64) async throws -> Data {
         // URLComponents leaves '+' unescaped, whereas Go decodes it as a space.
         // Every page here (history, search, export manifest) is a content route of the endpoint's timeline.
         var parts = URLComponents(url: endpoint.content(path: path, queryItems: query), resolvingAgainstBaseURL: false)!
@@ -150,7 +156,7 @@ struct LibraryAPI {
         guard let url = parts.url else { throw FerryClient.ClientError.invalidResponse }
         let file = try await ForegroundHTTP.fetch(ForegroundHTTP.request(url, token: token), session: session,
                                                    name: "page", limit: byteLimit)
-        return try withExtendedLifetime(file) { try JSONDecoder().decode(T.self, from: Data(contentsOf: file.url)) }
+        return try withExtendedLifetime(file) { try Data(contentsOf: file.url) }
     }
 
     // Fifty maximum-size text rows can exceed 8 MiB after JSON escaping.
@@ -163,7 +169,14 @@ struct LibraryAPI {
         guard before >= 0 else { throw FerryClient.ClientError.invalidResponse }
         var query = [URLQueryItem(name: "history", value: source.rawValue), URLQueryItem(name: "limit", value: String(HistoryResults.limit))]
         if before > 0 { query.append(.init(name: "before", value: String(before))) }
-        let page = try await historyPage("/api/v1/messages", query, as: HistorySnapshot.self)
+        // Same limit as `historyPage`. The bytes are kept to tell a server that ignored `history` (its answer is
+        // a well-formed plain feed page) from a snapshot that merely lacks a key.
+        let data = try await body("/api/v1/messages", query, byteLimit: 24 << 20)
+        let page: HistorySnapshot
+        do { page = try JSONDecoder().decode(HistorySnapshot.self, from: data) }
+        catch DecodingError.keyNotFound(_, _) {
+            throw PlainFeed.ignoredHistory(data) ? FerryClient.ClientError.plainFeedOnly : FerryClient.ClientError.pagedHistoryUnavailable
+        }
         try page.results.validate(before: before, favoritesOnly: source == .favorites)
         guard page.next_cursor >= (page.results.messages.first?.sequence ?? 0), page.next_retraction_cursor >= 0,
               page.next_edit_cursor >= (page.results.messages.map(\.editSequence).max() ?? 0),

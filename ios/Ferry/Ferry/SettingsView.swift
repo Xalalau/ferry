@@ -112,7 +112,10 @@ struct SettingsView: View {
                     else { Text("Connect to a server to manage access.").font(.footnote) }
                 }
                 AuthenticationGroup(title: "Maximum file size", purpose: "Applies to every device on this server") {
-                    if model.currentDevice != nil { FileLimitControls(model: model, session: model.sessionID) }
+                    if model.plainFeed {
+                        // Such a server has no setting to read: its limit is the fixed one the app already applies.
+                        Text("Current limit: \(FileLimitFormat.formatLimit(model.maxFileBytes)) per file. Update your Ferry server to change it.").font(.footnote)
+                    } else if model.currentDevice != nil { FileLimitControls(model: model, session: model.sessionID) }
                     else { Text("Connect to a server to manage the maximum file size.").font(.footnote) }
                 }
             } header: {
