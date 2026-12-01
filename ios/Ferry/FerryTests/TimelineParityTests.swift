@@ -409,6 +409,23 @@ extension FerryTests {
         return model
     }
 
+    func testManagedTimelineReadsLinkPreviewsLikeAnyOtherTimeline() async throws {
+        let service = TimelineService(), link = "https://example.com/harbor"
+        service.aiStatus = try Parity.status()
+        service.agentRows = [Parity.text(5, "Timetable: \(link)")]
+        let model = try await openManagedTimeline(service)
+        defer { model.setActive(false) }
+        XCTAssertTrue(model.timeline.protected)
+        let row = try XCTUnwrap(model.messages.first), text = try XCTUnwrap(row.text)
+        // The row shows cards by the device's link preview setting alone; the Agent timeline is no exception.
+        XCTAssertEqual(LinkedMessageText(text, previews: true).cards.map(\.token), [link])
+        XCTAssertTrue(LinkedMessageText(text, previews: false).cards.isEmpty, "Address only still makes no card")
+        let payload = try await model.linkPreview(for: row, url: link, session: model.sessionID)
+        XCTAssertEqual(payload.title, "Harbor timetable")
+        XCTAssertEqual(service.previews.map(\.timeline), [Parity.agent], "Read through the managed timeline's own scope")
+        XCTAssertEqual(service.previews.map(\.url), [link])
+    }
+
     func testLocalAIStatusCarriesItsCommandCatalogueAndMediaVersion() throws {
         func status(_ extra: String) throws -> LocalAIStatus {
             try IntegrationJSON.ai(Data(#"{"enabled":true,"timeline_id":"\#(Parity.agent)","timeline_name":"Agent","revision":"\#(Parity.work)","can_operate":true,"online":true\#(extra)}"#.utf8))
@@ -860,6 +877,7 @@ private final class TimelineService: ScriptedServiceAPI {
     var repeatUpload = false
     private var uploadAttempts = 0
     private var uploaded = 10
+    private(set) var previews: [(timeline: String, url: String)] = []
 
     func releaseDefault() { held?.resume(); held = nil }
     func releaseInteraction() { interactionHold?.resume(); interactionHold = nil }
@@ -893,6 +911,11 @@ private final class TimelineService: ScriptedServiceAPI {
     func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus {
         guard let aiStatus else { throw FerryClient.ClientError.invalidResponse }
         return aiStatus
+    }
+
+    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
+        previews.append((endpoint.timeline, url))
+        return LinkPreviewPayload(title: "Harbor timetable", description: "", image: nil)
     }
 
     func submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: Data, id: String) async throws -> AIReceipt {

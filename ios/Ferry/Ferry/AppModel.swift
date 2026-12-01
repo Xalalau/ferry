@@ -1153,10 +1153,12 @@ final class AppModel {
     func linkPreview(for message: MessagePayload, url: String, session: UUID) async throws -> LinkPreviewPayload {
         // A search hit may predate the loaded timeline. Reject known edits/recalls;
         // the server checks that the exact token still belongs to the live message.
+        // Every timeline reads previews alike, the managed Agent one included: only the device's
+        // link preview setting, applied by the row, decides whether a card (and so this read) exists.
         let result = try await foreground { client, endpoint, token in
             try await self.previewReads.read {
                 // Eligibility may have changed while waiting behind another visible row.
-                guard session == self.generation, self.isActive, !self.localLock.locked, !self.timeline.protected,
+                guard session == self.generation, self.isActive, !self.localLock.locked,
                       !self.retracting.contains(message.id), self.isCurrentHit(message) else { throw CancellationError() }
                 return try await client.linkPreview(endpoint: endpoint, token: token, id: message.id, url: url)
             }

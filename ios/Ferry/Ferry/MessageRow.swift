@@ -26,8 +26,6 @@ struct MessageRow: View {
     var history: HistoryRowActions?
     var inBatch = false
     var highlighted = false
-    /// Off in the managed Agent timeline: links stay address-only and the server fetches nothing.
-    var linkPreviews = true
     /// Where a tap may start the player when it differs from `active`: transient in-app chrome over the
     /// list (menus, the navigation menu, popovers, confirmation dialogs) doesn't disable Play.
     var playerActive: Bool?
@@ -90,7 +88,7 @@ struct MessageRow: View {
                     // One body: the quote sits above the reply inside the same bubble.
                     VStack(alignment: .leading, spacing: 6) {
                         if let quote = message.replyTo { ReplyQuoteBlock(ref: quote) }
-                        let linked = previewMemory.linked(text, previews: prefs.linkCards && linkPreviews, videos: prefs.autoYouTubeThumbnails)
+                        let linked = previewMemory.linked(text, previews: prefs.linkCards, videos: prefs.autoYouTubeThumbnails)
                         LinkedChatText(linked: linked, mine: mine, message: message, memory: previewMemory,
                                        active: active && !recalling, loadPreview: loadPreview)
                             .id(message.editSequence)
@@ -324,7 +322,7 @@ extension MessageRow {
                   },
                   edit: { try await model.edit($0, text: $1) },
                   selection: selection, history: history, inBatch: inBatch, highlighted: highlighted,
-                  linkPreviews: !model.timeline.protected, playerActive: playable.map { $0 && foreground },
+                  playerActive: playable.map { $0 && foreground },
                   reply: history == nil ? model.replyMenu(for: message) : nil,
                   tagPills: model.tags.shown(message, in: model.timeline.id),
                   tagMenu: history == nil ? TagMenuContext(model: model, members: [message], key: message.id) : nil,
