@@ -61,6 +61,10 @@ data class DisplayOptions(
 /** Star actions, star marks and the Favorites screen: on a server with favorites, while Favorites is on. */
 internal val FerryUiState.showsFavorites: Boolean get() = display.favorites && favorites.pollCursor != null
 
+/** The composer's expiry choice: while Expiring messages is on, and never on a server from before paged history,
+ * which refuses a send that names an expiry. */
+internal val FerryUiState.showsExpiry: Boolean get() = display.expiringMessages && !legacyFeed
+
 /** The tag pills of a message, or the union of a group's members; none while Tags is off. */
 internal fun FerryUiState.visibleTags(message: FerryMessage): List<TagInfo> = if (display.tags) tags.of(message, timelineId) else emptyList()
 internal fun FerryUiState.visibleTags(members: List<FerryMessage>): List<TagInfo> =

@@ -40,21 +40,23 @@ internal fun ChatHeader(state: FerryUiState, model: FerryViewModel, openMenu: ()
     LifecycleResumeEffect(Unit) { onPauseOrDispose { menu = false } }
     val canBrowse = state.timelinePage.before != null && !state.incompatible
     val filtering = state.search?.filter == true
+    // A server from before paged history has no filters, Favorites, Search, Auto-cleanup or Clear history.
+    val current = !state.legacyFeed
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(openMenu, Modifier.semantics { contentDescription = "Open menu" }) {
             StrokeIcon(menuIconPaths, LocalContentColor.current, size = 22.dp)
         }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            TimelineFilters(state, model, enabled = canBrowse && state.bulkRecall == null && (state.search == null || filtering))
+            if (current) TimelineFilters(state, model, enabled = canBrowse && state.bulkRecall == null && (state.search == null || filtering))
         }
         // Favorites, Search and ⋮ (Select messages, Auto-cleanup, Clear history) don't apply to a
         // filter's results (type or tag); they return with Reset filters, as on Web.
         if (!filtering) {
-            if (state.display.favorites) IconButton(model::openFavorites, Modifier.semantics { contentDescription = "Favorites" },
+            if (state.display.favorites && current) IconButton(model::openFavorites, Modifier.semantics { contentDescription = "Favorites" },
                 enabled = canBrowse && state.bulkRecall == null) {
                 StrokeIcon(starIconPaths, LocalContentColor.current, size = 20.dp)
             }
-            IconButton(model::openSearch, Modifier.semantics { contentDescription = "Search history" }, enabled = canBrowse && state.bulkRecall == null) {
+            if (current) IconButton(model::openSearch, Modifier.semantics { contentDescription = "Search history" }, enabled = canBrowse && state.bulkRecall == null) {
                 StrokeIcon(searchIconPaths, LocalContentColor.current, size = 20.dp)
             }
             Box {
@@ -65,8 +67,8 @@ internal fun ChatHeader(state: FerryUiState, model: FerryViewModel, openMenu: ()
                     DropdownMenuItem({ Text("Select messages") }, { menu = false; model.startRecallSelection() },
                         leadingIcon = { StrokeIcon(selectIconPaths, LocalContentColor.current, size = 18.dp) },
                         enabled = state.messages.isNotEmpty() && state.recalling.isEmpty() && !state.isSending && !state.preparingFile)
-                    if (state.display.autoCleanup) AutoCleanupMenuItem(state) { menu = false; model.openAutoCleanup() }
-                    DropdownMenuItem({ Text("Clear history", color = MaterialTheme.colorScheme.error) }, { menu = false; model.openClearHistory() },
+                    if (state.display.autoCleanup && current) AutoCleanupMenuItem(state) { menu = false; model.openAutoCleanup() }
+                    if (current) DropdownMenuItem({ Text("Clear history", color = MaterialTheme.colorScheme.error) }, { menu = false; model.openClearHistory() },
                         leadingIcon = { StrokeIcon(trashIconPaths, MaterialTheme.colorScheme.error, size = 18.dp) },
                         enabled = state.phase == ConnectionPhase.CONNECTED && !state.incompatible && !state.timelineBusy)
                 }
@@ -81,7 +83,7 @@ internal fun ChatHeader(state: FerryUiState, model: FerryViewModel, openMenu: ()
  */
 @Composable
 internal fun ProfileStorageHeader(state: FerryUiState, model: FerryViewModel, visible: Boolean, openProfile: () -> Unit) {
-    val style = state.display.storageStyle.takeIf { state.display.showStorageIndicator }
+    val style = state.display.storageStyle.takeIf { state.display.showStorageIndicator && !state.legacyFeed }
     val sample = state.serverStorage.takeIf { state.phase == ConnectionPhase.CONNECTED }
     if (visible && state.canReadStorage && LocalWindowInfo.current.isWindowFocused) {
         LifecycleResumeEffect(model) {

@@ -80,8 +80,8 @@ internal object Durations {
 internal const val CLEANUP_CHANGED = "Auto-cleanup was changed on another device. Review the current setting."
 
 /** The composer's expiry for the next send, in seconds; 0 sends without expiry, as always while Settings turns
- * Expiring messages off on this device. */
-internal val FerryUiState.expiryChoice: Long get() = if (display.expiringMessages) expiryOverride ?: display.defaultExpiry else 0
+ * Expiring messages off on this device or the server predates them ([showsExpiry]). */
+internal val FerryUiState.expiryChoice: Long get() = if (showsExpiry) expiryOverride ?: display.defaultExpiry else 0
 
 /** Current auto-cleanup of a timeline (0 = off) and, for a preview, how many live messages are already older. */
 data class TimelineRetention(val seconds: Long, val affected: Long? = null)

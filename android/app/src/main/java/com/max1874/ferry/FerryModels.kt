@@ -163,7 +163,9 @@ data class MessagesPage(val messages: List<FerryMessage>, val nextCursor: Long,
                         val tagChanges: List<TagChange> = emptyList(), val nextTagCursor: Long? = null, val tagsRevision: String? = null)
 
 open class FerryProtocolException(message: String, cause: Throwable? = null) : Exception(message, cause)
-class PagingUnavailable : FerryProtocolException("Update your Ferry server and reconnect to use paged chat history, favorites and search.")
+/** [plainFeed]: the server answered a history read with a page of its plain forward feed, as one before paged history does. */
+class PagingUnavailable(val plainFeed: Boolean = false) :
+    FerryProtocolException("Update your Ferry server and reconnect to use paged chat history, favorites and search.")
 class FerryApiException(val status: Int, val code: String, message: String, val cleanupFailed: Boolean = false) : Exception(message)
 
 object FerryJson {
@@ -174,6 +176,8 @@ object FerryJson {
     const val MESSAGE_PAGE_LIMIT = 2
     const val MAX_JSON_BYTES = 2 shl 20
     const val HISTORY_LIMIT = 50
+    /** Page size of the plain feed of a server without paged history: a page of the largest texts still fits [MAX_HISTORY_BYTES]. */
+    const val PLAIN_FEED_LIMIT = HISTORY_LIMIT
     // One text body can use six JSON bytes per UTF-8 byte. Forward polling may also
     // carry edits, and deliberately keeps its smaller request and response budgets.
     const val MAX_HISTORY_BYTES = HISTORY_LIMIT * (6 * MAX_TEXT_BYTES + 4096)
@@ -276,6 +280,14 @@ object FerryJson {
             tags?.changes.orEmpty(), tags?.cursor, tags?.revision)
     }
 
+    /** One page of the plain feed of a server without paged history: creations after [after] and recalls after [afterRetraction]. */
+    fun plainFeed(bytes: ByteArray, after: Long, afterRetraction: Long): MessagesPage = messages(bytes).also { page ->
+        if (page.messages.size > PLAIN_FEED_LIMIT || page.retractedIds.size > PLAIN_FEED_LIMIT || page.messages.any { it.sequence <= after } ||
+            page.nextCursor < (page.messages.lastOrNull()?.sequence ?: after) || page.nextRetractionCursor < afterRetraction) {
+            throw FerryProtocolException("Invalid feed page")
+        }
+    }
+
     fun searchPage(bytes: ByteArray, before: Long): SearchPage = decode(bytes) { root ->
         descendingPage(root, before)
     }
@@ -298,7 +310,9 @@ object FerryJson {
 
     private fun descendingPage(root: JSONObject, before: Long): SearchPage {
         // Old servers may ignore history= and return a perfectly valid *forward* page.
-        if (!root.has("has_more") || !root.has("next_before") || !root.has("favorite_changes")) throw PagingUnavailable()
+        if (!root.has("has_more") || !root.has("next_before") || !root.has("favorite_changes")) {
+            throw PagingUnavailable(plainFeed = root.has("messages") && root.has("next_cursor") && !root.has("has_more") && !root.has("next_before"))
+        }
         val rows = root.getJSONArray("messages")
         if (rows.length() > HISTORY_LIMIT) throw FerryProtocolException("Oversized history page")
         val messages = List(rows.length()) { message(rows.getJSONObject(it)) }

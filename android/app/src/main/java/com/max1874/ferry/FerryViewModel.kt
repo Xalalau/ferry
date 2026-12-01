@@ -97,6 +97,13 @@ data class FerryUiState(
     val favoritePage: PagePosition = PagePosition(),
     val favoriteRows: List<FerryMessage> = emptyList(), // independent of the chat window, newest first
     val incompatible: Boolean = false,
+    /** This session's server has no paged history (a Ferry server from before it): the chat is its whole plain feed,
+     * read forward from the first message, and what such a server lacks is neither offered in the chat nor asked of
+     * it again. Decided once per session, by the server's own answer to the first history read; the next session
+     * asks again. */
+    val legacyFeed: Boolean = false,
+    /** Messages read so far while an older server's feed is first walked; the chat shows them once it is caught up. */
+    val legacyRead: Int = 0,
     val files: List<QueuedFile> = emptyList(),
     val stoppingUploads: Boolean = false,
     val preparingFile: Boolean = false,
@@ -180,7 +187,7 @@ data class FerryUiState(
         agent.pending?.busy == true || timelineEditor?.busy == true
     val editTarget: FerryMessage.Text? get() = edit?.let { editor -> messages.find { it.id == editor.id } as? FerryMessage.Text }
     internal val canReadStorage: Boolean get() = display.showStorageIndicator && phase == ConnectionPhase.CONNECTED &&
-        activePreviewSurface == PreviewSurface.Timeline && bulkRecall == null && !capturing
+        activePreviewSurface == PreviewSurface.Timeline && bulkRecall == null && !capturing && !legacyFeed
     internal val capturing: Boolean get() = voice != null || cameraTicket != null
     internal val captureEligible: Boolean get() = reply == null && activePreviewSurface == PreviewSurface.Timeline && bulkRecall == null &&
         (!timelineProtected || (agentFiles && agent.pending == null && agent.media?.uploadUnknown != true)) &&
@@ -239,6 +246,9 @@ class FerryViewModel(
     // inserting the edited message into chat. Forget these along with session cursors.
     private val latestEdits = mutableMapOf<String, FerryMessage>()
     private val retracted = mutableSetOf<String>()
+    /** An older server's feed while it is first walked: it only pages forward from the first message, and the chat
+     * lists the newest first, so the rows wait here until the feed is caught up. Null at any other time. */
+    private var legacyBacklog: MutableList<FerryMessage>? = null
     private var generation = 0L
     private var draftRevision = 0L
     private var fileRevision = 0L
@@ -816,7 +826,7 @@ class FerryViewModel(
 
     fun beginEdit(id: String) = mutableState.update { state ->
         val message = state.messages.find { it.id == id } as? FerryMessage.Text
-        if (message == null || state.currentDevice == null || state.capturing || state.bulkRecall != null || state.edit != null || id in state.recalling) state
+        if (message == null || state.legacyFeed || state.currentDevice == null || state.capturing || state.bulkRecall != null || state.edit != null || id in state.recalling) state
         else state.copy(edit = MessageEdit(id, message.editSequence, message.text))
     }
 
@@ -1042,6 +1052,7 @@ class FerryViewModel(
     internal suspend fun loadLinkPreview(message: FerryMessage.Text, url: String, surface: PreviewSurface = PreviewSurface.Timeline,
         visible: () -> Boolean = { true }): LinkPreview? {
         val current = generation
+        if (state.value.legacyFeed) return null // An older server reads no link metadata; the address stays a link.
         return loadLinkPart(metadata, message, url, surface, visible) { _, live ->
             try { service.linkPreview(checkNotNull(content), checkNotNull(token), message.id, url) }
             catch (error: FerryApiException) {
@@ -1252,7 +1263,7 @@ class FerryViewModel(
 
     fun openFavorites() {
         val s = state.value
-        if (!active || !s.display.favorites || s.currentDevice == null || s.timelinePage.before == null || s.incompatible || s.viewingFavorites ||
+        if (!active || !s.display.favorites || s.currentDevice == null || s.timelinePage.before == null || s.incompatible || s.legacyFeed || s.viewingFavorites ||
             s.search != null || s.edit != null || s.bulkRecall != null || s.export != null) return
         discardCamera(); discardVoice()
         mutableState.update { it.copy(viewingFavorites = true) }
@@ -1407,7 +1418,7 @@ class FerryViewModel(
 
     fun openSearch() {
         val state = mutableState.value
-        if (!active || state.timelinePage.before == null || state.incompatible || state.currentDevice == null || state.viewingFavorites ||
+        if (!active || state.timelinePage.before == null || state.incompatible || state.legacyFeed || state.currentDevice == null || state.viewingFavorites ||
             (state.search != null && !state.search.filter) || state.edit != null || state.bulkRecall != null || state.export != null) return
         discardCamera(); discardVoice()
         cancelSearchRequest()
@@ -1538,7 +1549,7 @@ class FerryViewModel(
 
     fun openExport() {
         val origin = endpoint?.origin ?: return
-        if (!active || token == null || mutableState.value.export != null) return
+        if (!active || token == null || mutableState.value.export != null || mutableState.value.legacyFeed) return
         discardCamera(); discardVoice()
         mutableState.update { it.copy(export = ExportPanel(tree = exportDestination?.selected(origin))) }
     }
@@ -1727,7 +1738,7 @@ class FerryViewModel(
     fun loadTimelines() {
         val server = endpoint ?: return
         val credential = token ?: return
-        if (!active || state.value.locked || state.value.currentDevice == null || timelineJob?.isActive == true) return
+        if (!active || state.value.locked || state.value.currentDevice == null || timelineJob?.isActive == true || state.value.legacyFeed) return
         val current = generation
         timelineJob = scope.launch {
             try {
@@ -1799,12 +1810,12 @@ class FerryViewModel(
         groupJob?.cancel(); groupJob = null
         discardSelection()
         cursor = 0; retractionCursor = 0; editCursor = 0
-        retracted.clear()
+        retracted.clear(); legacyBacklog = null
         draftRevision++; fileRevision++
         mutableState.update {
             it.copy(timeline = target, pendingTimeline = null, timelineError = null, messages = emptyList(), timelinePage = PagePosition(),
                 favorites = Favorites(), viewingFavorites = false, favoriteRows = emptyList(), favoritePage = PagePosition(),
-                incompatible = false, search = null, images = emptyMap(), recalling = emptySet(), edit = null, selectText = null, bulkRecall = null,
+                incompatible = false, legacyRead = 0, search = null, images = emptyMap(), recalling = emptySet(), edit = null, selectText = null, bulkRecall = null,
                 export = null, downloads = Downloads(), draft = "", files = emptyList(), pasteOffer = null, sendError = null,
                 statusMessage = null, isSending = false, stoppingUploads = false, upload = null, clear = null, group = null, agent = AgentPanel(), reply = null)
         }
@@ -2273,7 +2284,7 @@ class FerryViewModel(
         val credential = token ?: return
         val s = state.value
         if (!active || s.locked || s.currentDevice == null || s.clear != null || s.search != null || s.viewingFavorites ||
-            s.bulkRecall != null || s.incompatible) return
+            s.bulkRecall != null || s.incompatible || s.legacyFeed) return
         val id = s.timelineId
         val current = generation
         val review = ClearReview()
@@ -2376,7 +2387,7 @@ class FerryViewModel(
 
     fun openAutoCleanup() {
         val s = state.value
-        if (!active || s.locked || !s.display.autoCleanup || s.currentDevice == null || s.autoCleanup != null || s.phase != ConnectionPhase.CONNECTED) return
+        if (!active || s.locked || !s.display.autoCleanup || s.legacyFeed || s.currentDevice == null || s.autoCleanup != null || s.phase != ConnectionPhase.CONNECTED) return
         mutableState.update { it.copy(autoCleanup = AutoCleanupPanel(s.timelineId, s.timeline.name)) }
         readRetention()
     }
@@ -2689,7 +2700,7 @@ class FerryViewModel(
         val s = state.value
         val current = s.search?.takeIf { it.filter }?.query
         if (kinds.isEmpty() && tags.isEmpty()) { if (current != null) closeSearch(); return }
-        if (!active || s.timelinePage.before == null || s.incompatible || s.currentDevice == null || s.viewingFavorites ||
+        if (!active || s.timelinePage.before == null || s.incompatible || s.legacyFeed || s.currentDevice == null || s.viewingFavorites ||
             (s.search != null && s.search.filter != true) || s.edit != null || s.bulkRecall != null || s.export != null) return
         if (kinds.any { it !in SearchKind.filters } || kinds.distinct() != kinds || tags.distinct() != tags) return
         // The tag filter offers only the tags available in this timeline; the server returns nothing for any other.
@@ -2766,7 +2777,7 @@ class FerryViewModel(
         val server = endpoint ?: return
         val credential = token ?: return
         val s = state.value
-        if (!active || s.locked || s.currentDevice == null) return
+        if (!active || s.locked || s.currentDevice == null || s.legacyFeed) return
         if (tagCatalogJob != null) { tagReload = true; return }
         tagReload = false; tagWantedRevision = null
         tagAsked += s.referencedTags() // One read per unknown ID, whatever its outcome.
@@ -2891,7 +2902,7 @@ class FerryViewModel(
 
     fun openTags() {
         val s = state.value
-        if (!active || s.locked || !s.display.tags || endpoint == null || token == null || s.currentDevice == null || s.tagsPanel != null ||
+        if (!active || s.locked || !s.display.tags || s.legacyFeed || endpoint == null || token == null || s.currentDevice == null || s.tagsPanel != null ||
             s.access != null || s.bulkRecall != null) return
         discardCamera(); discardVoice()
         mutableState.update { it.copy(tagsPanel = TagsPanel()) }
@@ -3409,6 +3420,7 @@ class FerryViewModel(
         val credential = token ?: return
         val s = state.value
         if (!active || s.locked || s.access == null || s.currentDevice == null || s.integrations.aiBusy) return
+        if (s.legacyFeed) { updateIntegrations { it.copy(ai = null, aiSupported = false, aiError = null) }; return } // Known without asking.
         val write = enabled != null
         val revision = s.integrations.ai?.revision
         if (write && (revision == null || s.integrations.ai?.canOperate != true || s.integrations.ai.enabled == enabled)) return
@@ -3639,6 +3651,8 @@ class FerryViewModel(
         val s = state.value
         val panel = s.fileLimit
         if (!active || s.locked || s.access == null || s.currentDevice == null || panel.busy || (value != null && !panel.loaded)) return
+        val unsupported = "This server does not support changing the maximum file size."
+        if (s.legacyFeed) { mutableState.update { it.copy(fileLimit = FileLimitPanel(error = unsupported)) }; return } // Known without asking.
         val expected = s.maxFileBytes
         val pending = FileLimitPanel(loaded = panel.loaded, busy = true)
         val current = generation
@@ -3660,8 +3674,7 @@ class FerryViewModel(
             catch (error: Exception) {
                 if (current != generation || state.value.fileLimit !== pending) return@launch
                 if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
-                val reason = if ((error as? FerryApiException)?.status == 404) "This server does not support changing the maximum file size."
-                    else readable(error)
+                val reason = if ((error as? FerryApiException)?.status == 404) unsupported else readable(error)
                 mutableState.update { it.copy(fileLimit = FileLimitPanel(loaded = pending.loaded, error = listOfNotNull(notice, reason).joinToString(" "))) }
             }
         }
@@ -3751,7 +3764,7 @@ class FerryViewModel(
         clearJob?.cancel(); clearJob = null
         groupJob?.cancel(); groupJob = null
         mutableState.update { it.copy(favorites = Favorites(), viewingFavorites = false, timelinePage = PagePosition(),
-            favoriteRows = emptyList(), favoritePage = PagePosition(), incompatible = false,
+            favoriteRows = emptyList(), favoritePage = PagePosition(), incompatible = false, legacyFeed = false, legacyRead = 0,
             timeline = TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"), timelines = emptyList(), timelineError = null,
             pendingTimeline = null, clear = null, group = null, agent = AgentPanel(), timelineEditor = null) }
         agentJob?.cancel(); agentJob = null; receiptJob?.cancel(); receiptJob = null
@@ -3775,7 +3788,7 @@ class FerryViewModel(
         retractionCursor = 0
         editCursor = 0
         editJob?.cancel(); editJob = null
-        retracted.clear()
+        retracted.clear(); legacyBacklog = null
         mutableState.update { it.copy(images = emptyMap(), recalling = emptySet(), edit = null, selectText = null, bulkRecall = null, isSending = false, stoppingUploads = false, upload = null,
             downloads = Downloads()) }
         shareJob?.cancel(); shareJob = null; dropSenders()
@@ -3899,8 +3912,15 @@ class FerryViewModel(
         val afterFavorite = mutableState.value.favorites.pollCursor
         val afterTag = mutableState.value.tags.pollCursor
         try {
+            if (state.value.legacyFeed) return readPlainFeed(parsed, credential, current, request)
             if (state.value.timelinePage.before == null) {
-                val snapshot = service.history(parsed, credential, History.TIMELINE)
+                val snapshot = try { service.history(parsed, credential, History.TIMELINE) } catch (error: PagingUnavailable) {
+                    // A server from before paged history answers with its plain feed, and has only Default. Anything
+                    // else that refuses the read (or a named timeline that does) stays an incompatible server.
+                    if (!error.plainFeed || current != generation || request != pollRevision || !state.value.timeline.isDefault) throw error
+                    enterLegacyFeed()
+                    return true // Read that feed now, not after the poll interval.
+                }
                 if (current != generation || request != pollRevision) return false
                 cursor = snapshot.nextCursor
                 retractionCursor = snapshot.nextRetractionCursor
@@ -3961,6 +3981,56 @@ class FerryViewModel(
             }
             return false
         }
+    }
+
+    /** The session's server has no paged history: from here on, ask it only for what such a server has. Its catalogs
+     * are not awaited (they answer 404), and nothing that depends on them is left half-read. */
+    private fun enterLegacyFeed() {
+        timelineJob?.cancel(); timelineJob = null
+        stopTagWork()
+        stopStorageRead(clear = true)
+        cancelFavoriteWrites()
+        cursor = 0; retractionCursor = 0; editCursor = 0
+        legacyBacklog = null
+        mutableState.update { it.copy(legacyFeed = true, legacyRead = 0, timelines = emptyList(), timelineError = null,
+            favorites = Favorites(), tags = Tags(supported = false)) }
+    }
+
+    /**
+     * One page of an older server's plain feed. The first read walks the whole feed, as the app released for such a
+     * server did: forward from the first message until neither creations nor recalls fill a page. Its rows reach the
+     * chat together, with the end of the history confirmed (there is nothing earlier to page). After that the same
+     * request is the live poll. Returns whether another page is due at once.
+     */
+    private suspend fun readPlainFeed(parsed: ServerEndpoint, credential: String, current: Long, request: Long): Boolean {
+        val page = service.plainFeed(parsed, credential, cursor, retractionCursor)
+        if (current != generation || request != pollRevision) return false
+        val more = (page.messages.size == FerryJson.PLAIN_FEED_LIMIT && page.nextCursor > cursor) ||
+            (page.retractedIds.size == FerryJson.PLAIN_FEED_LIMIT && page.nextRetractionCursor > retractionCursor)
+        cursor = maxOf(cursor, page.nextCursor)
+        retractionCursor = maxOf(retractionCursor, page.nextRetractionCursor)
+        if (state.value.timelinePage.before != null) {
+            page.retractedIds.forEach(::removeMessage)
+            applyRows(page.messages, addToChat = true)
+            noteOpenTimeline(cursor, page.messages, snapshot = false)
+            mutableState.update { it.copy(phase = ConnectionPhase.CONNECTED, statusMessage = null) }
+            return more
+        }
+        val backlog = legacyBacklog ?: mutableListOf<FerryMessage>().also { legacyBacklog = it }
+        retracted += page.retractedIds // The stream replays every recall the server ever recorded.
+        backlog += page.messages
+        if (more) {
+            mutableState.update { it.copy(legacyRead = backlog.size, phase = ConnectionPhase.CONNECTED, statusMessage = null) }
+            return true
+        }
+        legacyBacklog = null
+        applyRows(backlog, addToChat = true) // Drops the rows recalled while the feed was walked.
+        // A recall on an earlier page names a row at or before the creation cursor, which never returns. Only this
+        // page's recalls can name a row created after its creations were read.
+        retracted.retainAll(page.retractedIds.toSet())
+        mutableState.update { it.copy(timelinePage = PagePosition(0), legacyRead = 0, phase = ConnectionPhase.CONNECTED, statusMessage = null) }
+        noteOpenTimeline(cursor, emptyList(), snapshot = true)
+        return false
     }
 
     private fun mergeMessage(message: FerryMessage) = applyRows(listOf(message), addToChat = true)
@@ -4275,7 +4345,9 @@ class FerryViewModel(
                 while (live()) {
                     try {
                         val prefs = noticePanel.value.prefs
-                        val watched = notificationCatalog(service, server, credential).filter(prefs::watches)
+                        // A server from before paged history has only Default, the open timeline: no catalog to ask for.
+                        val watched = (if (state.value.legacyFeed) listOf(state.value.timeline) else notificationCatalog(service, server, credential))
+                            .filter(prefs::watches)
                         if (!live()) break
                         notices.store.retain(server.origin, watched.mapTo(mutableSetOf()) { it.id })
                         val open = state.value.timelineId // Its own feed alerts for it.

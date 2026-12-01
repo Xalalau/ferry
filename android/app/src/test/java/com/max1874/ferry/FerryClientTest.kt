@@ -310,6 +310,66 @@ class FerryClientTest {
         assertTrue(runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() is FerryProtocolException)
     }
 
+    // Bodies as the released server (v1.0.5) writes them: a map's keys in order, no stream it never had.
+    private val releasedText = """{"id":"458c516c5aa95d091ef12a1ce76a2dcd","sequence":1,"kind":"text","sender_name":"Pixel","sender_kind":"android","is_current_device":true,"created_at":"2026-12-01T01:19:06.502196241Z","text":"hello 1"}"""
+    private val releasedFile = """{"id":"6cbfc8eb65cd52e100e5a58daae989ac","sequence":4,"kind":"file","sender_name":"Pixel","sender_kind":"android","is_current_device":true,"created_at":"2026-12-01T01:19:06.522402309Z","file":{"name":"a.txt","media_type":"text/plain","size":8,"download_url":"/api/v1/files/6cbfc8eb65cd52e100e5a58daae989ac"}}"""
+
+    @Test fun aHistoryReadAnsweredWithThePlainFeedMarksAServerFromBeforePagedHistory() {
+        val endpoint = ServerEndpoint.parse("http://ferry.local")
+        // The released server ignores history= and answers its forward feed from the first message.
+        var status = 200
+        var bytes = """{"messages":[$releasedText],"next_cursor":1,"next_retraction_cursor":0,"retracted_ids":[]}""".toByteArray()
+        val client = FerryClient(MemoryContentStore(), openConnection = {
+            FakeConnection(status, bytes, if (status == 200) "application/json" else "text/plain; charset=utf-8")
+        })
+        fun refusal() = runBlocking { runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() } as PagingUnavailable
+        assertTrue(refusal().plainFeed)
+        // A refused read, or a paged page without its watermarks, offers no feed to fall back to.
+        bytes = "404 page not found\n".toByteArray()
+        for (code in listOf(400, 404, 405)) { status = code; assertTrue(!refusal().plainFeed) }
+        status = 200; bytes = """{"messages":[],"favorite_changes":[],"has_more":false,"next_before":0}""".toByteArray()
+        assertTrue(!refusal().plainFeed)
+    }
+
+    @Test fun plainFeedSendsTheReleasedRequestAndDecodesItsPage() = runBlocking {
+        val endpoint = ServerEndpoint.parse("http://ferry.local")
+        var url = ""
+        var bytes = """{"messages":[$releasedText,$releasedFile],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":["d4aebae0df8147cf34c2a89e55cf9993"]}""".toByteArray()
+        lateinit var connection: FakeConnection
+        val client = FerryClient(MemoryContentStore(), openConnection = {
+            url = it.toString(); FakeConnection(200, bytes, "application/json").also { opened -> connection = opened }
+        })
+        val page = client.plainFeed(endpoint, "device-token", 0, 0)
+        assertEquals("http://ferry.local/api/v1/messages?after=0&after_retraction=0&limit=50", url)
+        assertEquals("GET", connection.requestMethod); assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
+        assertEquals(listOf(1L, 4L), page.messages.map { it.sequence }); assertTrue(page.messages.all { it.isCurrentDevice })
+        assertEquals("hello 1", (page.messages[0] as FerryMessage.Text).text)
+        assertEquals(FerryFile("a.txt", "text/plain", 8, "/api/v1/files/6cbfc8eb65cd52e100e5a58daae989ac"), (page.messages[1] as FerryMessage.File).file)
+        assertNull((page.messages[1] as FerryMessage.File).batchId)
+        assertEquals(listOf("d4aebae0df8147cf34c2a89e55cf9993"), page.retractedIds)
+        assertEquals(listOf(4L, 1L), listOf(page.nextCursor, page.nextRetractionCursor))
+        assertNull(page.nextFavoriteCursor); assertNull(page.nextTagCursor); assertTrue(page.editedMessages.isEmpty())
+
+        bytes = """{"messages":[],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":[]}""".toByteArray()
+        val idle = client.plainFeed(endpoint, "device-token", 4, 1)
+        assertEquals("http://ferry.local/api/v1/messages?after=4&after_retraction=1&limit=50", url)
+        assertTrue(idle.messages.isEmpty() && idle.retractedIds.isEmpty()); assertEquals(listOf(4L, 1L), listOf(idle.nextCursor, idle.nextRetractionCursor))
+
+        // A row at or before the cursor, or a cursor that moves back, is not this feed.
+        for (invalid in listOf("""{"messages":[$releasedFile],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":[]}""",
+            """{"messages":[],"next_cursor":3,"next_retraction_cursor":1,"retracted_ids":[]}""",
+            """{"messages":[],"next_cursor":4,"next_retraction_cursor":0,"retracted_ids":[]}""")) {
+            bytes = invalid.toByteArray()
+            assertEquals("Invalid feed page", runCatching { client.plainFeed(endpoint, "device-token", 4, 1) }.exceptionOrNull()?.message)
+        }
+
+        // The released server's session names the device and nothing else: no capability, the default file limit.
+        bytes = """{"device":{"id":"289c1ee5b4bcf14cb1641f50c2811f0f","name":"Pixel","kind":"android","created_at":"2026-12-01T01:18:54.982436673Z"}}""".toByteArray()
+        val session = client.sessionInfo(endpoint, "device-token")
+        assertEquals(ServerFeatures(), session.features); assertEquals(FerryFileLimit.DEFAULT_BYTES, session.maxFileBytes)
+        assertEquals("Pixel", session.device.name)
+    }
+
     @Test fun historyRejectsLegacyPagesAndDoesNotAcceptUnknownFavoritesOrWrongBoundaries() = runBlocking {
         val endpoint = ServerEndpoint.parse("http://ferry.local")
         var bytes = """{"messages":[],"next_cursor":0}""".toByteArray()

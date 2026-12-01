@@ -27,6 +27,9 @@ interface FerryService {
     suspend fun messages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long = 0, afterEdit: Long = 0, afterFavorite: Long? = null,
                          afterTag: Long? = null): MessagesPage
     suspend fun liveMessage(endpoint: ServerEndpoint, token: String, id: String, sequence: Long, afterRetraction: Long): FerryMessage?
+    /** A server without paged history: one page of its plain feed, forward from both cursors. The feed is caught up
+     * once neither stream fills a page ([FerryJson.PLAIN_FEED_LIMIT]). */
+    suspend fun plainFeed(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long): MessagesPage = unsupported()
     /** Notifications: live rows created after [after], forward, without edits or favorites. */
     suspend fun arrivals(endpoint: ServerEndpoint, token: String, after: Long, limit: Int): MessagesPage = unsupported()
     /** Notifications: the timeline's newest creation sequence (history high-water mark), to start a cursor. */
@@ -197,6 +200,13 @@ class FerryClient(
         val favorites = afterFavorite?.let { "&after_favorite=$it" }.orEmpty()
         val tags = afterTag?.let { "&after_tag=$it" }.orEmpty()
         forwardPage(endpoint, token, "after=$after&after_retraction=$afterRetraction&after_edit=$afterEdit$favorites$tags&limit=${FerryJson.MESSAGE_PAGE_LIMIT}")
+    }
+
+    // Exactly the request a server before paged history documents: no live_only, edit, favorite or tag stream.
+    override suspend fun plainFeed(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long): MessagesPage = withContext(dispatcher) {
+        require(after >= 0 && afterRetraction >= 0)
+        val query = "after=$after&after_retraction=$afterRetraction&limit=${FerryJson.PLAIN_FEED_LIMIT}"
+        FerryJson.plainFeed(jsonRequest(endpoint.content("/api/v1/messages", query), "GET", token, limit = FerryJson.MAX_HISTORY_BYTES), after, afterRetraction)
     }
 
     override suspend fun liveMessage(endpoint: ServerEndpoint, token: String, id: String, sequence: Long, afterRetraction: Long): FerryMessage? = withContext(dispatcher) {

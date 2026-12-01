@@ -375,7 +375,8 @@ private fun TimelineScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (state.timelinePage.before != 0L || state.incompatible) {
                         Text(if (state.phase == ConnectionPhase.OFFLINE) "Chat history unavailable" else if (state.timelinePage.before == null)
-                            "Loading recent messages…" else "No messages on this page.")
+                            (if (state.legacyFeed) "Loading messages from an older server… ${state.legacyRead} read" else "Loading recent messages…")
+                            else "No messages on this page.")
                     } else {
                         Text("Ready to ferry", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("Send text or a file to your other devices.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -487,14 +488,16 @@ private fun NavigationMenu(state: FerryUiState, model: FerryViewModel, open: Boo
                     modifier = Modifier.padding(horizontal = 12.dp).semantics { this.selected = selected },
                 )
             }
-            if (state.timelines.isEmpty() && state.timelineError == null) Text("Only Default is available on this server.",
+            if (state.timelines.isEmpty() && state.timelineError == null) Text(if (state.legacyFeed)
+                "Older Ferry server: only Default, with sending, saving and deleting. Update the server for favorites, search, tags and the other newer features."
+                else "Only Default is available on this server.",
                 Modifier.padding(horizontal = 28.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
             state.timelineError?.let { Box(Modifier.padding(horizontal = 28.dp)) { ErrorText(it) } }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            if (state.display.tags) NavigationDrawerItem({ Text("Tags") }, selected = false, onClick = { close(); model.openTags() },
+            if (state.display.tags && !state.legacyFeed) NavigationDrawerItem({ Text("Tags") }, selected = false, onClick = { close(); model.openTags() },
                 icon = { StrokeIcon(tagIconPaths, LocalContentColor.current, size = 18.dp) },
                 modifier = Modifier.padding(horizontal = 12.dp))
-            NavigationDrawerItem({ Text("Export chat") }, selected = false, onClick = { close(); model.openExport() },
+            if (!state.legacyFeed) NavigationDrawerItem({ Text("Export chat") }, selected = false, onClick = { close(); model.openExport() },
                 icon = { StrokeIcon(exportIconPaths, LocalContentColor.current, size = 18.dp) },
                 modifier = Modifier.padding(horizontal = 12.dp))
             NavigationDrawerItem({ Text("Devices") }, selected = false, onClick = { close(); model.openDevices() },
@@ -812,7 +815,7 @@ private fun RowScope.ComposerActions(state: FerryUiState, model: FerryViewModel,
                 leadingIcon = { StrokeIcon(filesIconPaths, LocalContentColor.current, size = 18.dp) })
         }
     }
-    if (!state.timelineProtected && state.bulkRecall == null && state.display.expiringMessages) ExpiryButton(state, model)
+    if (!state.timelineProtected && state.bulkRecall == null && state.showsExpiry) ExpiryButton(state, model)
     if (separateEditor) Spacer(Modifier.weight(1f)) else MessageInput(state, model, Modifier.weight(1f).align(Alignment.CenterVertically), onFocus)
     val canCapture = state.captureEligible && !state.capturing
     CameraButton(canCapture, onCamera)

@@ -1801,6 +1801,102 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun aCurrentServerOpensWithPagedHistoryAndNeverReadsThePlainFeed() = runTest {
+        var catalogs = 0
+        val service = FakeService().apply { timelinesResult = { catalogs++; throw FerryApiException(404, "not_found", "no timelines") } }
+        val model = connectedTimeline(service, *(1..60).map(::textMessage).toTypedArray())
+        assertFalse(model.state.value.legacyFeed); assertFalse(model.state.value.incompatible)
+        assertEquals((11L..60L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(11L, model.state.value.timelinePage.before)
+        assertTrue(model.state.value.showsFavorites); assertTrue(model.state.value.showsExpiry)
+        advanceTimeBy(60_000); runCurrent()
+        assertEquals(listOf(History.TIMELINE to 0L), service.historyCalls); assertTrue(service.plainFeedCursors.isEmpty())
+        assertTrue(service.messageCursors.size >= 30 && service.messageCursors.all { it == 60L })
+        // A current server without a later capability refuses that catalog once; polling never asks again.
+        assertEquals(1, catalogs); assertTrue(model.state.value.timelines.isEmpty()); assertNull(model.state.value.timelineError)
+        model.loadEarlier(); runCurrent()
+        assertEquals((1L..60L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(0L, model.state.value.timelinePage.before)
+        assertEquals(listOf(History.TIMELINE to 0L, History.TIMELINE to 11L), service.historyCalls); assertTrue(service.plainFeedCursors.isEmpty())
+        model.disconnect()
+    }
+
+    @Test fun aPlainFeedInterruptedMidwayResumesFromItsCursorsAndShowsNothingPartial() = runTest {
+        val all = (1..120).map(::textMessage)
+        var offline = true
+        val service = FakeService().apply {
+            historyResult = { _, _ -> throw PagingUnavailable(plainFeed = true) }
+            plainFeedResult = { after, retraction ->
+                if (after == 50L && offline) throw java.io.IOException("offline")
+                val rows = all.filter { it.sequence > after }.take(FerryJson.PLAIN_FEED_LIMIT)
+                MessagesPage(rows, rows.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
+            }
+        }
+        val model = connectedTimeline(service)
+        model.updateDraft("not yet")
+        assertTrue(model.state.value.legacyFeed); assertFalse(model.state.value.incompatible)
+        assertEquals(ConnectionPhase.OFFLINE, model.state.value.phase); assertEquals("offline", model.state.value.statusMessage)
+        assertTrue(model.state.value.messages.isEmpty()); assertNull(model.state.value.timelinePage.before)
+        assertEquals(50, model.state.value.legacyRead); assertFalse(model.state.value.canSend)
+        offline = false; advanceTimeBy(2_000); runCurrent()
+        assertEquals((1L..120L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(PagePosition(0), model.state.value.timelinePage)
+        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase); assertNull(model.state.value.statusMessage); assertTrue(model.state.value.canSend)
+        // The page that failed is read again from the same cursors; the server's kind was settled by the first answer.
+        assertEquals(listOf(0L to 0L, 50L to 0L, 50L to 0L, 100L to 0L), service.plainFeedCursors)
+        assertEquals(listOf(History.TIMELINE to 0L), service.historyCalls); assertTrue(service.messageCursors.isEmpty())
+        model.disconnect()
+    }
+
+    @Test fun plainFeedRecallsHideARowWhicheverPageBringsIt() = runTest {
+        // m60 was recalled before its row was removed: its recall comes on the first page, its row on the second.
+        // m71 was created and recalled between the two reads of the last page: its row comes with the next poll.
+        var recalled = false
+        val service = FakeService().apply {
+            historyResult = { _, _ -> throw PagingUnavailable(plainFeed = true) }
+            plainFeedResult = { after, retraction -> when (after to retraction) {
+                0L to 0L -> MessagesPage((1..50).map(::textMessage), 50, listOf("m60"), 1)
+                50L to 1L -> MessagesPage((51..70).map(::textMessage), 70, listOf("m71"), 2)
+                70L to 2L -> MessagesPage(listOf(textMessage(71), textMessage(72)), 72, nextRetractionCursor = 2)
+                else -> if (recalled && retraction == 2L) MessagesPage(emptyList(), after, listOf("m1"), 3)
+                    else MessagesPage(emptyList(), after, nextRetractionCursor = retraction)
+            } }
+        }
+        val model = connectedTimeline(service)
+        assertEquals((1L..70L).filter { it != 60L }, model.state.value.messages.map { it.sequence })
+        advanceTimeBy(2_000); runCurrent()
+        assertEquals((1L..72L).filter { it != 60L && it != 71L }, model.state.value.messages.map { it.sequence })
+        recalled = true; advanceTimeBy(2_000); runCurrent()
+        assertEquals((2L..72L).filter { it != 60L && it != 71L }, model.state.value.messages.map { it.sequence })
+        assertEquals(listOf(0L to 0L, 50L to 1L, 70L to 2L, 72L to 2L), service.plainFeedCursors)
+        model.disconnect()
+    }
+
+    @Test fun aServerUpdatedMeanwhileIsReadWithPagedHistoryFromTheNextSession() = runTest {
+        var updated = false
+        val service = FakeService().apply {
+            val paged = historyResult
+            historyResult = { kind, before -> if (updated) paged(kind, before) else throw PagingUnavailable(plainFeed = true) }
+            plainFeedResult = { after, retraction ->
+                val rows = historyRows.filter { it.sequence > after }
+                MessagesPage(rows, rows.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
+            }
+        }
+        val model = connectedTimeline(service, textMessage(1), textMessage(2))
+        assertTrue(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L), model.state.value.messages.map { it.sequence })
+        assertFalse(model.state.value.showsFavorites)
+        // The updated server still serves the plain feed: this session keeps reading it and asks for nothing else.
+        updated = true; service.historyRows = service.historyRows + textMessage(3)
+        advanceTimeBy(4_000); runCurrent()
+        assertTrue(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L, 3L), model.state.value.messages.map { it.sequence })
+        assertEquals(1, service.historyCalls.size); assertTrue(service.messageCursors.isEmpty())
+        model.disconnect(); model.connect(); runCurrent()
+        assertFalse(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L, 3L), model.state.value.messages.map { it.sequence })
+        assertEquals(PagePosition(0), model.state.value.timelinePage); assertTrue(model.state.value.showsFavorites)
+        val plain = service.plainFeedCursors.size
+        advanceTimeBy(4_000); runCurrent()
+        assertEquals(plain, service.plainFeedCursors.size); assertEquals(2, service.historyCalls.size)
+        assertTrue(service.messageCursors.isNotEmpty() && service.messageCursors.all { it == 3L })
+        model.disconnect()
+    }
+
     @Test fun fiftyRecentMessagesAndFiftyIndependentFavoritesWithExclusiveContinuationAndNoReplay() = runTest {
         val all = (1..121).map(::textMessage)
         val service = FakeService().apply {
@@ -2531,6 +2627,12 @@ class FerryViewModelTest {
         }
         private fun record(change: FavoriteChange) {
             if (change.sequence > (savedStars[change.id]?.sequence ?: 0L)) savedStars[change.id] = change
+        }
+        val plainFeedCursors = mutableListOf<Pair<Long, Long>>()
+        var plainFeedResult: suspend (Long, Long) -> MessagesPage = { _, _ -> error("unexpected plain feed read") }
+        override suspend fun plainFeed(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long): MessagesPage {
+            plainFeedCursors += after to afterRetraction
+            return plainFeedResult(after, afterRetraction)
         }
         var joinResult: suspend () -> AccessClaim = { error("unexpected join") }
         var sessionResult: suspend () -> FerryDevice = { error("unexpected session") }

@@ -213,7 +213,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                 if (history == null && model.canReply(message)) DropdownMenuItem({ Text("Reply") }, { menu = null; model.beginReply(message) },
                     leadingIcon = { StrokeIcon(replyIconPaths, LocalContentColor.current, size = 18.dp) })
                 if (message is FerryMessage.Text) {
-                    DropdownMenuItem({ Text("Edit") }, { menu = null; model.beginEdit(id) }, enabled = !recalling)
+                    if (!state.legacyFeed) DropdownMenuItem({ Text("Edit") }, { menu = null; model.beginEdit(id) }, enabled = !recalling)
                     DropdownMenuItem({ Text("Copy") }, { menu = null; clipboard.setText(AnnotatedString(message.text)) })
                     // The long-press belongs to this menu, so part of the text is selected in a dialog of its own.
                     if (state.offersSelectText(message)) DropdownMenuItem({ Text("Select text") }, { menu = null; model.beginSelectText(id) })
