@@ -41,6 +41,7 @@ struct MessageRow: View {
     var startReply: (() -> Void)?
     var prefs = LocalPreferences()
     @Environment(\.openGallery) private var gallery
+    @Environment(\.selectText) private var selectText
     @State private var saving = FileSave()
     @State private var editing: MessagePayload?
     @State private var starring = false
@@ -259,6 +260,11 @@ struct MessageRow: View {
         if let text = message.text {
             Button("Edit", systemImage: "pencil") { editing = message }.accessibilityIdentifier("edit-message")
             Button("Copy", systemImage: "square.on.square") { copy(text) }.accessibilityIdentifier("copy-message")
+            // A long press opens this menu, so part of the text is selected in a sheet instead of in the bubble.
+            if let selectText, SelectText.offered(message, selecting: selection.active) != nil {
+                Button("Select text", systemImage: "text.cursor") { selectText.open(message.id) }
+                    .accessibilityIdentifier("select-text")
+            }
         }
         if message.file != nil {
             if isImage && !showingImage {

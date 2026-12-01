@@ -8,6 +8,9 @@ private enum Row {
         ["id": id(n), "sequence": n, "kind": "text", "text": "row \(n)", "sender_name": "Fixture", "created_at": "2026-08-30T00:00:00Z"]
     }
     static func star(_ n: Int, _ on: Bool, _ sequence: Int) -> [String: Any] { ["id": id(n), "favorite": on, "sequence": sequence] }
+    static func message(_ row: [String: Any]) throws -> MessagePayload {
+        try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: row))
+    }
     static func audio() throws -> MessagePayload {
         let row: [String: Any] = ["id": id(3), "sequence": 3, "kind": "file", "sender_name": "Fixture", "created_at": "2026-08-30T00:00:00Z",
                                   "file": ["name": "song.m4a", "media_type": "audio/mp4", "size": 10, "download_url": "/api/v1/files/\(id(3))"]]
@@ -16,6 +19,36 @@ private enum Row {
 }
 
 extension FerryTests {
+    // MARK: Select text
+
+    func testSelectTextIsOfferedOnlyForMessagesWithText() throws {
+        let text = try Row.message(Row.text(1)), audio = try Row.audio()
+        XCTAssertEqual(SelectText.offered(text, selecting: false), "row 1")
+        XCTAssertNil(SelectText.offered(text, selecting: true), "Never while selecting messages for a bulk delete")
+        XCTAssertNil(SelectText.offered(audio, selecting: false), "A file carries no text")
+        var json = Row.text(2)
+        json["text"] = " \n\t"
+        let blank = try Row.message(json)
+        XCTAssertNil(SelectText.offered(blank, selecting: false), "Nothing to select")
+        let whole = String(repeating: "línea larga 🚢\n", count: 400)
+        json["text"] = whole
+        let long = try Row.message(json)
+        XCTAssertEqual(SelectText.offered(long, selecting: false), whole, "The whole text, never a preview")
+    }
+
+    func testSelectTextSheetShowsTheCurrentTextAndClosesWithTheMessage() throws {
+        let original = try Row.message(Row.text(1)), other = try Row.message(Row.text(2)), audio = try Row.audio()
+        XCTAssertEqual(SelectText.current(Row.id(1), in: [original, other]), "row 1")
+        var json = Row.text(1)
+        json["text"] = "row 1, edited elsewhere"
+        json["edit_sequence"] = 4
+        let edited = try Row.message(json)
+        XCTAssertEqual(SelectText.current(Row.id(1), in: [edited, other]), "row 1, edited elsewhere", "An edit shows at once")
+        XCTAssertNil(SelectText.current(Row.id(1), in: [other]), "Deleted under the sheet: it closes")
+        XCTAssertNil(SelectText.current(Row.id(3), in: [other, audio]), "A file is never shown")
+        XCTAssertNil(SelectText.current(Row.id(1), in: []))
+    }
+
     // MARK: Favorite removal
 
     func testFavoriteRemovalAppliesOnlyToTheStarTheUserSaw() throws {

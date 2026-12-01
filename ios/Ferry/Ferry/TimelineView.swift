@@ -133,6 +133,8 @@ struct TimelineView: View {
     @State private var galleryID: String?
     @State private var awayFromNewest = false
     @State private var expirySheet: ExpirySheet?
+    /// The message whose text the Select text sheet shows; the text itself is always read from the chat.
+    @State private var selectingText: String?
 
     /// The applied filter, nil while the chat shows.
     private var filter: TimelineFilterQuery? { query.isEmpty ? nil : query }
@@ -149,7 +151,7 @@ struct TimelineView: View {
             && filter == nil && galleryID == nil && !showingMenu && model.clear == nil
             && model.pendingTimeline == nil && model.groups.document == nil && model.groups.showing(.timeline)?.phase != .confirming
             && model.timelineEditor == nil && model.devices == nil && model.tags.panel == nil
-            && expirySheet == nil && model.autoCleanup == nil
+            && expirySheet == nil && model.autoCleanup == nil && selectingText == nil
     }
     // Where a tap may start a player: not under what replaces or takes over the chat. The navigation menu,
     // top-bar menus, the storage popover and confirmation dialogs are transient. Once started, a sent
@@ -158,7 +160,7 @@ struct TimelineView: View {
         path.isEmpty && tool == nil && !importingFile && !pickingMedia && filter == nil && galleryID == nil
             && model.clear == nil && model.groups.document == nil && model.devices == nil && model.timelineEditor == nil
             && model.autoCleanup == nil
-            && model.tags.panel == nil
+            && model.tags.panel == nil && selectingText == nil
     }
     // A camera is allowed over its own composer, but not over another tool.
     private var composerUncovered: Bool { timelineUncovered && !selection.active }
@@ -192,6 +194,15 @@ struct TimelineView: View {
     private var showingTags: Binding<Bool> {
         Binding(get: { model.tags.panel != nil && tool == nil }, set: { if !$0 { model.tags.closePanel() } })
     }
+    /// The Select text sheet's text: the chosen message's text as the chat holds it now, so an edit shows at once.
+    /// nil closes the sheet: nothing chosen, the message left the chat (deleted, expired, cleared), or the local lock.
+    private var selectedText: String? {
+        guard let id = selectingText, !model.localLock.locked else { return nil }
+        return SelectText.current(id, in: model.messages)
+    }
+    private var showingSelectText: Binding<Bool> {
+        Binding(get: { selectedText != nil }, set: { if !$0 { selectingText = nil } })
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -224,6 +235,7 @@ struct TimelineView: View {
                     .id(model.sessionID)
                     .environment(\.openGallery, GalleryAction { galleryID = $0 })
                     .environment(\.openQuote, QuoteAction { openQuote($0, proxy: proxy) })
+                    .environment(\.selectText, SelectTextAction { composerFocused = false; selectingText = $0 })
                     .frame(maxWidth: 760)
                     .padding(.horizontal, 18).padding(.vertical, 20)
                     .frame(maxWidth: .infinity)
@@ -372,6 +384,9 @@ struct TimelineView: View {
             }
         }
         .sheet(isPresented: showingTags) { TagsView(model: model) }
+        .sheet(isPresented: showingSelectText) { SelectTextView(text: selectedText ?? "") }
+        // The message was deleted under the sheet: forget it, so nothing reopens later.
+        .onChange(of: selectedText == nil) { _, closed in if closed { selectingText = nil } }
         .alert("Leave this timeline?", isPresented: leavingTimeline, presenting: model.pendingTimeline) { _ in
             Button("Discard and leave", role: .destructive) { model.confirmTimelineSwitch(preparing: prep.busy) }
             Button("Cancel", role: .cancel) { model.cancelTimelineSwitch() }
@@ -393,7 +408,7 @@ struct TimelineView: View {
             earlierJob?.cancel(); earlierIssue = nil; selection.close(); query = TimelineFilterQuery(); galleryID = nil
             collapsed = []; readingID = nil; memberJump = nil; keepMemberVisible = nil; pendingJump = nil
             visibleBatchMembers = []; pickerSession = nil; prep.stop()
-            expirySheet = nil
+            expirySheet = nil; selectingText = nil
         }
         .onDisappear { model.camera.composerDisappeared(); leaveVoiceComposer(); earlierJob?.cancel(); prep.stop(); selection.close() }
         .alert("Queue pasted text as a .txt file?", isPresented: $decidingPaste, presenting: pendingPaste) { paste in
