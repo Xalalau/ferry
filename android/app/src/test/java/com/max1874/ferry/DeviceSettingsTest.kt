@@ -1,5 +1,10 @@
 package com.max1874.ferry
 
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.semantics.SemanticsProperties
+import java.io.File
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +23,26 @@ class DeviceSettingsTest {
         store.replace(first); assertEquals(first, FileLockStore(path).read()); store.replace(second); assertEquals(second, store.read())
         path.listFiles()!!.single().writeText("x".repeat(200)); assertThrows(IllegalArgumentException::class.java) { store.read() }
         store.replace(null); assertNull(FileLockStore(path).read())
+    }
+
+    @Test fun aPasswordManagerIsOfferedOnlyTheSharedPasswords() {
+        fun field(saved: ContentType?) = SemanticsConfiguration().apply { secretAutofill(saved) }
+        // The local password and a token shown once: not autofill data, and no password hint of their own.
+        val local = field(null)
+        assertEquals(ContentDataType.None, local[SemanticsProperties.ContentDataType]); assertFalse(SemanticsProperties.ContentType in local)
+        // The join password on the connect screen, and a new one in Settings: the field keeps its text data type.
+        for (shared in listOf(ContentType.Password, ContentType.NewPassword)) {
+            val config = field(shared)
+            assertEquals(shared, config[SemanticsProperties.ContentType]); assertFalse(SemanticsProperties.ContentDataType in config)
+        }
+        assertNotEquals(ContentType.Password, ContentType.NewPassword)
+    }
+
+    // A whole view tree was excluded once, which also kept the shared password away from every password manager.
+    @Test fun noViewTreeIsExcludedFromAutofill() {
+        val excluding = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "xml" }
+            .filter { file -> file.readText().let { "EXCLUDE_DESCENDANTS" in it || "ExcludeDescendants" in it } }.map { it.name }.toList()
+        assertEquals("Keep one field out with secretAutofill(null) instead", emptyList<String>(), excluding)
     }
 
     @Test fun displayChoicesRoundTripAndMissingOptionsKeepSafeDefaults() {

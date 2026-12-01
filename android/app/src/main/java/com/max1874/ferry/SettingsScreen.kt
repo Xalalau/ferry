@@ -5,13 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -34,10 +40,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 private val connectorOnline = Color(0xFF6FCF97)
 private val connectorOffline = Color(0xFFF28B82)
 
+/** [saved] is what a password manager may fill and save in a secret field. Null is a secret that stays on this device
+ * (the local password, a token shown once): Compose then reports neither its focus nor its edits to the platform, so a
+ * password manager is not asked to fill it and has no change to save. Left alone, the password keyboard makes any field
+ * a password field for autofill. */
+internal fun SemanticsPropertyReceiver.secretAutofill(saved: ContentType?) {
+    if (saved != null) contentType = saved else contentDataType = ContentDataType.None
+}
+
 @Composable
-private fun Secret(label: String, value: String, modifier: Modifier = Modifier.fillMaxWidth(), configured: Boolean = false, set: (String) -> Unit) {
+private fun Secret(label: String, value: String, modifier: Modifier = Modifier.fillMaxWidth(), configured: Boolean = false,
+    saved: ContentType? = null, set: (String) -> Unit) {
     // The fixed hint is never a field value.
-    OutlinedTextField(value, set, modifier.then(if (configured) Modifier.semantics { contentDescription = label } else Modifier),
+    OutlinedTextField(value, set, modifier.then(if (configured) Modifier.semantics { contentDescription = label } else Modifier)
+            .semantics { secretAutofill(saved) },
         label = if (configured) null else { { Text(label) } }, placeholder = if (configured) { { Text("********") } } else null, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         visualTransformation = PasswordVisualTransformation())
@@ -119,13 +135,15 @@ private fun LocalPasswordControl(configured: Boolean, busy: Boolean, change: (St
 private fun SharedPasswordControl(configured: Boolean, model: FerryViewModel) {
     var input by remember { mutableStateOf("") }
     var confirming by remember { mutableStateOf(false) }
+    val autofill = LocalAutofillManager.current
     LifecycleResumeEffect(Unit) { onPauseOrDispose { input = ""; confirming = false } }
     if (configured) Text("New shared join password", style = MaterialTheme.typography.labelLarge)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Secret("New shared join password", input, Modifier.weight(1f), configured) { input = it }
+        Secret("New shared join password", input, Modifier.weight(1f), configured, ContentType.NewPassword) { input = it }
         if (configured) TextButton({ input = ""; confirming = true }, Modifier.semantics { contentDescription = "Remove shared join password" }) { Text("Remove") }
     }
-    TextButton({ model.setSharedPassword(input); input = "" }, enabled = input.isNotBlank()) { Text(if (configured) "Change join password" else "Set join password") }
+    // Submitting empties the field, so a password manager is offered the new password first.
+    TextButton({ autofill?.commit(); model.setSharedPassword(input); input = "" }, enabled = input.isNotBlank()) { Text(if (configured) "Change join password" else "Set join password") }
     if (confirming) AlertDialog(onDismissRequest = { confirming = false }, title = { Text("Remove shared join password?") },
         text = { Text("New devices will be able to join this server without a password. This device’s local opening password will not change.") },
         confirmButton = { TextButton({ confirming = false; model.removeSharedPassword() }) { Text("Remove password") } },
@@ -441,7 +459,8 @@ private fun TokenDialog(manager: TokenManager, state: FerryUiState, model: Ferry
                 val issued = manager.issued
                 when {
                     issued != null -> {
-                        OutlinedTextField(issued.secret, {}, readOnly = true, label = { Text("New token") }, modifier = Modifier.fillMaxWidth(),
+                        OutlinedTextField(issued.secret, {}, readOnly = true, label = { Text("New token") },
+                            modifier = Modifier.fillMaxWidth().semantics { secretAutofill(null) },
                             visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password))
                         Text(if (ai) "Copy this token into your connector, not into chat. Ferry won’t show it again after you leave."

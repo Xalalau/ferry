@@ -73,6 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.LayoutBoundsHolder
@@ -179,7 +180,8 @@ private fun SetupScreen(state: FerryUiState, model: FerryViewModel) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            // The shared join password: a password manager may fill it, and save it once the join succeeds.
+            modifier = Modifier.fillMaxWidth().semantics { secretAutofill(ContentType.Password) },
         )
         if (state.serverAddress.trim().startsWith("http://")) {
             Text(

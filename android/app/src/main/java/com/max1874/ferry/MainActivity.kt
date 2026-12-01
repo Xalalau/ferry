@@ -65,7 +65,6 @@ class MainActivity : ComponentActivity() {
         pickers = Pickers(this, model)
         camera = SystemCamera(this, model, savedInstanceState?.getString("camera-ticket"))
         host = TimelineDropHost(this, model) { dropVisible = it }
-        host.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         setContentView(host)
         model.notificationPrompt = notificationPrompt
         if (savedInstanceState == null) openNotification(intent) // A recreated activity already handled its intent.
