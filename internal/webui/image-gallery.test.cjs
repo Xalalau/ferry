@@ -4,18 +4,19 @@ const {openChatView, openView} = require('./test-actions.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {readFile} = require('node:fs/promises');
+const {createServer} = require('node:http');
 const {chromium} = require(process.env.FERRY_BROWSER_DRIVER || 'playwright');
 const id = n => n.toString(16).padStart(32, '0');
 const name = n => `Harbor study ${n}.png`;
 const poll = page => page.evaluate(() => dispatchEvent(new Event('gallery-test-poll')));
 const limit = 8 * 1024 * 1024;
 
-async function fixture(t, {mobile, tap, held, size = 11} = {}) {
+async function fixture(t, {mobile, tap, held, heic, size = 11} = {}) {
   const browser = await chromium.launch({executablePath: process.env.FERRY_CHROMIUM});
   t.after(() => browser.close());
   const page = await browser.newPage(mobile ? {isMobile:true, hasTouch:true, viewport:{width:360,height:760}} : {viewport:{width:1100,height:740}});
   page.setDefaultTimeout(5000);
-  const errors = [], requests = [], search = [], files = new Map(), state = {recalls:[], changes:[], results:[]};
+  const errors = [], requests = [], search = [], files = new Map(), previews = new Map(), state = {recalls:[], changes:[], results:[], previewPaths:[], downloads:[]};
   const originals = (await page.evaluate(size => Array.from({length:size}, (_, i) => {
     const n = i+1, c = document.createElement('canvas'); c.width = 540+n; c.height = 320;
     const g = c.getContext('2d'), hue = (200 + n*38) % 360;
@@ -35,16 +36,41 @@ async function fixture(t, {mobile, tap, held, size = 11} = {}) {
     g.fillStyle = `rgb(${n},17,29)`; g.fillRect(0,0,1,1);
     return c.toDataURL('image/png').split(',')[1];
   }),size)).map(b64 => Buffer.concat([Buffer.from(b64,'base64'), Buffer.from('original trailer')]));
+  if (heic) {
+    // The browser consumes a JPEG rendering while Save must retain distinct
+    // original bytes. HEIC decoding itself is covered by the Server tests.
+    previews.set(1, Buffer.from(await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 32; c.height = 24;
+      c.getContext('2d').fillRect(0, 0, 32, 24);
+      return c.toDataURL('image/jpeg').split(',')[1];
+    }), 'base64'));
+    originals[0] = Buffer.from('original HEIC bytes, never the displayed JPEG');
+  }
   const messages = originals.map((original,i) => {
     const n = i+1, download_url = '/api/v1/files/' + id(n);
     const m = {id:id(n), sequence:n, kind:'file', batch_id:n<=3 ? id(1001) : '', created_at:'2026-11-01T12:00:00Z', sender_name:'Fixture',
-      file:{name:name(n),size:original.length,media_type:'image/png',download_url}};
+      file:{name:heic && n===1 ? 'Original photo.heic' : name(n),size:original.length,media_type:heic && n===1 ? 'image/heic' : 'image/png',download_url}};
     files.set(n, original); return m;
   });
   const extraFile = (n,type,size) => ({...messages[0], id:id(n), sequence:n, file:{name:`Other ${n}`, media_type:type,size,download_url:'/api/v1/files/'+id(n)}});
   messages.push(extraFile(80,'application/pdf',73), extraFile(81,'image/png',limit+1));
   state.timeline = messages; state.results = [7,3,1];
   state.changes = [1,3,7].map((n,i) => ({id:id(n), favorite:true, sequence:i+1}));
+  // Browser-managed downloads bypass route interception. Only their GET needs
+  // a real loopback endpoint; the app and authenticated API stay synthetic.
+  const server = createServer((req,res) => {
+    const match = req.url.match(/^\/api\/v1\/downloads\/([a-f0-9]{32})$/);
+    const n = match && parseInt(match[1],16), message = messages[n-1];
+    if (req.method !== 'GET' || !message || !Buffer.isBuffer(files.get(n))) {
+      errors.push('Unexpected download: '+req.url); return res.writeHead(404).end();
+    }
+    state.downloads.push(n);
+    res.writeHead(200, {'content-type':message.file.media_type,
+      'content-disposition':'attachment; filename="'+message.file.name+'"'}).end(files.get(n));
+  });
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = 'http://127.0.0.1:'+server.address().port;
   page.on('pageerror', err => errors.push(err.message));
   await page.addInitScript(({tap,held}) => {
     if (tap) localStorage.setItem('ferry.web.v1.images','"tap"');
@@ -75,10 +101,11 @@ async function fixture(t, {mobile, tap, held, size = 11} = {}) {
   }, {tap,held});
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url()), p = url.pathname;
-    if (url.origin !== 'http://localhost') { errors.push(url.href); return route.abort(); }
+    if (url.origin !== origin) { errors.push(url.href); return route.abort(); }
     if (p === '/api/v1/access') return route.fulfill({json:{password_required:false}});
     if (p === '/api/v1/access/join') return route.fulfill({json:{token:'fixture',device:{name:'Gallery fixture'}}});
     if (!p.startsWith('/api/')) return route.fulfill({path:path.join(__dirname,'assets',p === '/' ? 'index.html' : p)});
+    if (p.startsWith('/api/v1/downloads/')) return route.continue();
     assert.equal(req.headers().authorization,'Bearer fixture');
     if (req.method() === 'GET' && p === '/api/v1/server/storage') return route.fulfill({status:404});
     if (p === '/api/v1/messages') return route.fulfill({json:{messages: state.timeline.filter(m => m.sequence > Number(url.searchParams.get('after'))),
@@ -89,14 +116,24 @@ async function fixture(t, {mobile, tap, held, size = 11} = {}) {
       return route.fulfill({json:{messages:state.results.map(n => messages[n-1]),next_before:1,has_more:true}});
     }
     if (p.startsWith('/api/v1/files/')) {
-      const n = parseInt(p.split('/').at(-1),16); requests.push(n);
+      const n = parseInt(p.split('/')[4],16);
+      if (req.method() === 'POST' && p.endsWith('/link')) {
+        if (state.failDownloadLink) return route.fulfill({status:503,json:{error:{message:'Download unavailable'}}});
+        return route.fulfill({json:{url:'/api/v1/downloads/'+id(n)}});
+      }
+      requests.push(n);
+      if (p.endsWith('/preview')) {
+        state.previewPaths.push(p);
+        assert.ok(previews.has(n), 'Only rendered formats use the preview route');
+        return route.fulfill({contentType:'image/jpeg',body:previews.get(n)});
+      }
       if (!files.has(n)) { errors.push(`Ineligible read: ${n}`); return route.abort(); }
       const reply = files.get(n);
       return route.fulfill(Buffer.isBuffer(reply) ? {contentType:'image/png',body:reply} : reply);
     }
     errors.push(p); return route.abort();
   });
-  await page.goto('http://localhost');
+  await page.goto(origin);
   await page.locator(`#messages [data-message-id="${id(81)}"]`).waitFor({state:'attached'});
   if (held) await page.evaluate(b64 => {document.body.dataset.stale = b64;}, files.get(parseInt(held,16)).toString('base64'));
   t.after(() => assert.deepEqual(errors, []));
@@ -156,7 +193,7 @@ for (const mobile of [false,true]) test(`${mobile?'touch':'desktop'}: arrows cyc
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('.gallery-strip img')].every(img=>!img.hidden && img.naturalWidth));
   await capture(page,mobile?'mobile':'desktop');
-  const saving = page.waitForEvent('download'); await activate(page.getByRole('link',{name:'Save'}));
+  const saving = page.waitForEvent('download'); await activate(page.getByRole('button',{name:'Save',exact:true}));
   const file = await saving; assert.equal(file.suggestedFilename(),name(4)); assert.deepEqual(await readFile(await file.path()),files.get(4));
   if (mobile) await activate(page.getByRole('button',{name:'Close image viewer'})); else await page.keyboard.press('Escape');
   assert.equal(await page.locator('.image-gallery').count(),0); assert.ok(await origin.evaluate(e=>document.activeElement===e));
@@ -199,7 +236,7 @@ test('error, retry, original URL release, and deliberately late reads on close, 
     const retry = page.getByRole('button',{name:'Retry'});
     if (await retry.isVisible()) await retry.click(); else await page.getByRole('button',{name:'Show '+name(3)+', 3 of 11'}).click();
     await page.locator('.gallery-notice').filter({hasText:reason}).waitFor();
-    assert.equal(await page.locator('.viewer-save').getAttribute('href'),null);
+    assert.ok(await page.locator('.viewer-save').isHidden());
     assert.equal(await page.locator('.gallery-image').isVisible(),false);
   }
   files.set(3,valid); await page.getByRole('button',{name:'Retry'}).click(); await selected(page,3,3,11);
@@ -263,4 +300,25 @@ test('a local lock closes the modal and invalidates even a late successful file 
   await page.evaluate(()=>dispatchEvent(new Event('gallery-finish-1')));
   await page.waitForFunction(()=>document.body.dataset.delivered==='1');
   assert.equal(await page.locator('.image-gallery, #messages article').count(),0);
+});
+
+
+test('HEIC uses a bounded Server rendering while gallery Save downloads the original', async t => {
+  const {page,files,state,requests} = await fixture(t,{tap:true,heic:true,size:1});
+  await open(page,1);
+  const dialog = page.getByRole('dialog',{name:'Original photo.heic',exact:true});
+  await page.waitForFunction(() => document.querySelector('.gallery-image')?.naturalWidth === 32);
+  assert.deepEqual(state.previewPaths, ['/api/v1/files/'+id(1)+'/preview']);
+  assert.deepEqual(requests,[1]);
+  state.failDownloadLink = true;
+  await dialog.getByRole('button',{name:'Save',exact:true}).click();
+  await dialog.locator('.gallery-notice').filter({hasText:'Could not download: Download unavailable'}).waitFor();
+  assert.deepEqual(state.downloads,[]);
+  state.failDownloadLink = false;
+  const saving = page.waitForEvent('download');
+  await dialog.getByRole('button',{name:'Save',exact:true}).click();
+  const file = await saving;
+  assert.equal(file.suggestedFilename(),'Original photo.heic');
+  assert.deepEqual(await readFile(await file.path()),files.get(1));
+  assert.deepEqual(state.downloads,[1]);
 });

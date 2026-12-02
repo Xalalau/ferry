@@ -323,11 +323,12 @@ struct TimelineView: View {
                 .fullScreenCover(isPresented: showingGallery) {
                     ImageGallery(model: model, entries: galleryEntries, current: $galleryID)
                 }
+                // Inside the safe area left by the composer, so the arrow cannot cover Send.
+                .overlay(alignment: .bottomTrailing) {
+                    if filter == nil { jumpArrow(proxy) }
+                }
                 .safeAreaInset(edge: .bottom) {
-                    if filter == nil {
-                        bottomBar.disabled(selection.active)
-                            .overlay(alignment: .topTrailing) { jumpArrow(proxy) }
-                    }
+                    if filter == nil { bottomBar.disabled(selection.active) }
                 }
             }
             .settingsDestination(model: model)
@@ -609,8 +610,7 @@ struct TimelineView: View {
                 withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
             }
             .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle)
-            .padding(.trailing, 16)
-            .alignmentGuide(.top) { $0[.bottom] + 8 }
+            .padding(.trailing, 16).padding(.bottom, 8)
             .accessibilityIdentifier("jump-to-latest")
         }
     }

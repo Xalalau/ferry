@@ -13,14 +13,14 @@
 - **Decided（Max，2026-09-14）**：监听地址交给部署者选择，以选项提供而不是强制限制。带 `-lan` 时，Ferry 接受 `0.0.0.0` / `[::]`；Docker 里对应 `FERRY_LISTEN_HOST`，默认值仍是容器唯一的 IP。不带 `-lan` 时，Ferry 仍然只监听 loopback，监听地址只接受 `localhost` 或数字形式的回环地址。
 - **Decided（Max，2026-09-11）**：iOS 版 FerryDrop 最初通过 TestFlight 内测分发。当时已建 App Store Connect 记录，商店名 `FerryDrop`（`Ferry` 在 en-US 等 locale 已被其他开发者账号占用），Bundle ID `com.max1874.ferrydrop`，当时 `1.0.0 (1)` 正在内测。[美国区 App Store](https://apps.apple.com/us/app/ferrydrop/id6810960820) 现已列出 FerryDrop 1.0.1。
 - **Decided（Max，2026-10-08）**：iOS 桌面名（`CFBundleDisplayName`）是 `FerryDrop`，与商店名、Bundle ID 是同一个词。此前是 `Ferry`，桌面图标和商店页的名字对不上。App 内标题和 Android 应用名也是 `FerryDrop`。**Observed（2026-10-08）**：项目、Server、Web 应用和仓库仍叫 Ferry。
-- **Decided（Max，2026-09-15）**，取代 2026-09-11 的「不上架 App Store」：iOS 将在除中国大陆以外的所有 App Store 地区上架。中国大陆区需要 ICP 备案号；Ferry 没有备案，选择不上大陆区，而不是去办理备案。当时尚未提交审核。每次提交仍需用户明确授权；App 审核需要能让审核员连上 Ferry Server 使用 App，而 Ferry 不支持暴露到公网。**Decided（Max，2026-09-15）**：第一次提交给审核员提供演示视频，并在审核备注里说明如何运行 Ferry Server；不提供公网演示服务器，也不在 App 里加演示模式。**Decided（Max，2026-10-19）**，在任何提交发生之前取代了上面的方案：首次提交的方案改为使用只供审核的演示服务器，即 Caddy TLS 后面的 Ferry Server `https://ferry.doudou.website`，设共享密码，通过登录信息和审核备注提供给审核员；按计划应在审核结束后删除。本记录不能证明该服务器的现状。这是「不支持暴露到公网」的唯一例外：它不承载用户数据，也不改变 Ferry 支持的部署方式。服务器、流量上限和操作手册在私有知识库里。分发所需的 Team ID、ExportOptions 与流水线都在账号侧的私有知识库，不进本仓库。
+- **Decided（Max，2026-09-15）**，取代 2026-09-11 的「不上架 App Store」：iOS 将在除中国大陆以外的所有 App Store 地区上架。中国大陆区需要 ICP 备案号；Ferry 没有备案，选择不上大陆区，而不是去办理备案。当时尚未提交审核。每次提交仍需用户明确授权；App 审核需要能让审核员连上 Ferry Server 使用 App，而 Ferry 不支持暴露到公网。**Decided（Max，2026-09-15）**：第一次提交给审核员提供演示视频，并在审核备注里说明如何运行 Ferry Server；不提供公网演示服务器，也不在 App 里加演示模式。**Decided（Max，2026-10-19）**，在任何提交发生之前取代了上面的方案：首次提交的方案改为使用只供审核的演示服务器，即 Caddy TLS 后面的 Ferry Server `https://ferry.doudou.website`，设共享密码，通过登录信息和审核备注提供给审核员；按计划应在审核结束后删除。**Decided（Max，2026-12-01）**，取代此前的删除计划：演示服务器保留用于后续审核，并在每次提交前升级到当前 Ferry Server。本记录不能证明该服务器的现状。这是「不支持暴露到公网」的唯一例外：它不承载用户数据，也不改变 Ferry 支持的部署方式。服务器、流量上限和操作手册在私有知识库里。分发所需的 Team ID、ExportOptions 与流水线都在账号侧的私有知识库，不进本仓库。
 - 局域网 TLS 与跨设备剪贴板同步在 2026-09-08 实现过一次，2026-09-09 整体撤回。重新提案前必须先读 `docs/clipboard-sync.md`，那里有撤回理由和已经跑过的实测；不要重跑同样的测量再得出同样的结论。Ferry 只在用户点复制控件时写剪贴板，只在用户自己在消息框里执行「粘贴」时读剪贴板（`docs/native-image-paste.zh-Hans.md`）。
 
 ## 产品核心先于功能
 
 - 产品方向明确后，先创建 `docs/product-core.md`，写清目标用户、核心问题、核心动作、明确不做什么，以及功能提案的判断标准。
 - 评估或实现功能前先读 `docs/product-core.md`。功能必须服务核心问题，不能因为“常见 App 都有”就加入。
-- 产品硬决策只由用户确认。记录时注明依据：`Observed`（事实）、`Decided`（用户或已授权决策）、`Recommended`（建议）；不要把推断伪装成决定。
+- Ferry 属于所有贡献者：贡献者可以在自己的 PR 里把产品决定写成 `Decided（姓名，日期）`，PR 合并即接受该决定。每条陈述注明依据：`Observed`（事实）、`Decided`（具名的人做出）、`Recommended`（建议）；不要把推断伪装成决定。
 - 需求改变时同步更新产品核心与验收标准，避免代码、文案和商店定位各说各话。
 
 ## 工作方式

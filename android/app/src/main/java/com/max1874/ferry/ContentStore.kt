@@ -15,7 +15,8 @@ import kotlinx.coroutines.job
 
 /**
  * A picked file is read from [uri] when it is sent. A pasted image carries its
- * [bytes] instead, because its read grant does not last that long.
+ * [bytes] instead, because its read grant does not last that long, and a
+ * dropped file its private disk copy, [droppedFile], for the same reason.
  */
 data class SelectedContent(
     val uri: String,
@@ -99,6 +100,7 @@ class AndroidContentStore(private val resolver: ContentResolver) : ContentStore 
                     val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                     val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
                     if (nameIndex >= 0 && !cursor.isNull(nameIndex)) name = cursor.getString(nameIndex)
+                    // Some providers report -1 for an unknown size.
                     if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex).takeUnless { it == -1L }
                 }
             }

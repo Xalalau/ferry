@@ -1808,7 +1808,7 @@ async function loadMessageImage(figure) {
     request.abort();
   }, IMAGE_LOAD_TIMEOUT_MS);
   try {
-    const blob = await readImageOriginal(message, request.signal);
+    const blob = await readImagePreview(message, request.signal);
     if (generation !== authGeneration) return retryMessageImage(figure);
     request.signal.throwIfAborted();
     if (retracted.has(message.id) || !figure.isConnected || !pendingImages.has(figure)) return;
@@ -1859,19 +1859,23 @@ function fallBackToFileCard(figure, message) {
   figure.replaceWith(fileCard(message));
 }
 
-async function readImageOriginal(message, signal) {
+async function readImagePreview(message, signal) {
   const {size, media_type} = message.file;
   if (!canPreviewImage(media_type, size)) throw new Error('Not an eligible image.');
-  const response = await authenticatedFetch(messageFilePath(message), {cache: 'no-store', signal});
+  // Other formats remain exact original reads. HEIC/HEIF need the Server's
+  // browser-readable rendering; downloading still uses the original route.
+  const rendering = ['image/heic', 'image/heif'].includes(media_type.toLowerCase());
+  const response = await authenticatedFetch(messageFilePath(message) + (rendering ? '/preview' : ''), {cache: 'no-store', signal});
   signal.throwIfAborted();
   if (response.status === 401) showAccess('This device is no longer connected.');
-  if (response.status !== 200 || !response.headers.get('Content-Type')?.toLowerCase().startsWith('image/')) {
+  const responseType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (response.status !== 200 || !responseType?.startsWith('image/') || rendering && responseType !== 'image/jpeg') {
     await response.body?.cancel();
     throw new Error(response.status === 200 ? 'Not an image response.' : `Request failed (${response.status}).`);
   }
-  const blob = await boundedPreviewBlob(response, size);
+  const blob = await boundedPreviewBlob(response, rendering ? MAX_IMAGE_PREVIEW_BYTES : size);
   signal.throwIfAborted();
-  if (blob.size !== size) throw new Error('Incomplete image file.');
+  if (!rendering && blob.size !== size) throw new Error('Incomplete image file.');
   return blob;
 }
 
@@ -1891,9 +1895,10 @@ function openMessageGallery(trigger) {
   for (const request of imageRequests.values()) request.abort();
   imageGallery = showImageGallery({origin: root, entries, initial, trigger, automatic: preferences.images === 'auto',
     cached: ({body}) => messageImages.get(body.querySelector('.message-image')),
+    download: downloadMessageFile,
     async read(message, controller) {
       const timer = setTimeout(() => controller.abort(new DOMException('Image request timed out.', 'TimeoutError')), IMAGE_LOAD_TIMEOUT_MS);
-      try { return await readImageOriginal(message, controller.signal); }
+      try { return await readImagePreview(message, controller.signal); }
       finally { clearTimeout(timer); }
     },
     onClose() {
@@ -2020,6 +2025,8 @@ async function downloadMessageFile(message, trigger) {
     trigger.isConnected && !trigger.closest('[hidden]');
   if (!current()) return;
   const result = trigger?.closest('.message-result');
+  const galleryNotice = trigger.closest('.image-gallery')?.querySelector('.gallery-notice span');
+  if (galleryNotice) galleryNotice.textContent = '';
   result?.querySelector('.download-error')?.remove();
   activityStatus = "Downloading…";
   sendError = "";
@@ -2047,6 +2054,8 @@ async function downloadMessageFile(message, trigger) {
       note.className = 'download-error'; note.setAttribute('role', 'status');
       note.textContent = `Could not download: ${error.message}`;
       result.append(note);
+    } else if (galleryNotice) {
+      galleryNotice.textContent = 'Could not download: ' + error.message;
     } else sendError = error.message;
   } finally {
     if (generation === authGeneration) {

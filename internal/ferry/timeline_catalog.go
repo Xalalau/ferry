@@ -362,6 +362,13 @@ func (s *Store) finishPendingRecall(ctx context.Context, tx *sql.Tx, scope, id s
 			return false, fmt.Errorf("unlink retracted blob: %w", err)
 		}
 	}
+	if file {
+		for _, suffix := range blobSuffixes[1:] {
+			if err := os.Remove(filepath.Join(s.blobsDir, id+suffix)); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return false, fmt.Errorf("unlink retracted preview: %w", err)
+			}
+		}
+	}
 	var deletedID string
 	if err := tx.QueryRowContext(ctx, `DELETE FROM messages WHERE timeline_id=? AND id=? RETURNING id`, scope, id).Scan(&deletedID); err != nil {
 		return false, err

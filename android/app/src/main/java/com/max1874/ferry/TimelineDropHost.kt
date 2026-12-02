@@ -1,5 +1,6 @@
 package com.max1874.ferry
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.provider.DocumentsContract
 import android.view.DragEvent
@@ -7,7 +8,9 @@ import android.widget.FrameLayout
 import java.io.Closeable
 
 /** Own platform drag dispatch while the timeline is visible: the text field's image-paste
- * receiver must never treat an external drop as a clipboard image or insert dropped text. */
+ * receiver must never treat an external drop as a clipboard image or insert dropped text.
+ * Created only by MainActivity, never inflated from a layout. */
+@SuppressLint("ViewConstructor")
 internal class TimelineDropHost(
     private val activity: Activity,
     private val model: FerryViewModel,

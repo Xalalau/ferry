@@ -36,6 +36,7 @@ func (s *server) registerTimelineRoutes(api *protectedAPI) {
 		{"POST", "/messages/text", writeContent, s.createText},
 		{"POST", "/messages/file", writeContent, s.createFile},
 		{"GET", "/files/{message_id}", readContent, s.downloadFile},
+		{"GET", "/files/{message_id}/preview", readContent, s.previewFile},
 		{"POST", "/files/{message_id}/link", deviceOnly, s.createDownloadLink},
 	} {
 		api.route(route.method+" /api/v1"+route.path, route.grant, route.handle)

@@ -3,6 +3,7 @@ module github.com/max1874/ferry
 go 1.26.3
 
 require (
+	github.com/gen2brain/h265 v0.3.1
 	golang.org/x/sys v0.47.0
 	modernc.org/sqlite v1.57.0
 )

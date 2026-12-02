@@ -821,6 +821,25 @@ func (s *server) downloadFile(w http.ResponseWriter, r *http.Request) {
 	s.serveFile(w, r, r.PathValue("message_id"), false)
 }
 
+func (s *server) previewFile(w http.ResponseWriter, r *http.Request) {
+	mediaType, file, err := s.store.OpenPreview(r.Context(), r.PathValue("message_id"))
+	if err != nil {
+		s.fileError(w, err)
+		return
+	}
+	defer file.Close()
+	w.Header().Set("Content-Type", mediaType)
+	http.ServeContent(w, r, "", time.Time{}, file)
+}
+
+func (s *server) fileError(w http.ResponseWriter, err error) {
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "not_found", "file message was not found")
+		return
+	}
+	s.internalError(w, err)
+}
+
 // serveFile reports a complete download body, never playback or a HEAD probe.
 func (s *server) serveFile(w http.ResponseWriter, r *http.Request, messageID string, playback bool) bool {
 	message, file, err := s.store.OpenFile(r.Context(), messageID)

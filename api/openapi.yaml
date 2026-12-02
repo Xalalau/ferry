@@ -1128,7 +1128,7 @@ paths:
         live_only, after_edit, after_favorite or after_tag get the Ferry v1.0.5 Default feed.
         Each legacy row contains only id, sequence, kind, sender_name, sender_kind,
         is_current_device, created_at and either text or file (name, media_type, size,
-        download_url); it never carries expires_at, tags, sender_id, sender_photo or sender_display_name. Files over 64 MiB are omitted before LIMIT. An empty page echoes
+        download_url); it never carries expires_at, tags, sender_id, sender_photo or sender_display_name. Kinds other than text or file, and files over 64 MiB, are omitted before LIMIT. An empty page echoes
         the supplied creation cursor; it can still carry recalls, even for omitted files.
         Use /api/v1/timelines/default/messages for full Default rows.
         Scoped routes, content tokens and the history, live_only, after_edit,
@@ -1474,6 +1474,23 @@ paths:
       responses:
         "200":
           description: Original bytes with the stored media type and attachment disposition. This authenticated path does not implement playback or byte ranges.
+          content:
+            "*/*": {}
+        "404": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/files/{message_id}/preview:
+    get: &filePreview
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: What a browser can display for an image message. A HEIC or HEIF image comes back as a JPEG rendering, made on the first request and kept until the message is recalled; any other image comes back as its original bytes; a file that is not an image has no preview (404). Downloads use `/api/v1/files/{message_id}`.
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+      responses:
+        "200":
+          description: JPEG rendering of a HEIC or HEIF image, otherwise the original image bytes
           content:
             "*/*": {}
         "404": { $ref: "#/components/responses/Error" }
@@ -1984,6 +2001,9 @@ paths:
   /api/v1/timelines/{timeline_id}/files/{message_id}:
     $ref: '#/paths/~1api~1v1~1files~1%7Bmessage_id%7D'
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/files/{message_id}/preview:
+    parameters: [ { $ref: '#/components/parameters/TimelineID' } ]
+    get: *filePreview
   /api/v1/timelines/{timeline_id}/files/{message_id}/link:
     $ref: '#/paths/~1api~1v1~1files~1%7Bmessage_id%7D~1link'
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]

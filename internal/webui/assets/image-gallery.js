@@ -1,7 +1,7 @@
 // The origin supplies a snapshot of admitted message bodies in presentation order.
 // Keep only the current original and two neighbors per side; the strip is a moving
 // five-cell window with the selected button in its middle cell, even at either end.
-function showImageGallery({origin, entries, initial, trigger, read, cached, automatic, onClose}) {
+function showImageGallery({origin, entries, initial, trigger, read, cached, download, automatic, onClose}) {
   const dialog = document.querySelector('#image-gallery-template').content.firstElementChild.cloneNode(true);
   const find = selector => dialog.querySelector(selector);
   const photo = find('.gallery-image'), save = find('.viewer-save'), strip = find('.gallery-strip');
@@ -21,7 +21,7 @@ function showImageGallery({origin, entries, initial, trigger, read, cached, auto
     if (closed) return;
     closed = true;
     dialog.close(); dialog.remove();
-    photo.removeAttribute('src'); save.removeAttribute('href');
+    photo.removeAttribute('src');
     for (const [entry, slot] of slots) release(entry, slot);
     onClose();
     if (localGate.open && trigger.isConnected && !trigger.closest('[hidden], details:not([open])')) trigger.focus({preventScroll: true});
@@ -33,10 +33,9 @@ function showImageGallery({origin, entries, initial, trigger, read, cached, auto
     if (url) {
       photo.alt = name;
       if (photo.getAttribute('src') !== url) photo.src = url;
-      // The unmodified response blob, never a rasterization of the thumbnail.
-      save.href = url; save.download = name;
+      // Save uses the original download route, even when this is a HEIC rendering.
     } else {
-      photo.removeAttribute('src'); save.removeAttribute('href');
+      photo.removeAttribute('src');
     }
     save.hidden = !url;
     notice.textContent = url ? '' : slot.error || 'Loading image…';
@@ -106,6 +105,9 @@ function showImageGallery({origin, entries, initial, trigger, read, cached, auto
     paintPhoto();
     if (followFocus) slots.get(entry).button.focus({preventScroll: true});
   }
+  save.addEventListener('click', () => {
+    if (!closed && !save.hidden) void download(entries[index].message, save);
+  });
   retry.addEventListener('click', () => {
     const entry = entries[index], slot = slots.get(entry);
     if (slot?.error) { release(entry, slot); select(index); }

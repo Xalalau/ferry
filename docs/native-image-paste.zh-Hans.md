@@ -20,7 +20,7 @@
 
 - iOS：消息框改为 `UITextView`（`MessageInput.swift`）。`paste(_:)` 从剪贴板取第一张图片；PNG、JPEG、GIF、WebP 保留原字节，其他格式（HEIC、TIFF）有透明通道时重新编码为 PNG，否则为 JPEG。字节放在选择项里（`SelectedFile.Contents.pasted`），因为没有文件承载它们。`canPerformAction` 用 `hasImages` 判断是否提供「粘贴」；图片字节在 `paste(_:)` 内读取，不做定时轮询。64 MiB 上限针对最终编码的数据，不代表解码或转码时的峰值内存。
 - Android：`86ded73` 使用带 `contentReceiver` 的 `TextFieldState` 输入框。当前 `MessageInput.kt` 在 Compose 中嵌入原生 `EditText`（`PasteEditor`）。粘贴和接收内容的处理优先取第一个 `content://` 图片 URI，忽略附带文字。键盘插入的图片与粘贴的图片走同一条路径，自动填充建议带来的图片也一样；输入框只处理粘贴的文字，拖放的内容不会到达输入框（`TimelineDropHost`）。`FerryViewModel.pasteContent` 在准备阶段、授权仍可用时调用 `ContentStore.snapshot`。键盘的读取授权只在携带它的载荷存活期间有效，因此模型会持有该载荷，直到字节读完。它检查报告的大小并逐块统计实际字节，将快照保存在 `SelectedContent` 中，发送时无需重新打开该 URI。有文件排队时输入框不可编辑。
-- 两端最初沿用单个 64 MiB 附件位。现在都通过普通文件队列发送，粘贴不会发布消息，也不会清掉已有文字草稿。
+- 两端最初沿用单个 64 MiB 附件位。现在都通过普通文件队列发送，粘贴不会发布消息，也不会清掉已有文字草稿。在 iOS 上，**+** 菜单也可通过 **Photos** 或 **Files** 填充这个队列；Photos 保留所选原件（包括 HEIC 和 HEVC），与上面描述的粘贴转码不同。
 
 ## 验证中遇到的坑
 

@@ -151,6 +151,8 @@ First-run acceptance criteria follow. The [release record](release-process.md) d
 
 ## Product principles
 
+- **Decided (Max, 2026-12-01)**: upgrading the Server must not break released apps. Their legacy `GET /api/v1/messages` feed keeps its closed message and file fields, filtering unsupported kinds and files over 64 MiB before pagination. Newer fields and larger files use the explicit timeline routes or opt-in parameters described in the API contract.
+- **Decided (Max, 2026-12-01)**: iOS Photos sends the selected originals, including HEIC and HEVC, through the ordered foreground queue. The Server renders HEIC and HEIF photos as JPEG for the Web preview on first view, retaining the rendering beside its original until deletion. Saving or downloading returns the original; recall and timeline cleanup remove both.
 - **Decided**: the user deploys only the Ferry Server; the Web app is served by the same service.
 - **Recommended**: the default space serves "my devices", not social relationships.
 - **Recommended**: sending, failure, retry and download states must be clear; a chat appearance must not hide transfer errors.

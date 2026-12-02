@@ -29,7 +29,7 @@ func (s *Store) listUpstreamMessages(ctx context.Context, deviceID string, after
 	// Filter before LIMIT so a run of oversized files cannot truncate a page.
 	// As upstream, a pending recall is still listed until cleanup completes.
 	rows, err := s.db.QueryContext(ctx, `SELECT `+baseMessageColumns+` FROM messages m JOIN timelines t ON t.id = m.timeline_id
-		WHERE m.timeline_id = ? AND m.sequence > ? AND (m.kind != 'file' OR m.file_size <= ?)
+		WHERE m.timeline_id = ? AND m.sequence > ? AND (m.kind = 'text' OR (m.kind = 'file' AND m.file_size <= ?))
 		ORDER BY m.sequence LIMIT ?`, defaultTimelineID, after, upstreamMaxFileBytes, limit)
 	if err != nil {
 		return nil, after, err
