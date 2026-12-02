@@ -165,6 +165,8 @@ let sendResult = "";
 let activeView = "timeline", confirmationVisit = Symbol();
 let selectingMessages = false;
 let recallingSelection = false;
+// Kept after a partial attempt so its remaining selection offers Retry.
+let recallAttempt = null;
 const rendered = new Map();
 // Live connector work in the managed timeline. Never a message: it only
 // mirrors the connector's latest snapshot and decorates the reply it became.
@@ -1588,15 +1590,18 @@ function renderRecallToolbar() {
   if (!selectingMessages) return;
   const count = checkedMessages().length;
   selectionCount.textContent = `${count} selected`;
-  cancelSelectionButton.disabled = recallingSelection;
+  const stopping = recallingSelection && recallAttempt.stopping;
+  cancelSelectionButton.disabled = stopping;
+  cancelSelectionButton.textContent = stopping ? "Stopping…" : recallingSelection ? "Stop" : "Cancel";
   recallSelectedButton.disabled = recallingSelection || !count;
-  recallSelectedButton.textContent = recallingSelection ? "Deleting…" : "Delete";
+  recallSelectedButton.textContent = recallingSelection ? "Deleting…" : recallAttempt ? "Retry" : "Delete";
 }
 
 function resetMessageSelection() {
   contextActions.close();
   selectingMessages = false;
   recallingSelection = false;
+  recallAttempt = null;
   for (const choice of messagesElement.querySelectorAll(".recall-choice:checked, .recall-choice:disabled")) {
     choice.checked = choice.disabled = false;
   }
@@ -1615,6 +1620,12 @@ selectMessagesButton.addEventListener('click', () => {
   cancelSelectionButton.focus({preventScroll: true});
 });
 function cancelMessageSelection() {
+  if (recallingSelection) {
+    recallAttempt.stopping = true;
+    setRecallResult("Stopping after the current request.");
+    renderRecallToolbar();
+    return;
+  }
   resetMessageSelection();
   chatMenu.button.focus({preventScroll: true});
 }
@@ -1635,8 +1646,9 @@ messagesElement.addEventListener("click", (event) => {
   row.querySelector(".recall-choice").click();
 }, true);
 messagesElement.addEventListener("change", (event) => {
-  if (!event.target.matches(".recall-choice")) return;
-  event.target.closest(".message").querySelector(".recall-failure")?.remove();
+  if (!event.target.matches(".recall-choice, .batch-choice")) return;
+  recallAttempt = null;
+  event.target.closest(".message")?.querySelector(".recall-failure")?.remove();
   setRecallResult();
   renderRecallToolbar();
 });
@@ -1656,12 +1668,18 @@ recallSelectedButton.addEventListener("click", async () => {
     !selectingMessages || recallingSelection) return;
   const stillSelected = new Set(selectedIDs());
   if (ids.length !== stillSelected.size || !ids.every(id => stillSelected.has(id) && rendered.has(id))) return;
+  const attempt = {stopping: false};
+  recallAttempt = attempt;
   recallingSelection = true;
+  const requested = new Set();
+  for (const failure of messagesElement.querySelectorAll(".recall-failure")) failure.remove();
   for (const choice of messagesElement.querySelectorAll(".recall-choice")) choice.disabled = true;
   setRecallResult();
   renderRecallToolbar();
   for (const id of ids) {
+    if (attempt.stopping) break;
     if (!rendered.has(id)) continue;
+    requested.add(id);
     try {
       await recallMessage(id);
     } catch (error) {
@@ -1677,19 +1695,21 @@ recallSelectedButton.addEventListener("click", async () => {
     }
     if (generation !== authGeneration) return;
   }
-  // A poll may already have removed a failed row. Only remaining checked
-  // rows still need attention; retry never includes successes or new arrivals.
-  const failed = checkedMessages().length;
+  // A poll may already have removed a failed or unsent row. Count only the
+  // remaining selection; a stopped request may still have succeeded.
+  const remaining = selectedIDs();
+  const failed = remaining.filter(id => requested.has(id)).length;
+  const unsent = remaining.length - failed;
   recallingSelection = false;
-  if (failed) {
+  if (remaining.length) {
     for (const choice of messagesElement.querySelectorAll(".recall-choice")) choice.disabled = false;
   } else {
     resetMessageSelection();
   }
-  setRecallResult(`Deleted ${ids.length - failed} of ${ids.length}.${failed ? ` ${failed} failed.` : ""}`, failed > 0);
+  setRecallResult(`Deleted ${ids.length - remaining.length} of ${ids.length}.${failed ? ` ${failed} failed.` : ""}${unsent ? ` ${unsent} not sent.` : ""}`, failed > 0);
   renderRecallToolbar();
   if (activeView === "timeline" && document.activeElement === document.body) {
-    const next = failed ? recallSelectedButton : (rendered.size ? chatMenu.button : textInput);
+    const next = remaining.length ? recallSelectedButton : (rendered.size ? chatMenu.button : textInput);
     next.focus({ preventScroll: true });
   }
 });

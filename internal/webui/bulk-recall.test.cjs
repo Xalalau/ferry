@@ -257,10 +257,12 @@ test('cancel sends nothing; partial failure retains just the failed selection fo
   await row(page, 'd').waitFor();
   assert.equal(await row(page, 'd').getByRole('checkbox').isDisabled(), true);
   await row(page, 'a').focus(); await page.keyboard.press('Escape'); // A confirmed batch cannot be dismissed halfway.
-  assert.equal(await page.locator('#cancel-selection').isDisabled(), true);
+  assert.equal(await page.locator('#cancel-selection').isDisabled(), false);
+  assert.equal(await page.locator('#cancel-selection').innerText(), 'Stop');
   assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
   unblock();
   await page.getByText('Deleted 2 of 3. 1 failed.').waitFor();
+  assert.equal(await recall.innerText(), 'Retry');
   assert.deepEqual(requests, ['a', 'b']);
   assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
   await row(page, 'a').getByText('Delete failed: File is busy').waitFor();
@@ -279,6 +281,60 @@ test('cancel sends nothing; partial failure retains just the failed selection fo
   assert.deepEqual(requests, ['a', 'b', 'a']);
   assert.equal(await row(page, 'a').count(), 0);
   assert.equal(await row(page, 'd').count(), 1);
+});
+
+test('Stop settles the pending request, leaves the unsent selection for Retry and keeps new groups outside it', async t => {
+  let unblock, started;
+  const pending = new Promise(resolve => { unblock = resolve; });
+  const sent = new Promise(resolve => { started = resolve; });
+  const {page, feed, requests} = await fixture(t, async id => {
+    if (id === 'a') { started(); await pending; }
+    return {json: {retracted_id: id}};
+  });
+  t.after(unblock);
+  const action = page.locator('#recall-selected'), cancel = page.locator('#cancel-selection');
+  await clickChatAction(page, '#select-messages');
+  for (const id of ['a', 'b', 'c']) await row(page, id).getByRole('checkbox').check();
+  await Promise.all([decideConfirmation(page), action.click()]);
+  await sent;
+  assert.equal(await cancel.innerText(), 'Stop');
+  await cancel.click();
+  assert.equal(await cancel.innerText(), 'Stopping…');
+  assert.equal(await cancel.isDisabled(), true);
+  await page.getByText('Stopping after the current request.').waitFor();
+  await row(page, 'a').focus(); await page.keyboard.press('Escape');
+  assert.equal(await row(page, 'a').getByRole('checkbox').isChecked(), true);
+
+  // A peer deletion counts as complete. New files stay unselected, even when
+  // their group header adds another selection control while the batch runs.
+  feed.retracted_ids = ['c'];
+  feed.messages = ['d', 'e'].map((id, i) => ({...message(id), kind: 'file', sequence: 4 + i,
+    batch_id: 'f'.repeat(32), file: {name: id + '.txt', media_type: 'text/plain', size: 1, download_url: '/api/v1/files/' + id}}));
+  const group = page.locator('.batch-choice');
+  await group.waitFor();
+  assert.equal(await group.isChecked(), false);
+  assert.equal(await group.isDisabled(), true);
+  assert.deepEqual(requests, ['a']);
+  unblock();
+
+  await page.getByText('Deleted 2 of 3. 1 not sent.').waitFor();
+  assert.deepEqual(requests, ['a']);
+  assert.equal(await row(page, 'a').count(), 0);
+  assert.equal(await row(page, 'c').count(), 0);
+  assert.equal(await row(page, 'b').getByRole('checkbox').isChecked(), true);
+  assert.equal(await action.innerText(), 'Retry');
+  assert.equal(await cancel.innerText(), 'Cancel');
+  assert.equal(await cancel.isDisabled(), false);
+  assert.equal(await group.isDisabled(), false);
+  // Changing a group selection starts a new choice, just like changing a row.
+  await group.check();
+  assert.equal(await action.innerText(), 'Delete');
+  await group.uncheck();
+  assert.equal(await page.locator('#selection-count').innerText(), '1 selected');
+  await Promise.all([decideConfirmation(page), action.click()]);
+  await page.getByText('Deleted 1 of 1.').waitFor();
+  assert.deepEqual(requests, ['a', 'b']);
+  for (const id of ['d', 'e']) assert.equal(await row(page, id).count(), 1);
 });
 
 test('peer recall while the individual delete prompt is open cannot delete a different or vanished row', async t => {
