@@ -43,7 +43,7 @@ iOS uses a native confirmation dialog with a destructive Recall and Cancel, foll
 
 ## Recalling several messages (current source)
 
-Product core action 4, for several messages at once; not in v1.0.5 or the published native apps. The clients name the action **Delete**. This section keeps its title because other documents link to it.
+Product core action 4, for several messages at once. Batch deletion shipped in Web v1.0.6 and Android 1.0.2 (4); iOS is distributed separately (see the [release record](releases/1.0.6.md)). The clients name the action **Delete**. This section describes the current source and keeps its title because other documents link to it.
 
 **Contract.** Selection is a client feature built on the same per-message `DELETE` as single recall. There is no batch endpoint and no server or wire change, so it works with any recall-capable server and has the same upgrade boundary. One confirmation covers the batch; the client then recalls the confirmed items one at a time, with at most one request in flight.
 

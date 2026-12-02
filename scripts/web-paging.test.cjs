@@ -277,6 +277,35 @@ for (const touch of [false, true]) test(`Own send follows only from the newest m
     await page.route(match, hold);
     return async () => { open(); await Promise.all(routes); await page.unroute(match, hold); };
   }
+  // A pre-send response and a failed refresh must not release the reader's place.
+  async function stalePoll() {
+    let ready, open, failed, held, first = true;
+    const arrived = new Promise(resolve => { ready = resolve; });
+    const opened = new Promise(resolve => { open = resolve; });
+    const failure = new Promise(resolve => { failed = resolve; });
+    const match = url => url.pathname.endsWith('/messages') && url.searchParams.has('after_edit');
+    const handler = route => {
+      if (!first) return route.fulfill({status:503, json:{error:{message:'Timeline refresh interrupted'}}}).then(failed);
+      first = false;
+      held = (async () => {
+        const response = await route.fetch(); ready(); await opened;
+        await route.fulfill({response});
+      })();
+      return held;
+    };
+    await page.route(match, handler); await arrived;
+    return async () => {
+      open(); await held; await failure;
+      await page.getByText('Timeline refresh interrupted', {exact:true}).waitFor();
+      await page.unroute(match, handler);
+    };
+  }
+  async function unreadableReceipt(pattern) {
+    await page.route(pattern, async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, body:'{'});
+    }, {times:1});
+  }
   // Hold this device's POST so the reader can move while the Send is in flight.
   async function held(pattern, act) {
     const release = await gate(pattern);
@@ -304,14 +333,15 @@ for (const touch of [false, true]) test(`Own send follows only from the newest m
   let kept = await place();
   // Keep the row back until the composer has given that height up: by then only the place
   // sampled at Send tells this reader from one who is at the end.
-  const rowsArrive = await gate(url => url.pathname.endsWith('/messages') && url.searchParams.has('after_edit'));
+  const rowsArrive = await stalePoll();
+  if (!touch) await unreadableReceipt('**/api/v1/messages/text');
   try {
     await press(send);
     await page.waitForFunction(old => document.querySelector('#text').value === '' && document.scrollingElement.scrollHeight <= old + 1, rest);
     assert.ok(await gap() <= 48, 'The cleared draft must leave this reader inside the end zone');
   } finally { await rowsArrive(); }
   await sent('Away with a tall draft').waitFor({state:'attached'});
-  await kept('A send from older messages');
+  await kept('A confirmed send after an interrupted timeline read');
 
   await press(jump); await atEnd();
   await field.fill(tall('From the end with a tall draft'));
@@ -340,6 +370,7 @@ for (const touch of [false, true]) test(`Own send follows only from the newest m
   await readUpFromEnd(page, cdp, touch, jump);
   await page.locator('#file').setInputFiles([txt('away-one.txt'), txt('away-two.txt'), txt('away-three.txt')]);
   kept = await place();
+  await unreadableReceipt('**/api/v1/messages/file');
   await press(send);
   await page.locator('#messages').getByText('away-three.txt').first().waitFor({state:'attached'});
   await page.locator('#attachment-queue').waitFor({state:'hidden'});

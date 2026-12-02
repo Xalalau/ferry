@@ -364,7 +364,8 @@ const interactions = createTimelineInteractions({
   prefill(text) { textInput.value = text; resizeComposer(); updateComposer(); },
   accepted(draft) {
     if (draft !== undefined && textInput.value === draft) { textInput.value = ''; resizeComposer(); }
-    // Follow by the one rule (followsNewest); a click in older history must not jump to the bottom.
+    // Agent admission does not supply an ordinary message receipt. Wait for a fresh feed.
+    rememberSent(sendPlace, {});
     void showSent();
   },
 });
@@ -545,6 +546,7 @@ function storeToken(token) {
 }
 
 function resetTimeline(supportsHistory = true) {
+  sendPlace = lastScroll = null;
   agentProgress.reset();
   resetTimelineFilter(); restoreChatPosition = null;
   historyError = ''; initialNeedsBottom = false; touchY = null;
@@ -1630,10 +1632,11 @@ function cancelMessageSelection() {
   chatMenu.button.focus({preventScroll: true});
 }
 cancelSelectionButton.addEventListener('click', cancelMessageSelection);
-conversationElement.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !event.defaultPrevented && selectingMessages && !recallingSelection && !composerShell.contains(event.target)) {
-    event.preventDefault(); cancelMessageSelection();
-  }
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || !selectingMessages || recallingSelection) return;
+  if (event.target !== document.body && !conversationElement.contains(event.target)) return;
+  if (composerShell.contains(event.target) || !attachmentMenu.hidden || document.querySelector('dialog[open]')) return;
+  event.preventDefault(); cancelMessageSelection();
 });
 
 // In selection mode a click anywhere on the row chooses it, even on a file
@@ -2143,14 +2146,20 @@ function readerTravelled() {
   if (sendPlace.atEnd ? now.y < old.y && now.extent >= old.extent : now.y > old.y && now.extent <= old.extent) sendPlace = null;
 }
 
-// Read what this device just sent. The place held since Send stays in force
-// until this read has put the rows on screen.
-async function showSent() {
-  const place = sendPlace;
-  if (place) place.reading = true;
-  try { await loadMessages(); }
-  finally { if (sendPlace === place) sendPlace = null; }
+// A successful POST is not yet a timeline read. Keep the sampled place through
+// stale/failed reads and intermediate pages until the confirmed rows arrive.
+function releaseSendPlace() {
+  if (sendPlace && !sendPlace.sending && pager.completeRead >= sendPlace.afterRead &&
+      Array.from(sendPlace.pending).every(id => rendered.has(id) || retracted.has(id))) sendPlace = null;
 }
+
+function rememberSent(place, message) {
+  if (!place) return;
+  if (typeof message.id === 'string' && message.id) place.pending.add(message.id);
+  else place.afterRead = Math.max(place.afterRead, pager.readSerial + 1);
+}
+
+async function showSent() { await loadMessages(); }
 
 function applyFeed(page, limit, more) {
   const follow = followsNewest();
@@ -2191,6 +2200,7 @@ function updateHistoryControls() {
     window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'});
   }
   historyMotion.sync();
+  releaseSendPlace();
 }
 
 function captureTimelineAnchor() {
@@ -2794,24 +2804,26 @@ composer.addEventListener("submit", async (event) => {
   const text = textInput.value;
   if (!currentDevice || !timelines.ready || activeView !== 'timeline' || !chatVisible() || !localGate.open || sendProgress ||
     voice.busy || document.querySelector('dialog[open]') || (!total && !text.trim())) return;
-  // Sample the reader's place now, before this Send changes the composer's height.
-  const place = sendPlace = {atEnd: nearChatBottom()};
+  // Keep an earlier confirmed send's place until its rows arrive too.
+  const place = {atEnd: sendPlace?.atEnd ?? nearChatBottom(), pending: new Set(sendPlace?.pending),
+    afterRead: sendPlace?.afterRead ?? 0, sending: true};
+  sendPlace = place;
   lastScroll = scrollPlace();
   try {
-    if (localAI.ordinary) await sendOrdinary(total, text);
+    if (localAI.ordinary) await sendOrdinary(total, text, place);
     else {
       notifications.agentTurn(localAI.capability);
       if (total) { setAttachmentMenuOpen(false); await interactions.sendMedia(); }
       else await interactions.sendDraft();
     }
   } finally {
-    // A Send that was not confirmed has no rows to wait for.
-    if (!place.reading && sendPlace === place) sendPlace = null;
+    place.sending = false;
+    if (sendPlace === place) releaseSendPlace();
   }
 });
 
 // An ordinary timeline's Send: the text, or the queue one file at a time.
-async function sendOrdinary(total, text) {
+async function sendOrdinary(total, text, place) {
   const generation = authGeneration, expiry = expiryComposer.seconds;
   let expiryIgnored = false;
   // Cancel aborts only this Send's upload; losing the session aborts it too.
@@ -2843,6 +2855,7 @@ async function sendOrdinary(total, text) {
           upload.loaded = part * file.size; renderUpload();
         });
         if (!ack || generation !== authGeneration) return;
+        rememberSent(place, ack);
         sent += file.size;
         chip.remove();
         // Never send the rest of the queue without the expiry the user chose.
@@ -2855,6 +2868,7 @@ async function sendOrdinary(total, text) {
       if (reply === false) return; // The preview explains; never send it as a plain message.
       const ack = await sendText(text, expiry, reply?.id, reply?.group);
       if (!ack || generation !== authGeneration) return;
+      rememberSent(place, ack);
       if (reply) interactions.replySent(reply.key);
       if (textInput.value === text) textInput.value = "";
       resizeComposer();

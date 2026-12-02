@@ -101,6 +101,7 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
   let mode = 'opening', before = 0, paused = false, initialized = false;
   let creation = 0, recall = 0, edit = 0;
   let feed = null, older = null;
+  let readSerial = 0, completeRead = 0;
   const integer = n => Number.isSafeInteger(n) && n >= 0;
 
   function validate(page, boundary) {
@@ -117,6 +118,7 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
     if (!owner || owner.aborted || (back ? !before || older : feed || paused && !manual)) return;
     const request = new AbortController(), {signal} = request, abort = () => request.abort();
     if (back) older = request; else feed = request;
+    const reading = back ? 0 : ++readSerial;
     owner.addEventListener('abort', abort, {once: true});
     const current = () => !signal.aborted && owner === session();
     let drain = false, restore;
@@ -132,6 +134,7 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
         if (!back) {
           mode = 'live'; initialized = true;
           creation = page.next_cursor; recall = page.next_retraction_cursor; edit = page.next_edit_cursor;
+          completeRead = reading;
         }
         return;
       }
@@ -146,6 +149,7 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
         (page.retracted_ids?.length === limit && page.next_retraction_cursor > recall) ||
         (page.edited_messages?.length === limit && page.next_edit_cursor > edit);
       const moreStars = applyFeed(page, limit, more);
+      if (!more && !moreStars) completeRead = reading;
       initialized = true;
       creation = page.next_cursor; recall = page.next_retraction_cursor || 0; edit = page.next_edit_cursor || 0;
       if (mode === 'legacy') {
@@ -180,5 +184,6 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
     get before() { return before; }, get paused() { return paused; }, get busy() { return paused ? !!feed : !!older; },
     originalPath(sequence) { return `/api/v1/messages?after=${sequence - 1}&limit=1${mode === 'live' ? '&live_only=1' : ''}`; },
     get liveOnly() { return mode === 'live'; }, get opening() { return !initialized; },
+    get readSerial() { return readSerial; }, get completeRead() { return completeRead; },
   };
 }

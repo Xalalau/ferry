@@ -20,7 +20,7 @@ Ferry is a chat for your own devices on a **trusted private network**. Send a li
 
 - **Connect your devices.** Open Ferry’s address in a browser or scan its QR code on the same Wi-Fi. Set an optional shared password for new joins, see which devices have joined, and revoke a device when you no longer use it. The [native apps](#native-apps) are optional.
 - **Pass text and links between screens.** Paste a note, URL or command into chat, press Send, then copy it on another device. The conversation stays on the server so you can pick it up later. Edit sent text, delete one or [several messages](docs/message-recall.md#recalling-several-messages-current-source), or queue a long paste as a `.txt` attachment. A message can carry an [expiry](docs/user-guide.md#send-a-message-that-expires), and a timeline can clean up messages past a chosen age; the server then deletes them for every device.
-- **Share original files.** Pick or drop photos, videos and documents into the send queue. Review them before sending and retry the remaining items if a transfer stops. Files sent together can appear as one group; each keeps its name and quality and can be downloaded separately. The maximum file size is a server setting, 512 MiB by default and up to 56 GiB, that any joined device can change in Settings. Record a voice note, or use the camera in a native app built from current source. Stop recording or confirm a capture to queue it; nothing is posted until you send. The Web microphone needs HTTPS or localhost; on a plain HTTP LAN address, choose an audio file instead. On Web, play supported audio and video inline or save the original. MKV files are download-only.
+- **Share original files.** Pick or drop photos, videos and documents into the send queue. Review them before sending and retry the remaining items if a transfer stops. Files sent together can appear as one group; each keeps its name and quality and can be downloaded separately. iOS Photos supplies the system picker’s current representation, which can be re-encoded; Ferry preserves the bytes it receives. The maximum file size is a server setting, 512 MiB by default and up to 56 GiB, that any joined device can change in Settings. Record a voice note, or use the camera in a native app built from current source. Stop recording or confirm a capture to queue it; nothing is posted until you send. The Web microphone needs HTTPS or localhost; on a plain HTTP LAN address, choose an audio file instead. On Web, play supported audio and video inline or save the original. MKV files are download-only.
 - **Browse photos and links.** Preview a photo inline or open the Web gallery to browse and save originals. HEIC and HEIF photos use a server-rendered JPEG preview; saving or downloading still gives the original file. Link cards can show a site’s title and thumbnail. A YouTube link opens the original page; selecting its thumbnail can play the video in chat. Choose **Address only** if you don’t want external preview requests.
 - **Find and organize your history.** Use the funnel above the Web chat to browse **Media, Files, Links, Music, Voice or GIFs** across the whole timeline, several at once, and narrow them by tag with the button beside it. **Reset filters** clears both at once, and clearing the filters restores your place and draft. While you read older messages, new ones don’t move the page, your own sends included; the ↓ above the composer returns to the latest message. To find a particular phrase or filename, use **Search**; to keep an item handy across devices, give it a star, or label messages and file groups with shared [tags](docs/user-guide.md#tag-messages-and-file-groups). Keep separate [timelines](docs/user-guide.md#work-in-a-shared-timeline-web) for different projects. They share the same joined devices; they are not private rooms. Native apps built from current source switch timelines from their menu.
 - **Make the chat yours.** Set a name and a photo that the other devices see beside your messages (Web, Android and iOS, current source), choose a theme, and adjust text size and spacing. On Web, collapse the sidebar or choose whether Enter sends or starts a new line. The ring around the server icon shows how full the **server’s attachment disk** is; focus or tap it for the numbers. An optional local password locks the chat screen on that device; it doesn’t encrypt files or replace the server’s join password. Optional [notifications](docs/user-guide.md#get-notified) tell you about an Agent reply or new messages. Each client checks your server itself, with no push service, so a browser notifies only while a Ferry tab is open.
@@ -36,18 +36,18 @@ Choose **one** of the Docker installations below. Both run the Server and Web ap
 
 ### Install the published Docker image
 
-Download the Docker Compose bundle from Ferry’s [latest stable release](https://github.com/max1874/ferry/releases/latest), **not** GitHub’s source archive. No Git, Go or local build is needed. The following commands are for [v1.0.5](docs/releases/1.0.5.md); when a newer release appears, use its bundle and matching image together.
+Download the Docker Compose bundle from Ferry’s [latest stable release](https://github.com/max1874/ferry/releases/latest), **not** GitHub’s source archive. No Git, Go or local build is needed. The following commands are for [v1.0.6](docs/releases/1.0.6.md); when a newer release appears, use its bundle and matching image together.
 
 ```sh
-curl -fLO https://github.com/max1874/ferry/releases/download/v1.0.5/ferry-1.0.5-docker-compose.tar.gz
-tar -xzf ferry-1.0.5-docker-compose.tar.gz
+curl -fLO https://github.com/max1874/ferry/releases/download/v1.0.6/ferry-1.0.6-docker-compose.tar.gz
+tar -xzf ferry-1.0.6-docker-compose.tar.gz
 cd ferry
 cp .env.example .env
 docker compose up -d
 docker compose logs --tail=50 ferry
 ```
 
-Keep the extracted layout: `compose.yaml`, `.env.example` and `scripts/ferry-data.sh`. Compose pulls `ghcr.io/max1874/ferry:1.0.5` for `linux/amd64` or `linux/arm64`. This release supports files up to 64 MiB each. For larger files (512 MiB by default, configurable up to 56 GiB), named timelines, search or conversation export, use a source revision that includes them.
+Keep the extracted layout: `compose.yaml`, `.env.example` and `scripts/ferry-data.sh`. Compose pulls `ghcr.io/max1874/ferry:1.0.6` for `linux/amd64` or `linux/arm64`. This release supports files up to 64 MiB each. For larger files (512 MiB by default, configurable up to 56 GiB), named timelines, search or conversation export, use a source revision that includes them.
 
 ### Build the image from source
 
@@ -67,9 +67,9 @@ In this source tree the [default Compose file](compose.yaml) already builds loca
 2. Open the **LAN address** on the computer (e.g. `http://192.168.1.20:42817`), then **Devices → Connect another device**. Scan the QR code from a phone on the same Wi-Fi, or type the LAN URL in its browser. The phone joins directly unless a shared join password is set.
 3. Send a line of text from the phone and choose **Copy** on the computer. In the current Web app, right-click or long-press the message to open its menu; in v1.0.5, look beneath the message. Send a photo or file back and open or download it on the phone.
 
-To delete several messages at once, choose **Select messages** in the chat’s **More options (⋮)** menu, pick the messages and confirm once. Any that fail stay selected, ready to retry; the others are gone. This is in the current source, not yet in a published release or app. See [Message recall](docs/message-recall.md#recalling-several-messages-current-source).
+To delete several messages at once, choose **Select messages** in the chat’s **More options (⋮)** menu, pick the messages and confirm once. Any that fail stay selected, ready to retry; the others are gone. Batch deletion shipped in Web v1.0.6 and Android 1.0.2 (4); the current source uses the menu described here. See [Message recall](docs/message-recall.md#recalling-several-messages-current-source).
 
-Scrolled up to read older messages? The ↓ above the composer takes you back to the newest one without sending your draft. Until you go back, nothing pulls you away: neither a message from another device nor your own send. This is in the current source of the Web app and the native apps, not yet in a published release or app.
+Scrolled up to read older messages? The ↓ above the composer takes you back to the newest one without sending your draft. Until you go back, nothing pulls you away: neither a message from another device nor your own send. The v1.0.6 [release record](docs/releases/1.0.6.md) describes the published Web and Android behavior and the separately distributed iOS app.
 
 ### Deploy with your agent
 
@@ -101,7 +101,7 @@ scripts/ferry-data.sh backup ../ferry-before-upgrade.tar.gz
 
 ## Native apps
 
-The Web app needs no installation on the phone. The [FerryDrop App Store release](https://apps.apple.com/us/app/ferrydrop/id6810960820) for iOS 26+ and the [signed Android APK](https://github.com/max1874/ferry/releases/latest) for Android 8+ are published clients. Features added after those releases require a newer build. To try them, see the [native build instructions](docs/user-guide.md#other-ways-to-run) for the [Android App](android/) or [iOS app](ios/Ferry/Ferry.xcodeproj). The unreleased iOS changes were reviewed in source only, not built or tested.
+The Web app needs no installation on the phone. The [FerryDrop App Store release](https://apps.apple.com/us/app/ferrydrop/id6810960820) for iOS 26+ and the [signed Android 1.0.2 (4) APK](https://github.com/max1874/ferry/releases/download/v1.0.6/FerryDrop-1.0.2-4.apk) for Android 8+ are published clients. Features added after those releases require a newer build. To try them, see the [native build instructions](docs/user-guide.md#other-ways-to-run) for the [Android App](android/) or [iOS app](ios/Ferry/Ferry.xcodeproj). The unreleased iOS changes were reviewed in source only, not built or tested.
 
 ## Development
 
