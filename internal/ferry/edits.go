@@ -29,8 +29,8 @@ func (s *Store) EditText(ctx context.Context, requesterID, id, text string, expe
 	// REPLACE keeps only the latest metadata per message. AUTOINCREMENT keeps
 	// its high-water mark even if recall deletes the last edited message.
 	result, err := tx.ExecContext(ctx, `
-		INSERT OR REPLACE INTO message_edits (message_id, edited_by, live_timeline_id)
-		SELECT m.id, d.name, m.timeline_id FROM messages m JOIN devices d ON d.id = ?
+		INSERT OR REPLACE INTO message_edits (message_id, edited_by, live_timeline_id, editor_device_id)
+		SELECT m.id, d.name, m.timeline_id, d.id FROM messages m JOIN devices d ON d.id = ?
 		LEFT JOIN message_edits e ON e.message_id = m.id
 		WHERE m.timeline_id = ? AND m.id = ? AND m.kind = 'text' AND COALESCE(e.sequence, 0) = ?
 		  AND NOT EXISTS (SELECT 1 FROM retractions WHERE message_id = m.id)`, requesterID, timelineID(ctx), id, expected)

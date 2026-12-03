@@ -44,6 +44,7 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
     /// Text edits, or a connector's menu change on an agent file result. Zero when never edited.
     let editSequence: Int64
     let editedBy: String?
+    let editedByDisplayName: String?
     /// Ferry recorded this as a connector result. Only such rows may carry a reply menu.
     let agent: Bool
     /// The validated one-shot menu of a connector result. A malformed menu is nil: plain output, never partial buttons.
@@ -57,9 +58,16 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
     /// The joined device that sent it; absent for connector results and older rows. A malformed value is absent.
     let senderID: String?
     /// The sender's current shared photo revision, read with the message; nil without a photo.
-    let senderPhoto: String?
+    private(set) var senderPhoto: String?
     /// The sender's current shared display name, read with the message; nil without one. Never replaces `senderName`.
-    let senderDisplayName: String?
+    private(set) var senderDisplayName: String?
+
+    func withSenderProfile(name: String?, photo: String?) -> Self {
+        var copy = self
+        copy.senderDisplayName = name
+        copy.senderPhoto = photo
+        return copy
+    }
 
     // Read only; kept out of `CodingKeys` so encoding stays unchanged.
     private enum AgentKeys: String, CodingKey { case agent, replyMarkup = "reply_markup" }
@@ -89,7 +97,7 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, sequence, kind, text, file
-        case batchID = "batch_id", editSequence = "edit_sequence", editedBy = "edited_by"
+        case batchID = "batch_id", editSequence = "edit_sequence", editedBy = "edited_by", editedByDisplayName = "edited_by_display_name"
         case senderName = "sender_name", senderKind = "sender_kind"
         case createdAt = "created_at"
         case isCurrentDevice = "is_current_device"
@@ -109,6 +117,7 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
         batchID = try values.decodeIfPresent(String.self, forKey: .batchID)
         editSequence = try values.decodeIfPresent(Int64.self, forKey: .editSequence) ?? 0
         editedBy = try values.decodeIfPresent(String.self, forKey: .editedBy)
+        editedByDisplayName = try? values.decode(String.self, forKey: .editedByDisplayName)
         guard kind == .text ? text != nil && file == nil : file != nil && text == nil else {
             throw DecodingError.dataCorrupted(.init(codingPath: values.codingPath, debugDescription: "Message payload does not match kind"))
         }

@@ -2151,14 +2151,22 @@ class FerryViewModelTest {
         var sessions = 0; var reads = 0
         val credentials = object : CredentialStore by MemoryCredentials() { override fun token(origin: String): String { reads++; return "device-token" } }
         val peer = FakeService().apply { sessionResult = { sessions++; device() } }
-        fun fresh() = FerryViewModel(peer, credentials, settings, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler))
+        fun fresh() = FerryViewModel(peer, credentials, settings, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler),
+            elapsedMillis = { testScheduler.currentTime })
         val model = fresh(); model.setActive(true); model.start(); model.connect(); runCurrent()
         model.unlock("wrong"); runCurrent(); assertTrue(model.state.value.locked); assertEquals(0, reads); assertTrue(peer.messageCursors.isEmpty())
         model.unlock("local"); runCurrent(); assertEquals(1, reads); assertEquals(1, sessions); assertEquals(device(), model.state.value.currentDevice)
-        assertTrue(model.startPicker(PickKind.Files, null)); model.setActive(false); model.pickerResult(PickKind.Files, listOf("content://picked"))
+        assertTrue(model.startPicker(PickKind.Files, null)); model.setActive(false)
+        advanceTimeBy(PICKER_LOCK_GRACE_MS)
+        model.pickerResult(PickKind.Files, listOf("content://prompt")); model.setActive(true); runCurrent()
+        assertFalse(model.state.value.locked); assertEquals(listOf("content://prompt"), model.state.value.files.map { it.file.uri })
+        assertTrue(model.startPicker(PickKind.Files, null)); model.setActive(false)
+        advanceTimeBy(PICKER_LOCK_GRACE_MS); model.setActive(false) // Repeated lifecycle callbacks do not restart the grace.
+        advanceTimeBy(1); model.pickerResult(PickKind.Files, listOf("content://picked"))
         val requests = peer.messageCursors.toList(); model.setActive(true); model.start(); advanceTimeBy(5000); runCurrent()
-        assertTrue(model.state.value.locked); assertTrue(model.state.value.files.isEmpty()); assertEquals(requests, peer.messageCursors)
-        model.unlock("local"); runCurrent(); assertEquals("content://picked", model.state.value.files.single().file.uri)
+        assertTrue(model.state.value.locked); assertEquals(listOf("content://prompt"), model.state.value.files.map { it.file.uri })
+        assertEquals(requests, peer.messageCursors)
+        model.unlock("local"); runCurrent(); assertEquals(listOf("content://prompt", "content://picked"), model.state.value.files.map { it.file.uri })
         model.setActive(false, keepOpening = true); model.setActive(true); runCurrent() // same retained model across rotation
         assertTrue(!model.state.value.locked); model.setActive(false); assertTrue(model.state.value.locked)
         val cold = fresh(); cold.setActive(true); cold.start(); runCurrent(); assertTrue(cold.state.value.locked); assertEquals(1, reads)
@@ -2552,6 +2560,85 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun sendWaitsForTheSessionLimitsAfterConnecting() = runTest {
+        val session = CompletableDeferred<SessionInfo>()
+        val peer = FakeService().apply { sessionInfoResult = { session.await() } }
+        val model = connectedComposer(MemoryContentStore(), peer)
+        model.updateDraft("ready"); model.send(); runCurrent()
+        assertFalse(model.state.value.canSend); assertFalse(model.state.value.isSending)
+        assertEquals("ready", model.state.value.draft)
+        session.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
+        assertTrue(model.state.value.canSend); assertEquals(1024L, model.state.value.maxFileBytes)
+        model.disconnect()
+    }
+
+    @Test fun reopeningTheLocalLockWaitsForFreshSessionLimits() = runTest {
+        val reopened = CompletableDeferred<SessionInfo>()
+        var calls = 0
+        val peer = FakeService().apply {
+            joinResult = { AccessClaim(device(), "token") }
+            sessionInfoResult = { if (++calls == 1) SessionInfo(device(), maxFileBytes = 2048) else reopened.await() }
+        }
+        val model = model(peer, this)
+        model.start(); model.updateServerAddress("http://10.0.0.2:42817"); model.connect(); runCurrent()
+        model.updateDraft("ready"); assertTrue(model.state.value.canSend)
+        model.openSettings(); runCurrent(); model.changeLock("", "local"); runCurrent(); model.closeSettings()
+        model.setActive(false); model.setActive(true); assertTrue(model.state.value.locked)
+        model.unlock("local"); runCurrent()
+        assertFalse(model.state.value.locked); assertFalse(model.state.value.sessionInfoLoaded); assertFalse(model.state.value.canSend)
+        reopened.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
+        assertTrue(model.state.value.canSend); assertEquals(1024L, model.state.value.maxFileBytes); assertEquals(2, calls)
+        model.disconnect()
+    }
+
+    @Test fun failedSessionLimitsRetryWithoutRepeatingTheJoin() = runTest {
+        var calls = 0
+        val peer = FakeService().apply { sessionInfoResult = {
+            calls++
+            if (calls == 1) throw java.io.IOException("offline")
+            SessionInfo(device(), maxFileBytes = 2048)
+        } }
+        val model = connectedComposer(MemoryContentStore(), peer)
+        model.updateDraft("ready"); assertFalse(model.state.value.canSend)
+        advanceTimeBy(2000); runCurrent()
+        assertTrue(model.state.value.canSend); assertEquals(2048L, model.state.value.maxFileBytes)
+        assertEquals(2, calls); model.disconnect()
+    }
+
+    @Test fun cancelledSessionReadCannotBlockOrOverwriteForegroundOrNextConnection() = runTest {
+        for (reconnect in listOf(false, true)) {
+            lateinit var old: Continuation<SessionInfo>
+            var calls = 0
+            val peer = FakeService().apply { sessionInfoResult = {
+                calls++
+                if (calls == 1) suspendCoroutine { old = it } else SessionInfo(device(), maxFileBytes = 4096)
+            } }
+            val model = connectedComposer(MemoryContentStore(), peer)
+            assertFalse(model.state.value.sessionInfoLoaded)
+            if (reconnect) { model.disconnect(); model.connect() }
+            else { model.setActive(false); model.setActive(true) }
+            runCurrent()
+            assertTrue(model.state.value.sessionInfoLoaded); assertEquals(4096L, model.state.value.maxFileBytes)
+            old.resume(SessionInfo(device(), maxFileBytes = 1)); runCurrent()
+            assertEquals(4096L, model.state.value.maxFileBytes); assertEquals(2, calls)
+            model.disconnect()
+        }
+    }
+
+    @Test fun delayedSessionLimitsDoNotOverwriteANewerSettingsRead() = runTest {
+        val session = CompletableDeferred<SessionInfo>()
+        val peer = FakeService().apply {
+            sessionInfoResult = { session.await() }
+            fileLimitResult = { 8192 }
+        }
+        val model = connectedComposer(MemoryContentStore(), peer)
+        model.openSettings(); runCurrent()
+        assertEquals(8192L, model.state.value.maxFileBytes)
+        session.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
+        assertTrue(model.state.value.sessionInfoLoaded); assertEquals(8192L, model.state.value.maxFileBytes)
+        model.disconnect()
+    }
+
     private fun FerryViewModel.pick(vararg uris: String) = finishFilePick(beginFilePick(), uris.toList())
 
     private fun TestScope.connectedComposer(content: ContentStore, service: FakeService = FakeService()): FerryViewModel {
@@ -2635,7 +2722,9 @@ class FerryViewModelTest {
             return plainFeedResult(after, afterRetraction)
         }
         var joinResult: suspend () -> AccessClaim = { error("unexpected join") }
-        var sessionResult: suspend () -> FerryDevice = { error("unexpected session") }
+        var sessionResult: suspend () -> FerryDevice = {
+            FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z")
+        }
         var sendTextResult: suspend (String) -> FerryMessage = { error("unexpected send") }
         var sendFileResult: suspend (SelectedContent) -> FerryMessage = { error("unexpected file send") }
         var downloadResult: suspend () -> Unit = { }
@@ -2712,8 +2801,9 @@ class FerryViewModelTest {
         }
         override suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String) { profileWrites += "name:-"; remoteName = null }
         var maxFileBytes = FerryFileLimit.DEFAULT_BYTES
+        var sessionInfoResult: (suspend () -> SessionInfo)? = null
         override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String): SessionInfo =
-            features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes) }
+            sessionInfoResult?.invoke() ?: features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes) }
                 ?: SessionInfo(session(endpoint, token), maxFileBytes = maxFileBytes)
         var fileLimitResult: suspend () -> Long = { throw FerryApiException(404, "not_found", "old server") }
         override suspend fun fileLimit(endpoint: ServerEndpoint, token: String) = fileLimitResult()

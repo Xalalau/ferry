@@ -498,7 +498,7 @@ class ExpiryTest {
         override suspend fun messages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long, afterFavorite: Long?, afterTag: Long?) =
             MessagesPage(emptyList(), after, nextRetractionCursor = afterRetraction, nextEditCursor = afterEdit, nextFavoriteCursor = afterFavorite)
         override suspend fun access(endpoint: ServerEndpoint, token: String, newPassword: String?): Boolean = error("unexpected")
-        override suspend fun session(endpoint: ServerEndpoint, token: String): FerryDevice = error("unexpected")
+        override suspend fun session(endpoint: ServerEndpoint, token: String): FerryDevice = me
         override suspend fun serverStorage(endpoint: ServerEndpoint, token: String): ServerStorage = error("unexpected")
         override suspend fun search(endpoint: ServerEndpoint, token: String, query: SearchQuery, before: Long): SearchPage = error("unexpected")
         override suspend fun liveMessage(endpoint: ServerEndpoint, token: String, id: String, sequence: Long, afterRetraction: Long): FerryMessage? = error("unexpected")

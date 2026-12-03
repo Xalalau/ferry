@@ -127,9 +127,10 @@ sealed interface FerryMessage {
         /** The original this text replies to, resolved by the server on every read. */
         val replyTo: ReplyRef? = null,
         override val profile: SenderProfile? = null,
+        val editedByDisplayName: String? = null,
     ) : FerryMessage {
         override val version: Long get() = editSequence
-        val editLabel: String? get() = if (editSequence == 0L) null else editedBy?.let { "Edited by $it" } ?: "Edited"
+        val editLabel: String? get() = if (editSequence == 0L) null else editedBy?.let { by -> "Edited by ${editedByDisplayName?.let { "$it · $by" } ?: by}" } ?: "Edited"
     }
 
     data class File(
@@ -432,7 +433,8 @@ object FerryJson {
                 val editor = if (value.isNull("edited_by")) null else value.getString("edited_by").takeIf { it.isNotBlank() }
                 FerryMessage.Text(id, sequence, sender, senderKind, createdAt, requiredString(value, "text"), mine, version, editor, agent, markup,
                     expiresAt = expiresAt, tags = tags, replyTo = if (value.isNull("reply_to")) null else replyRef(value.get("reply_to")),
-                    profile = senderProfile(value, agent))
+                    profile = senderProfile(value, agent),
+                    editedByDisplayName = (value.opt("edited_by_display_name") as? String)?.trim()?.takeIf { it.isNotEmpty() })
             }
             "file" -> {
                 if (hasText || !hasFile) throw FerryProtocolException("File message payload does not match kind")

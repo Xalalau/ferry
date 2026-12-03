@@ -38,7 +38,8 @@ CREATE INDEX IF NOT EXISTS messages_created_at ON messages(created_at);
 CREATE TABLE IF NOT EXISTS message_edits (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
     message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
-    edited_by TEXT NOT NULL
+    edited_by TEXT NOT NULL,
+    editor_device_id TEXT CHECK(editor_device_id IS NULL OR length(editor_device_id) = 32)
 );
 CREATE TABLE IF NOT EXISTS retractions (
     message_id TEXT PRIMARY KEY CHECK(length(message_id) = 32),
@@ -84,7 +85,7 @@ func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
 	if err := cleanupOrphanBlobs(ctx, dbPath, blobsDir); err != nil {
 		return nil, fmt.Errorf("recover uploads: %w", err)
 	}
-	db, err := sql.Open("sqlite", dbPath)
+	db, err := sql.Open("sqlite", dbPath+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
@@ -130,7 +131,7 @@ func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 	// An open WAL database holds a shared lock even between transactions. Skip the
 	// sweep when another server is live: its unfinished upload has no message yet.
 	// A separate connection releases exclusive locking mode before normal service.
-	db, err := sql.Open("sqlite", dbPath)
+	db, err := sql.Open("sqlite", dbPath+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return err
 	}
@@ -210,6 +211,7 @@ func (s *Store) migrateSchema(ctx context.Context) error {
 		{"devices", "last_seen_at", "ALTER TABLE devices ADD COLUMN last_seen_at TEXT"},
 		{"messages", "sender_kind", "ALTER TABLE messages ADD COLUMN sender_kind TEXT CHECK(sender_kind IN ('iphone', 'ipad', 'mac', 'android', 'windows', 'browser'))"},
 		{"messages", "sender_device_id", "ALTER TABLE messages ADD COLUMN sender_device_id TEXT CHECK(sender_device_id IS NULL OR length(sender_device_id) = 32)"},
+		{"message_edits", "editor_device_id", "ALTER TABLE message_edits ADD COLUMN editor_device_id TEXT CHECK(editor_device_id IS NULL OR length(editor_device_id) = 32)"},
 		{"messages", "expires_at", "ALTER TABLE messages ADD COLUMN expires_at TEXT CHECK(expires_at IS NULL OR length(expires_at) = 20)"},
 	}
 	for _, column := range columns {
@@ -759,7 +761,7 @@ const baseMessageColumns = `m.sequence, m.id, m.kind, m.sender_name, m.sender_ki
     m.text_body, m.file_name, m.media_type, m.file_size, m.blob_name, m.created_at`
 
 const messageColumns = baseMessageColumns + `,
-    COALESCE(e.sequence, 0), COALESCE(e.edited_by, ''), COALESCE(m.batch_id, '')` + aiMessageColumn + messageLifecycleColumns + replyColumns + senderPhotoColumn + senderDisplayNameColumn
+    COALESCE(e.sequence, 0), COALESCE(e.edited_by, ''), COALESCE(m.batch_id, '')` + aiMessageColumn + messageLifecycleColumns + replyColumns + senderPhotoColumn + senderDisplayNameColumn + `, COALESCE((SELECT n.name FROM device_names n WHERE n.device_id = e.editor_device_id), '')`
 
 const messageJoins = ` JOIN timelines t ON t.id = m.timeline_id LEFT JOIN message_edits e ON e.message_id = m.id `
 const messageFrom = ` FROM messages m` + messageJoins
@@ -993,7 +995,7 @@ func scanMessageRow(row rowScanner, extended bool, extra ...any) (Message, strin
 	if extended {
 		columns = append(columns, &message.EditSequence, &message.EditedBy, &message.BatchID, aiMarkupScanner{&message},
 			expiresAtScanner{&message}, messageTagsScanner{&message}, replyIDScanner{&message}, replyOriginalScanner{&message}, senderPhotoScanner{&message},
-			senderDisplayNameScanner{&message})
+			senderDisplayNameScanner{&message}, &message.EditedByDisplayName)
 	}
 	if err := row.Scan(append(columns, extra...)...); err != nil {
 		return Message{}, "", err

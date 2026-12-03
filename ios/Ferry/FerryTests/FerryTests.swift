@@ -1256,6 +1256,7 @@ final class MemoryCredentials: CredentialStoring {
         self.token = token
     }
     func removeToken(for origin: String) throws { token = nil }
+    func removeAll() throws { token = nil }
 }
 
 private enum TestError: LocalizedError {

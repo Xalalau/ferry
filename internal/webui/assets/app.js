@@ -1219,7 +1219,7 @@ function receiveEdit(message, creationCursor = Infinity) {
     if (fileMenu) {
       if (row.message.agent !== true) return;
       // Only the keyboard is mutable, not the original file, player or batch.
-      row.message = {...row.message, edit_sequence:editVersion(message), edited_by:message.edited_by, reply_markup:message.reply_markup};
+      row.message = {...row.message, edit_sequence:editVersion(message), edited_by:message.edited_by, edited_by_display_name:message.edited_by_display_name, reply_markup:message.reply_markup};
       interactions.markup(row); favorites.updateRow(message.id);
     } else {
       displayTextVersion(row, message);
@@ -1250,7 +1250,7 @@ function displayTextVersion(row, version) {
   if (editVersion(row.message) < editVersion(version)) FerryLinkPreview.forget(row.message.id);
   messageSearch.invalidate(row.message.id, editVersion(version));
   timelineFilter.invalidate(row.message.id, editVersion(version));
-  row.message = {...row.message, text: version.text, edit_sequence: editVersion(version), edited_by: version.edited_by || "",
+  row.message = {...row.message, text: version.text, edit_sequence: editVersion(version), edited_by: version.edited_by || "", edited_by_display_name: version.edited_by_display_name || "",
     reply_markup:version.reply_markup};
   favorites.updateRow(row.message.id);
   paintTextMessage(article, row.message);
@@ -1266,11 +1266,12 @@ function paintTextMessage(article, version) {
   const marker = article.querySelector(".edited-by");
   marker.hidden = !editVersion(version);
   marker.textContent = marker.hidden ? '' : 'Edited';
-  marker.title = !marker.hidden && version.edited_by ? `Edited by ${version.edited_by}` : '';
+  const editorName = version.edited_by_display_name ? `${version.edited_by_display_name} · ${version.edited_by}` : version.edited_by;
+  marker.title = !marker.hidden && version.edited_by ? `Edited by ${editorName}` : '';
   if (marker.title) {
     const detail = document.createElement('span');
     detail.className = 'sr-only';
-    detail.textContent = ` by ${version.edited_by}`;
+    detail.textContent = ` by ${editorName}`;
     marker.append(detail);
   }
 }
@@ -2269,6 +2270,7 @@ conversationElement.addEventListener('focusin', () => queueMicrotask(historyMoti
 
 // Resolves to the stored message (or {} if its body is unreadable), false for a stale session.
 async function sendText(text, expiresIn = 0, replyTo = '', replyGroup = false) {
+  if (new Blob([text]).size > 65536) throw new Error("Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept.");
   const generation = authGeneration;
   const response = await authenticatedFetch("/api/v1/messages/text", {
     method: "POST",

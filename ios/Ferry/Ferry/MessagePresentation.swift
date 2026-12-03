@@ -71,7 +71,7 @@ struct MessageMetadata: View {
             if message.agent { Text("Agent") }
             Image(systemName: symbol).accessibilityLabel(source).help(source)
             if message.editSequence > 0 {
-                let detail = message.editedBy.flatMap { $0.isEmpty ? nil : "Edited by " + $0 } ?? "Edited"
+                let detail = message.editedBy.flatMap { $0.isEmpty ? nil : "Edited by " + (message.editedByDisplayName.map { "\($0) · " } ?? "") + $0 } ?? "Edited"
                 Text("Edited").accessibilityLabel(detail).help(detail)
             }
             MessageTime(message: message, includeDate: includeDate)

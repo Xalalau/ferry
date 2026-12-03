@@ -84,15 +84,17 @@ struct TimelineBlockView<Member: View>: View {
 // either paging edge without ever requesting more history.
 nonisolated struct ChatTailSample: Equatable, Sendable {
     let sequence: Int64?
+    var edit: Int64 = 0
     let atBottom: Bool
 
-    init(sequence: Int64?, bottomGap: CGFloat) {
+    init(sequence: Int64?, edit: Int64 = 0, bottomGap: CGFloat) {
         self.sequence = sequence
+        self.edit = edit
         atBottom = bottomGap <= 2
     }
 
     func shouldFollow(_ next: Self, userScrolling: Bool) -> Bool {
-        !userScrolling && atBottom && (next.sequence ?? 0) > (sequence ?? 0)
+        !userScrolling && atBottom && ((next.sequence ?? 0) > (sequence ?? 0) || (next.sequence == sequence && next.edit > edit))
     }
 }
 
@@ -260,8 +262,8 @@ struct TimelineView: View {
                 .onScrollPhaseChange { _, phase in
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
                 }
-                .onScrollGeometryChange(for: ChatTailSample.self) { [tail = model.latestSequence] geometry in
-                    ChatTailSample(sequence: tail, bottomGap: geometry.contentSize.height - geometry.visibleRect.maxY)
+                .onScrollGeometryChange(for: ChatTailSample.self) { [tail = model.latestSequence, edit = model.messages.last?.editSequence ?? 0] geometry in
+                    ChatTailSample(sequence: tail, edit: edit, bottomGap: geometry.contentSize.height - geometry.visibleRect.maxY)
                 } action: { old, new in
                     guard old.shouldFollow(new, userScrolling: userScrolling), readingID == nil, tool == nil, filter == nil,
                           path.isEmpty, !selection.active, let last = blocks.last else { return }
@@ -851,13 +853,13 @@ struct TimelineView: View {
 
     @ViewBuilder private var statusLines: some View {
         if let warning = model.credentialWarning {
-            Label(warning, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.red)
+            Label(warning, systemImage: "exclamationmark.triangle").foregroundStyle(.red).composerNotice()
         }
         if let message = model.statusMessage {
             Label(message, systemImage: model.phase == .offline ? "wifi.exclamationmark" : "exclamationmark.triangle")
-                .font(.footnote).foregroundStyle(model.phase == .offline ? .orange : .red)
+                .foregroundStyle(model.phase == .offline ? .orange : .red).composerNotice()
         }
-        if let error = model.sendError { Label(error, systemImage: "arrow.up.circle").font(.footnote).foregroundStyle(.red) }
+        if let error = model.sendError { Label(error, systemImage: "arrow.up.circle").foregroundStyle(.red).composerNotice() }
         if model.phase == .offline {
             if model.needsHistoryUpgrade { Button("Retry history") { model.retryAfterUpgrade() }.buttonStyle(.glass) }
             Button("Change Server", systemImage: "network") { model.beginServerChange() }.buttonStyle(.glass).accessibilityIdentifier("change-server")
@@ -868,7 +870,7 @@ struct TimelineView: View {
         VStack(spacing: 8) {
             statusLines
             if let issue = model.voice.issue {
-                Label(issue, systemImage: "mic.slash").font(.footnote).foregroundStyle(.red)
+                Label(issue, systemImage: "mic.slash").foregroundStyle(.red).composerNotice()
             }
             if model.voice.busy { voiceStatus }
             if model.camera.busy, model.camera.picker == nil {
@@ -929,5 +931,12 @@ private struct UploadBar: View {
             ProgressView(value: upload.fraction).accessibilityLabel("Upload progress")
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("upload-bar")
+    }
+}
+
+private extension View {
+    func composerNotice() -> some View {
+        font(.footnote).padding(.horizontal, 12).padding(.vertical, 6)
+            .background(.regularMaterial, in: .rect(cornerRadius: 12))
     }
 }

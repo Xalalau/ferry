@@ -2749,6 +2749,7 @@ components:
         text: { type: string }
         edit_sequence: { type: integer, format: int64, minimum: 0, description: Global sequence of this message's latest edit. Absent or zero if never edited. }
         edited_by: { type: string, description: Latest editor name; a connector menu change can also advance the edit sequence. }
+        edited_by_display_name: { type: string, description: "Current shared display name of the last editor, resolved when read; omitted for older edits." }
         expires_at: { $ref: '#/components/schemas/ExpiresAt' }
         tags: { $ref: '#/components/schemas/MessageTags' }
         sender_id: { $ref: '#/components/schemas/SenderID' }
@@ -2828,6 +2829,7 @@ components:
         reply_markup: { $ref: '#/components/schemas/TextMessage/properties/reply_markup', description: Optional one-shot menu on the representative of a file-only result. }
         edit_sequence: { $ref: '#/components/schemas/TextMessage/properties/edit_sequence', description: 'Menu edit version, not a change to the original file bytes.' }
         edited_by: { $ref: '#/components/schemas/TextMessage/properties/edited_by' }
+        edited_by_display_name: { type: string, description: "Current shared display name of the last editor, resolved when read; omitted for older edits." }
         batch_id: { type: string, pattern: '^[0-9a-f]{32}$', description: Opaque server-qualified visual group. Absent for single sends and legacy files. Identical filenames or close timestamps are not a group. }
         sender_name: { type: string }
         sender_kind: { $ref: "#/components/schemas/DeviceKind" }

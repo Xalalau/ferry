@@ -132,6 +132,7 @@ final class AppModel {
     private var draftRevision: UInt64 = 0
     private(set) var isActive = true
     private static let serverKey = "ferry.server.origin"
+    private static let installKey = "ferry.installed"
 
     init(client: any FerryServicing = FerryClient(), credentials: CredentialStoring = KeychainCredentialStore(),
          defaults: UserDefaults = .standard, voice: VoiceRecording = VoiceRecording(), camera: CameraCapture = CameraCapture()) {
@@ -141,6 +142,11 @@ final class AppModel {
         self.client = client
         self.credentials = credentials
         self.defaults = defaults
+        // Keychain survives uninstall; the saved server and local lock do not. Keep upgrades, clear reinstalls.
+        if defaults.object(forKey: Self.installKey) == nil {
+            if defaults.string(forKey: Self.serverKey) == nil { try? credentials.removeAll() }
+            defaults.set(true, forKey: Self.installKey)
+        }
         serverAddress = defaults.string(forKey: Self.serverKey) ?? "http://127.0.0.1:8080"
         deviceName = UIDevice.current.name
         expiryDefault = MessageExpiry.stored(defaults.integer(forKey: LocalPreferences.expiryDefaultKey))
@@ -914,6 +920,7 @@ final class AppModel {
                 removeMessages(page.retractedIDs)
                 mergeTimeline(page.messages)
                 page.edits.forEach(mergeEdit)
+                followSenderProfiles(page.messages + page.edits)
                 for change in page.favorites {
                     let unknown = records[change.id] == nil && change.sequence > (favorites[change.id]?.sequence ?? 0)
                     mergeFavorite(change)
@@ -991,11 +998,27 @@ final class AppModel {
     private func mergeTimeline(_ rows: [MessagePayload]) {
         guard !rows.isEmpty else { return }
         rows.forEach(mergeRecord)
+        followSenderProfiles(rows)
         var ids = Set(timelineIDs)
         let additions = rows.filter { records[$0.id] != nil && ids.insert($0.id).inserted }
         guard !additions.isEmpty else { return }
         timelineIDs.append(contentsOf: additions.map(\.id))
         timelineIDs.sort { (records[$0]?.sequence ?? 0) < (records[$1]?.sequence ?? 0) }
+    }
+
+    /// Each fresh read carries the sender's current profile. Older loaded rows follow it without
+    /// changing text/edit versions or expanding the chat with search-only records.
+    private func followSenderProfiles(_ rows: [MessagePayload]) {
+        var latest: [String: MessagePayload] = [:]
+        for row in rows { if let id = row.senderID, id != currentDevice?.id { latest[id] = row } }
+        guard !latest.isEmpty else { return }
+        for (id, row) in records {
+            guard let sender = row.senderID, let source = latest[sender],
+                  row.senderDisplayName != source.senderDisplayName || row.senderPhoto != source.senderPhoto else { continue }
+            let updated = row.withSenderProfile(name: source.senderDisplayName, photo: source.senderPhoto)
+            records[id] = updated
+            senderPhotos.note(updated)
+        }
     }
 
     private func append(_ message: MessagePayload) { mergeTimeline([message]) }

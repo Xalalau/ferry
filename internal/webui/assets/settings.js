@@ -15,7 +15,7 @@ const browserSettings = (() => {
   function valid(id, value) {
     if (typeof defaults[id] === 'boolean') return typeof value === 'boolean';
     if (typeof value !== 'string') return false;
-    if (id === 'profile-name') return value.length <= 64;
+    if (id === 'profile-name') return new TextEncoder().encode(value).length <= 64;
     if (id === 'profile-photo') {
       if (!value) return true;
       if (value.length > 128 * 1024 || !value.startsWith(pngPrefix) || !/^[A-Za-z0-9+/]+=*$/.test(value.slice(pngPrefix.length))) return false;
@@ -84,7 +84,15 @@ const browserSettings = (() => {
   function bind(changed) {
     onChange = changed;
     load('theme'); // Style the local gate without reading or displaying a profile.
-    $('profile-name').addEventListener('input', () => save('profile-name', $('profile-name').value));
+    const name = $('profile-name');
+    function typedName() {
+      if (new TextEncoder().encode(name.value).length <= 64) { save('profile-name', name.value); return; }
+      const caret = Math.max(0, name.selectionStart - (name.value.length - values['profile-name'].length));
+      name.value = values['profile-name']; name.setSelectionRange(caret, caret);
+      notice('Use at most 64 UTF-8 bytes for the shared name.');
+    }
+    name.addEventListener('input', event => { if (!event.isComposing) typedName(); });
+    name.addEventListener('compositionend', typedName);
     for (const id of Object.keys(defaults)) {
       if (id === 'profile-photo') continue;
       $(id).addEventListener('change', () => save(id, typeof defaults[id] === 'boolean' ? $(id).checked : $(id).value.trim()));

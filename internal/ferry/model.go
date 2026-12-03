@@ -57,26 +57,27 @@ type FileInfo struct {
 }
 
 type Message struct {
-	ID              string     `json:"id"`
-	Sequence        int64      `json:"sequence"`
-	Kind            Kind       `json:"kind"`
-	SenderName      string     `json:"sender_name"`
-	SenderKind      DeviceKind `json:"sender_kind"`
-	SenderDeviceID  string     `json:"-"`
-	BatchID         string     `json:"batch_id,omitempty"`
-	IsCurrentDevice bool       `json:"is_current_device"`
-	CreatedAt       string     `json:"created_at"`
-	EditSequence    int64      `json:"edit_sequence,omitempty"`
-	EditedBy        string     `json:"edited_by,omitempty"`
-	Text            *string    `json:"text,omitempty"`
-	File            *FileInfo  `json:"file,omitempty"`
-	Agent           bool       `json:"agent,omitempty"`
-	ReplyMarkup     *aiMarkup  `json:"reply_markup,omitempty"`
-	ExpiresAt       string     `json:"expires_at,omitempty"`
-	Tags            []string   `json:"tags,omitempty"`
-	ReplyTo         *ReplyRef  `json:"reply_to,omitempty"`
-	SenderID        string     `json:"sender_id,omitempty"`
-	SenderPhoto     string     `json:"sender_photo,omitempty"`
+	ID                  string     `json:"id"`
+	Sequence            int64      `json:"sequence"`
+	Kind                Kind       `json:"kind"`
+	SenderName          string     `json:"sender_name"`
+	SenderKind          DeviceKind `json:"sender_kind"`
+	SenderDeviceID      string     `json:"-"`
+	BatchID             string     `json:"batch_id,omitempty"`
+	IsCurrentDevice     bool       `json:"is_current_device"`
+	CreatedAt           string     `json:"created_at"`
+	EditSequence        int64      `json:"edit_sequence,omitempty"`
+	EditedBy            string     `json:"edited_by,omitempty"`
+	EditedByDisplayName string     `json:"edited_by_display_name,omitempty"`
+	Text                *string    `json:"text,omitempty"`
+	File                *FileInfo  `json:"file,omitempty"`
+	Agent               bool       `json:"agent,omitempty"`
+	ReplyMarkup         *aiMarkup  `json:"reply_markup,omitempty"`
+	ExpiresAt           string     `json:"expires_at,omitempty"`
+	Tags                []string   `json:"tags,omitempty"`
+	ReplyTo             *ReplyRef  `json:"reply_to,omitempty"`
+	SenderID            string     `json:"sender_id,omitempty"`
+	SenderPhoto         string     `json:"sender_photo,omitempty"`
 	// The sending device's current shared display name, read at query time; Sender stays as stored.
 	SenderDisplayName string `json:"sender_display_name,omitempty"`
 }

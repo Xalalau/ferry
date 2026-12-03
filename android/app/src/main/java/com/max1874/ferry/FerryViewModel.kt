@@ -72,6 +72,7 @@ data class GroupSave(val ids: List<String>, val batch: String, val surface: Prev
 }
 
 const val MAX_QUEUED_FILES = 16
+internal const val PICKER_LOCK_GRACE_MS = 5 * 60 * 1000L
 
 data class QueuedFile(val id: Long, val file: SelectedContent, val error: String? = null,
                       val assigned: Boolean = false, val batchId: String? = null,
@@ -153,6 +154,7 @@ data class FerryUiState(
     val tagsPanel: TagsPanel? = null, // the Tags screen while non-null
     /** Optional server capabilities read with the session. */
     val features: ServerFeatures = ServerFeatures(),
+    val sessionInfoLoaded: Boolean = false,
     /** The server-wide maximum file size as last read (session, or Settings); every pre-upload check uses it. */
     val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES,
     val fileLimit: FileLimitPanel = FileLimitPanel(),
@@ -197,7 +199,7 @@ data class FerryUiState(
     /** Why the pending reply cannot be sent, if it cannot; the preview says so and Send stays off. */
     val replyProblem: String? get() = reply?.let { pendingReplyProblem(it, messages) }
     val canSend: Boolean
-        get() = replyProblem == null && !capturing && !isSending && !preparingFile && timelinePage.before != null && !incompatible && phase != ConnectionPhase.SETUP &&
+        get() = sessionInfoLoaded && replyProblem == null && !capturing && !isSending && !preparingFile && timelinePage.before != null && !incompatible && phase != ConnectionPhase.SETUP &&
             if (timelineProtected) agentReady && agent.pending == null && agent.media?.uploadUnknown != true &&
                 (if (files.isEmpty() && agent.media == null) draft.any { !it.isWhitespace() } else agentFiles)
             else files.isNotEmpty() || draft.any { !it.isWhitespace() }
@@ -260,6 +262,7 @@ class FerryViewModel(
     private var capture: VoiceCapture? = null
     private var voiceLimit: Job? = null
     private var pickerTicket: String? = null
+    private var pickerLeftAt: Long? = null
     private var selectionJob: Job? = null
     private var dragGrant: Closeable? = null
     private var sessionJob: Job? = null
@@ -3168,10 +3171,17 @@ class FerryViewModel(
 
     fun setActive(value: Boolean, keepOpening: Boolean = false) {
         active = value
-        if (!value) { stopStorageRead(clear = true); discardVoice(); playbackJob?.cancel() }
+        if (!value) {
+            stopStorageRead(clear = true); discardVoice(); playbackJob?.cancel()
+            featuresJob?.cancel(); featuresJob = null
+        }
         if (value) {
             if (!state.value.lockConfigured && hasOpeningLock()) {
                 mutableState.update { it.copy(lockConfigured = true) }; sealOpening(keepOpening = false)
+            }
+            pickerLeftAt?.let { left ->
+                pickerLeftAt = null
+                if (elapsedMillis() - left > PICKER_LOCK_GRACE_MS) sealOpening(keepOpening = false)
             }
             if (state.value.locked) return
             finishCameraIfReady()
@@ -3196,7 +3206,12 @@ class FerryViewModel(
             mutableState.update { s -> s.copy(pendingTimeline = null, group = s.group?.takeUnless { it.phase == GroupPhase.Confirming }) }
             lockJob?.cancel(); lockJob = null
             mutableState.update { it.copy(lockBusy = false, lockError = null) }
-            if (state.value.lockConfigured) sealOpening(keepOpening)
+            if (state.value.lockConfigured) {
+                if (pick != null && state.value.cameraTicket == null) {
+                    if (pickerLeftAt == null) pickerLeftAt = elapsedMillis()
+                    sealOpening(keepOpening = true)
+                } else sealOpening(keepOpening)
+            }
             if (mutableState.value.bulkRecall?.busy == true) cancelBulkRecall()
             pollRevision++
             restoreJob?.cancel(); restoreJob = null
@@ -3226,7 +3241,7 @@ class FerryViewModel(
         shareJob?.cancel(); shareJob = null; dropSenders()
         if (state.value.preparingFile) cancelPreparation()
         stopTagWork(); updateTags { it.copy(pending = emptySet(), loading = false) }
-        mutableState.update { s -> s.copy(locked = s.locked || !keepOpening, password = "", lockError = null, lockBusy = false,
+        mutableState.update { s -> s.copy(locked = s.locked || !keepOpening, sessionInfoLoaded = s.sessionInfoLoaded && keepOpening, password = "", lockError = null, lockBusy = false,
             pasteOffer = null, edit = null, selectText = null, bulkRecall = null, recalling = emptySet(), search = null, reply = null,
             clear = null, pendingTimeline = null, group = s.group?.takeUnless { it.busy || it.phase == GroupPhase.Confirming },
             timelineEditor = null, agent = s.agent.copy(status = null, progress = AgentProgress(), pending = s.agent.pending?.let { p -> if (p.busy) p.copy(busy = false, unknown = true) else p },
@@ -3639,6 +3654,7 @@ class FerryViewModel(
     // save writes against it, the value this device last read and showed.
 
     private var fileLimitJob: Job? = null
+    private var fileLimitRevision = 0L
 
     fun requestFileLimit() = performFileLimit(null)
 
@@ -3669,6 +3685,7 @@ class FerryViewModel(
                     service.fileLimit(server, credential)
                 }
                 if (current != generation || state.value.fileLimit !== pending) return@launch
+                fileLimitRevision++
                 mutableState.update { it.copy(maxFileBytes = stored, fileLimit = FileLimitPanel(loaded = true, notice = notice)) }
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
@@ -3727,7 +3744,7 @@ class FerryViewModel(
         token = newToken
         mutableState.update {
             it.copy(
-                currentDevice = null, features = ServerFeatures(), maxFileBytes = FerryFileLimit.DEFAULT_BYTES, reply = null,
+                currentDevice = null, sessionInfoLoaded = false, features = ServerFeatures(), maxFileBytes = FerryFileLimit.DEFAULT_BYTES, reply = null,
                 messages = emptyList(),
                 files = emptyList(),
                 draft = "",
@@ -3749,7 +3766,7 @@ class FerryViewModel(
         playbackJob?.cancel()
         generation++
         metadata.clear(); videoImages.clear()
-        pick = null; pickUris = null
+        pick = null; pickUris = null; pickerLeftAt = null
         auxiliary.toList().forEach { it.cancel() }; auxiliary.clear()
         closeSettings()
         closeDevices()
@@ -3847,6 +3864,7 @@ class FerryViewModel(
         pollJob = scope.launch {
             while (current == generation) {
                 pollWake.tryReceive() // This read answers any wake asked for before it.
+                if (!state.value.sessionInfoLoaded) readFeatures(current)
                 val more = refresh(current)
                 if (state.value.incompatible) return@launch
                 readStorageIfDue()
@@ -3856,17 +3874,41 @@ class FerryViewModel(
         }
     }
 
-    /** After a join: read the session's capability headers once. A failure leaves the optional features off. */
+    /** A joined device waits for its limits; one foreground request owns retries and cancellation. */
+    private var featuresJob: Job? = null
     private fun readFeatures(current: Long) {
+        if (!active || state.value.locked || current != generation || state.value.sessionInfoLoaded || featuresJob?.isActive == true) return
         val server = endpoint ?: return
         val credential = token ?: return
-        auxiliaryLaunch {
+        val revision = fileLimitRevision
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                val session = service.sessionInfo(server, credential)
-                if (current == generation) { mutableState.update { it.copy(features = session.features, maxFileBytes = session.maxFileBytes) }; shareProfile() }
-            } catch (error: CancellationException) { throw error }
-            catch (error: Exception) { if (current == generation && isUnauthorized(error)) handle(error, current, authenticated = true) }
+                while (current == generation && active && !state.value.locked) {
+                    try {
+                        val session = service.sessionInfo(server, credential)
+                        currentCoroutineContext().ensureActive()
+                        if (current != generation || !active || state.value.locked) return@launch
+                        mutableState.update { it.copy(sessionInfoLoaded = true, features = session.features,
+                            maxFileBytes = if (revision == fileLimitRevision) session.maxFileBytes else it.maxFileBytes) }
+                        shareProfile()
+                        return@launch
+                    } catch (error: CancellationException) { throw error }
+                    catch (error: Exception) {
+                        currentCoroutineContext().ensureActive()
+                        if (current != generation) return@launch
+                        if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
+                        delay(2_000)
+                    }
+                }
+            } finally {
+                val owner = currentCoroutineContext()[Job]
+                auxiliary.remove(owner)
+                if (featuresJob === owner) featuresJob = null
+            }
         }
+        featuresJob = job
+        auxiliary += job
+        job.start()
     }
 
     private fun startRestoring() {
@@ -3882,7 +3924,7 @@ class FerryViewModel(
                         val device = session.device
                         if (current != generation) return@launch
                         mutableState.update { it.copy(phase = ConnectionPhase.CONNECTED, currentDevice = device, statusMessage = null,
-                            features = session.features, maxFileBytes = session.maxFileBytes, reply = it.reply?.takeIf { r -> session.features.replies && (r.group == 0 || session.features.replyGroups) }) }
+                            sessionInfoLoaded = true, features = session.features, maxFileBytes = session.maxFileBytes, reply = it.reply?.takeIf { r -> session.features.replies && (r.group == 0 || session.features.replyGroups) }) }
                         shareProfile()
                         startPolling()
                         loadTimelines()
@@ -4103,7 +4145,7 @@ class FerryViewModel(
             mutableState.update {
                 it.copy(
                     phase = ConnectionPhase.SETUP,
-                    currentDevice = null, features = ServerFeatures(), reply = null,
+                    currentDevice = null, sessionInfoLoaded = false, features = ServerFeatures(), reply = null,
                     messages = emptyList(),
                     draft = "",
                     statusMessage = "This device is no longer connected." + destinationWarning + queueWarning + draftWarning + editWarning +
