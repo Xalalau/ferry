@@ -167,7 +167,7 @@ const FerryMedia = (() => {
     };
     view.sync();
     gate.addEventListener('click', async () => {
-      if (!startable(root) || !currentDevice || !localGate.open || !timelines.ready) return;
+      if (!startable(root) || !currentDevice || !localGate.open) return;
       if (active?.id === message.id && active.media.hasAttribute('src')) {
         // Shown elsewhere or parked: show it here, and Play means play.
         if (!hosting()) { host(); if (active.media.paused) await active.toggle(); }
@@ -202,20 +202,12 @@ const FerryMedia = (() => {
         await started.catch(() => { s.view?.say('Press play to start.'); s.view?.sync(); });
       } else { media.pause(); s.view?.sync(); }
     }
+    // A row shows its own failure; playback parked in the bar reports on the status line, never silently.
     const failed = () => {
       if (active !== s) return;
-      const shown = s.view;
-      const box = s.root?.getBoundingClientRect();
-      const visible = s.root?.isConnected && !s.root.closest('[hidden], details:not([open])') && box.height > 0 && box.bottom > 0 && box.top < innerHeight;
-      stop();
-      shown?.say(`Cannot play this ${kind}. Try again or download the original.`);
-      // A hidden chat row is still mounted after navigating to Settings.
-      // Its private status cannot report failure to the user on that page.
-      if (!visible) {
-        const message = `Cannot play “${s.name}”. Try again or download the original.`;
-        setAttachmentError(message);
-        if (composerShell.hidden) showActionNotice(message);
-      }
+      const shown = s.view; stop();
+      if (shown) shown.say(`Cannot play this ${kind}. Try again or download the original.`);
+      else setAttachmentError(`Cannot play “${s.name}”. Try again or download the original.`);
     };
     active = s; session.addEventListener('abort', stop, {once: true});
     bind(s);

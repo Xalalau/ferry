@@ -1,13 +1,16 @@
 package com.max1874.ferry
 
+import java.time.Instant
 import org.json.JSONObject
 
 enum class TokenScope(val wire: String, val label: String) {
     Read("read", "Read only"), ReadWrite("read_write", "Read and write"), Ai("ai_bridge", "AI token")
 }
 
-/** Metadata only. A token row never carries its secret. */
-data class IntegrationToken(val id: String, val name: String, val scope: TokenScope, val last4: String, val timelineId: String? = null)
+/** Metadata only. A token row never carries its secret. A listed row names its issuing device and last use;
+ *  an issued token is this device's own. */
+data class IntegrationToken(val id: String, val name: String, val scope: TokenScope, val last4: String, val timelineId: String? = null,
+    val deviceId: String? = null, val deviceName: String? = null, val lastUsedAt: Instant? = null)
 
 /** Returned once, on creation or regeneration. Held in memory by the open manager only; never logged or saved. */
 class IssuedToken(val token: IntegrationToken, val secret: String) {
@@ -45,11 +48,14 @@ internal object IntegrationJson {
         val scope = TokenScope.entries.firstOrNull { it.wire == value.get("scope") }
         val tail = value.get("last4") as? String ?: ""
         val timeline = if (value.has("timeline_id")) value.get("timeline_id") as? String else null
-        if (!hex.matches(id) || name.isBlank() || scope == null || !last4.matches(tail) ||
-            (scope == TokenScope.Ai) != (timeline != null) || (timeline != null && !hex.matches(timeline))) {
+        if (!hex.matches(id) || name.isBlank() || scope == null || !last4.matches(tail) || (scope == TokenScope.Ai) != (timeline != null) || (timeline != null && !hex.matches(timeline))) {
             throw FerryProtocolException("Invalid token details")
         }
-        return IntegrationToken(id, redact(name), scope, tail, timeline)
+        val device = if (value.has("device_id")) value.get("device_id") as? String ?: "" else null
+        val deviceName = if (value.has("device_name")) value.get("device_name") as? String else null
+        val used = if (value.has("last_used_at")) Instant.parse(value.get("last_used_at") as? String ?: "") else null
+        if (device != null && !hex.matches(device)) throw FerryProtocolException("Invalid token details")
+        return IntegrationToken(id, redact(name), scope, tail, timeline, device, deviceName, used)
     }
 
     fun list(bytes: ByteArray): List<IntegrationToken> = decode(bytes) { root ->
@@ -57,7 +63,7 @@ internal object IntegrationJson {
         List(rows.length()) { index ->
             val row = rows.getJSONObject(index)
             if (row.has("token")) throw FerryProtocolException("A token list must not contain secrets")
-            token(row)
+            token(row).also { if (it.deviceId == null || it.deviceName == null) throw FerryProtocolException("A token row names its device") }
         }.also { if (it.distinctBy { row -> row.id }.size != it.size) throw FerryProtocolException("Duplicate token") }
     }
 
@@ -69,7 +75,7 @@ internal object IntegrationJson {
     }
 
     fun createBody(name: String, scope: TokenScope, timeline: String?): ByteArray {
-        require(name.isNotBlank() && redact(name) == name && (scope == TokenScope.Ai) == (timeline != null))
+        require(name.isNotBlank() && redact(name) == name && (scope == TokenScope.Ai) == (timeline != null) && (timeline == null || hex.matches(timeline)))
         return JSONObject().put("name", name).put("scope", scope.wire).apply { if (timeline != null) put("timeline_id", timeline) }
             .toString().toByteArray()
     }
@@ -130,14 +136,13 @@ internal object IntegrationJson {
         JSONObject().put("enabled", enabled).put("revision", revision).toString().toByteArray()
 }
 
-/** Settings → Integrations. Only the open token manager ever holds rows or a just-issued secret. */
 data class IntegrationsPanel(
     val ai: LocalAiStatus? = null,
     val aiSupported: Boolean = true,
     val aiBusy: Boolean = false,
     val aiError: String? = null,
-    /** Whether this device owns the AI token for the bound timeline; null until known. */
-    val aiTokenOwned: Boolean? = null,
+    /** Whether this server has an AI token for the bound timeline; null until known. */
+    val aiTokenExists: Boolean? = null,
     val manager: TokenManager? = null,
     val notice: String? = null,
 )

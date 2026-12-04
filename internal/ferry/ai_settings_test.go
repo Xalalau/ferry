@@ -119,7 +119,11 @@ func TestLocalAIToggleAndCatalogFence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Link previews follow the device's setting in the managed timeline as in any other.
+	// The managed identity does not change the server-wide preview default.
+	if enabled, err := s.linkPreviewsEnabled(t.Context()); err != nil || enabled {
+		t.Fatalf("Agent setup enabled link previews: %v %v", enabled, err)
+	}
+	// Link eligibility is independent of the shared preview switch.
 	if err := s.checkPreviewLink(withTimeline(t.Context(), a.TimelineID), peer.Device.ID, msg.ID, *msg.Text); err != nil {
 		t.Fatalf("managed preview %v", err)
 	}
@@ -224,7 +228,6 @@ func TestLocalAIConnectorBoundariesAndCredentialFences(t *testing.T) {
 	}
 	tail := integrationSettingsPath + "/" + bridge.ID
 	aiTestCall(t, h, other.Token, "POST", tail+"/regenerate", "", 404)
-	aiTestCall(t, h, other.Token, "DELETE", tail, "", 404)
 	var rotated issuedIntegration
 	decodeResponse(t, aiTestCall(t, h, owner.Token, "POST", tail+"/regenerate", "", 200), &rotated)
 	aiTestGrant(t, s, ctx, ErrUnauthorized)

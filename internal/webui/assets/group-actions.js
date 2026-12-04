@@ -59,7 +59,7 @@ function createGroupActions(list) {
         if (items.length > 200) throw new Error('A group ZIP supports up to 200 files. Nothing was downloaded.');
         const exact = () => items.every(live);
         if (!exact()) throw new Error('The group changed. Open its actions again.');
-        const url = await FerryExport.bounded(opened.signal, async signal => {
+        const url = await FerryTransfer.bounded(opened.signal, async signal => {
           const response = await authenticatedFetch('/api/v1/export/group-zip-link', {method: 'POST', cache: 'no-store', signal,
             headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message_ids: ids, batch_id: batch})});
           signal.throwIfAborted();
@@ -67,11 +67,11 @@ function createGroupActions(list) {
           if (response.status !== 201) throw await responseError(response);
           const ticket = await response.json();
           signal.throwIfAborted();
-          return FerryExport.zipURL(ticket);
+          return FerryTransfer.zipURL(ticket);
         });
         if (!current()) return;
         if (document.hidden || !exact()) throw new Error('The view changed. Request the group ZIP again.');
-        FerryExport.handOffZIP(url, note, () => current() && note === feedback && !document.hidden && exact());
+        FerryTransfer.handOffZIP(url, note, () => current() && note === feedback && !document.hidden && exact());
         const manual = note.querySelector('a');
         if (manual) {
           const members = manualTicket = new Set(items.map(item => item.article));
@@ -101,7 +101,7 @@ function createGroupActions(list) {
           message: deleting ? `This removes ${scope} in this group from all devices. Copies, downloads and backups outside Ferry will remain.` :
             `This removes ${scope} from favorites for all devices. The ${count === 1 ? 'file' : 'files'} will stay in the timeline.`,
           action: deleting ? 'Delete files' : 'Remove favorites', destructive: true, returnFocus: retryButton || line.firstElementChild,
-          isCurrent: () => current() && !busy && feedback === previousFeedback});
+          isCurrent: () => eligible() && sameTargets()});
         if (accepted !== true || !eligible()) return;
         if (!sameTargets()) { start('The group changed. Review the remaining files before trying again.'); finish(); return; }
       }
@@ -114,9 +114,9 @@ function createGroupActions(list) {
           if (!current()) return;
           if (!live(item)) continue;
           try {
-            if (deleting) await FerryExport.bounded(opened.signal, signal => recallMessage(item.id, signal));
+            if (deleting) await FerryTransfer.bounded(opened.signal, signal => recallMessage(item.id, signal));
             else {
-              await FerryExport.bounded(opened.signal, signal => favorites.set(item.id, favorite, item.before, session, signal));
+              await FerryTransfer.bounded(opened.signal, signal => favorites.set(item.id, favorite, item.before, session, signal));
               if (retracted.has(item.id)) continue;
               if (!!favorites.version(item.id)?.favorite !== favorite) throw new Error('The favorite changed again.');
             }

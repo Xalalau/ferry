@@ -42,14 +42,13 @@ struct PastedImage: Equatable {
 /// This text view also accepts an image and hands it to `onPasteImage`; text
 /// pastes as before.
 struct MessageInput: UIViewRepresentable {
+    var hint = "Send to other devices"
     @Binding var text: String
     @Binding var isFocused: Bool
     var isEnabled: Bool
     var maximumLines = 5
     var onPasteImage: (PastedImage) -> Void
     var onLongPaste: ((LongTextPaste) -> Void)?
-    /// The placeholder: the prompt or caption hint in the managed Agent timeline.
-    var hint = "Send to other devices"
 
     func makeUIView(context: Context) -> PastingTextView {
         let view = PastingTextView()
@@ -71,7 +70,6 @@ struct MessageInput: UIViewRepresentable {
         context.coordinator.parent = self
         view.onPasteImage = onPasteImage
         view.onLongPaste = onLongPaste
-        if view.placeholder.text != hint { view.placeholder.text = hint }
         if view.text != text { view.text = text }
         // Touched only on a change: restyling every update would rewrite the
         // attributes of text still being composed by a CJK input method.
@@ -80,6 +78,7 @@ struct MessageInput: UIViewRepresentable {
             view.textColor = isEnabled ? .label : .secondaryLabel
             if isEnabled { view.accessibilityTraits.remove(.notEnabled) } else { view.accessibilityTraits.insert(.notEnabled) }
         }
+        view.placeholder.text = hint
         view.placeholder.isHidden = !text.isEmpty
         // Focus is applied after the current update so a field that has just
         // become editable can take the keyboard.
@@ -140,6 +139,8 @@ final class PastingTextView: UITextView {
         NSLayoutConstraint.activate([
             placeholder.leadingAnchor.constraint(equalTo: frameLayoutGuide.leadingAnchor, constant: 4),
             placeholder.topAnchor.constraint(equalTo: frameLayoutGuide.topAnchor, constant: 10),
+            // Truncates inside the field instead of running under the buttons beside it.
+            placeholder.trailingAnchor.constraint(lessThanOrEqualTo: frameLayoutGuide.trailingAnchor, constant: -4),
         ])
     }
 

@@ -128,9 +128,11 @@ interface NotificationHost {
     fun allowed(): Boolean
     /** Android 13+ without the permission: a prompt may be shown after an explicit action. */
     fun requestable(): Boolean
-    fun post(origin: String, alerts: List<FerryAlert>)
+    fun post(origin: String, token: String, alerts: List<FerryAlert>)
     /** Remove the posted alerts of [timeline], or all of them. */
     fun dismiss(timeline: String?)
+    /** Withdraw previews after the local lock changes. */
+    fun privacyChanged()
     fun startAgentWait(wait: AgentWait)
     fun stopAgentWait()
     fun scheduleChecks(enabled: Boolean)
@@ -140,8 +142,9 @@ interface NotificationHost {
             override val store: NotificationStore = MemoryNotificationStore()
             override fun allowed() = false
             override fun requestable() = false
-            override fun post(origin: String, alerts: List<FerryAlert>) = Unit
+            override fun post(origin: String, token: String, alerts: List<FerryAlert>) = Unit
             override fun dismiss(timeline: String?) = Unit
+            override fun privacyChanged() = Unit
             override fun startAgentWait(wait: AgentWait) = Unit
             override fun stopAgentWait() = Unit
             override fun scheduleChecks(enabled: Boolean) = Unit
@@ -159,7 +162,7 @@ internal object FerryProcess {
 
 /** One notification per timeline; Agent replies apart from ordinary messages. [publicTitle] never previews. */
 data class FerryAlert(val timeline: String, val agent: Boolean, val title: String, val text: String? = null,
-                      val count: Int = 1, val publicTitle: String = title)
+                      val count: Int = 1, val publicTitle: String = title, val file: Boolean = false)
 
 internal const val PREVIEW_CHARACTERS = 100
 /** Worst-case text rows of one forward page still fit the client's 2 MiB response budget. */
@@ -184,12 +187,13 @@ internal fun alertFor(message: FerryMessage, timeline: TimelineInfo, prefs: Noti
     }
     if (!wanted) return null
     val plain = if (agent) "The Agent replied" else "New message in ${timeline.name}"
-    if (!prefs.showPreview || hidePreview) return FerryAlert(timeline.id, agent, plain)
+    val file = message is FerryMessage.File
+    if (!prefs.showPreview || hidePreview) return FerryAlert(timeline.id, agent, plain, file = file)
     val body = when (message) {
         is FerryMessage.Text -> previewText(message.text)
         is FerryMessage.File -> previewText(message.file.name)
     }
-    return FerryAlert(timeline.id, agent, timeline.name, "${message.senderName}: $body", publicTitle = plain)
+    return FerryAlert(timeline.id, agent, timeline.name, "${message.senderName}: $body", publicTitle = plain, file = file)
 }
 
 /** Collapse to one alert per timeline and kind; the newest row speaks, the count adds up. */
@@ -203,69 +207,98 @@ internal suspend fun notificationCatalog(service: FerryService, server: ServerEn
     if (error.status == 404) listOf(TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default")) else throw error
 }
 
-/** Read each timeline's live forward feed from its cursor. A timeline seen for the first time starts at its head
- * and never alerts for old history. Rows are claimed and [post]ed together, with no suspension in between, so a
- * cancelled check claims nothing it did not post. A failed read leaves its cursor for the next check; 401 is
- * thrown so the caller stops. Returns everything posted. */
+/** Current delivery policy. A prepared preview may only lose information when policy changes. */
+internal data class NotificationDelivery(val prefs: NotificationPrefs, val hidePreview: Boolean) {
+    fun prepare(alert: FerryAlert): FerryAlert? {
+        val wanted = if (alert.agent) prefs.agentReplies else prefs.messagesFrom(alert.timeline) && (!prefs.filesOnly || alert.file)
+        if (!wanted) return null
+        return if (hidePreview || !prefs.showPreview) alert.copy(title = alert.publicTitle, text = null) else alert
+    }
+}
+
+/** Reads live installation state, never a snapshot taken before a network request. Unreadable identity or
+ * policy suppresses delivery. Callers may choose a hidden preview when only the lock record is unreadable. */
+internal class NotificationEnvironment(
+    val origin: () -> String?,
+    val credential: (String) -> String?,
+    val allowed: () -> Boolean,
+    val prefs: () -> NotificationPrefs,
+    val hidePreview: () -> Boolean,
+) {
+    fun delivery(origin: String, token: String): NotificationDelivery? = try {
+        if (this.origin() != origin || credential(origin) != token || !allowed()) null
+        else NotificationDelivery(prefs(), hidePreview()).takeIf { it.prefs.anyOn }
+    } catch (_: Exception) { null }
+}
+
+/** Read each live feed from its cursor. Every asynchronous result is checked against the current session and
+ * policy before it changes a cursor or delivers anything. The platform checks again at the actual post. */
 internal suspend fun checkTimelines(service: FerryService, store: NotificationStore, server: ServerEndpoint, token: String,
-                                    timelines: List<TimelineInfo>, prefs: NotificationPrefs, hidePreview: Boolean, pages: Int,
-                                    live: () -> Boolean = { true }, post: (List<FerryAlert>) -> Unit): List<FerryAlert> {
+                                    timelines: List<TimelineInfo>, pages: Int, delivery: () -> NotificationDelivery?,
+                                    post: (List<FerryAlert>) -> Unit): List<FerryAlert> {
     val posted = mutableListOf<FerryAlert>()
     for (timeline in timelines) {
-        if (!live()) break
+        val policy = delivery() ?: break
+        if (!policy.prefs.watches(timeline)) continue
         val feed = server.scoped(timeline.id)
         try {
             val start = store.cursor(server.origin, timeline.id)
             if (start == null) {
                 val head = service.headCursor(feed, token)
-                if (live()) store.seed(server.origin, timeline.id, head)
+                val current = delivery() ?: break
+                if (current.prefs.watches(timeline)) store.seed(server.origin, timeline.id, head)
                 continue
             }
             var after: Long = start
             var end: Long = start
-            val candidates = mutableListOf<Pair<Long, FerryAlert>>() // creation sequence, alert; never the row itself
+            val candidates = mutableListOf<Pair<Long, FerryAlert>>() // Only short previews; never the rows themselves.
             for (page in 0 until pages) {
                 val read = service.arrivals(feed, token, after, NOTIFY_PAGE)
-                for (row in read.messages) alertFor(row, timeline, prefs, viewing = false, hidePreview = hidePreview)?.let { candidates += row.sequence to it }
+                val current = delivery() ?: return posted
+                for (row in read.messages) alertFor(row, timeline, current.prefs, viewing = false, hidePreview = current.hidePreview)
+                    ?.let { candidates += row.sequence to it }
                 end = maxOf(end, read.nextCursor)
-                if (read.messages.size < NOTIFY_PAGE || read.nextCursor <= after) break
+                if (!current.prefs.watches(timeline) || read.messages.size < NOTIFY_PAGE || read.nextCursor <= after) break
                 after = read.nextCursor
             }
-            if (!live()) break
+            val current = delivery() ?: break
+            if (!current.prefs.watches(timeline)) continue
             val previous = store.claim(server.origin, timeline.id, end) ?: continue
-            val fresh = summarize(candidates.filter { it.first > previous }.map { it.second })
+            val fresh = summarize(candidates.filter { it.first > previous }.mapNotNull { current.prepare(it.second) })
             if (fresh.isNotEmpty()) { post(fresh); posted += fresh }
         } catch (error: CancellationException) {
             throw error
         } catch (error: FerryApiException) {
             if (error.status == 401) throw error
         } catch (_: Exception) {
-            // Offline, a removed timeline or a malformed page: the cursor stays, the next check reads from it,
-            // and the chat's own feed reports connectivity.
+            // Offline, a removed timeline or an unreadable policy: retain its cursor for a later check.
         }
     }
     return posted
 }
 
-/** One run of the background job; returns whether it stays scheduled. It reads Agent replies (any turn, from any
- * device) and New messages, and stops when both are off, notifications are blocked, no server is saved or its credential is gone (missing or refused). */
-internal suspend fun backgroundCheck(service: FerryService, store: NotificationStore, origin: String?, credential: (String) -> String?,
-                                     allowed: Boolean, hidePreview: Boolean, post: (List<FerryAlert>) -> Unit): Boolean {
-    val prefs = store.prefs
-    val server = origin?.let { runCatching { ServerEndpoint.parse(it) }.getOrNull() }
-    if (!prefs.anyOn || !allowed || server == null) return false
-    val token = try { credential(server.origin) } catch (_: Exception) {
-        return true // Unreadable this time is not gone.
-    } ?: return false
+/** One background pass. Changes during a pass suppress its results without cancelling a newer session's job. */
+internal suspend fun backgroundCheck(service: FerryService, store: NotificationStore, env: NotificationEnvironment,
+                                     post: (String, String, List<FerryAlert>) -> Unit): Boolean {
+    val server: ServerEndpoint
+    val token: String
+    try {
+        if (!env.prefs().anyOn || !env.allowed()) return false
+        server = env.origin()?.let { runCatching { ServerEndpoint.parse(it) }.getOrNull() } ?: return false
+        token = env.credential(server.origin) ?: return false
+    } catch (_: Exception) { return true } // Unreadable this time is not signed out.
     return try {
-        val watched = notificationCatalog(service, server, token).filter(prefs::watches)
+        val catalog = notificationCatalog(service, server, token)
+        val current = env.delivery(server.origin, token) ?: return true
+        val watched = catalog.filter(current.prefs::watches)
         store.retain(server.origin, watched.mapTo(mutableSetOf()) { it.id })
-        checkTimelines(service, store, server, token, watched, prefs, hidePreview, pages = 50, post = post)
+        checkTimelines(service, store, server, token, watched, pages = 50,
+            delivery = { env.delivery(server.origin, token) }) { post(server.origin, token, it) }
         true
     } catch (error: CancellationException) {
         throw error
     } catch (error: FerryApiException) {
-        error.status != 401
+        error.status != 401 || env.delivery(server.origin, token) == null
     } catch (_: Exception) {
         true
     }
@@ -291,9 +324,10 @@ internal class WaitEnvironment(
     val sleep: suspend (Long) -> Unit,
     val session: () -> String?,
     val foreground: () -> Boolean,
+    val allowed: () -> Boolean,
     val prefs: () -> NotificationPrefs,
     val hidePreview: () -> Boolean,
-    val post: (List<FerryAlert>) -> Unit,
+    val post: (String, List<FerryAlert>) -> Unit,
 )
 
 /** Checked before every round. */
@@ -320,22 +354,36 @@ internal suspend fun followAgentTurn(service: FerryService, store: NotificationS
     val server = ServerEndpoint.parse(wait.origin)
     val timeline = TimelineInfo(wait.timeline, wait.name, protected = true)
     val deadline = env.clock() + AGENT_WAIT_LIMIT_MS
-    suspend fun replied(token: String): Boolean {
+    // A replacement credential starts a different session; it must never inherit this wait or its response.
+    val token = try { env.session() } catch (_: Exception) { null } ?: return WaitEnd.Stopped
+    fun delivery(): NotificationDelivery? = try {
+        val prefs = env.prefs()
+        if (env.session() != token || !env.allowed() || waitOver(env.clock(), deadline, env.foreground(), prefs.agentReplies)) null
+        else NotificationDelivery(prefs, env.hidePreview())
+    } catch (_: Exception) { null }
+    suspend fun replied(): Boolean {
+        if (delivery() == null) return false
         if (store.cursor(server.origin, timeline.id) == null) {
-            store.seed(server.origin, timeline.id, if (wait.after >= 0) wait.after else service.headCursor(server.scoped(timeline.id), token))
+            val head = if (wait.after >= 0) wait.after else service.headCursor(server.scoped(timeline.id), token)
+            if (delivery() == null) return false
+            store.seed(server.origin, timeline.id, head)
         }
-        return checkTimelines(service, store, server, token, listOf(timeline), env.prefs(), env.hidePreview(), pages = 8, post = env.post)
-            .any { it.agent }
+        return checkTimelines(service, store, server, token, listOf(timeline), pages = 8,
+            delivery = { delivery() }) { env.post(token, it) }.any { it.agent }
     }
     while (true) {
-        val token = env.session() ?: return WaitEnd.Stopped
-        if (waitOver(env.clock(), deadline, env.foreground(), env.prefs().agentReplies)) return WaitEnd.Stopped
+        if (delivery() == null) return WaitEnd.Stopped
         try {
-            if (replied(token)) return WaitEnd.Replied
+            if (replied()) return WaitEnd.Replied
+            if (delivery() == null) return WaitEnd.Stopped
             val end = receiptEnd(receiptState(service, server, token, wait))
+            if (delivery() == null) return WaitEnd.Stopped
             if (end != null) {
-                if (replied(token)) return WaitEnd.Replied // A reply committed with the completion.
-                if (end == WaitEnd.Ended) env.post(listOf(FerryAlert(timeline.id, agent = true, title = "The Agent turn ended")))
+                if (replied()) return WaitEnd.Replied // A reply committed with the completion.
+                val current = delivery() ?: return WaitEnd.Stopped
+                if (end == WaitEnd.Ended) {
+                    current.prepare(FerryAlert(timeline.id, agent = true, title = "The Agent turn ended"))?.let { env.post(token, listOf(it)) }
+                }
                 return end
             }
         } catch (error: CancellationException) {

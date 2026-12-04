@@ -70,11 +70,6 @@ func (s *server) updateLinkPreviewSettings(w http.ResponseWriter, r *http.Reques
 	err := decodeStrictObject(http.MaxBytesReader(w, r.Body, 1024), map[string]func(*json.Decoder) error{
 		"enabled": func(d *json.Decoder) error { return d.Decode(&enabled) },
 	})
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		writeError(w, http.StatusRequestEntityTooLarge, "payload_too_large", "request body is too large")
-		return
-	}
 	if err != nil || enabled == nil {
 		writeError(w, http.StatusBadRequest, "invalid_request", "expected boolean enabled")
 		return

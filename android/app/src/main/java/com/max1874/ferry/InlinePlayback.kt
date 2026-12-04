@@ -50,7 +50,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.*
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.first
 import java.io.FileDescriptor
 import java.io.IOException
 
@@ -86,9 +85,9 @@ internal class InlinePlaybackController(private val scope: CoroutineScope, priva
     var current by mutableStateOf<ActivePlayback?>(null); private set
     /** The message ID and surface of the row whose last attempt failed, until the next start. */
     var failed by mutableStateOf<Pair<String, PreviewSurface>?>(null); private set
-    /** Keep a failure visible when the row that started it is on another screen. */
+    /** With the bar, the name of a file whose playback failed, shown there until Close or the next start: the row
+     * that reports it may be on another screen. */
     var failedName by mutableStateOf<String?>(null); private set
-    private var failureWatch: Job? = null
     fun dismissFailure() { failedName = null }
 
     /** The play bar preference. Off, playback stays with the row that started it, as before the bar. Turning it off
@@ -110,34 +109,17 @@ internal class InlinePlaybackController(private val scope: CoroutineScope, priva
         if (session(message, surface) != null || !foreground()) return
         stop()
         val session = ActivePlayback(message, kind, surface)
-        val live = model.playbackLifetime(message.id)
         current = session; failed = null; failedName = null
         session.job = scope.launch {
             try {
                 model.playAttachment(message, surface, foreground) { play(session, it) }
             } catch (error: CancellationException) { throw error }
-            catch (_: Exception) {
-                currentCoroutineContext().ensureActive()
-                if (current === session && live(model.state.value)) {
-                    // Never display capability URLs or transport errors. Keep the failure across screens,
-                    // but release it when the session, lock or message would have ended the player.
-                    failed = message.id to surface
-                    if (bar) failedName = message.file.name
-                    failureWatch = scope.launch {
-                        model.state.first { !live(it) }
-                        failed = null; failedName = null
-                    }
-                }
-            }
+            catch (_: Exception) { currentCoroutineContext().ensureActive(); failed = message.id to surface; if (bar) failedName = message.file.name } // Never display capability URLs or transport errors.
             finally { if (current === session) current = null }
         }
     }
 
-    fun stop() {
-        failureWatch?.cancel(); failureWatch = null
-        failed = null; failedName = null
-        current?.let { current = null; it.job?.cancel() }
-    }
+    fun stop() { failedName = null; current?.let { current = null; it.job?.cancel() } }
     fun stop(session: ActivePlayback) { if (current === session) stop() }
 }
 

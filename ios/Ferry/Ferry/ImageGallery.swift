@@ -96,7 +96,7 @@ struct ImageGallery: View {
             HStack(spacing: 12) {
                 Text(verbatim: "\(index + 1) / \(entries.count) · \(name)").font(.callout.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)
-                SaveControl(name: name) { await model.fileForSaving(message) }
+                SaveControl(name: name) { await model.fileDownload(for: message) }
                 Button("Close", systemImage: "xmark") { current = nil }.labelStyle(.iconOnly).buttonStyle(.glass)
             }
             .foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 8)

@@ -10,7 +10,7 @@ data class PendingReply(val id: String, val message: FerryMessage, val agent: Bo
 
 /** The file a group's Reply names: its first, by send order. A group needs at least two files. */
 internal fun groupReplyTarget(members: List<FerryMessage.File>): FerryMessage.File? =
-    if (members.size < 2) null else members.minBy { it.sequence }
+    if (members.size < 2 || members.first().batchId == null || members.any { it.batchId != members.first().batchId }) null else members.minBy { it.sequence }
 
 /** Derived from the chat: null while the reply can be sent, else why not (the Web's reply-quote invalidate()). */
 internal fun pendingReplyProblem(reply: PendingReply, messages: List<FerryMessage>): String? {

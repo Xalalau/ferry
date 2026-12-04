@@ -28,29 +28,32 @@ function createStoragePoll({session, visible, request, paint, now = () => perfor
     if (sample || known) paint(sample);
     known = !!sample;
   }
-  function invalidate() {
-    pending?.abort(); pending = null;
-    display(null);
+  function cancel() {
+    if (pending) { clearTimeout(pending.timer); pending.controller.abort(); pending = null; }
   }
+  function invalidate() { cancel(); display(null); }
+  function clear() { invalidate(); owner = null; due = 0; }
   async function sync() {
     const identity = session();
     if (identity !== owner) { invalidate(); owner = identity; due = 0; }
-    if (!identity || !visible()) { invalidate(); return; }
+    if (!identity) { invalidate(); return; }
+    // Hidden or offline keeps the last sample, as the native apps do; an interrupted read retries on return.
+    if (!visible()) { if (pending) { cancel(); due = 0; } return; }
     if (pending || now() < due) return;
     due = now() + 60_000;
-    const read = pending = new AbortController();
-    const current = () => pending === read && session() === identity && visible();
-    // A hung response/body must not present last minute's sample indefinitely.
-    const deadline = setTimeout(() => { if (pending === read) invalidate(); }, 10_000);
+    const read = pending = {controller: new AbortController(), timer: null};
+    const current = () => pending === read && !read.controller.signal.aborted && session() === identity && visible();
+    // Covers the response body as well as headers. A timed-out sample is unknown.
+    read.timer = setTimeout(() => { if (pending === read) invalidate(); }, 10_000);
     try {
-      const response = await request('/api/v1/server/storage', {cache: 'no-store', signal: read.signal});
+      const response = await request('/api/v1/server/storage', {cache: 'no-store', signal: read.controller.signal});
       if (!current()) return;
       const sample = response.status === 200 ? storageSample(await response.json()) : null;
       if (current()) display(sample);
     } catch { if (current()) display(null); }
-    finally { clearTimeout(deadline); if (pending === read) pending = null; }
+    finally { clearTimeout(read.timer); if (pending === read) pending = null; }
   }
-  return sync;
+  return {sync, clear};
 }
 
 function createServerFooter(sidebar, {preferences, session, online, request}) {
@@ -60,7 +63,7 @@ function createServerFooter(sidebar, {preferences, session, online, request}) {
   const summary = details.querySelector('strong'), usage = details.querySelector('small');
   const segments = meter.querySelector('.storage-segments');
   for (let i = 0; i < 9; ++i) segments.append(document.createElement('i'));
-  const poll = createStoragePoll({session: () => preferences['storage-enabled'] ? session() : null,
+  const polling = createStoragePoll({session: () => preferences['storage-enabled'] ? session() : null,
     visible: () => !document.hidden && navigator.onLine !== false && online(), request,
     paint(sample) {
       const used = sample?.used || 0;
@@ -74,6 +77,7 @@ function createServerFooter(sidebar, {preferences, session, online, request}) {
     },
   });
 
+  const poll = () => polling.sync();
   let compact = false, shared = false, active = null, pinned = false;
   function dismiss() {
     const open = !!active;
@@ -114,5 +118,5 @@ function createServerFooter(sidebar, {preferences, session, online, request}) {
     info.setAttribute('aria-describedby', shared ? 'storage-details server-notice' : 'server-notice');
     footer.querySelector('#server-info-kind').hidden = !shared;
   }
-  return {dismiss, layout, poll, appearance() { layout(compact); void poll(); }};
+  return {dismiss, layout, poll, clear() { polling.clear(); dismiss(); }, appearance() { layout(compact); void poll(); }};
 }

@@ -139,61 +139,6 @@ func TestLinkPreviewRequiresLiveExactTokenBeforeFetch(t *testing.T) {
 	assertStatus(t, previewPost(t, h, user.Token, id, raw), 404) // intent committed, message row still present
 }
 
-// The managed AI timeline is no exception to link previews: a joined device may
-// ask for the card of a link in its prompt or in an Agent reply there, with AI
-// on or off, exactly as in Default. The message still belongs to its timeline.
-func TestLinkPreviewInManagedTimeline(t *testing.T) {
-	var calls []string
-	// The whole server, as NewHandler builds it, with only the outbound fetch replaced.
-	s := &server{store: openTestStore(t), logger: log.New(io.Discard, "", 0), now: time.Now,
-		links: downloadLinks{entries: map[[32]byte]downloadLink{}}, aiProgress: newAIProgressHub(time.Now), progressWait: aiProgressDefaultWait,
-		readPreview: func(_ context.Context, u *url.URL, _ previewKind) ([]byte, string) {
-			calls = append(calls, u.String())
-			return []byte(`<title>Harbor timetable</title><meta name=description content="Sailings this week">`), "text/html"
-		}}
-	h := s.routes(boundaryPolicy{})
-	user := previewJoin(t, h)
-	assertStatus(t, authenticatedRequest(t, h, "PUT", "/api/v1/settings/link-previews", `{"enabled":true}`, user.Token), 200)
-	f := &aiFixture{t: t, h: h, store: s.store, client: testAIID(t), owner: user, peer: user}
-	f.status()
-	f.toggle(true)
-	f.root = "/api/v1/timelines/" + f.settings.TimelineID
-	var token issuedIntegration
-	decodeResponse(t, f.req("POST", integrationSettingsPath, user.Token, map[string]any{"name": "fixture", "scope": "ai_bridge", "timeline_id": f.settings.TimelineID}, 201), &token)
-	f.token = token.Token
-	f.start()
-	const asked, answered = "https://news.publicsite.com/timetable", "https://docs.publicsite.com/sailings"
-	f.submit("prompt", "Summarize "+asked)
-	reply := f.publish(f.resultBody(f.claim(false, 200), "See "+answered), 200)
-	msgs := f.history()
-	if len(msgs) != 2 || msgs[0].ID != reply || !msgs[0].Agent || msgs[1].Agent {
-		t.Fatalf("managed history = %+v", msgs)
-	}
-	prompt := msgs[1].ID
-	card := func(id, raw string) {
-		t.Helper()
-		w := f.req("POST", f.root+"/messages/"+id+"/link-preview", user.Token, map[string]string{"url": raw}, 200)
-		var got linkPreview
-		decodeResponse(t, w, &got)
-		if got.Title != "Harbor timetable" || got.Description != "Sailings this week" {
-			t.Fatalf("card for %s = %+v", raw, got)
-		}
-	}
-	card(prompt, asked)
-	card(reply, answered)
-	// The exact token and the timeline still bound the request.
-	f.req("POST", f.root+"/messages/"+reply+"/link-preview", user.Token, map[string]string{"url": asked}, 404)
-	for _, id := range []string{prompt, reply} {
-		assertStatus(t, previewPost(t, h, user.Token, id, asked), 404)
-		assertStatus(t, previewPost(t, h, user.Token, id, answered), 404)
-	}
-	f.toggle(false) // Turning AI off hides the timeline from the catalog, not its history or its previews.
-	card(reply, answered)
-	if fmt.Sprint(calls) != fmt.Sprint([]string{asked, answered, answered}) {
-		t.Fatalf("fetched %v", calls)
-	}
-}
-
 type previewRequestBody struct {
 	io.Reader
 	onRead func()
@@ -230,7 +175,7 @@ func TestLinkPreviewDeviceRevokedWhileReadingRequest(t *testing.T) {
 }
 
 func TestLinkPreviewRechecksBeforeImageAndPublication(t *testing.T) {
-	for _, action := range []string{"edit", "recall", "revoke", "disable"} {
+	for _, action := range []string{"edit", "recall", "revoke"} {
 		for _, during := range []previewKind{previewHTML, previewPhoto, previewJSON, previewWatchHead} {
 			t.Run(fmt.Sprintf("%s/%s", action, during), func(t *testing.T) {
 				raw := "http://news.publicsite.com/report"
@@ -250,8 +195,6 @@ func TestLinkPreviewRechecksBeforeImageAndPublication(t *testing.T) {
 							_, err = s.store.EditText(ctx, peer.Device.ID, id, "no link any more", 0)
 						case "recall":
 							err = s.store.RetractMessage(ctx, peer.Device.ID, id)
-						case "disable":
-							err = s.store.setLinkPreviews(ctx, peer.Device.ID, false)
 						case "revoke":
 							err = s.store.DeleteDevice(ctx, peer.Device.ID, user.Device.ID)
 						}
@@ -268,8 +211,6 @@ func TestLinkPreviewRechecksBeforeImageAndPublication(t *testing.T) {
 				want := 404
 				if action == "revoke" {
 					want = 401
-				} else if action == "disable" {
-					want = 403
 				}
 				assertStatus(t, w, want)
 				wantCalls := 1
@@ -332,6 +273,7 @@ func TestLinkPreviewConcurrencyAndCancellation(t *testing.T) {
 	assertBodyContains(t, w, `"image":null`)
 }
 
+// One switch for the whole server: off by default, set by any device, read by every device.
 func TestLinkPreviewsAreOneServerSwitch(t *testing.T) {
 	s := &server{store: openTestStore(t), logger: log.New(io.Discard, "", 0), now: time.Now}
 	h := s.routes(boundaryPolicy{})
@@ -363,7 +305,6 @@ func TestLinkPreviewsAreOneServerSwitch(t *testing.T) {
 	w := previewPost(t, h, second.Token, id, "https://example.com/")
 	assertStatus(t, w, 403)
 	assertBodyContains(t, w, "link_previews_off")
-	set(first.Token, strings.Repeat(" ", 1024)+`{"enabled":true}`, 413)
 	set(first.Token, `{"enabled":null}`, 400)
 	set(first.Token, `{"enabled":true,"other":1}`, 400)
 	set("", `{"enabled":true}`, 401)

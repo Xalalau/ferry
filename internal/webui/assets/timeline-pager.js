@@ -40,60 +40,6 @@ function historyAnchor(nodes, edge, scrollBy) {
 // enough to reject a late snapshot; do not retain those text bodies. Only an
 // edit *ahead of the creation cursor* is waiting for a specific future row.
 // Bound even that overlap: a cache miss re-reads the same page, never skips it.
-function createTimelineEdits(version, loaded, recalled, aheadLimit = 50) {
-  const floors = new Map(), ahead = new Map();
-  const floor = id => floors.get(id) || 0;
-  function observe(m, creationCursor) {
-    if (version(m) <= floor(m.id)) return false;
-    floors.set(m.id, version(m));
-    ahead.delete(m.id);
-    if (m.sequence > creationCursor) {
-      ahead.set(m.id, m);
-      if (ahead.size > aheadLimit) ahead.delete(ahead.keys().next().value);
-    }
-    return true;
-  }
-  function reconcile(page, apply) {
-    if (!Array.isArray(page?.messages)) return true; // The reader validates the envelope.
-    const edits = new Map((page.edited_messages || []).map(m => [m.id, m]));
-    const recalls = new Set(page.retracted_ids || []);
-    const messages = [];
-    for (const m of page.messages) {
-      let best = m;
-      const fileMenu = m?.kind === 'file' && m.agent === true;
-      if ((m?.kind === 'text' || fileMenu) && !recalled.has(m.id) && !recalls.has(m.id)) {
-        for (const candidate of [loaded(m.id), ahead.get(m.id), edits.get(m.id)]) {
-          if (candidate?.id === m.id && candidate.kind === m.kind && (fileMenu ? candidate.agent === true : typeof candidate.text === 'string') &&
-              version(candidate) > version(best)) best = candidate;
-        }
-        if (version(best) < floor(m.id)) return false;
-      }
-      // Preserve the identity, placement and sender of the creation row.
-      if (apply) messages.push(best === m ? m : {...m, ...(!fileMenu && {text:best.text}), edit_sequence: version(best), edited_by: best.edited_by, edited_by_display_name: best.edited_by_display_name, reply_markup: best.reply_markup});
-    }
-    if (apply) page.messages = messages;
-    return true;
-  }
-  const stale = () => new Error('A message changed while this page was loading. Retry to read the current page.');
-  return {
-    observe, floor, pending: id => ahead.get(id),
-    commit(page) { if (!reconcile(page, true)) throw stale(); },
-    async read(fetchPage, signal) {
-      // Overlap with a newer poll is recoverable with a fresh atomic snapshot
-      // (or exact forward lookup). No per-request backlog of edit bodies.
-      for (let i = 0; i < 2; i++) {
-        signal.throwIfAborted();
-        const page = await fetchPage(); signal.throwIfAborted();
-        if (reconcile(page, false)) return page;
-      }
-      throw stale(); // Existing boundary remains available, including on further contention/failure.
-    },
-    advanced(cursor) { for (const [id, m] of ahead) if (m.sequence <= cursor) ahead.delete(id); },
-    forget(id) { floors.delete(id); ahead.delete(id); },
-    clear() { floors.clear(); ahead.clear(); },
-  };
-}
-
 // History walks backwards through live originals. Its watermarks describe the
 // whole timeline, not this page: only the opening snapshot may seed the feed.
 function createTimelinePager({session, read, favoriteQuery, applyHistory, applyFeed, changed, failed, captureAnchor}) {
@@ -171,20 +117,15 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
     if (drain && current()) await load(false, false);
   }
 
-  // Timers join nothing. A confirmed send waits for the read already in flight
-  // and then for one that starts afterwards, including its catch-up pages.
+  // A write just confirmed may have been missed by the live read in flight:
+  // refresh() waits for that read, then for one that starts after it.
   let reading = null;
   function poll() {
-    const idle = !feed, pending = load(false, false);
-    if (idle && feed) reading = pending;
-    return pending;
+    const idle = !feed, read = load(false, false);
+    if (idle && feed) reading = read;
+    return read;
   }
-  async function refresh() {
-    const owner = session();
-    await reading;
-    if (!owner || owner.aborted || session() !== owner) return;
-    await poll(); await reading;
-  }
+  async function refresh() { await reading; await poll(); await reading; }
 
   function leave() {
     older?.abort(); older = null;

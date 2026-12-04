@@ -10,8 +10,8 @@ import (
 // GET is not synonymous with a read grant: device and security metadata stay private.
 func TestIntegrationPermissionsAndContentJourney(t *testing.T) {
 	h, store := newRawTestApp(t, false)
-	owner := joinEditDevice(t, h, "Integration owner")
-	other := joinEditDevice(t, h, "Other device")
+	owner := joinTestDevice(t, h, "Integration owner")
+	other := joinTestDevice(t, h, "Other device")
 	const root = "/api/v1"
 	const panel = root + "/settings/integrations"
 	call := func(token, method, path, body string, want int) *httptest.ResponseRecorder {
@@ -33,21 +33,18 @@ func TestIntegrationPermissionsAndContentJourney(t *testing.T) {
 	if reader.Scope != "read" || writer.Scope != "read_write" || reader.Token == writer.Token {
 		t.Fatal("unexpected integration credentials or scopes")
 	}
-	named := catalogCreate(t, h, owner.Token, "Notebook")
-	call(reader.Token, "GET", catalogPath, "", 200)
-	call(reader.Token, "GET", catalogPath+"/"+named.ID, "", 200)
-	for _, scope := range []string{"default", named.ID} {
+	{
 		base := root
-		if scope != "default" {
-			base = catalogPath + "/" + scope
-		}
 		const text = "shared sample"
 		var msg Message
 		decodeResponse(t, call(writer.Token, "POST", base+"/messages/text", `{"text":"shared sample"}`, 201), &msg)
 		assertBodyContains(t, call(reader.Token, "GET", base+"/messages", "", 200), msg.ID)
 		assertBodyContains(t, call(reader.Token, "GET", base+"/search?q=sample", "", 200), msg.ID)
 		assertBodyContains(t, call(reader.Token, "GET", base+"/export", "", 200), text)
-		file := catalogFile(t, store, owner.Device, scope, "file bytes")
+		file, err := store.CreateFileForDevice(t.Context(), owner.Device, "sample.txt", "text/plain", strings.NewReader("file bytes"))
+		if err != nil {
+			t.Fatal(err)
+		}
 		if call(reader.Token, "GET", base+"/files/"+file.ID, "", 200).Body.String() != "file bytes" {
 			t.Fatal("read token did not receive the original file")
 		}
@@ -72,7 +69,6 @@ func TestIntegrationPermissionsAndContentJourney(t *testing.T) {
 		{"GET", root + "/settings/link-previews"}, {"PUT", root + "/settings/link-previews"},
 		{"GET", root + "/settings/access"}, {"PUT", root + "/settings/access"}, {"GET", panel}, {"POST", panel},
 		{"POST", panel + "/" + reader.ID + "/regenerate"}, {"DELETE", panel + "/" + reader.ID},
-		{"POST", catalogPath}, {"POST", catalogPath + "/" + named.ID + "/clear"}, {"DELETE", catalogPath + "/" + named.ID},
 		{"GET", root + "/downloads/example/status"},
 	} {
 		call(writer.Token, op.method, op.path, "", 403)

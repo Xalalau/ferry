@@ -5,7 +5,7 @@ module.exports = ({enable, call, ok}) => {
     const {page, other, origin, root, claim, errors} = await enable(t);
     // Resize dismisses message menus; finish the phone layout and wait for the
     // connector grant (a history row alone does not grant Quote) before opening one.
-    await page.setViewportSize({width:390,height:780}); await page.locator('#app-shell.compact-sidebar').waitFor();
+    await page.setViewportSize({width:390,height:780}); await page.locator('body.compact-sidebar').waitFor();
     await page.locator('#interaction-commands:enabled').waitFor();
     const source = ok(await call(origin,other,root+'/messages/text','POST',{text:'/stop'}),201);
     const row = page.locator(`#messages article[data-message-id="${source.id}"]`);
@@ -80,4 +80,5 @@ module.exports = ({enable, call, ok}) => {
     assert.ok(await group.evaluate(el => el.classList.contains('jump-highlight')));
     assert.deepEqual(errors, []);
   });
+
 };

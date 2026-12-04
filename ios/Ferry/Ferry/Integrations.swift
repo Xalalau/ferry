@@ -14,8 +14,15 @@ nonisolated struct IntegrationToken: Decodable, Equatable, Identifiable, Sendabl
     let scope: TokenScope
     let last4: String
     let timelineID: String?
+    /// The issuing device and last use, which every device's list carries. An issued token is this device's own.
+    var deviceID: String?
+    let deviceName: String?
+    let lastUsed: Date?
 
-    fileprivate enum CodingKeys: String, CodingKey { case id, name, scope, last4, timelineID = "timeline_id", token }
+    fileprivate enum CodingKeys: String, CodingKey {
+        case id, name, scope, last4, timelineID = "timeline_id", token
+        case deviceID = "device_id", deviceName = "device_name", lastUsed = "last_used_at"
+    }
 
     init(from decoder: Decoder) throws {
         let keys = try decoder.container(keyedBy: CodingKeys.self)
@@ -24,9 +31,12 @@ nonisolated struct IntegrationToken: Decodable, Equatable, Identifiable, Sendabl
         scope = try keys.decode(TokenScope.self, forKey: .scope)
         last4 = try keys.decode(String.self, forKey: .last4)
         timelineID = try keys.decodeIfPresent(String.self, forKey: .timelineID)
-        guard TimelineJSON.hex(id), !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              last4.wholeMatch(of: /[A-Za-z0-9_-]{4}/) != nil, (scope == .ai) == (timelineID != nil),
-              timelineID.map(TimelineJSON.hex) ?? true else {
+        deviceID = try keys.decodeIfPresent(String.self, forKey: .deviceID)
+        deviceName = try keys.decodeIfPresent(String.self, forKey: .deviceName)
+        let used = try keys.decodeIfPresent(String.self, forKey: .lastUsed)
+        lastUsed = used.flatMap(DeviceJSON.instant)
+        guard ProfileIdentity.validID(id), !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              last4.wholeMatch(of: /[A-Za-z0-9_-]{4}/) != nil, (scope == .ai) == (timelineID != nil), timelineID.map(ProfileIdentity.validID) ?? true, (used == nil) == (lastUsed == nil) else {
             throw DecodingError.dataCorruptedError(forKey: .id, in: keys, debugDescription: "Invalid token details")
         }
         name = IntegrationJSON.redact(raw)
@@ -122,8 +132,8 @@ nonisolated enum IntegrationJSON {
             let token: IntegrationToken
             init(from decoder: Decoder) throws {
                 let keys = try decoder.container(keyedBy: IntegrationToken.CodingKeys.self)
-                guard !keys.contains(.token) else {
-                    throw DecodingError.dataCorruptedError(forKey: .token, in: keys, debugDescription: "A token list must not contain secrets")
+                guard !keys.contains(.token), keys.contains(.deviceID), keys.contains(.deviceName) else {
+                    throw DecodingError.dataCorruptedError(forKey: .token, in: keys, debugDescription: "A token list carries no secret and names its device")
                 }
                 token = try IntegrationToken(from: decoder)
             }
@@ -142,19 +152,19 @@ nonisolated enum IntegrationJSON {
         return IssuedToken(token: meta, secret: secret)
     }
 
-    static func ai(_ data: Data) throws -> LocalAIStatus {
-        guard let status = try? JSONDecoder().decode(LocalAIStatus.self, from: data) else { throw TransferIssue("Invalid AI settings.") }
-        return status
-    }
-
     static func createBody(name: String, scope: TokenScope, timeline: String?) throws -> Data {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, redact(name) == name,
-              (scope == .ai) == (timeline != nil), timeline.map(TimelineJSON.hex) ?? true else {
+              (scope == .ai) == (timeline != nil), timeline.map(ProfileIdentity.validID) ?? true else {
             throw TransferIssue("Choose a name that does not contain a token, and a valid access scope.")
         }
         var body: [String: String] = ["name": name, "scope": scope.rawValue]
         if let timeline { body["timeline_id"] = timeline }
         return try JSONSerialization.data(withJSONObject: body)
+    }
+
+    static func ai(_ data: Data) throws -> LocalAIStatus {
+        guard let status = try? JSONDecoder().decode(LocalAIStatus.self, from: data) else { throw TransferIssue("Invalid AI settings.") }
+        return status
     }
 
     static func aiBody(enabled: Bool, revision: String) throws -> Data {
@@ -207,13 +217,13 @@ extension FerryClient {
     }
 
     func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken {
-        guard TimelineJSON.hex(id) else { throw ClientError.invalidResponse }
+        guard ProfileIdentity.validID(id) else { throw ClientError.invalidResponse }
         let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/integrations/\(id)/regenerate"), method: "POST", token: token)
         return try IntegrationJSON.issued(try await SmallJSON.exchange(request, session: session, expecting: 200))
     }
 
     func revokeIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws {
-        guard TimelineJSON.hex(id) else { throw ClientError.invalidResponse }
+        guard ProfileIdentity.validID(id) else { throw ClientError.invalidResponse }
         let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/integrations/\(id)"), method: "DELETE", token: token)
         _ = try await SmallJSON.exchange(request, session: session, expecting: 204)
     }
@@ -228,6 +238,7 @@ extension FerryClient {
         } else { request = SmallJSON.request(url, method: "GET", token: token) }
         return try IntegrationJSON.ai(try await SmallJSON.exchange(request, session: session, expecting: 200))
     }
+
 
     /// Submits one deliberate turn to the managed timeline: 201 admits it, 200 returns the existing receipt of an
     /// identical submission. The caller reconciles an uncertain outcome by receipt and never resends.
@@ -244,6 +255,7 @@ extension FerryClient {
         return try IntegrationJSON.receipt(try await SmallJSON.exchange(request, session: session, expecting: 200), expected: id)
     }
 
+
     func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView {
         guard TimelineJSON.hex(timeline), (epoch == nil) == (after == nil), epoch.map(TimelineJSON.hex) ?? true, (after ?? 0) >= 0
         else { throw ClientError.invalidResponse }
@@ -253,4 +265,5 @@ extension FerryClient {
         // 64 turns of 64 blocks: allow far more than one small JSON reply.
         return try AgentProgressView.decode(try await SmallJSON.exchange(request, session: session, expecting: 200, limit: 8 << 20))
     }
+
 }

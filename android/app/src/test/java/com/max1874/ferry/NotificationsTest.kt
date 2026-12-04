@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -135,212 +137,6 @@ class NotificationsTest {
         assertNull(store.cursor("http://other:1", work.id))
     }
 
-    @Test fun firstCheckSeedsAtTheHeadWithoutAlertingForOldHistory() = runBlocking {
-        val peer = Peer().apply { rows[work.id] = (1L..30L).map { text(it) }.toMutableList() }
-        val store = MemoryNotificationStore()
-        val prefs = NotificationPrefs(newMessages = true)
-        val posts = mutableListOf<FerryAlert>()
-        assertTrue(checkTimelines(peer, store, server, "token", listOf(work), prefs, false, pages = 8) { posts += it }.isEmpty())
-        assertEquals(30L, store.cursor(origin, work.id))
-        assertEquals(0, peer.arrivalReads)
-        assertTrue(posts.isEmpty())
-
-        peer.rows.getValue(work.id) += listOf(text(31, mine = true), text(32), file(33), text(34))
-        checkTimelines(peer, store, server, "token", listOf(work), prefs, false, pages = 8) { posts += it }
-        assertEquals(listOf(FerryAlert(work.id, false, "New message in Work", count = 3)), posts)
-        assertEquals(34L, store.cursor(origin, work.id))
-        assertEquals(listOf(30L, 34L), peer.arrivalAfters) // Two pages of at most four.
-        assertTrue(peer.arrivalLimits.all { it == NOTIFY_PAGE })
-
-        posts.clear()
-        peer.rows.getValue(work.id) += text(35, mine = true)
-        checkTimelines(peer, store, server, "token", listOf(work), prefs, false, pages = 8) { posts += it }
-        assertTrue(posts.isEmpty()) // This device's own message moves the cursor and alerts nothing.
-        assertEquals(35L, store.cursor(origin, work.id))
-        assertTrue(peer.sends.isEmpty())
-    }
-
-    @Test fun aFailedReadKeepsTheCursorAndUnauthorizedStopsTheCheck() = runBlocking {
-        val peer = Peer().apply { rows[work.id] = mutableListOf(text(1)); rows[default.id] = mutableListOf(text(1)) }
-        val store = MemoryNotificationStore().apply { seed(origin, work.id, 1); seed(origin, default.id, 1) }
-        val prefs = NotificationPrefs(newMessages = true)
-        val posts = mutableListOf<FerryAlert>()
-        peer.rows.getValue(work.id) += text(2); peer.rows.getValue(default.id) += text(2)
-        peer.arrivalError = { id -> if (id == work.id) java.io.IOException("offline") else null }
-        checkTimelines(peer, store, server, "token", listOf(work, default), prefs, false, pages = 8) { posts += it }
-        assertEquals(1L, store.cursor(origin, work.id)) // Read again next time.
-        assertEquals(listOf(default.id), posts.map { it.timeline })
-        peer.arrivalError = { FerryApiException(401, "invalid_token", "gone") }
-        val error = runCatching { checkTimelines(peer, store, server, "token", listOf(work), prefs, false, pages = 8) { posts += it } }.exceptionOrNull()
-        assertEquals(401, (error as FerryApiException).status)
-        // Pages read before a session ends are not claimed: [live] turns false, nothing advances.
-        peer.arrivalError = { null }
-        checkTimelines(peer, store, server, "token", listOf(work), prefs, false, pages = 8, live = { peer.arrivalReads < 4 }) { posts += it }
-        assertEquals(1L, store.cursor(origin, work.id))
-    }
-
-    @Test fun backgroundJobChecksWatchedTimelinesAndCancelsItselfWhenItCannotHelp() = runBlocking {
-        val peer = Peer().apply {
-            catalog = listOf(default, work, agent)
-            rows[default.id] = mutableListOf(text(1)); rows[work.id] = mutableListOf(text(1)); rows[agent.id] = mutableListOf(text(1))
-        }
-        val store = MemoryNotificationStore()
-        val posts = mutableListOf<FerryAlert>()
-        suspend fun run(credential: String? = "token", allowed: Boolean = true) =
-            backgroundCheck(peer, store, origin, { credential }, allowed, hidePreview = false) { posts += it }
-        store.prefs = NotificationPrefs(agentReplies = false)
-        assertFalse(run()) // Both options are off: the job is not needed.
-        assertEquals(0, peer.catalogReads)
-        store.prefs = NotificationPrefs(newMessages = true, timelines = NotifyScope.Selected, selected = setOf(work.id))
-        assertFalse(run(allowed = false))
-        assertFalse(run(credential = null)) // The credential is gone.
-        assertFalse(backgroundCheck(peer, store, null, { "token" }, true, false) { posts += it })
-        assertTrue(run()) // Seeds Work and the managed timeline (Agent replies is on); Default is not watched.
-        assertEquals(setOf(work.id, agent.id), peer.headReads.toSet())
-        peer.rows.getValue(work.id) += text(2); peer.rows.getValue(default.id) += text(2)
-        peer.rows.getValue(agent.id) += text(2, "Done", sender = "Agent", agentRow = true)
-        assertTrue(run())
-        assertEquals(setOf(FerryAlert(work.id, false, "New message in Work"), FerryAlert(agent.id, true, "The Agent replied")), posts.toSet())
-        peer.catalogError = FerryApiException(401, "invalid_token", "revoked")
-        assertFalse(run())
-        peer.catalogError = java.io.IOException("offline")
-        assertTrue(run())
-        assertTrue(peer.sends.isEmpty())
-    }
-
-    @Test fun anAgentReplyToATurnStartedOnAnotherDeviceNotifiesOnlyWhileItsTimelineIsNotViewed() {
-        val defaults = NotificationPrefs() // Agent replies on, New messages off.
-        val reply = text(2, "Done", sender = "Agent", agentRow = true) // A reply never comes from this device.
-        assertEquals(FerryAlert(agent.id, true, "The Agent replied"), alertFor(reply, agent, defaults, viewing = false, hidePreview = false))
-        assertNull(alertFor(reply, agent, defaults, viewing = true, hidePreview = false))
-        assertNull(alertFor(text(1, "From the PC"), agent, defaults, viewing = false, hidePreview = false)) // The PC's prompt itself.
-        assertNull(alertFor(reply, agent, NotificationPrefs(agentReplies = false), viewing = false, hidePreview = false))
-    }
-
-    @Test fun withTheDefaultsTheClosedAppStillReportsAnAgentReplyToATurnFromThePc() = runBlocking {
-        val peer = Peer().apply { catalog = listOf(default, agent); rows[default.id] = mutableListOf(text(1)); rows[agent.id] = mutableListOf(text(1)) }
-        val store = MemoryNotificationStore() // NotificationPrefs(): only Agent replies, the default.
-        val posts = mutableListOf<FerryAlert>()
-        suspend fun run() = backgroundCheck(peer, store, origin, { "token" }, allowed = true, hidePreview = false) { posts += it }
-        assertTrue(run()) // Stays scheduled; seeds only the managed timeline.
-        assertEquals(listOf(agent.id), peer.headReads)
-        peer.rows.getValue(agent.id) += listOf(text(2, "Summarize this", sender = "Mac"), text(3, "Done", sender = "Agent", agentRow = true))
-        peer.rows.getValue(default.id) += text(2)
-        assertTrue(run())
-        assertEquals(listOf(FerryAlert(agent.id, true, "The Agent replied")), posts)
-        assertTrue(run())
-        assertEquals(1, posts.size) // Claimed once.
-    }
-
-    @Test fun theBackgroundJobIsScheduledForAgentRepliesAloneAndCancelledWhenEverythingIsOff() = runTest {
-        val peer = Peer().apply { rows[default.id] = mutableListOf() }
-        val host = FakeHost()
-        val model = connected(peer, host) // Defaults: Agent replies only.
-        assertEquals(true, host.schedules.last())
-        model.enteredBackground() // Closing the app keeps it; nothing cancels it on the way out.
-        assertEquals(true, host.schedules.last())
-        model.enteredForeground()
-        model.openSettings(); runCurrent()
-        model.updateNotifications(NotificationPrefs(agentReplies = false))
-        assertEquals(false, host.schedules.last())
-        model.updateNotifications(NotificationPrefs())
-        assertEquals(true, host.schedules.last())
-        model.disconnect()
-        assertEquals(false, host.schedules.last())
-    }
-
-    // ---- Background Agent wait --------------------------------------------------------------------
-
-    @Test fun waitStopRulesArePure() {
-        assertFalse(waitOver(now = 0, deadline = AGENT_WAIT_LIMIT_MS, foreground = false, agentReplies = true))
-        assertTrue(waitOver(now = AGENT_WAIT_LIMIT_MS, deadline = AGENT_WAIT_LIMIT_MS, foreground = false, agentReplies = true))
-        assertTrue(waitOver(now = 0, deadline = AGENT_WAIT_LIMIT_MS, foreground = true, agentReplies = true))
-        assertTrue(waitOver(now = 0, deadline = AGENT_WAIT_LIMIT_MS, foreground = false, agentReplies = false))
-        assertEquals(30 * 60_000L, AGENT_WAIT_LIMIT_MS)
-        for (state in listOf("failed", "cancelled", "unknown")) assertEquals(WaitEnd.Ended, receiptEnd(state))
-        assertEquals(WaitEnd.Stopped, receiptEnd("completed"))
-        for (state in listOf("queued", "claimed", null)) assertNull(receiptEnd(state))
-
-        val receipts = listOf(AgentReceiptView("a".repeat(32), 2, "completed"), AgentReceiptView("b".repeat(32), 1, "claimed"))
-        assertEquals("b".repeat(32), FerryUiState(deviceName = "Pixel", timeline = agent, agent = AgentPanel(receipts = receipts)).waitingTurn())
-        assertEquals("c".repeat(32), FerryUiState(deviceName = "Pixel", timeline = agent,
-            agent = AgentPanel(pending = AgentSubmission("c".repeat(32), unknown = true), receipts = receipts)).waitingTurn())
-        assertNull(FerryUiState(deviceName = "Pixel", timeline = agent, agent = AgentPanel(pending = AgentSubmission("", media = true))).waitingTurn())
-        assertNull(FerryUiState(deviceName = "Pixel", timeline = work, agent = AgentPanel(receipts = receipts)).waitingTurn())
-        assertNull(FerryUiState(deviceName = "Pixel", timeline = agent, agent = AgentPanel(receipts = receipts.take(1))).waitingTurn())
-    }
-
-    private val turn = "9".repeat(32)
-    private fun waitFor(after: Long = 1) = AgentWait(origin, agent.id, agent.name, turn, after)
-
-    private fun TestScope.environment(posts: MutableList<FerryAlert>, session: () -> String? = { "token" }, foreground: () -> Boolean = { false },
-                                      prefs: NotificationPrefs = NotificationPrefs(), hide: Boolean = false) = WaitEnvironment(
-        clock = { testScheduler.currentTime }, sleep = { delay(it) }, session = session, foreground = foreground,
-        prefs = { prefs }, hidePreview = { hide }, post = { posts += it })
-
-    @Test fun waitPostsTheAgentReplyThenStops() = runTest {
-        val peer = Peer().apply { rows[agent.id] = mutableListOf(text(1)) }
-        peer.onReceipt = { reads -> if (reads == 3) peer.rows.getValue(agent.id) += text(2, "Done", sender = "Agent", agentRow = true); "claimed" }
-        val posts = mutableListOf<FerryAlert>()
-        val end = followAgentTurn(peer, MemoryNotificationStore(), waitFor(), environment(posts, prefs = NotificationPrefs(showPreview = true)))
-        assertEquals(WaitEnd.Replied, end)
-        assertEquals(listOf(FerryAlert(agent.id, true, "Agent", "Agent: Done", publicTitle = "The Agent replied")), posts)
-        assertEquals(3, peer.receiptReads)
-        assertEquals(3 * AGENT_WAIT_POLL_MS, testScheduler.currentTime)
-        assertTrue(peer.sends.isEmpty())
-    }
-
-    @Test fun waitEndsOnASettledReceipt() = runTest {
-        for ((state, expected) in listOf("failed" to WaitEnd.Ended, "cancelled" to WaitEnd.Ended, "completed" to WaitEnd.Stopped)) {
-            val peer = Peer().apply { rows[agent.id] = mutableListOf(text(1)); onReceipt = { state } }
-            val posts = mutableListOf<FerryAlert>()
-            assertEquals(expected, followAgentTurn(peer, MemoryNotificationStore(), waitFor(), environment(posts)))
-            assertEquals(if (expected == WaitEnd.Ended) listOf(FerryAlert(agent.id, true, "The Agent turn ended")) else emptyList<FerryAlert>(), posts)
-        }
-        // A reply committed with the completion still arrives as the reply, not as "ended".
-        val peer = Peer().apply { rows[agent.id] = mutableListOf(text(1)) }
-        peer.onReceipt = { peer.rows.getValue(agent.id) += text(2, "x", sender = "Agent", agentRow = true); "completed" }
-        val posts = mutableListOf<FerryAlert>()
-        assertEquals(WaitEnd.Replied, followAgentTurn(peer, MemoryNotificationStore(), waitFor(), environment(posts, hide = true)))
-        assertEquals(listOf(FerryAlert(agent.id, true, "The Agent replied")), posts)
-        // A turn this device does not have (never admitted) has nothing to follow.
-        val missing = Peer().apply { rows[agent.id] = mutableListOf(text(1)); receiptError = FerryApiException(404, "not_found", "no") }
-        assertEquals(WaitEnd.Stopped, followAgentTurn(missing, MemoryNotificationStore(), waitFor(), environment(mutableListOf())))
-    }
-
-    @Test fun waitStopsAfterThirtyMinutesOnReturnOrWhenTheCredentialIsGone() = runTest {
-        val peer = Peer().apply { rows[agent.id] = mutableListOf(text(1)); onReceipt = { "queued" } }
-        assertEquals(WaitEnd.Stopped, followAgentTurn(peer, MemoryNotificationStore(), waitFor(), environment(mutableListOf())))
-        assertTrue(testScheduler.currentTime >= AGENT_WAIT_LIMIT_MS && testScheduler.currentTime < AGENT_WAIT_LIMIT_MS + AGENT_WAIT_POLL_MS)
-
-        val returned = Peer().apply { rows[agent.id] = mutableListOf(text(1)) }
-        assertEquals(WaitEnd.Stopped, followAgentTurn(returned, MemoryNotificationStore(), waitFor(), environment(mutableListOf(), foreground = { true })))
-        assertEquals(0, returned.receiptReads + returned.arrivalReads)
-        assertEquals(WaitEnd.Stopped, followAgentTurn(returned, MemoryNotificationStore(), waitFor(),
-            environment(mutableListOf(), prefs = NotificationPrefs(agentReplies = false))))
-        assertEquals(0, returned.receiptReads + returned.arrivalReads)
-
-        var rounds = 0
-        val gone = Peer().apply { rows[agent.id] = mutableListOf(text(1)); onReceipt = { "claimed" } }
-        assertEquals(WaitEnd.Stopped, followAgentTurn(gone, MemoryNotificationStore(), waitFor(), environment(mutableListOf(), session = {
-            if (++rounds > 2) null else "token" })))
-        assertEquals(2, gone.receiptReads)
-
-        val revoked = Peer().apply { rows[agent.id] = mutableListOf(text(1)); arrivalError = { FerryApiException(401, "invalid_token", "revoked") } }
-        assertEquals(WaitEnd.Stopped, followAgentTurn(revoked, MemoryNotificationStore(), waitFor(), environment(mutableListOf())))
-        assertEquals(0, revoked.receiptReads)
-    }
-
-    @Test fun waitWithoutAShownCursorStartsAtTheHead() = runTest {
-        val peer = Peer().apply { rows[agent.id] = mutableListOf(text(1), text(2, "old reply", sender = "Agent", agentRow = true)); onReceipt = { "completed" } }
-        val posts = mutableListOf<FerryAlert>()
-        assertEquals(WaitEnd.Stopped, followAgentTurn(peer, MemoryNotificationStore(), waitFor(after = -1), environment(posts)))
-        assertTrue(posts.isEmpty())
-        assertEquals(listOf(agent.id), peer.headReads)
-    }
-
-    // ---- Client wire ------------------------------------------------------------------------------
-
     @Test fun clientReadsLiveArrivalsAndTheHeadCursorOfTheScopedTimeline() = runBlocking {
         val urls = mutableListOf<String>()
         var body = ""
@@ -356,238 +152,101 @@ class NotificationsTest {
         assertTrue(runCatching { client.arrivals(server, "token", 0, NOTIFY_PAGE + 1) }.exceptionOrNull() is IllegalArgumentException)
     }
 
-    // ---- View model -------------------------------------------------------------------------------
-
-    private class FakeHost(var allow: Boolean = true, var canAsk: Boolean = false) : NotificationHost {
-        override val store = MemoryNotificationStore()
-        val posts = mutableListOf<FerryAlert>()
-        val waits = mutableListOf<AgentWait>()
-        var stops = 0
-        val schedules = mutableListOf<Boolean>()
-        override fun allowed() = allow
-        override fun requestable() = canAsk
-        override fun post(origin: String, alerts: List<FerryAlert>) { posts += alerts }
-        override fun dismiss(timeline: String?) = Unit
-        override fun startAgentWait(wait: AgentWait) { waits += wait }
-        override fun stopAgentWait() { stops++ }
-        override fun scheduleChecks(enabled: Boolean) { schedules += enabled }
+    // The server response is deliberately held while installation state changes. These exercise the actual
+    // background pass, including its cursor writes, instead of only calling the notification text helper.
+    private class DeliveryState(val store: MemoryNotificationStore) {
+        var origin: String? = "http://10.0.0.2:42817"
+        var token: String? = "original"
+        var allowed = true
+        var lock = false
+        var unreadable = false
+        val environment = NotificationEnvironment(origin = { origin }, credential = { token }, allowed = { allowed },
+            prefs = { if (unreadable) error("policy unavailable") else store.prefs }, hidePreview = { lock })
     }
 
-    private fun TestScope.connected(peer: Peer, host: FakeHost, prefs: NotificationPrefs = NotificationPrefs()): FerryViewModel {
-        host.store.prefs = prefs
-        val model = FerryViewModel(peer, Credentials(), Settings(), NoContent, "Pixel", this, StandardTestDispatcher(testScheduler),
-            elapsedMillis = { testScheduler.currentTime })
-        model.attachNotifications(host)
-        model.updateServerAddress(origin)
-        model.connect(); runCurrent()
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
-        return model
-    }
-
-    @Test fun openTimelineAlertsOnlyWhileItIsNotViewed() = runTest {
-        val peer = Peer().apply { rows[default.id] = mutableListOf(text(1)) }
-        val host = FakeHost()
-        val model = connected(peer, host, NotificationPrefs(newMessages = true))
-        assertEquals(1L, host.store.cursor(origin, default.id)) // Seeded from the snapshot on screen.
-        assertTrue(host.schedules.last()) // New messages on: the background job is scheduled.
-
-        model.setWindowFocused(true)
-        peer.rows.getValue(default.id) += text(2)
-        advanceTimeBy(2_001); runCurrent()
-        assertTrue(model.state.value.messages.any { it.sequence == 2L })
-        assertTrue(host.posts.isEmpty())
-        assertEquals(2L, host.store.cursor(origin, default.id))
-
-        model.setWindowFocused(false) // Split screen, or another window has focus.
-        peer.rows.getValue(default.id) += listOf(text(3), text(4, mine = true))
-        advanceTimeBy(2_001); runCurrent(); advanceTimeBy(2_001); runCurrent()
-        assertEquals(listOf(FerryAlert(default.id, false, "New message in Default")), host.posts)
-        assertEquals(4L, host.store.cursor(origin, default.id))
-        model.disconnect()
-        assertEquals(false, host.schedules.last())
-        assertNull(host.store.cursor(origin, default.id))
-    }
-
-    @Test fun otherTimelinesAreCheckedEveryFifteenSecondsWhileOpen() = runTest {
-        val peer = Peer().apply {
-            catalog = listOf(default, work)
-            rows[default.id] = mutableListOf(text(1)); rows[work.id] = mutableListOf(text(1), text(2))
+    private suspend fun TestScope.delayedPass(change: (DeliveryState) -> Unit, rows: List<FerryMessage>): Pair<List<FerryAlert>, Long?> {
+        val store = MemoryNotificationStore().apply {
+            prefs = NotificationPrefs(newMessages = true, showPreview = true)
+            seed(origin, work.id, 0)
         }
-        val host = FakeHost()
-        val model = connected(peer, host, NotificationPrefs(newMessages = true, showPreview = true))
-        assertEquals(2L, host.store.cursor(origin, work.id)) // Seeded at its head, no alert for history.
-        assertTrue(FerryProcess.watching)
-        peer.rows.getValue(work.id) += text(3, "hello")
-        advanceTimeBy(NOTIFY_FOREGROUND_MS + 1); runCurrent()
-        assertEquals(listOf(FerryAlert(work.id, false, "Work", "Mac: hello", publicTitle = "New message in Work")), host.posts)
-        model.enteredBackground() // The background job takes over.
-        assertFalse(FerryProcess.watching)
-        val reads = peer.arrivalReads
-        peer.rows.getValue(work.id) += text(4)
-        advanceTimeBy(5 * NOTIFY_FOREGROUND_MS); runCurrent()
-        assertEquals(reads, peer.arrivalReads)
-        model.disconnect()
+        val state = DeliveryState(store)
+        val entered = CompletableDeferred<Unit>()
+        val response = CompletableDeferred<MessagesPage>()
+        val service = object : FerryService by FerryClient(NoContent) {
+            override suspend fun timelines(endpoint: ServerEndpoint, token: String) = listOf(work)
+            override suspend fun arrivals(endpoint: ServerEndpoint, token: String, after: Long, limit: Int): MessagesPage {
+                assertEquals("original", token)
+                entered.complete(Unit)
+                return response.await()
+            }
+        }
+        val posted = mutableListOf<FerryAlert>()
+        val pass = async {
+            backgroundCheck(service, store, state.environment) { target, credential, alerts ->
+                assertEquals(origin, target); assertEquals("original", credential)
+                posted += alerts
+            }
+        }
+        runCurrent()
+        assertTrue("The forward request must be in flight before the policy changes", entered.isCompleted)
+        change(state)
+        response.complete(MessagesPage(rows, rows.maxOf { it.sequence }))
+        pass.await()
+        return posted to store.cursor(origin, work.id)
     }
 
-    @Test fun backgroundingWithATurnStillQueuedStartsTheWaitAndTheFirstTurnPromptsOnce() = runTest {
-        val peer = Peer().apply { catalog = listOf(default, agent); rows[default.id] = mutableListOf(); rows[agent.id] = mutableListOf(text(1)) }
-        val host = FakeHost(canAsk = true)
-        val model = connected(peer, host)
-        var prompts = 0
-        model.notificationPrompt = { prompts++ }
-        model.setWindowFocused(true)
-        model.requestTimeline(agent); runCurrent()
-        assertTrue(model.state.value.agentReady)
-        model.updateDraft("Summarize"); model.send(); runCurrent()
-        assertEquals(1, prompts)
-        val receipt = model.state.value.agent.receipts.single().id
-        model.enteredBackground()
-        assertEquals(listOf(AgentWait(origin, agent.id, "Agent", receipt, 1)), host.waits)
-        model.enteredForeground()
-        assertEquals(1, host.stops)
-        model.updateDraft("Again"); model.send(); runCurrent()
-        assertEquals(1, prompts) // Never nags.
-        val second = model.state.value.agent.selected!!
-
-        // Leaving the managed timeline drops its receipts; the turn submitted there is still followed.
-        model.requestTimeline(default); runCurrent()
-        assertEquals(default.id, model.state.value.timelineId)
-        model.enteredBackground()
-        assertEquals(AgentWait(origin, agent.id, "Agent", second, 1), host.waits.last())
-        model.enteredForeground()
-        // Blocked notifications, or more than 30 minutes later: nothing follows the turn.
-        host.allow = false; model.enteredBackground(); model.enteredForeground()
-        host.allow = true; advanceTimeBy(AGENT_WAIT_LIMIT_MS); model.enteredBackground()
-        assertEquals(2, host.waits.size)
-        assertTrue(peer.sends.isEmpty())
-        model.disconnect()
+    @Test fun enablingLockWhileResponseIsHeldRedactsItsLateDelivery() = runTest {
+        val (posted, cursor) = delayedPass({ it.lock = true }, listOf(text(1, "private response")))
+        assertEquals(listOf(FerryAlert(work.id, false, "New message in Work")), posted)
+        assertEquals(1L, cursor)
     }
 
-    @Test fun settingsPromptOnlyWhenTurningAnOptionOnAndReportABlock() = runTest {
-        val peer = Peer().apply { rows[default.id] = mutableListOf() }
-        val host = FakeHost(allow = false, canAsk = true)
-        val model = connected(peer, host, NotificationPrefs(agentReplies = false))
-        var prompts = 0
-        model.notificationPrompt = { prompts++ }
-        model.updateNotifications(NotificationPrefs(newMessages = true))
-        assertEquals(0, prompts) // Only from the open Settings screen.
-        model.openSettings(); runCurrent()
-        model.updateNotifications(NotificationPrefs(agentReplies = false, newMessages = true))
-        assertEquals(0, prompts) // A prompt launched without focus would never be seen.
-        model.setWindowFocused(true)
-        model.updateNotifications(NotificationPrefs(agentReplies = false, showPreview = true))
-        assertEquals(0, prompts)
-        assertFalse(model.notificationPanel.value.blocked) // Nothing is on.
-        model.updateNotifications(NotificationPrefs(agentReplies = false, newMessages = true, showPreview = true))
-        assertEquals(1, prompts)
-        assertFalse(model.notificationPanel.value.blocked) // Not asked yet.
-        model.notificationPermissionResult()
-        assertTrue(model.notificationPanel.value.blocked)
-        assertEquals(NotificationPrefs(agentReplies = false, newMessages = true, showPreview = true), host.store.prefs)
-        assertEquals(false, host.schedules.last()) // Blocked: no background job.
-        model.updateNotifications(host.store.prefs.copy(filesOnly = true))
-        assertEquals(1, prompts)
-        host.allow = true; host.canAsk = false
-        model.enteredForeground() // Allowed in system settings meanwhile.
-        assertFalse(model.notificationPanel.value.blocked)
-        assertEquals(true, host.schedules.last())
-        model.disconnect()
+    @Test fun changingServerOrCredentialWhileResponseIsHeldCannotPostOrAdvanceOldCursor() = runTest {
+        for (change in listOf<(DeliveryState) -> Unit>(
+            { it.origin = "http://other:42817" }, { it.token = "replacement" }, { it.token = null }
+        )) {
+            val (posted, cursor) = delayedPass(change, listOf(text(1, "private response")))
+            assertTrue(posted.isEmpty())
+            assertEquals(0L, cursor)
+        }
     }
 
-    @Test fun tappingANotificationSwitchesThroughTheNormalRules() = runTest {
-        val peer = Peer().apply { catalog = listOf(default, work); rows[default.id] = mutableListOf(); rows[work.id] = mutableListOf() }
-        val model = connected(peer, FakeHost())
-        model.openFromNotification("http://elsewhere:1", work.id); runCurrent()
-        assertEquals(default.id, model.state.value.timelineId)
-        model.updateDraft("unsent")
-        model.openFromNotification(origin, work.id); runCurrent()
-        assertEquals(work, model.state.value.pendingTimeline) // Asks before discarding the draft.
-        assertEquals("unsent", model.state.value.draft)
-        model.cancelTimelineSwitch(); model.updateDraft("")
-        // A tap delivered before the activity resumes waits for it (onNewIntent precedes onResume).
-        model.setActive(false)
-        model.openFromNotification(origin, work.id); runCurrent()
-        assertEquals(default.id, model.state.value.timelineId)
-        model.setActive(true); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId)
-        model.disconnect()
+    @Test fun disablingDeliveryOrUnreadablePolicyWhileResponseIsHeldFailsClosed() = runTest {
+        for (change in listOf<(DeliveryState) -> Unit>(
+            { it.allowed = false }, { it.unreadable = true },
+            { it.store.prefs = NotificationPrefs(agentReplies = false, newMessages = false) },
+            { it.store.prefs = NotificationPrefs(newMessages = true, timelines = NotifyScope.Selected, selected = setOf(default.id)) }
+        )) {
+            val (posted, cursor) = delayedPass(change, listOf(text(1, "private response")))
+            assertTrue(posted.isEmpty())
+            assertEquals(0L, cursor)
+        }
     }
 
-    // ---- Fakes ------------------------------------------------------------------------------------
-
-    private class Peer : FerryService {
-        val me = FerryDevice("ab".repeat(16), "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z")
-        var catalog = listOf(TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"))
-        var catalogError: Exception? = null
-        var catalogReads = 0
-        val rows = mutableMapOf<String, MutableList<FerryMessage>>()
-        var arrivalReads = 0
-        val arrivalAfters = mutableListOf<Long>()
-        val arrivalLimits = mutableListOf<Int>()
-        var arrivalError: (String) -> Exception? = { null }
-        val headReads = mutableListOf<String>()
-        var receiptReads = 0
-        var onReceipt: (Int) -> String = { "queued" }
-        var receiptError: Exception? = null
-        val sends = mutableListOf<String>()
-        private fun of(endpoint: ServerEndpoint) = rows.getOrPut(endpoint.timeline) { mutableListOf() }
-
-        override suspend fun timelines(endpoint: ServerEndpoint, token: String): List<TimelineInfo> {
-            catalogReads++; catalogError?.let { throw it }; return catalog
-        }
-        override suspend fun arrivals(endpoint: ServerEndpoint, token: String, after: Long, limit: Int): MessagesPage {
-            arrivalReads++; arrivalAfters += after; arrivalLimits += limit
-            arrivalError(endpoint.timeline)?.let { throw it }
-            val page = of(endpoint).filter { it.sequence > after }.take(limit)
-            return MessagesPage(page, page.lastOrNull()?.sequence ?: after)
-        }
-        override suspend fun headCursor(endpoint: ServerEndpoint, token: String): Long {
-            headReads += endpoint.timeline; return of(endpoint).maxOfOrNull { it.sequence } ?: 0L
-        }
-        override suspend fun interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String): AiReceipt {
-            receiptReads++; receiptError?.let { throw it }; return AiReceipt(id, onReceipt(receiptReads))
-        }
-        override suspend fun submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: ByteArray, id: String) =
-            AiReceipt(id, "queued")
-        override suspend fun localAi(endpoint: ServerEndpoint, token: String, enabled: Boolean?, revision: String?) =
-            LocalAiStatus(true, "fedcba9876543210fedcba9876543210", "Agent", "d".repeat(32), canOperate = true, online = true)
-        override suspend fun join(endpoint: ServerEndpoint, deviceName: String, password: String) = AccessClaim(me, "token")
-        override suspend fun access(endpoint: ServerEndpoint, token: String, newPassword: String?) = false
-        override suspend fun session(endpoint: ServerEndpoint, token: String) = me
-        override suspend fun serverStorage(endpoint: ServerEndpoint, token: String): ServerStorage = error("unexpected storage")
-        override suspend fun history(endpoint: ServerEndpoint, token: String, kind: History, before: Long): HistoryPage {
-            val newest = of(endpoint).sortedByDescending { it.sequence }.take(FerryJson.HISTORY_LIMIT)
-            return HistoryPage(SearchPage(newest, 0, emptyList()), of(endpoint).maxOfOrNull { it.sequence } ?: 0L, 0, 0, 0)
-        }
-        override suspend fun search(endpoint: ServerEndpoint, token: String, query: SearchQuery, before: Long): SearchPage = error("unexpected search")
-        override suspend fun messages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long, afterFavorite: Long?, afterTag: Long?): MessagesPage {
-            val page = of(endpoint).filter { it.sequence > after }.take(FerryJson.MESSAGE_PAGE_LIMIT)
-            return MessagesPage(page, page.lastOrNull()?.sequence ?: after, nextRetractionCursor = afterRetraction, nextEditCursor = afterEdit,
-                nextFavoriteCursor = afterFavorite ?: 0)
-        }
-        override suspend fun liveMessage(endpoint: ServerEndpoint, token: String, id: String, sequence: Long, afterRetraction: Long): FerryMessage? = null
-        override suspend fun linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String): LinkPreview = error("unexpected preview")
-        override suspend fun setFavorite(endpoint: ServerEndpoint, token: String, id: String, favorite: Boolean): FavoriteChange = error("unexpected")
-        override suspend fun editText(endpoint: ServerEndpoint, token: String, id: String, text: String, expectedEditSequence: Long): FerryMessage.Text = error("unexpected")
-        override suspend fun retract(endpoint: ServerEndpoint, token: String, id: String) = error("unexpected")
-        override suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String): FerryMessage { sends += text; error("never sends") }
-        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?): FerryMessage { sends += file.name; error("never sends") }
-        override suspend fun download(endpoint: ServerEndpoint, token: String, file: FerryFile, destinationUri: String, onProgress: (Long) -> Unit) = error("unexpected")
-        override suspend fun playbackUrl(endpoint: ServerEndpoint, token: String, message: FerryMessage.File): String = error("unexpected")
-        override suspend fun attachment(endpoint: ServerEndpoint, token: String, file: FerryFile): ByteArray = error("unexpected")
+    @Test fun changingPreviewAndFileFiltersWhileResponseIsHeldUsesCurrentChoices() = runTest {
+        val (hidden, _) = delayedPass({ it.store.prefs = it.store.prefs.copy(showPreview = false) }, listOf(text(1, "private response")))
+        assertNull(hidden.single().text)
+        val (files, _) = delayedPass({ it.store.prefs = it.store.prefs.copy(filesOnly = true) }, listOf(file(1, "kept.jpg"), text(2, "excluded")))
+        assertEquals(1, files.single().count)
+        assertEquals("Pixel 9: kept.jpg", files.single().text)
+        assertTrue(files.single().file)
     }
 
-    private class Credentials : CredentialStore {
-        val values = mutableMapOf<String, String>()
-        override fun token(origin: String) = values[origin]
-        override fun save(origin: String, token: String) { values[origin] = token }
-        override fun remove(origin: String) { values.remove(origin) }
-    }
-
-    private class Settings(override var origin: String? = null, override var deviceName: String? = null,
-                           override var display: DisplayOptions = DisplayOptions()) : SettingsStore {
-        override fun read(): String? = null
-        override fun replace(record: String?) = Unit
+    @Test fun lateHeadResponseCannotSeedACursorForAReplacedSession() = runTest {
+        val store = MemoryNotificationStore().apply { prefs = NotificationPrefs(newMessages = true) }
+        val state = DeliveryState(store)
+        val response = CompletableDeferred<Long>()
+        val entered = CompletableDeferred<Unit>()
+        val service = object : FerryService by FerryClient(NoContent) {
+            override suspend fun timelines(endpoint: ServerEndpoint, token: String) = listOf(work)
+            override suspend fun headCursor(endpoint: ServerEndpoint, token: String): Long { entered.complete(Unit); return response.await() }
+        }
+        val pass = async { backgroundCheck(service, store, state.environment) { _, _, _ -> error("A seed must never post") } }
+        runCurrent(); assertTrue(entered.isCompleted)
+        state.token = "replacement"
+        response.complete(42)
+        pass.await()
+        assertNull(store.cursor(origin, work.id))
     }
 
     private object NoContent : ContentStore {

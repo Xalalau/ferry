@@ -30,7 +30,7 @@ function createTimelineFilter({isActive, fetchPage, isStale, hydrate, reveal, de
     if (!admitted()) return;
     resetScroll(); s.jumping = true; s.jumpError = ''; render(s);
     try {
-      await FerryExport.bounded(s.controller.signal, signal => reveal(m.id, m.sequence, signal, admitted, editVersion(m)));
+      await FerryTransfer.bounded(s.controller.signal, signal => reveal(m.id, m.sequence, signal, admitted, editVersion(m)));
     } catch (error) {
       if (!current(s)) return;
       if (error.name === 'NotFoundError' && admitted()) invalidate(m.id);
@@ -42,7 +42,7 @@ function createTimelineFilter({isActive, fetchPage, isStale, hydrate, reveal, de
     if (!current(s) || s.loading || s.jumping || document.hidden) return;
     resetScroll(); s.loading = true; s.pageError = s.jumpError = ''; render(s);
     try {
-      const page = await FerryExport.bounded(s.controller.signal, signal => fetchPage({kinds: s.kinds, tags: s.tags, limit: RESULT_PAGE_SIZE, before: s.next}, signal));
+      const page = await FerryTransfer.bounded(s.controller.signal, signal => fetchPage({kinds: s.kinds, tags: s.tags, limit: RESULT_PAGE_SIZE, before: s.next}, signal));
       if (!current(s)) return;
       validateResultPage(page, s.next, 'filtered timeline');
       observeProfiles(page.messages);

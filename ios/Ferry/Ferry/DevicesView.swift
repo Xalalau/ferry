@@ -33,7 +33,7 @@ nonisolated struct ConnectedDevice: Decodable, Equatable, Identifiable, Sendable
     init(id: String, name: String, kind: String, createdAt: String, lastSeenAt: String? = nil, presence: DevicePresence? = nil,
          displayName: String? = nil) {
         self.id = id; self.name = name; self.kind = kind; self.createdAt = createdAt
-        self.lastSeenAt = lastSeenAt; self.presence = presence; self.displayName = SenderRuns.sharedName(displayName)
+        self.lastSeenAt = lastSeenAt; self.presence = presence; self.displayName = ProfileIdentity.displayName(displayName)
     }
 
     init(from decoder: Decoder) throws {
@@ -44,7 +44,7 @@ nonisolated struct ConnectedDevice: Decodable, Equatable, Identifiable, Sendable
         createdAt = try keys.decode(String.self, forKey: .createdAt)
         lastSeenAt = try keys.decodeIfPresent(String.self, forKey: .lastSeenAt)
         // Display only: a malformed name is absent, never a broken list.
-        displayName = SenderRuns.sharedName(try? keys.decodeIfPresent(String.self, forKey: .displayName))
+        displayName = ProfileIdentity.displayName(try? keys.decodeIfPresent(String.self, forKey: .displayName))
         presence = nil
         guard TimelineJSON.hex(id) else {
             throw DecodingError.dataCorruptedError(forKey: .id, in: keys, debugDescription: "Invalid device ID")
@@ -214,7 +214,7 @@ struct DevicesView: View {
             Button("Revoke device", role: .destructive) { model.confirmRevoke() }
             Button("Cancel", role: .cancel) { model.cancelRevoke() }
         } message: { _ in
-            Text("It will be disconnected from this server and must join again to use Ferry. API and AI tokens it issued will stop working.")
+            Text("It will be disconnected from this server and must join again to use Ferry. API tokens it issued will stop working.")
         }
         .onChange(of: model.devices?.address, initial: true) { _, address in
             copyNote = nil
@@ -277,7 +277,7 @@ struct DevicesView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: device.title).lineLimit(2)
                 // Ticks every second between lists.
-                TimelineView(.periodic(from: .now, by: 1)) { context in
+                SwiftUI.TimelineView(.periodic(from: .now, by: 1)) { context in
                     let presence = DeviceJSON.presenceText(device.presence, elapsed: context.date.timeIntervalSince(panel.listedAt ?? context.date))
                     Text(verbatim: mine ? "This device" : "Connected \(device.joined)" + (presence.map { " · \($0)" } ?? ""))
                         .font(.footnote).foregroundStyle(.secondary)

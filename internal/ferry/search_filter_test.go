@@ -7,7 +7,7 @@ import (
 
 func TestContentTypeFilterWithAndWithoutText(t *testing.T) {
 	h, s := newRawTestApp(t, false)
-	d := joinEditDevice(t, h, "Filter")
+	d := joinTestDevice(t, h, "Filter")
 	cases := []struct{ name, mime, kind string }{
 		{"photo.HEIC", "application/octet-stream", "media"}, {"clip.MP4", "application/octet-stream", "media"},
 		{"loop.gif", "image/gif", "gif"}, {"Voice-2026-12-03T12-00-00-123Z.weba", "audio/webm", "voice"},

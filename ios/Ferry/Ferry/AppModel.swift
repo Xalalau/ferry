@@ -6,6 +6,22 @@ import UIKit
 final class AppModel {
     enum Phase: Equatable { case setup, connecting, connected, offline }
 
+    /// Selecting several messages to recall them after one confirmation. It
+    /// belongs to the session that started it: a new session, a disconnect or
+    /// a revoked device ends it.
+    struct RecallSelection {
+        enum Phase: Equatable { case selecting, recalling, stopping }
+        var ids: Set<String> = []
+        var phase: Phase = .selecting
+        /// Size of the last confirmed batch. Zero before the first confirmation
+        /// and again once the user changes the selection, so a summary only
+        /// ever describes the batch that ran.
+        var attempted = 0
+        /// Why each failed recall failed. A failed item stays selected.
+        var failures: [String: String] = [:]
+        var isBusy: Bool { phase != .selecting }
+    }
+
     var serverAddress: String {
         didSet {
             guard serverAddress != oldValue else { return }
@@ -22,150 +38,160 @@ final class AppModel {
             }
         }
     }
+    private(set) var changingServer = false
+    private(set) var serverChangeConnecting = false
+    private(set) var serverChangeError: String?
+    var newServerAddress = "" {
+        didSet {
+            guard newServerAddress != oldValue else { return }
+            newAccessPassword = ""
+            if changingServer { retireServerChange(); serverChangeError = nil }
+        }
+    }
+    var newDeviceName = ""
+    var newAccessPassword = ""
+    var serverChangeID: UUID { serverChangeTicket }
+    private var serverChangeTicket = UUID()
+    private var serverChangeTask: Task<AccessClaim, Error>?
+
     var deviceName: String
     var accessPassword = ""
     var draft = "" { didSet { draftRevision &+= 1 } }
-    private(set) var phase: Phase = .setup
-    /// The join form is open over a session that Cancel can return to. Nothing is left until Connect succeeds.
-    private(set) var changingServer = false
-    private(set) var currentDevice: Device?
-    /// What this join's server advertises; reset with the session.
-    private(set) var serverFeatures = ServerFeatures()
-    /// The server's maximum file size, which every pre-upload check uses: from the join and the session, refreshed
-    /// whenever Settings reads or saves it. A server without the setting keeps the former fixed default.
-    private(set) var maxFileBytes = FerryFileLimit.defaultBytes
-    /// Shared server policy: local display preferences cannot turn it on.
-    /// An unconfirmed write suspends previews until an explicit read resolves its outcome.
-    private(set) var linkPreviews = false
-    private var previewPolicyGeneration = UUID()
-    private var previewPolicyWrite: UUID?
-    private var previewPolicyNeedsRead = false
-    /// The pending reply of the next text send or prompt. Cleared by a timeline switch, the lock or a new session.
     private(set) var replyDraft: ReplyDraft?
-    // A search, favorite or edit may supply a newer payload without loading the
-    // original into chat. Only chat pages, sends, creations and explicit jumps add IDs.
-    private var records: [String: MessagePayload] = [:]
-    private var timelineIDs: [String] = []
-    private var editVersions: [String: Int64] = [:]
-    private var pageReads = Set<UUID>()
-    private var overlappingEdits: [String: MessagePayload] = [:]
-    var messages: [MessagePayload] { timelineIDs.compactMap { records[$0] } }
-    var latestSequence: Int64? { timelineIDs.last.flatMap { records[$0]?.sequence } }
-    let localLock: LocalLock
-    let playback = AttachmentPlayback()
-    let voice: VoiceRecording
-    let camera: CameraCapture
+    private(set) var supportsReplies = false
+    private(set) var supportsReplyGroups = false
+    private(set) var phase: Phase = .setup
+    private(set) var timeline: TimelineInfo = .defaultTimeline
+    private(set) var timelines: [TimelineInfo] = []
+    private(set) var timelineError: String?
+    private(set) var timelineNotice: String?
+    private(set) var pendingTimeline: TimelineInfo?
+    private(set) var clear: ClearReview?
+    private var catalogTicket: UUID?
+    private(set) var currentDevice: Device?
+    private(set) var maxFileBytes: Int64 = SelectedFile.maximumBytes
+    /// The server-wide link preview switch: off until the server says otherwise.
+    private(set) var linkPreviews = false
+    private(set) var supportsSenderNames = false
+    private(set) var supportsSenderPhotos = false
+    private(set) var profileShareIssue: String?
+    private(set) var senderPhotos: [String: UIImage?] = [:]
+    private var senderPhotoTasks: [String: Task<Data, Error>] = [:]
+    private var profileSyncTask: Task<Void, Never>?
+    private var profileNameDirty = false
+    private var profilePhotoDirty = false
+    private(set) var messages: [MessagePayload] = []
+    /// Files waiting for Send, in the order one Send uploads them. Only a
+    /// confirmed upload leaves the queue.
     private(set) var files: [SelectedFile] = []
     var selectedFile: SelectedFile? { files.first }
-    private(set) var favorites: [String: FavoriteChange] = [:]
-    private var editCursor: Int64 = 0
-    private var favoriteCursor: Int64 = 0
-    private(set) var timelineBefore: Int64? // nil until the first snapshot succeeds (or the plain feed is read to its end); 0 at end
-    private(set) var needsHistoryUpgrade = false
-    /// How this session reads the chat, decided once by the server's answer to the first history read.
-    private(set) var historyMode = HistoryMode.undecided
-    /// The server has no paged history (the released v1.0.5, for example): the session reads the plain feed, and
-    /// everything such a server lacks is left out instead of being asked for.
-    var plainFeed: Bool { historyMode == .plain }
-    private var refreshTicket: UUID?
-    private var earlierTicket: UUID?
-    private(set) var unknownStarRevision = 0
-    private(set) var stoppingQueue = false
-    private var foregroundJobs: [UUID: () -> Void] = [:]
+    /// Dropped or picked items are still being copied into the queue.
+    var preparingFiles: Bool { prepareTask != nil }
     private(set) var statusMessage: String?
     private(set) var sendError: String?
     private(set) var credentialWarning: String?
     private(set) var isSending = false
-    /// The composer's upload bar while queued files are sent; nil for text, Agent turns and between sends.
     private(set) var upload: UploadProgress?
-    /// The upload bar's Cancel, for the send it stopped to report once it has unwound.
     private var cancellingUpload = false
+    private var uploadTicket = UUID()
     /// Decoded attachments, keyed by message id. A `nil` value means the fetch
     /// or the decode failed and the row should stay on its file card instead of
     /// retrying on every redraw.
     private(set) var images: [String: UIImage?] = [:]
-    // The open timeline. Default unless the user picked another one from the catalog. Its protected
-    // marker is kept from the moment it was opened, even if a later catalog read hides the entry.
-    private(set) var timeline = TimelineInfo.defaultTimeline
-    // Empty until the server lists its timelines (or when it predates named timelines).
-    private(set) var timelines: [TimelineInfo] = []
-    private(set) var timelineError: String?
-    private(set) var timelineNotice: String?
-    // A switch waiting for the user to discard the draft, queue or capture. Nothing moves meanwhile.
-    private(set) var pendingTimeline: TimelineInfo?
-    private(set) var clear: ClearReview?
-    private(set) var exporting = false
-    private var downloads = Set<UUID>()
-    var isDownloading: Bool { !downloads.isEmpty }
-    private var catalogTicket: UUID?
-    let groups = GroupActions()
-    let integrations = IntegrationsPanel()
-    /// The open timeline's tags: catalog, message tag sets, the tag stream and the Tags screen.
-    let tags = TagStore()
-    /// Sender photos of the open chat, by revision; reset with the session, the timeline and the lock.
-    let senderPhotos = SenderPhotos()
-    /// Why this installation's photo is not the server's copy; nil once they match.
-    private(set) var photoShareIssue: String?
-    /// Why this installation's profile name is not the server's copy; nil once they match.
-    private(set) var nameShareIssue: String?
-    private var photoShare: Task<Void, Never>?
-    /// The parts a share run that has not started yet will reconcile; later requests join it.
-    private var profileQueued: (photo: Bool, name: Bool)?
+    /// `nil` outside selection mode.
+    private(set) var recallSelection: RecallSelection?
 
+    private var exportTask: Task<String, Error>?
+    private var exportZIPTask: Task<TransferFile, Error>?
+    var exporting: Bool { exportTask != nil || exportZIPTask != nil }
+    private(set) var previewMemory = LinkPreviewMemory()
+    private let previewReads = PreviewReadLane()
+    let playback = AttachmentPlayback()
+    let voice: VoiceRecording
+    let camera: CameraCapture
+    let groups = GroupActions()
+    let tags = TagStore()
+    var isDownloading: Bool { !downloadTasks.isEmpty }
+    let localLock: LocalLock
+    private var foregroundJobs: [UUID: () -> Void] = [:]
     private let client: any FerryServicing
     private let credentials: CredentialStoring
     private let defaults: UserDefaults
     private var endpoint: ServerEndpoint?
-    // Content requests address the open timeline. Each request captures this once, so a switch
-    // can never redirect an operation that already started. Server-wide routes ignore the scope.
-    private var content: ServerEndpoint? { try? endpoint?.scoped(timeline.id) }
     private var token: String?
+    private var sessionConfirmed = false
     private var cursor: Int64 = 0
     private var retractionCursor: Int64 = 0
-    private var retracted: Set<String> = []
+    private(set) var supportsTextEdits = false
+    private var editCursor: Int64 = 0
+    private var favoriteCursor: Int64 = 0
+    private var usesPagedHistory = false
+    private(set) var timelineBefore: Int64?
+    private(set) var plainFeed = false
+    private(set) var unknownStarRevision = 0
+    private var earlierTask: Task<HistorySnapshot, Error>?
+    private(set) var favorites: [String: FavoriteChange] = [:]
+    private(set) var supportsFavorites = false
+    private(set) var starring: Set<String> = []
+    private var pendingEdits: [String: MessagePayload] = [:]
+    private var historyRecords: [String: MessagePayload] = [:]
+    private var editTasks: [String: Task<MessagePayload, Error>] = [:]
+    private enum MessageState: Equatable { case visible, retracted }
+    private var messageStates: [String: MessageState] = [:]
     private(set) var retracting: Set<String> = []
-    private let previewReads = PreviewReadLane()
-    private(set) var previewMemory = LinkPreviewMemory()
-    private var generation = UUID() { didSet { previewMemory = LinkPreviewMemory() } }
+    private var fileLimitWrite: (id: UUID, task: Task<Int64, Error>)?
+    private var accessWrite: (id: UUID, task: Task<AccessPolicy, Error>)?
+    private var generation = UUID() {
+        didSet { accessWrite?.task.cancel(); accessWrite = nil; fileLimitWrite?.task.cancel(); fileLimitWrite = nil }
+    }
     var sessionID: UUID { generation }
-    private var loadingImages: [String: UUID] = [:]
+    private var loadingImages: Set<String> = []
+    private var downloadTasks: [UUID: Task<TransferFile, Error>] = [:]
+    private var previewTasks: [String: Task<Data, Error>] = [:]
+    private var pollTask: Task<Void, Never>?
     private let storageClock = ContinuousClock()
     private var storageNotBefore: ContinuousClock.Instant?
     private var lastStorage: ServerStorage?
     private static let storageInterval: Duration = .seconds(60)
-    private var pollTask: Task<Void, Never>?
     private var sendTask: Task<MessagePayload, Error>?
+    private var prepareTask: Task<Void, Never>?
     private var draftRevision: UInt64 = 0
+    let integrations = IntegrationsPanel()
     private(set) var isActive = true
     private static let serverKey = "ferry.server.origin"
     private static let installKey = "ferry.installed"
+    static let queueLimit = 16
 
     init(client: any FerryServicing = FerryClient(), credentials: CredentialStoring = KeychainCredentialStore(),
-         defaults: UserDefaults = .standard, voice: VoiceRecording = VoiceRecording(), camera: CameraCapture = CameraCapture()) {
-        self.camera = camera
-        self.voice = voice
-        localLock = LocalLock(defaults: defaults)
+         defaults: UserDefaults = .standard, voice: VoiceRecording? = nil, camera: CameraCapture? = nil) {
+        self.voice = voice ?? VoiceRecording()
+        self.camera = camera ?? CameraCapture()
         self.client = client
         self.credentials = credentials
         self.defaults = defaults
-        // Keychain survives uninstall; the saved server and local lock do not. Keep upgrades, clear reinstalls.
+        // Keychain tokens outlive an uninstall; UserDefaults, which holds the server and the local lock, does not.
+        // A token found on a fresh install would reconnect without the lock that guarded it. An upgrade keeps
+        // its server address, so only a reinstall loses the tokens, as clearing app data does on Android.
         if defaults.object(forKey: Self.installKey) == nil {
             if defaults.string(forKey: Self.serverKey) == nil { try? credentials.removeAll() }
             defaults.set(true, forKey: Self.installKey)
         }
+        localLock = LocalLock(defaults: defaults)
+        expiryDefault = MessageExpiry.stored(defaults.integer(forKey: LocalPreferences.expiryDefaultKey))
         serverAddress = defaults.string(forKey: Self.serverKey) ?? "http://127.0.0.1:8080"
         deviceName = UIDevice.current.name
-        expiryDefault = MessageExpiry.stored(defaults.integer(forKey: LocalPreferences.expiryDefaultKey))
+        localLock.privacyChanged = { [weak self] in self?.notifier.clear() }
+        if localLock.hidesNotificationPreviews { notifier.clear() }
     }
 
     var canSend: Bool {
-        guard timelineBefore != nil, !isSending, !voice.busy, !camera.busy else { return false }
-        // A reply carries text only, and only while its original is still valid.
-        if replyDraft != nil && (replyProblem != nil || !files.isEmpty) { return false }
-        // The managed timeline takes deliberate turns only, never ordinary content.
-        if timeline.protected { return agentCanSend }
-        return selectedFile != nil || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        (!timeline.protected || agentCanSend) && (replyDraft == nil || replyProblem == nil && files.isEmpty) && sessionConfirmed && isActive && !localLock.locked && !isSending && !preparingFiles && !voice.busy && !camera.busy && (!files.isEmpty || agent.media != nil || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
+
+    /// How many more files the queue takes; the Photos picker stops a selection there.
+    var queueRoom: Int { max(0, Self.queueLimit - files.count - (agent.media?.ids.count ?? 0)) }
+
+    var canAddFiles: Bool { agentFilesAllowed && replyDraft == nil && !isSending && !preparingFiles && !voice.busy && !camera.busy && queueRoom > 0 }
 
     func start() async {
         guard isActive, !localLock.locked, phase == .setup, let endpoint = try? ServerEndpoint(serverAddress) else { return }
@@ -183,8 +209,6 @@ final class AppModel {
         guard isActive, !localLock.locked else { return }
         let current: UUID
         let endpoint: ServerEndpoint
-        // The saved server stays saved until the new join succeeds, so a failed attempt can be cancelled.
-        let previous = defaults.string(forKey: Self.serverKey)
         do {
             endpoint = try ServerEndpoint(serverAddress)
             current = resetSession(endpoint: endpoint, token: nil)
@@ -196,120 +220,90 @@ final class AppModel {
             guard current == generation else { return }
             token = claim.token
             currentDevice = claim.device
-            maxFileBytes = claim.max_file_bytes ?? FerryFileLimit.defaultBytes
             defaults.set(endpoint.origin, forKey: Self.serverKey)
             serverAddress = endpoint.origin
-            // Leaving a server forgets its credential, as Change server always did.
-            var leftWarning: String?
-            if let previous, previous != endpoint.origin {
-                do { try credentials.removeToken(for: previous) }
-                catch { leftWarning = "The previous server’s saved credential could not be removed: \(error.localizedDescription)" }
-            }
             do { try credentials.save(token: claim.token, for: endpoint.origin) }
             catch { credentialWarning = error.localizedDescription }
-            if let leftWarning { credentialWarning = [credentialWarning, leftWarning].compactMap { $0 }.joined(separator: " ") }
             accessPassword = ""
-            changingServer = false
-            phase = .connected
-            // Join does not advertise features; the session read does. A failed probe leaves them off, as on an older server.
-            // Settings can already open while this probe is in flight.
-            let previewGeneration = previewPolicyGeneration
-            let canReadPreviews = previewPolicyWrite == nil && !previewPolicyNeedsRead
-            if let info = try? await client.sessionInfo(endpoint: endpoint, token: claim.token), current == generation, info.device.id == claim.device.id {
-                serverFeatures = info.features
-                maxFileBytes = info.maxFileBytes
-                if canReadPreviews, previewGeneration == previewPolicyGeneration, !Task.isCancelled {
-                    linkPreviews = info.linkPreviews
-                }
-                shareProfile()
-            }
-            guard current == generation else { return }
-            await beginHistory(generation: current)
+            // The legacy join receipt stays device/token; the session advertises the upload limit.
+            await authenticate(generation: current)
         } catch { handle(error, generation: current) }
     }
 
+    /// Sends the text draft, or else every queued file in order, each confirmed
+    /// before the next starts. A failure keeps that file and the rest queued,
+    /// so a retry never resends a file the server already confirmed. Files
+    /// queued meanwhile wait for the next Send.
     func send() async {
-        guard isActive, !localLock.locked, let endpoint = content, let token, canSend else { return }
-        // The limit may have been lowered after these files were queued; nothing is sent until they fit.
-        if let over = files.first(where: { $0.size > maxFileBytes }) {
-            sendError = TransferIO.overLimit(over.name, limit: maxFileBytes).message
-            return
-        }
-        if timeline.protected { sendError = nil; await sendAgent()?.value; return }
-        if files.isEmpty && draft.utf8.count > 65536 {
-            sendError = "Text exceeds 65,536 UTF-8 bytes. Shorten it or queue it as a .txt file."
+        guard let endpoint, let token, canSend else { return }
+        if timeline.protected { if let task = sendAgent() { await task.value }; return }
+        // "Keep as text" can leave a draft the server must refuse; say how to send it instead.
+        guard !files.isEmpty || draft.utf8.count <= 65_536 else {
+            sendError = "Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept."
             return
         }
         let current = generation
-        stoppingQueue = false
-        // One send carries one expiry: text now, newly claimed files with their batch (a retry keeps theirs).
-        let expiry = expiryChoice
-        // Tag unassigned entries only. A retry keeps its original membership,
-        // even if new files were queued after a partial failure.
-        let count = files.filter { !$0.assignedToSend }.count
-        let batch = count > 1 ? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased() : nil
-        for i in files.indices where !files[i].assignedToSend {
-            files[i].batchID = batch
-            files[i].expiresIn = expiry
-            files[i].assignedToSend = true
-        }
         if let preview = playback.owner, files.contains(where: { $0.id.uuidString == preview.messageID }) { playback.stop() }
+        let expiry = expiryChoice
+        let newCount = files.filter { !$0.assignedToSend }.count
+        let batch = newCount > 1 ? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased() : nil
+        for index in files.indices where !files[index].assignedToSend {
+            files[index].batchID = batch; files[index].assignedToSend = true; files[index].expiresIn = expiry
+        }
         let sending = files.map(\.id)
+        let replyTo = sending.isEmpty ? replyDraft?.id : nil
+        let replyGroup = replyTo != nil && (replyDraft?.group ?? 0) > 0
         let sentDraft = draft
         let sentDraftRevision = draftRevision
         isSending = true
         sendError = nil
         cancellingUpload = false
+        uploadTicket = UUID()
         defer {
             if current == generation {
                 sendTask = nil
                 isSending = false
-                stoppingQueue = false
                 if cancellingUpload { reportCancelledUpload(sending: sending) }
                 cancellingUpload = false
                 upload = nil
             }
         }
-        // A reply names its original's ID; the server resolves the quote.
-        let replyTo = sending.isEmpty ? replyDraft?.id : nil
-        let replyGroup = replyTo != nil && (replyDraft?.group ?? 0) > 0
         do {
             if sending.isEmpty {
-                let task = Task {
+                let task = Task { [client] in
                     if let replyTo {
-                        return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry,
-                                                         replyTo: replyTo, replyGroup: replyGroup)
+                        return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry, replyTo: replyTo, replyGroup: replyGroup)
                     }
                     return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry)
                 }
                 sendTask = task
                 let message = try await task.value
                 guard current == generation else { return }
-                append(message)
+                append([ownReceipt(message)])
                 if sentDraftRevision == draftRevision { draft = "" }
                 if let replyTo, replyDraft?.id == replyTo { replyDraft = nil }
+                resetExpiry()
                 if expiry != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
             } else {
                 let total = files.reduce(Int64(0)) { $0 + $1.size }
                 var confirmed: Int64 = 0
                 for (index, id) in sending.enumerated() {
-                    guard isActive, current == generation, !Task.isCancelled, !stoppingQueue, !cancellingUpload else { return }
+                    guard current == generation, !Task.isCancelled, !cancellingUpload else { return }
                     guard let file = files.first(where: { $0.id == id }) else { continue }
-                    upload = UploadProgress(file: id, position: index + 1, count: sending.count, name: file.name,
-                                            done: confirmed, size: file.size, total: total)
+                    guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
+                    upload = UploadProgress(file: id, position: index + 1, count: sending.count, name: file.name, done: confirmed, size: file.size, total: total)
                     let progress = uploadReporter(file: id)
-                    let task = Task { try await client.sendFile(endpoint: endpoint, token: token, file: file, progress: progress) }
+                    let task = Task { [client] in try await client.sendFile(endpoint: endpoint, token: token, file: file, progress: progress) }
                     sendTask = task
                     let message = try await task.value
                     guard current == generation else { return }
-                    append(message)
-                    removeFile(id) // only acknowledged entries leave the queue
+                    append([ownReceipt(message)])
+                    files.removeAll { $0.id == id }
                     confirmed += file.size
+                    resetExpiry()
                     if file.expiresIn != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
                 }
             }
-            // Only a confirmed send of the text, or of the whole queue, returns the choice to the default.
-            if files.isEmpty { resetExpiry() }
         } catch is CancellationError {
             return
         } catch let error as URLError where error.code == .cancelled {
@@ -319,190 +313,25 @@ final class AppModel {
             if error as? FerryClient.ClientError == .unauthorized {
                 handle(error, generation: current)
             } else {
+                // A lost connection leaves unknown whether the server stored the file.
                 let uncertain = error is URLError || error as? FerryClient.ClientError == .invalidResponse
                 if !sending.isEmpty, let remaining = files.first {
-                    sendError = "Could not confirm \(remaining.name): \(error.localizedDescription)" + (uncertain ? " Check the timeline before retrying." : "")
-                } else { sendError = error.localizedDescription }
+                    sendError = "Could not confirm \(remaining.name): \(error.localizedDescription)" +
+                        (uncertain ? " Check the timeline before retrying." : "")
+                } else {
+                    sendError = error.localizedDescription
+                }
                 if uncertain { phase = .offline }
             }
         }
     }
 
-    // MARK: Sender photos
-
-    /// Fetch one sender photo version once. A failure leaves the fallback; a reset or release cancels it.
-    func requestSenderPhoto(device: String, revision: String, key: String) {
-        guard serverFeatures.senderPhotos, isActive, !localLock.locked, senderPhotos.needsLoad(key) else { return }
-        let current = generation, ticket = UUID()
-        let task = Task {
-            var image: UIImage?
-            do {
-                let photo = try await foreground { try await $0.devicePhoto(endpoint: $1, token: $2, device: device) }
-                image = await ImageSample.decodeInBackground(photo.data, maxPixel: 96).map { UIImage(cgImage: $0) }
-            } catch {
-                guard current == generation else { return }
-                // Interrupted, not refused: a later run start may ask again.
-                if Self.cancelled(error) || Task.isCancelled { senderPhotos.finish(key, ticket: ticket, image: nil, failed: false); return }
-            }
-            guard current == generation else { return }
-            senderPhotos.finish(key, ticket: ticket, image: image, failed: !Task.isCancelled)
-        }
-        senderPhotos.begin(key, ticket: ticket, task: task)
-    }
-
-    /// Make the server's copies match this installation's local photo and name, as the Web does: runs go one at a
-    /// time and each reads the local values when it starts, so the last save wins; while one waits to start, further
-    /// requests join it. Runs at session start (both parts) and after the photo or the name changes. Each part only
-    /// when the session advertises it.
-    func shareProfile(photo: Bool = true, name: Bool = true) {
-        guard let device = currentDevice else { return }
-        let wantPhoto = photo && serverFeatures.senderPhotos, wantName = name && serverFeatures.senderNames
-        guard wantPhoto || wantName else { return }
-        if let queued = profileQueued { profileQueued = (photo: queued.photo || wantPhoto, name: queued.name || wantName); return }
-        profileQueued = (photo: wantPhoto, name: wantName)
-        let current = generation, previous = photoShare
-        photoShare = Task {
-            await previous?.value
-            // A cancelled run was dropped by a reset, which also cleared the queue; any queue now is a newer run's.
-            guard !Task.isCancelled else { return }
-            let parts = profileQueued ?? (photo: false, name: false)
-            profileQueued = nil
-            guard current == generation, isActive, !localLock.locked else { return }
-            if parts.photo { await sharePhoto(device: device, generation: current) }
-            if parts.name { await shareName(device: device, generation: current) }
-        }
-    }
-
-    private func sharePhoto(device: Device, generation current: UUID) async {
-        guard current == generation else { return }
-        let local = defaults.data(forKey: LocalPreferences.photoKey).flatMap { $0.isEmpty ? nil : $0 }
-        do {
-            var remote: DevicePhoto?
-            do { remote = try await foreground { try await $0.devicePhoto(endpoint: $1, token: $2, device: device.id) } }
-            catch let error as FerryAPIError where error.status == 404 { remote = nil }
-            guard current == generation else { return }
-            if remote?.data == local {
-                senderPhotos.setOwn(device: device.id, revision: remote?.revision ?? ""); photoShareIssue = nil; return
-            }
-            let revision = try await foreground { try await $0.setDevicePhoto(endpoint: $1, token: $2, device: device.id, jpeg: local) }
-            guard current == generation else { return }
-            senderPhotos.setOwn(device: device.id, revision: revision); photoShareIssue = nil
-        } catch {
-            guard current == generation, !Self.cancelled(error) else { return }
-            photoShareIssue = "Saved on this device, but the photo was not updated on the server: \(Self.readable(error))"
-        }
-    }
-
-    /// The devices list carries this device's current shared name; it is written only when it differs.
-    private func shareName(device: Device, generation current: UUID) async {
-        guard current == generation else { return }
-        let alias = defaults.string(forKey: LocalPreferences.aliasKey) ?? ""
-        do {
-            let listed = try await foreground { try await $0.devices(endpoint: $1, token: $2) }
-            guard current == generation else { return }
-            let remote = listed.first(where: { $0.id == device.id })?.displayName
-            if let update = SenderRuns.nameUpdate(local: alias, remote: remote) {
-                try await foreground { try await $0.setDeviceName(endpoint: $1, token: $2, device: device.id, name: update) }
-                guard current == generation else { return }
-            }
-            senderPhotos.setOwn(device: device.id, name: SenderRuns.sharedName(alias)); nameShareIssue = nil
-        } catch {
-            guard current == generation, !Self.cancelled(error) else { return }
-            nameShareIssue = "Saved on this device, but the name was not updated on the server: \(Self.readable(error))"
-        }
-    }
-
-    // MARK: Reply with quote
-
-    /// The pending reply's original as the chat holds it now; nil when it left the chat.
-    var replyOriginal: MessagePayload? {
-        guard let replyDraft, timelineIDs.contains(replyDraft.id), !retracted.contains(replyDraft.id) else { return nil }
-        return records[replyDraft.id]
-    }
-
-    /// Why the pending reply cannot be sent. Never silently turns the draft into a plain send or a command.
-    var replyProblem: String? {
-        guard let replyDraft else { return nil }
-        guard let original = replyOriginal else { return "The original message was removed. Choose “Reply” again or cancel the reply." }
-        if !replyDraft.ordinary && original.editSequence != replyDraft.editSequence {
-            return "The original changed or was removed. Choose “Reply” again or cancel the reply."
-        }
-        return nil
-    }
-
-    /// Reply is offered on a live, confirmed chat row when the server supports replies and no files are queued.
-    func canReply(to message: MessagePayload) -> Bool {
-        guard serverFeatures.replies, isActive, !localLock.locked, phase == .connected, timelineBefore != nil,
-              timelineIDs.contains(message.id), records[message.id] == message, !retracted.contains(message.id),
-              TimelineJSON.hex(message.id), message.sequence > 0, files.isEmpty, !isSending else { return false }
-        return timeline.protected ? agentReady && agent.pending == nil && agent.media == nil : true
-    }
-
-    /// A file group's Reply quotes its whole send through its first file, as on Web; nil when the group offers none.
-    func groupReplyTarget(_ members: [MessagePayload]) -> GroupReply? {
-        guard serverFeatures.replyGroups, let target = GroupReply(members), canReply(to: target.first) else { return nil }
-        return target
-    }
-
-    /// Only the composer changes; the draft stays as it is and nothing is sent.
-    /// `group`: the number of files when the reply quotes `message`'s whole send; 0 for the message alone.
-    func startReply(to message: MessagePayload, group: Int = 0) {
-        guard canReply(to: message), group == 0 || (group >= 2 && message.file != nil && serverFeatures.replyGroups) else { return }
-        replyDraft = ReplyDraft(id: message.id, sequence: message.sequence, editSequence: message.editSequence,
-                                timeline: timeline.id, ordinary: !timeline.protected, group: group)
-        sendError = nil
-    }
-
-    /// Reply from a file group's menu: the composer quotes the whole group.
-    func startGroupReply(_ members: [MessagePayload]) {
-        guard let target = groupReplyTarget(members) else { return }
-        startReply(to: target.first, group: target.count)
-    }
-
-    func cancelReply() {
-        guard replyDraft != nil, !isSending else { return }
-        replyDraft = nil
-    }
-
-    func retract(_ message: MessagePayload) async {
-        let current = generation
-        sendError = nil
-        do { try await recallOne(message.id) }
-        catch is CancellationError { }
-        catch { if current == generation { sendError = "Could not delete message: \(error.localizedDescription)" } }
-    }
-
-    func recallOne(_ id: String) async throws {
-        if retracted.contains(id) { return }
-        guard !retracting.contains(id) else { throw TransferIssue("Delete is already in progress.") }
-        let current = generation
-        if playback.owner?.messageID == id { playback.stop() }
-        retracting.insert(id)
-        defer { if current == generation { retracting.remove(id) } }
-        try await foreground { try await $0.retract(endpoint: $1, token: $2, id: id) }
-        guard current == generation else { throw CancellationError() }
-        removeMessages([id])
-    }
-
-    private func removeMessages(_ ids: [String]) {
-        guard !ids.isEmpty else { return }
-        let removed = Set(ids)
-        if let playing = playback.owner, removed.contains(playing.messageID) { playback.stop() }
-        retracted.formUnion(removed)
-        timelineIDs.removeAll { removed.contains($0) }
-        for id in removed {
-            previewMemory.forget(id)
-            records.removeValue(forKey: id)
-            editVersions.removeValue(forKey: id); overlappingEdits.removeValue(forKey: id)
-            images.removeValue(forKey: id)
-            favorites.removeValue(forKey: id)
-        }
-        tags.forget(removed)
-    }
-
     /// The upload bar's Cancel: stops the file in flight now. Confirmed files stay sent; the rest, the interrupted one
     /// included, stay queued for another Send. The send reports it once it has unwound.
     func cancelUpload() {
+        if timeline.protected, agent.pending?.id == "" {
+            interruptAgent(); refreshAgentIfDue(force: true); return
+        }
         guard isSending, upload != nil, !cancellingUpload else { return }
         cancellingUpload = true
         sendTask?.cancel()
@@ -511,8 +340,9 @@ final class AppModel {
     /// The byte count of one file's upload, from URLSession's delegate queue to the bar. A late callback for an
     /// earlier file, or after the send ended, changes nothing.
     private func uploadReporter(file: UUID) -> @Sendable (Int64, Int64) -> Void {
+        let ticket = uploadTicket
         let report: @Sendable (Int64, Int64) -> Void = { [weak self] sent, expected in
-            Task { @MainActor [weak self] in self?.uploadSent(sent, of: expected, file: file) }
+            Task { @MainActor [weak self] in guard self?.uploadTicket == ticket else { return }; self?.uploadSent(sent, of: expected, file: file) }
         }
         return report
     }
@@ -534,31 +364,191 @@ final class AppModel {
         sendError = note
     }
 
-    /// Files that may still be queued. An Agent file set counts uploads it already confirmed.
-    var queueRoom: Int {
-        TransferIO.queueLimit - files.count - (timeline.protected ? agent.media?.ids.count ?? 0 : 0)
+    // MARK: Reply with quote
+
+    /// The pending reply's original as the chat holds it now; nil when it left the chat.
+    var replyOriginal: MessagePayload? {
+        guard let replyDraft, replyDraft.timeline == timeline.id, !isRecalled(replyDraft.id) else { return nil }
+        return messages.first { $0.id == replyDraft.id }
     }
 
+    /// Why the pending reply cannot be sent. Never silently turns the draft into a plain send or a command.
+    var replyProblem: String? {
+        guard let replyDraft else { return nil }
+        guard let original = replyOriginal else { return "The original message was removed. Choose “Reply” again or cancel the reply." }
+        if !replyDraft.ordinary && original.editSequence != replyDraft.editSequence {
+            return "The original changed or was removed. Choose “Reply” again or cancel the reply."
+        }
+        return nil
+    }
+
+    /// Reply is offered on a live, confirmed chat row when the server supports replies and no files are queued.
+    func canReply(to message: MessagePayload) -> Bool {
+        guard supportsReplies, isActive, !localLock.locked, phase == .connected, timelineBefore != nil,
+              messages.contains(message), !isRecalled(message.id), recallSelection == nil, !preparingFiles, !voice.busy, !camera.busy,
+              TimelineJSON.hex(message.id), message.sequence > 0, files.isEmpty, !isSending else { return false }
+        return !timeline.protected || agentReady && agent.pending == nil && agent.media == nil
+    }
+
+    /// A file group's Reply quotes its whole send through its first file, as on Web; nil when the group offers none.
+    func groupReplyTarget(_ members: [MessagePayload]) -> GroupReply? {
+        guard supportsReplyGroups, let target = GroupReply(members), canReply(to: target.first) else { return nil }
+        return target
+    }
+
+    /// Only the composer changes; the draft stays as it is and nothing is sent.
+    /// `group`: the number of files when the reply quotes `message`'s whole send; 0 for the message alone.
+    func startReply(to message: MessagePayload, group: Int = 0) {
+        guard canReply(to: message), group == 0 || (group >= 2 && message.file != nil && supportsReplyGroups) else { return }
+        replyDraft = ReplyDraft(id: message.id, sequence: message.sequence, editSequence: message.editSequence,
+                                timeline: timeline.id, ordinary: !timeline.protected, group: group)
+        sendError = nil
+    }
+
+    /// Reply from a file group's menu: the composer quotes the whole group.
+    func startGroupReply(_ members: [MessagePayload]) {
+        guard let target = groupReplyTarget(members) else { return }
+        startReply(to: target.first, group: target.count)
+    }
+
+    func cancelReply() {
+        guard replyDraft != nil, !isSending, agent.pending?.busy != true else { return }
+        replyDraft = nil
+    }
+
+    func retract(_ message: MessagePayload) async {
+        guard isActive, !localLock.locked, recallSelection == nil, !retracting.contains(message.id), let endpoint, let token else { return }
+        let current = generation
+        retracting.insert(message.id)
+        sendError = nil
+        defer { if current == generation { retracting.remove(message.id) } }
+        do {
+            try await client.retract(endpoint: endpoint, token: token, id: message.id)
+            guard current == generation else { return }
+            removeMessage(message.id)
+        } catch is CancellationError {
+            return
+        } catch {
+            guard current == generation else { return }
+            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
+            else { sendError = "Could not delete message: \(error.localizedDescription)" }
+        }
+    }
+
+    func startRecallSelection() {
+        guard isActive, !localLock.locked, recallSelection == nil, !messages.isEmpty, retracting.isEmpty, !isSending else { return }
+        recallSelection = RecallSelection()
+    }
+
+    func toggleRecallSelection(_ id: String) {
+        guard var selection = recallSelection, !selection.isBusy, messages.contains(where: { $0.id == id }) else { return }
+        if selection.ids.remove(id) == nil { selection.ids.insert(id) }
+        selection.failures[id] = nil
+        selection.attempted = 0
+        recallSelection = selection
+    }
+
+    /// Before a batch, Cancel changes nothing. During one it stops after the
+    /// request already sent: that request may have committed, so it resolves,
+    /// and no further request starts.
+    func cancelRecallSelection() {
+        guard var selection = recallSelection else { return }
+        if selection.isBusy {
+            selection.phase = .stopping
+            recallSelection = selection
+        } else {
+            recallSelection = nil
+        }
+    }
+
+    /// Recalls the confirmed selection one message at a time through the same
+    /// request as `retract`. A success leaves the selection with its row; a
+    /// failure stays selected with its reason, so a retry sends only those.
+    func recallSelected() async {
+        guard var selection = recallSelection, !selection.isBusy, !selection.ids.isEmpty,
+              let endpoint, let token else { return }
+        let current = generation
+        // Freeze IDs, not row positions: polling can add or remove rows between requests.
+        let ids = messages.map(\.id).filter { selection.ids.contains($0) }
+        selection.ids = Set(ids)
+        selection.phase = .recalling
+        selection.attempted = ids.count
+        selection.failures = [:]
+        recallSelection = selection
+        for id in ids {
+            guard current == generation, let live = recallSelection, live.phase == .recalling else { break }
+            guard live.ids.contains(id) else { continue } // Recalled by another device meanwhile.
+            do {
+                try await client.retract(endpoint: endpoint, token: token, id: id)
+                guard current == generation else { return }
+                removeMessage(id)
+            } catch is CancellationError {
+                break
+            } catch {
+                guard current == generation else { return }
+                if error as? FerryClient.ClientError == .unauthorized {
+                    handle(error, generation: current)
+                    return
+                }
+                if recallSelection?.ids.contains(id) == true {
+                    recallSelection?.failures[id] = error.localizedDescription
+                }
+            }
+        }
+        guard current == generation, var finished = recallSelection else { return }
+        finished.phase = .selecting
+        recallSelection = finished.ids.isEmpty ? nil : finished
+    }
+
+    private func removeMessage(_ id: String) {
+        if playback.owner?.messageID == id { playback.stop() }
+        previewMemory.forget(id)
+        messageStates[id] = .retracted
+        tags.forget([id])
+        messages.removeAll { $0.id == id }
+        images.removeValue(forKey: id)
+        pendingEdits[id] = nil
+        historyRecords[id] = nil
+        favorites[id] = nil
+        // A recalled item leaves the selection with its row. Outside a running
+        // batch, selection ends once nothing is left to act on.
+        if var selection = recallSelection {
+            let wasSelected = selection.ids.remove(id) != nil
+            selection.failures[id] = nil
+            if !selection.isBusy, messages.isEmpty || (wasSelected && selection.ids.isEmpty) {
+                recallSelection = nil
+            } else {
+                recallSelection = selection
+            }
+        }
+    }
+
+    /// Room for `count` more files. A refusal adds none of them.
     func canQueue(_ count: Int) -> Bool {
-        guard isActive, !localLock.locked else { return false }
+        guard replyDraft == nil else { sendError = "Cancel the reply to add files."; return false }
         if let refusal = agentFileRefusal { sendError = refusal; return false }
+        guard isActive, !localLock.locked else { return false }
+        guard !preparingFiles else { sendError = "Wait for the files being prepared. No files added."; return false }
         guard count > 0, count <= queueRoom else {
-            sendError = "Queue up to 16 files. No files added."; return false
+            sendError = "Queue up to \(Self.queueLimit) files. No files added."
+            return false
         }
         return true
     }
 
-    /// Drops, photos, the camera and voice messages join the queue here, against the server's current limit.
+    /// Captures use private, immutable files retained by the same queue through Send and retry.
     func queueSnapshot(_ file: SelectedFile) throws {
-        guard !isSending, canQueue(1) else { return }
-        guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
+        guard !isSending, canQueue(1) else { throw TransferIssue("The capture could not join the queue.") }
+        guard file.size > 0, file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
         files.append(file); sendError = nil
     }
 
+    /// Picked files join the queue in the picker's order; nothing is sent until Send.
     func selectFiles(_ urls: [URL]) {
         guard !urls.isEmpty, canQueue(urls.count) else { return }
         var failures: [String] = []
         for url in urls {
+            sendError = nil
             selectFile(url)
             if let sendError { failures.append("\(url.lastPathComponent): \(sendError)") }
         }
@@ -570,931 +560,95 @@ final class AppModel {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         do {
-            let values = try url.resourceValues(forKeys: [.fileSizeKey, .nameKey, .isRegularFileKey, .isSymbolicLinkKey])
-            guard values.isRegularFile == true, values.isSymbolicLink != true, let length = values.fileSize else { throw TransferIssue("Choose a readable file, not a folder.") }
-            let size = Int64(length), name = values.name ?? url.lastPathComponent
-            guard (0...maxFileBytes).contains(size) else { throw TransferIO.overLimit(name, limit: maxFileBytes) }
-            files.append(SelectedFile(url: url, name: name, size: size))
+            let values = try url.resourceValues(forKeys: [.fileSizeKey, .nameKey])
+            let size = Int64(values.fileSize ?? 0)
+            guard (0...maxFileBytes).contains(size) else { throw TransferIO.overLimit(url.lastPathComponent, limit: maxFileBytes) }
+            files.append(SelectedFile(url: url, name: values.name ?? url.lastPathComponent, size: size))
             sendError = nil
         } catch { sendError = error.localizedDescription }
     }
 
-    /// Pasted content joins the same foreground queue as picked documents.
+    /// An image pasted into the message field joins the same queue as a picked
+    /// file, so sending, removing and the size limit stay one path.
     func pasteImage(_ image: PastedImage) {
         guard canQueue(1) else { return }
-        guard Int64(image.data.count) <= TransferIO.pasteLimit else {
-            sendError = "Pasted images must be 64 MiB or smaller."
+        guard Int64(image.data.count) <= min(maxFileBytes, TransferIO.pasteLimit) else {
+            sendError = TransferIO.overLimit("Pasted image", limit: min(maxFileBytes, TransferIO.pasteLimit)).localizedDescription
             return
         }
-        queuePasted(SelectedFile(pasted: image.data, name: "image.\(image.filenameExtension)", mediaType: image.mediaType))
+        files.append(SelectedFile(pasted: image.data, name: "image.\(image.filenameExtension)", mediaType: image.mediaType))
+        sendError = nil
     }
 
+    /// A paste only queues an opaque UTF-8 file; Send still owns publication and the text draft is unchanged.
     func queueTextFile(_ text: String) {
         guard canQueue(1) else { return }
-        guard text.utf8.count <= TransferIO.pasteLimit else {
-            sendError = "Pasted text files must be 64 MiB or smaller."
-            return
-        }
+        let size = Int64(text.utf8.count), limit = min(maxFileBytes, TransferIO.pasteLimit)
+        guard size <= limit else { sendError = TransferIO.overLimit("Pasted text", limit: limit).localizedDescription; return }
         let name = "paste-\(UUID().uuidString.prefix(8).lowercased()).txt"
-        queuePasted(SelectedFile(pasted: Data(text.utf8), name: name, mediaType: "text/plain"))
-    }
-
-    private func queuePasted(_ file: SelectedFile) {
-        guard file.size <= maxFileBytes else { sendError = TransferIO.overLimit(file.name, limit: maxFileBytes).message; return }
-        files.append(file); sendError = nil
-    }
-
-    func removeFile(_ id: UUID) {
-        if playback.owner?.messageID == id.uuidString { playback.stop() }
-        files.removeAll { $0.id == id }
-    }
-    func clearSelectedFile() { if let first = files.first { removeFile(first.id) } }
-
-    func fileImportFailed(_ error: Error) { sendError = error.localizedDescription }
-
-    /// Show the join form over the current chat. The session, draft and queue stay until a new join succeeds.
-    func beginServerChange() {
-        guard isActive, !localLock.locked, !changingServer, phase == .connected || phase == .offline else { return }
-        accessPassword = ""
-        statusMessage = nil
-        changingServer = true
-    }
-
-    /// Return to the server in use. After a failed or abandoned join, reopen the saved session instead.
-    func cancelServerChange() async {
-        guard changingServer, isActive, !localLock.locked else { return }
-        if let endpoint, token != nil, currentDevice != nil, phase != .connecting {
-            changingServer = false
-            serverAddress = endpoint.origin
-            accessPassword = ""; statusMessage = nil
-            return
-        }
-        changingServer = false
-        accessPassword = ""; statusMessage = nil
-        // Abandon an in-flight join: a new generation drops its late reply.
-        generation = UUID(); endpoint = nil; token = nil; currentDevice = nil
-        phase = .setup
-        serverAddress = defaults.string(forKey: Self.serverKey) ?? ""
-        await start()
-    }
-
-    func disconnect() {
-        guard let endpoint else { phase = .setup; return }
-        let removalError: String?
-        do {
-            try credentials.removeToken(for: endpoint.origin)
-            removalError = nil
-        } catch {
-            removalError = error.localizedDescription
-        }
-        _ = resetSession(endpoint: endpoint, token: nil)
-        phase = .setup
-        statusMessage = removalError
-    }
-
-    func setActive(_ active: Bool) {
-        isActive = active
-        localLock.setActive(active)
-        if active {
-            guard !localLock.locked else { return }
-            voice.startIfAuthorized(in: self)
-            camera.advance(in: self)
-            if phase == .connected || phase == .offline { startPolling() }
-            else { Task { await start() } }
-            resumeAgent()
-        } else {
-            if camera.phase == .picking || camera.phase == .preparing {
-                camera.cancel()
-                fileImportFailed(TransferIssue("Camera interrupted. Take the photo or video again."))
-            }
-            if voice.phase == .recording || voice.phase == .finishing {
-                voice.cancel("Recording interrupted. The unfinished voice message was discarded.")
-            }
-            playback.stop()
-            foregroundJobs.values.forEach { $0() }
-            pendingTimeline = nil
-            groups.leaveConfirmation(); tags.leaveConfirmation(); leaveManagement(background: false)
-            // A shown secret never survives leaving the foreground; a review survives a system
-            // prompt (such as password AutoFill), but not backgrounding.
-            integrations.closeIfRevealing()
-            refreshTicket = nil; earlierTicket = nil
-            pageReads = []; overlappingEdits = [:]
-            pollTask?.cancel()
-            pollTask = nil
-            interruptAgent()
-            if isSending && !files.isEmpty {
-                stoppingQueue = true
-                sendError = "Send interrupted. Check the timeline before retrying the remaining files."
-            }
-            sendTask?.cancel()
-        }
-    }
-
-    /// Inactive may just be a system picker. Only a real background transition
-    /// ends an unlock. Preserve unsent work in memory behind the gate.
-    func enterBackground() {
-        camera.cancel() // Including an unanswered system prompt, even without a configured lock.
-        localLock.close()
-        setActive(false)
-        if voice.busy { voice.cancel() } // Revoke even a not-yet-answered permission prompt.
-        if clear?.clearing != true { clear = nil } // A typed confirmation never survives backgrounding.
-        if autoCleanup?.working != .saving { resetAutoCleanup() } // Nor a counted preview; a sent write reports first.
-        leaveManagement(background: true)
-        integrations.closeTokens()
-        guard localLock.locked else { return }
-        lastStorage = nil // Drop the reading behind the lock but keep this join's probe deadline.
-        generation = UUID()
-        releaseHistoryRows()
-        accessPassword = ""
-        retracting = []
-        loadingImages = [:]
-        isSending = false; upload = nil; cancellingUpload = false
-        clear = nil; catalogTicket = nil; downloads = []; exporting = false
-        groups.reset(); integrations.reset(); resetManagement()
-        resetAutoCleanup()
-        replyDraft = nil
-        senderPhotos.reset(); photoShare?.cancel(); photoShare = nil; profileQueued = nil
-        agent.activity = [:]; agent.activityOrder = [] // Live progress is display only; it never survives the lock.
-        if phase == .connecting { phase = .setup }
-    }
-
-    /// Fetches an image attachment once. The row asks on appear; a message that
-    /// already has an entry -- decoded or failed -- is never fetched again, and
-    /// a response that outlives its session is discarded rather than written
-    /// into the timeline that replaced it.
-    func loadImage(for message: MessagePayload) async {
-        guard !Task.isCancelled, isActive, !localLock.locked, !retracted.contains(message.id), let file = message.file, file.canPreview else { return }
-        guard images[message.id] == nil else { return }
-        guard let endpoint = content, let token else { return }
-        let current = generation
-        let ticket = UUID()
-        loadingImages[message.id] = ticket
-        defer { if loadingImages[message.id] == ticket { loadingImages.removeValue(forKey: message.id) } }
-        do {
-            let data = try await client.imagePreview(endpoint: endpoint, token: token, id: message.id, file: file)
-            guard current == generation, loadingImages[message.id] == ticket, !retracted.contains(message.id) else { return }
-            try Task.checkCancellation()
-            // Decode off the main actor, then recheck: the session, ticket or recall may have moved meanwhile.
-            var decoded: CGImage?
-            if data.count <= FileInfo.previewLimit { decoded = await ImageSample.decodeInBackground(data, maxPixel: 1600) }
-            guard current == generation, loadingImages[message.id] == ticket, !retracted.contains(message.id) else { return }
-            try Task.checkCancellation()
-            images[message.id] = .some(decoded.map { UIImage(cgImage: $0) })
-        } catch {
-            guard current == generation, !retracted.contains(message.id) else { return }
-            guard !Task.isCancelled, loadingImages[message.id] == ticket else { return }
-            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
-            else { images[message.id] = .some(nil) }
-        }
-    }
-
-    // Browser rows (including edited ones) do not live on as a second history.
-    // The version floor and the short-lived overlap buffer are independent.
-    func releaseHistoryRows() {
-        let timeline = Set(timelineIDs)
-        for id in records.keys.filter({ !timeline.contains($0) }) {
-            records.removeValue(forKey: id); previewMemory.forget(id)
-        }
-        for id in Array(loadingImages.keys) where !timeline.contains(id) { loadingImages.removeValue(forKey: id) }
-        for id in Array(images.keys) where !timeline.contains(id) { images.removeValue(forKey: id) }
-    }
-
-    func playbackURL(for message: MessagePayload, session: UUID) async throws -> URL {
-        guard let file = message.file, file.playbackKind != nil else { throw FerryClient.ClientError.invalidResponse }
-        func stillListed() -> Bool {
-            session == generation && !retracting.contains(message.id) && records[message.id]?.file == file
-        }
-        let url = try await foreground { client, endpoint, token in
-            guard stillListed() else { throw CancellationError() }
-            return try await client.playbackURL(endpoint: endpoint, token: token, id: message.id, file: file)
-        }
-        guard stillListed() else { throw CancellationError() }
-        return url
-    }
-
-    /// Only the native save picker retains this file; the timeline never caches it.
-    func fileForSaving(_ message: MessagePayload) async -> TransferFile? {
-        guard let file = message.file else { return nil }
-        let current = generation, ticket = UUID()
-        downloads.insert(ticket); defer { downloads.remove(ticket) }
-        do {
-            let data = try await foreground { client, endpoint, token in
-                try await client.download(endpoint: endpoint, token: token, id: message.id, file: file)
-            }
-            guard current == generation, !retracted.contains(message.id) else { return nil }
-            return data
-        } catch {
-            guard current == generation else { return nil }
-            if error as? FerryClient.ClientError == .unauthorized {
-                handle(error, generation: current)
-            } else {
-                sendError = error.localizedDescription
-            }
-            return nil
-        }
-    }
-
-    private func resetSession(endpoint: ServerEndpoint, token: String?) -> UUID {
-        lastStorage = nil; storageNotBefore = nil
-        camera.cancel()
-        voice.cancel()
-        playback.stop()
-        foregroundJobs.values.forEach { $0() }
-        timelineBefore = nil; refreshTicket = nil; earlierTicket = nil; needsHistoryUpgrade = false; stoppingQueue = false
-        historyMode = .undecided // A new session asks the server again; it may have been updated since.
-        unknownStarRevision = 0
-        pollTask?.cancel()
-        pollTask = nil
-        sendTask?.cancel()
-        sendTask = nil
-        generation = UUID()
-        self.endpoint = endpoint
-        self.token = token
-        currentDevice = nil
-        serverFeatures = ServerFeatures(); replyDraft = nil; maxFileBytes = FerryFileLimit.defaultBytes; linkPreviews = false
-        previewPolicyGeneration = UUID(); previewPolicyWrite = nil; previewPolicyNeedsRead = false
-        senderPhotos.reset(); photoShare?.cancel(); photoShare = nil; profileQueued = nil; photoShareIssue = nil; nameShareIssue = nil
-        timelineIDs = []; records = [:]; editVersions = [:]; pageReads = []; overlappingEdits = [:]
-        images = [:]
-        loadingImages = [:]
-        cursor = 0
-        retractionCursor = 0
-        editCursor = 0
-        favoriteCursor = 0
-        favorites = [:]
-        retracted = []
-        retracting = []
-        draft = ""
-        isSending = false; upload = nil; cancellingUpload = false
-        files = []
+        files.append(SelectedFile(pasted: Data(text.utf8), name: name, mediaType: "text/plain"))
         sendError = nil
-        credentialWarning = nil
-        timeline = .defaultTimeline; timelines = []; timelineError = nil; timelineNotice = nil; pendingTimeline = nil
-        clear = nil; catalogTicket = nil; downloads = []; exporting = false
-        groups.reset(); integrations.reset(); resetManagement(); tags.reset()
-        resetAgent()
-        resetExpiry(); resetAutoCleanup()
-        return generation
     }
 
-    private func authenticate(generation current: UUID) async {
-        guard let endpoint, let token else { return }
-        let previewGeneration = previewPolicyGeneration
-        let canReadPreviews = previewPolicyWrite == nil && !previewPolicyNeedsRead
-        do {
-            let info = try await client.sessionInfo(endpoint: endpoint, token: token)
-            guard current == generation else { return }
-            currentDevice = info.device
-            serverFeatures = info.features
-            maxFileBytes = info.maxFileBytes
-            if canReadPreviews, previewGeneration == previewPolicyGeneration, !Task.isCancelled {
-                linkPreviews = info.linkPreviews
-            }
-            shareProfile()
-            phase = .connected
-            statusMessage = nil
-            await beginHistory(generation: current)
-        } catch is CancellationError {
-            return
-        } catch let error as URLError where error.code == .cancelled {
-            return
-        } catch { handle(error, generation: current) }
+    /// Files dropped on the timeline are copied in drop order, then queued.
+    /// Returns whether the drop was accepted; nothing is sent until Send.
+    func drop(_ providers: [NSItemProvider]) -> Bool {
+        guard currentDevice != nil, recallSelection == nil else { return false }
+        let limit = maxFileBytes
+        return prepareFiles(count: providers.count) { index in try await DropIntake.load(providers[index], limit: limit) }
     }
 
-    private func beginHistory(generation current: UUID) async {
-        await refreshMessages(generation: current)
-        // The catalog also carries each timeline's auto-cleanup, which the header shows.
-        if generation == current { startPolling(); loadTimelines() }
-    }
-
-    func retryAfterUpgrade() {
-        needsHistoryUpgrade = false
-        startPolling()
-    }
-
-    private func startPolling() {
-        guard isActive, !localLock.locked, !needsHistoryUpgrade, pollTask == nil, token != nil else { return }
+    /// Copies `count` dropped or picked items into the queue one at a time, so
+    /// they join in the order given however long each copy takes. Returns
+    /// whether the batch was accepted. An item that fails is reported by its
+    /// position and the rest still join.
+    func prepareFiles(count: Int, load: @escaping @MainActor (Int) async throws -> SelectedFile) -> Bool {
+        guard canQueue(count) else { return false }
         let current = generation
-        pollTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let more = await self?.refreshMessages(generation: current) else { return }
-                self?.refreshAgentIfDue()
-                if more { await Task.yield() }
-                else { try? await Task.sleep(for: .seconds(2)) }
-            }
-        }
-    }
-
-    @discardableResult private func refreshMessages(generation current: UUID) async -> Bool {
-        guard isActive, !localLock.locked, current == generation, refreshTicket == nil, let endpoint = content, let token else { return false }
-        let ticket = UUID(); refreshTicket = ticket
-        defer { if refreshTicket == ticket { refreshTicket = nil } }
-        do {
-            let pollImmediately: Bool
-            if historyMode == .plain {
-                // Forward from zero until a page comes back short, then the same request is the live read:
-                // new messages after `cursor`, deletions after `retractionCursor`.
-                let after = cursor, afterRetraction = retractionCursor
-                let page = try await client.plainFeed(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction)
-                guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
-                let step = page.step(after: after, afterRetraction: afterRetraction)
-                removeMessages(page.retractedIDs)
-                mergeTimeline(page.messages)
-                cursor = step.cursor
-                retractionCursor = step.retractionCursor
-                pollImmediately = step.more
-                // Loaded once the whole feed has been read. Nothing is earlier than its start: no older page to ask for.
-                if !step.more && timelineBefore == nil { timelineBefore = 0 }
-            } else if timelineBefore == nil {
-                let snapshot: HistorySnapshot
+        sendError = nil
+        prepareTask = Task {
+            var failures: [String] = []
+            for index in 0..<count {
                 do {
-                    snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .timeline, before: 0) }
-                } catch FerryClient.ClientError.plainFeedOnly where historyMode == .undecided {
-                    // The session's first answered history read is a plain feed page: read that feed instead.
-                    guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
-                    enterPlainFeed()
-                    return true
+                    try Task.checkCancellation()
+                    let file = try await load(index)
+                    // A copy finishing after a disconnect or a new session is discarded with its file.
+                    guard current == generation else { return }
+                    try Task.checkCancellation()
+                    guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
+                    files.append(file)
+                } catch {
+                    guard current == generation else { return }
+                    if Task.isCancelled { break }
+                    failures.append("Item \(index + 1): \(error.localizedDescription)")
                 }
-                guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
-                historyMode = historyMode.deciding(plainAnswer: false)
-                pollImmediately = true // Start live reads at the snapshot, not at zero.
-                mergeTimeline(snapshot.results.messages)
-                snapshot.results.favorite_changes.forEach(mergeFavorite)
-                timelineBefore = snapshot.results.next_before
-                cursor = snapshot.next_cursor
-                retractionCursor = snapshot.next_retraction_cursor
-                editCursor = snapshot.next_edit_cursor
-                favoriteCursor = snapshot.next_favorite_cursor
-                tags.noteSnapshot(snapshot, initial: true, model: self)
-            } else {
-                let tagAfter = tags.cursor
-                let page = try await client.messages(endpoint: endpoint, token: token, after: cursor, afterRetraction: retractionCursor,
-                                                     afterEdit: editCursor, afterFavorite: favoriteCursor, afterTag: tagAfter,
-                                                     limit: HistoryResults.limit)
-                guard refreshTicket == ticket, current == generation, !Task.isCancelled else { return false }
-                guard page.hasChangeStreams else { throw FerryClient.ClientError.pagedHistoryUnavailable }
-                pollImmediately = page.hasBacklog(after: cursor, retraction: retractionCursor, edit: editCursor, favorite: favoriteCursor)
-                    || page.hasTagBacklog(after: tagAfter ?? 0)
-                removeMessages(page.retractedIDs)
-                mergeTimeline(page.messages)
-                page.edits.forEach(mergeEdit)
-                followSenderProfiles(page.messages + page.edits)
-                for change in page.favorites {
-                    let unknown = records[change.id] == nil && change.sequence > (favorites[change.id]?.sequence ?? 0)
-                    mergeFavorite(change)
-                    if unknown && change.favorite && favorites[change.id]?.favorite == true { unknownStarRevision &+= 1 }
-                }
-                cursor = max(cursor, page.nextCursor)
-                retractionCursor = max(retractionCursor, page.nextRetractionCursor)
-                editCursor = max(editCursor, page.nextEditCursor)
-                favoriteCursor = max(favoriteCursor, page.nextFavoriteCursor)
-                tags.notePage(page, model: self)
             }
-            phase = .connected
-            statusMessage = nil
-            return pollImmediately
-        } catch is CancellationError {
-            return false
-        } catch let error as URLError where error.code == .cancelled {
-            return false
-        } catch {
-            guard refreshTicket == ticket, !Task.isCancelled else { return false }
-            // `plainFeedOnly` reaches here only in a session already reading paged history: nothing is switched
-            // under loaded rows, and nothing is retried on its own.
-            if error as? FerryClient.ClientError == .pagedHistoryUnavailable || error as? FerryClient.ClientError == .plainFeedOnly {
-                needsHistoryUpgrade = true
-                pollTask?.cancel(); pollTask = nil
-            }
-            handle(error, generation: current)
-            return false
+            guard current == generation else { return }
+            prepareTask = nil
+            var report: [String] = failures.isEmpty ? [] : ["Not queued:"] + failures
+            if Task.isCancelled { report.append("Preparation stopped. Files already queued were kept.") }
+            if !report.isEmpty { sendError = report.joined(separator: "\n") }
         }
-    }
-
-    /// The server answered the session's first history read with a plain feed page. From here the session
-    /// reads only that feed, from zero; what such a server lacks is switched off, never asked for.
-    private func enterPlainFeed() {
-        historyMode = historyMode.deciding(plainAnswer: true)
-        guard plainFeed else { return }
-        maxFileBytes = min(maxFileBytes, PlainFeed.maxFileBytes)
-        tags.noteUnavailable()
-    }
-
-    // Remember the revision, not every corrected text encountered by polling.
-    // A read which *started before* a correction may still bring back the old
-    // original. Retain racing edits until all such reads finish, then drop them.
-    private func beginPageRead() -> UUID {
-        let ticket = UUID(); pageReads.insert(ticket); return ticket
-    }
-
-    private func endPageRead(_ ticket: UUID) {
-        if pageReads.remove(ticket) != nil && pageReads.isEmpty { overlappingEdits = [:] }
-    }
-
-    private func observeVersion(_ message: MessagePayload) {
-        guard message.editSequence > (editVersions[message.id] ?? 0) else { return }
-        editVersions[message.id] = message.editSequence
-        if !pageReads.isEmpty { overlappingEdits[message.id] = message }
-        previewMemory.forget(message.id)
-    }
-
-    private func mergeEdit(_ message: MessagePayload) {
-        guard !retracted.contains(message.id) else { return }
-        if records[message.id] != nil { mergeRecord(message) } else { observeVersion(message) }
-    }
-
-    private func mergeRecord(_ message: MessagePayload) {
-        guard !retracted.contains(message.id) else { return }
-        observeVersion(message)
-        let current = overlappingEdits[message.id] ?? message
-        guard current.editSequence >= (editVersions[message.id] ?? 0),
-              current.editSequence > (records[message.id]?.editSequence ?? -1) else { return }
-        records[message.id] = current
-        senderPhotos.note(current)
-        noteMenu(current)
-    }
-
-    private func mergeTimeline(_ rows: [MessagePayload]) {
-        guard !rows.isEmpty else { return }
-        rows.forEach(mergeRecord)
-        followSenderProfiles(rows)
-        var ids = Set(timelineIDs)
-        let additions = rows.filter { records[$0.id] != nil && ids.insert($0.id).inserted }
-        guard !additions.isEmpty else { return }
-        timelineIDs.append(contentsOf: additions.map(\.id))
-        timelineIDs.sort { (records[$0]?.sequence ?? 0) < (records[$1]?.sequence ?? 0) }
-    }
-
-    /// Each fresh read carries the sender's current profile. Older loaded rows follow it without
-    /// changing text/edit versions or expanding the chat with search-only records.
-    private func followSenderProfiles(_ rows: [MessagePayload]) {
-        var latest: [String: MessagePayload] = [:]
-        for row in rows { if let id = row.senderID, id != currentDevice?.id { latest[id] = row } }
-        guard !latest.isEmpty else { return }
-        for (id, row) in records {
-            guard let sender = row.senderID, let source = latest[sender],
-                  row.senderDisplayName != source.senderDisplayName || row.senderPhoto != source.senderPhoto else { continue }
-            let updated = row.withSenderProfile(name: source.senderDisplayName, photo: source.senderPhoto)
-            records[id] = updated
-            senderPhotos.note(updated)
-        }
-    }
-
-    private func append(_ message: MessagePayload) { mergeTimeline([message]) }
-
-    @discardableResult func loadEarlier(willPrepend: () -> Void = {}) async throws -> Bool {
-        guard let before = timelineBefore, before > 0, earlierTicket == nil else { return false }
-        let ticket = UUID(), current = generation; earlierTicket = ticket
-        defer { if earlierTicket == ticket { earlierTicket = nil } }
-        let read = beginPageRead(); defer { endPageRead(read) }
-        let snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .timeline, before: before) }
-        guard earlierTicket == ticket, current == generation, !Task.isCancelled else { throw CancellationError() }
-        willPrepend()
-        mergeTimeline(snapshot.results.messages)
-        snapshot.results.favorite_changes.forEach(mergeFavorite)
-        tags.noteSnapshot(snapshot, initial: false, model: self)
-        timelineBefore = snapshot.results.next_before
         return true
     }
 
-    // Child tasks are registered before their first suspension. Both the owning
-    // view and session/foreground lifecycle can stop a transfer or history read.
-    private func foreground<T: Sendable>(_ work: @escaping @MainActor (any FerryServicing, ServerEndpoint, String) async throws -> T) async throws -> T {
-        let id = UUID(), sessionID = generation
-        try Task.checkCancellation()
-        let task = Task {
-            try Task.checkCancellation()
-            guard sessionID == generation else { throw CancellationError() }
-            return try await inSession { endpoint, token in try await work(client, endpoint, token) }
-        }
-        foregroundJobs[id] = { task.cancel() }
-        defer { foregroundJobs.removeValue(forKey: id) }
-        let result = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
-        guard !task.isCancelled, !Task.isCancelled, isActive, generation == sessionID else { throw CancellationError() }
-        return result
+    /// Stops after the item being copied. What already joined the queue stays.
+    func stopPreparing() { prepareTask?.cancel() }
+
+    func removeFile(_ id: SelectedFile.ID) {
+        if playback.owner?.messageID == id.uuidString { playback.stop() }
+        files.removeAll { $0.id == id }
     }
 
-    /// `tag` narrows to one tag available in the open timeline.
-    func search(_ term: String, kind: HistoryFilter, tag: String? = nil, before: Int64) async throws -> HistoryResults {
-        try await search(term, kinds: kind == .all ? [] : [kind], tags: tag.map { [$0] } ?? [], before: before)
+    func clearSelectedFile() { if let first = files.first { removeFile(first.id) } }
+
+    func clearFiles() {
+        guard !isSending else { return }
+        if playback.owner?.local == true { playback.stop() }
+        files = []
     }
 
-    /// Any of `kinds` (none is All) AND any of `tags`, which are available in the open timeline.
-    func search(_ term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
-        let current = generation
-        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
-        guard timelineBefore != nil else { throw TransferIssue("Load the timeline before searching.") }
-        let read = beginPageRead(); defer { endPageRead(read) }
-        let result = try await foreground { try await $0.search(endpoint: $1, token: $2, term: term, kinds: kinds, tags: tags, before: before) }
-        guard current == generation, pageReads.contains(read), !Task.isCancelled else { throw CancellationError() }
-        result.messages.forEach(mergeRecord)
-        result.favorite_changes.forEach(mergeFavorite)
-        tags.absorb(result.messages, mark: 0, model: self) // Search pages carry no tag mark.
-        return result
-    }
-
-    func loadFavorites(before: Int64) async throws -> HistorySnapshot {
-        let current = generation
-        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
-        guard timelineBefore != nil else { throw TransferIssue("Load the timeline before opening Favorites.") }
-        let read = beginPageRead(); defer { endPageRead(read) }
-        let snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, source: .favorites, before: before) }
-        guard current == generation, pageReads.contains(read), !Task.isCancelled else { throw CancellationError() }
-        snapshot.results.messages.forEach(mergeRecord)
-        snapshot.results.favorite_changes.forEach(mergeFavorite)
-        tags.noteSnapshot(snapshot, initial: false, model: self)
-        return snapshot
-    }
-
-    // Only the creation-sequence range the Favorites browser has paged through,
-    // including newer stars in that range. Never infer its end from chat rows.
-    func hasUnloadedStar(since mark: Int64) -> Bool {
-        favorites.values.contains { $0.favorite && $0.sequence > mark && records[$0.id] == nil }
-    }
-
-    func favoriteRows(ids: Set<String>, before: Int64, since firstSnapshot: Int64) -> [MessagePayload] {
-        favorites.values.compactMap { change -> MessagePayload? in
-            guard change.favorite, let row = records[change.id],
-                  ids.contains(row.id) || (change.sequence > firstSnapshot && row.sequence >= before) else { return nil }
-            return row
-        }.sorted { $0.sequence > $1.sequence }
-    }
-
-    func isCurrentHit(_ hit: MessagePayload) -> Bool {
-        !retracted.contains(hit.id) && (editVersions[hit.id] ?? 0) <= hit.editSequence
-    }
-
-    func locate(_ hit: MessagePayload) async throws -> MessagePayload {
-        try await locate(id: hit.id, sequence: hit.sequence)
-    }
-
-    /// The exact original by ID and sequence, e.g. a reply's quote. Merged into the chat without moving its cursors.
-    func locate(id: String, sequence: Int64) async throws -> MessagePayload {
-        guard sequence > 0 else { throw FerryClient.ClientError.invalidResponse }
-        let current = generation, recallCursor = retractionCursor
-        let read = beginPageRead(); defer { endPageRead(read) }
-        let page = try await foreground { client, endpoint, token in
-            try await client.messages(endpoint: endpoint, token: token, after: sequence - 1, afterRetraction: recallCursor, afterEdit: nil, afterFavorite: nil, limit: 1)
-        }
-        guard current == generation, pageReads.contains(read), !Task.isCancelled else { throw CancellationError() }
-        removeMessages(page.retractedIDs)
-        guard !retracted.contains(id), let original = page.messages.first, original.id == id, original.sequence == sequence else {
-            throw TransferIssue("That message is no longer available. Refresh the results.")
-        }
-        append(original) // Never advance the independent background poll cursors for a jump.
-        tags.absorb([original], mark: 0, model: self)
-        guard let currentOriginal = records[id] else { throw TransferIssue("That message changed. Refresh the results.") }
-        return currentOriginal
-    }
-
-    // iOS document-picker URLs carry implicit scope; macOS-only bookmark
-    // options are not needed. Never persist an active grant or start a transfer here.
-    func rememberExportFolder(_ url: URL, session: UUID) throws {
-        guard generation == session, !localLock.locked, let endpoint else { throw CancellationError() }
-        guard url.startAccessingSecurityScopedResource() else { throw TransferIssue("Folder access expired. Choose the folder again.") }
-        defer { url.stopAccessingSecurityScopedResource() }
-        let data = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
-        defaults.set(data, forKey: "ferry.export.folder:" + endpoint.origin)
-    }
-
-    func exportFolder() throws -> URL? {
-        guard !localLock.locked, let endpoint, let data = defaults.data(forKey: "ferry.export.folder:" + endpoint.origin) else { return nil }
-        var stale = false
-        let url = try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
-        guard !stale else { throw TransferIssue("Saved folder access expired. Choose the folder again.") }
-        return url
-    }
-
-    func export(folder: URL, progress: @escaping @MainActor @Sendable (String) -> Void) async throws -> String {
-        let current = generation
-        exporting = true
-        defer { if current == generation { exporting = false } }
-        return try await foreground { client, endpoint, token in
-            try await ArchiveExport.shared.run(folder: folder) { after, revision in
-                try await client.manifest(endpoint: endpoint, token: token, after: after, revision: revision)
-            } fetch: { id, file in
-                // This is a private spool. The manifest owns the eventual public name.
-                let info = FileInfo(name: "attachment", mediaType: "application/octet-stream", size: file.size, downloadURL: file.download_url)
-                return try await client.download(endpoint: endpoint, token: token, id: id, file: info)
-            } progress: { progress($0) }
-        }
-    }
-
-    /// One ZIP of the open timeline (the Web's ZIP), named like the Web's download (`Ferry-<archive_id>.zip`) from the
-    /// export manifest, then streamed into a private file that only the Save to Files picker keeps. The timeline, the
-    /// lock and the session cancel it through the foreground gate; a cancelled or failed read drops its private file.
-    func exportZip(progress: @escaping @MainActor @Sendable (Int64) -> Void) async throws -> TransferFile {
-        let current = generation
-        exporting = true
-        defer { if current == generation { exporting = false } }
-        let page = try await foreground { try await $0.manifest(endpoint: $1, token: $2, after: 0, revision: nil) }
-        let name = "Ferry-\(page.archive_id).zip"
-        let zip = try await foreground { client, endpoint, token in
-            try await client.exportZip(endpoint: endpoint, token: token, name: name) { bytes in
-                Task { @MainActor in if current == self.generation { progress(bytes) } }
-            }
-        }
-        guard current == generation else { throw CancellationError() }
-        return zip
-    }
-
-    private func mergeFavorite(_ change: FavoriteChange) {
-        guard !retracted.contains(change.id), change.sequence >= (favorites[change.id]?.sequence ?? 0) else { return }
-        favorites[change.id] = change
-    }
-
-    func edit(_ original: MessagePayload, text: String) async throws {
-        let current = generation
-        let result = try await inSession { endpoint, token in
-            try await client.editText(endpoint: endpoint, token: token, message: original, text: text)
-        }
-        guard current == generation else { throw CancellationError() }
-        mergeEdit(result)
-    }
-
-    /// Group actions need the confirmed outcome, not a status line.
-    func setFavorite(_ id: String, value: Bool) async throws {
-        let current = generation
-        let change = try await inSession { endpoint, token in
-            try await client.favorite(endpoint: endpoint, token: token, id: id, value: value)
-        }
-        guard current == generation else { throw CancellationError() }
-        mergeFavorite(change)
-    }
-
-    func isRecalled(_ id: String) -> Bool { retracted.contains(id) }
-
-    func favorite(_ message: MessagePayload, value: Bool) async {
-        let current = generation
-        do {
-            let change = try await inSession { endpoint, token in
-                try await client.favorite(endpoint: endpoint, token: token, id: message.id, value: value)
-            }
-            if current == generation { mergeFavorite(change) }
-        } catch is CancellationError { } catch { if current == generation { sendError = error.localizedDescription } }
-    }
-
-    func linkPreview(for message: MessagePayload, url: String, session: UUID) async throws -> LinkPreviewPayload {
-        // A search hit may predate the loaded timeline. Reject known edits/recalls;
-        // the server checks that the exact token still belongs to the live message.
-        // Every timeline follows the shared server policy, the managed Agent one included.
-        // The local Address only preference is an additional opt-out applied by the row.
-        let result = try await foreground { client, endpoint, token in
-            try await self.previewReads.read {
-                // Eligibility may have changed while waiting behind another visible row.
-                guard session == self.generation, self.isActive, !self.localLock.locked, !self.plainFeed, self.linkPreviews,
-                      !self.retracting.contains(message.id), self.isCurrentHit(message) else { throw CancellationError() }
-                return try await client.linkPreview(endpoint: endpoint, token: token, id: message.id, url: url)
-            }
-        }
-        guard session == generation, linkPreviews, !retracting.contains(message.id), isCurrentHit(message) else { throw CancellationError() }
-        return result
-    }
-
-    /// nil on a plain feed server too: it has no storage route, so the indicator stays unknown without asking.
-    var storageSession: UUID? {
-        phase == .connected && currentDevice != nil && isActive && !localLock.locked && !plainFeed ? generation : nil
-    }
-
-    var serverStorage: ServerStorage? {
-        guard storageSession != nil, let storageNotBefore, storageClock.now < storageNotBefore else { return nil }
-        return lastStorage
-    }
-
-    // The view owns the task, but the join owns the cadence. Reserve before
-    // suspension, including for failures and cancelled, uncooperative reads.
-    func refreshServerStorageIfDue(session: UUID) async throws -> ContinuousClock.Instant {
-        try Task.checkCancellation()
-        guard storageSession == session else { throw CancellationError() }
-        let now = storageClock.now
-        if let storageNotBefore, now < storageNotBefore { return storageNotBefore }
-        let reservation = now.advanced(by: Self.storageInterval)
-        storageNotBefore = reservation; lastStorage = nil
-        let sample: ServerStorage? = try await foreground { client, endpoint, token in
-            guard self.storageSession == session else { throw CancellationError() }
-            // Optional endpoint failures are unknown, not chat/authentication failures.
-            return try? await client.serverStorage(endpoint: endpoint, token: token)
-        }
-        guard !Task.isCancelled, storageSession == session, storageNotBefore == reservation else { throw CancellationError() }
-        lastStorage = sample
-        let next = storageClock.now.advanced(by: Self.storageInterval)
-        storageNotBefore = next
-        return next
-    }
-
-    func sharedAccess(password: String?) async throws -> Bool {
-        let policy = try await foreground { try await $0.accessPolicy(endpoint: $1, token: $2, password: password) }
-        return policy.password_required
-    }
-
-    /// Only the latest read or write may settle the policy. A cancelled/lost PUT may still
-    /// have reached the server, so another write needs a fresh read of the actual setting.
-    func refreshLinkPreviews(set enabled: Bool? = nil) async throws {
-        try Task.checkCancellation()
-        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
-        guard previewPolicyWrite == nil else {
-            throw TransferIssue("A link preview change is still in progress. Wait for it to finish, then read the setting.")
-        }
-        guard enabled == nil || !previewPolicyNeedsRead else {
-            throw TransferIssue("Read the link preview setting before trying another change.")
-        }
-        let current = generation, ticket = UUID()
-        previewPolicyGeneration = ticket // Invalidates older settings reads and session probes, even on failure.
-        if enabled != nil {
-            previewPolicyWrite = ticket
-            previewPolicyNeedsRead = true
-            linkPreviews = false
-            previewMemory = LinkPreviewMemory()
-        }
-        defer { if previewPolicyWrite == ticket { previewPolicyWrite = nil } }
-        let value = try await foreground { client, endpoint, token in
-            if let enabled { return try await client.setLinkPreviews(endpoint: endpoint, token: token, enabled: enabled) }
-            return try await client.linkPreviews(endpoint: endpoint, token: token)
-        }
-        guard current == generation, previewPolicyGeneration == ticket else { throw CancellationError() }
-        linkPreviews = value
-        previewPolicyNeedsRead = false
-        if !value { previewMemory = LinkPreviewMemory() }
-    }
-
-    /// Settings' read of the server's maximum file size; it becomes the limit of every pre-upload check.
-    func readFileLimit() async throws -> Int64 {
-        let current = generation
-        let value = try await foreground { try await $0.fileLimit(endpoint: $1, token: $2) }
-        guard current == generation else { throw CancellationError() }
-        maxFileBytes = value
-        return value
-    }
-
-    /// Writes `bytes` only if the server still holds `maxFileBytes`, the value this device last read and showed.
-    /// FerryAPIError 409 `file_limit_changed` changed nothing: read again and let the user decide.
-    func saveFileLimit(_ bytes: Int64) async throws -> Int64 {
-        let current = generation, expected = maxFileBytes
-        let value = try await foreground { try await $0.setFileLimit(endpoint: $1, token: $2, bytes: bytes, expected: expected) }
-        guard current == generation else { throw CancellationError() }
-        maxFileBytes = value
-        return value
-    }
-
-    private func inSession<T: Sendable>(_ request: @MainActor (ServerEndpoint, String) async throws -> T) async throws -> T {
-        guard !localLock.locked, isActive, let endpoint = content, let token else { throw CancellationError() }
-        let current = generation
-        do {
-            let result = try await request(endpoint, token)
-            guard generation == current else { throw CancellationError() }
-            return result
-        } catch {
-            guard generation == current, !Task.isCancelled else { throw CancellationError() }
-            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
-            throw error
-        }
-    }
-
-    // ---- Timelines -------------------------------------------------------------------------------
-
-    static let switchBusy = "Wait for the current transfer or change to finish, or cancel it first."
-
-    /// Work that must finish (or be stopped) before leaving the timeline.
-    var timelineBusy: Bool {
-        isSending || exporting || !downloads.isEmpty || !retracting.isEmpty || groups.busy || clear?.clearing == true
-            || agent.pending?.busy == true
-            || timelineEditor?.busy == true
-            || autoCleanup?.working == .saving
-    }
-
-    /// Unsent work that a timeline switch would discard.
-    var hasUnsentWork: Bool {
-        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.isEmpty || voice.busy || camera.busy || agent.media != nil
-            || agent.pending?.unknown == true // An unresolved turn is dropped by a switch; ask first.
-    }
-
-    /// Read the shared catalog. A server without named timelines leaves the app on Default only.
-    func loadTimelines() {
-        // A plain feed server has no catalog route: the app stays on Default without asking.
-        guard isActive, !localLock.locked, currentDevice != nil, catalogTicket == nil, !plainFeed else { return }
-        let ticket = UUID(), current = generation
-        catalogTicket = ticket
-        Task {
-            defer { if catalogTicket == ticket { catalogTicket = nil } }
-            do {
-                let list = try await foreground { try await $0.timelines(endpoint: $1, token: $2) }
-                guard current == generation, catalogTicket == ticket else { return }
-                timelines = list
-                if let listed = list.first(where: { $0.id == timeline.id }) {
-                    timeline = TimelineInfo(id: listed.id, name: listed.name, protected: listed.protected || timeline.protected)
-                    timelineError = nil
-                } else {
-                    timelineError = timeline.isDefault ? nil : "“\(timeline.name)” is no longer listed on this server."
-                }
-            } catch {
-                guard current == generation, catalogTicket == ticket, !Task.isCancelled, !Self.cancelled(error) else { return }
-                if (error as? FerryAPIError)?.status == 404 { timelines = []; timelineError = nil }
-                else { timelineError = "Could not load timelines: \(error.localizedDescription)" }
-            }
-        }
-    }
-
-    /// Switching never carries the draft, queue or a capture along. Busy work must finish first;
-    /// unsent work needs an explicit discard. `preparing` covers view-owned queue preparation.
-    func requestTimeline(_ target: TimelineInfo, preparing: Bool = false) {
-        guard isActive, !localLock.locked, currentDevice != nil, target.id != timeline.id,
-              let listed = timelines.first(where: { $0.id == target.id }) else { return }
-        let next = TimelineInfo(id: listed.id, name: listed.name, protected: listed.protected || target.protected)
-        if timelineBusy || preparing { timelineError = Self.switchBusy; return }
-        if hasUnsentWork { pendingTimeline = next; timelineError = nil } else { openTimeline(next) }
-    }
-
-    func cancelTimelineSwitch() { pendingTimeline = nil }
-
-    func confirmTimelineSwitch(preparing: Bool = false) {
-        guard let target = pendingTimeline else { return }
-        pendingTimeline = nil
-        guard isActive, !localLock.locked, currentDevice != nil else { return }
-        if timelineBusy || preparing { timelineError = Self.switchBusy; return }
-        openTimeline(target)
-    }
-
-    /// Open Agent: the managed timeline, by its bound ID and only while the catalog lists it.
-    func openAgent(_ status: LocalAIStatus) {
-        guard status.enabled, timelines.contains(where: { $0.id == status.timelineID }) else { return }
-        requestTimeline(TimelineInfo(id: status.timelineID, name: status.timelineName, protected: true))
-    }
-
-    /// Leave every timeline-bound request behind a new generation, then start a fresh feed.
-    /// The session, server-wide settings and display preferences stay.
-    private func openTimeline(_ target: TimelineInfo) {
-        rememberNotificationCursor() // Notifications: what this timeline showed is not news after leaving.
-        camera.cancel(); voice.cancel(); playback.stop()
-        foregroundJobs.values.forEach { $0() }
-        pollTask?.cancel(); pollTask = nil
-        sendTask?.cancel(); sendTask = nil
-        groups.reset(); tags.reset()
-        generation = UUID()
-        timeline = target; pendingTimeline = nil; timelineError = nil; timelineNotice = nil
-        clear = nil; catalogTicket = nil; exporting = false; downloads = []
-        timelineBefore = nil; refreshTicket = nil; earlierTicket = nil; needsHistoryUpgrade = false; stoppingQueue = false
-        unknownStarRevision = 0
-        timelineIDs = []; records = [:]; editVersions = [:]; pageReads = []; overlappingEdits = [:]
-        images = [:]; loadingImages = [:]
-        cursor = 0; retractionCursor = 0; editCursor = 0; favoriteCursor = 0
-        favorites = [:]; retracted = []; retracting = []
-        draft = ""; files = []; isSending = false; upload = nil; cancellingUpload = false; sendError = nil; statusMessage = nil
-        replyDraft = nil
-        senderPhotos.reset()
-        resetAgent()
-        resetExpiry(); resetAutoCleanup()
-        startPolling()
-        refreshAgentIfDue()
-    }
-
-    func dismissTimelineNotice() { timelineNotice = nil; timelineError = nil }
-
-    // ---- Clear history ---------------------------------------------------------------------------
-
-    func openClearHistory() {
-        guard isActive, !localLock.locked, currentDevice != nil, clear == nil, timelineBefore != nil, !plainFeed else { return }
-        let review = ClearReview(), current = generation, id = timeline.id
-        clear = review
-        Task {
-            do {
-                let detail = try await foreground { try await $0.timelineDetail(endpoint: $1, token: $2, id: id) }
-                guard current == generation, clear?.id == review.id else { return }
-                clear?.detail = detail
-            } catch {
-                guard current == generation, clear?.id == review.id else { return }
-                clear?.error = "Could not review this timeline: \(Self.readable(error))"
-            }
-        }
-    }
-
-    func closeClearHistory() {
-        guard clear?.clearing != true else { return }
-        clear = nil
-    }
-
-    /// `phrase` must be the exact, untranslated confirmation. The reviewed revision binds it, and a
-    /// failure always requires a fresh review: nothing is retried against a newer revision.
-    func confirmClearHistory(_ phrase: String) {
-        guard let review = clear, let detail = review.detail, !review.clearing, phrase == TimelineJSON.clearPhrase,
-              detail.id == timeline.id, isActive, !localLock.locked, !timelineBusy else { return }
-        let current = generation
-        clear?.clearing = true; clear?.error = nil
-        Task {
-            do {
-                let cleared = try await foreground {
-                    try await $0.clearTimeline(endpoint: $1, token: $2, id: detail.id, revision: detail.revision)
-                }
-                guard current == generation, clear?.id == review.id else { return }
-                // Recalls arrive through the live feed from the existing cursors; nothing is reset here.
-                clear = nil
-                timelineNotice = "Cleared \(Self.messageCount(cleared)) from “\(detail.name)”."
-            } catch {
-                guard current == generation, clear?.id == review.id else { return }
-                clear?.clearing = false; clear?.detail = nil
-                clear?.error = (error as? FerryAPIError)?.status == 409 ? "The timeline changed. Close and review it again before clearing."
-                    : "Not confirmed: \(Self.readable(error)) Close and review the latest timeline before trying again."
-            }
-        }
-    }
+    func fileImportFailed(_ error: Error) { sendError = error.localizedDescription }
 
     // ---- Message expiry ----------------------------------------------------------------------------
     // The composer's choice for the next send (nil: Don't expire). It follows the local default until the
@@ -1536,10 +690,10 @@ final class AppModel {
 
     /// A switch changed in Settings: a feature turned off leaves its choice, dialog, screen or player here.
     func timelineFeaturesChanged() {
+        if !featureEnabled("ferry.display.tags") { tags.dropPanel() }
         if !featureEnabled(LocalPreferences.expiringMessagesKey) { resetExpiry() }
         if !featureEnabled(LocalPreferences.autoCleanupKey) { closeAutoCleanup() }
-        if !featureEnabled(LocalPreferences.tagsKey) { tags.closePanel() }
-        if !featureEnabled(LocalPreferences.inlineMediaKey), let owner = playback.owner, !owner.local { playback.stop() }
+        if !featureEnabled("ferry.display.inlineMedia"), let owner = playback.owner, !owner.local { playback.stop() }
     }
 
     // ---- Auto-cleanup ----------------------------------------------------------------------------
@@ -1704,32 +858,133 @@ final class AppModel {
         }
     }
 
-    // ---- Group ZIP and settings requests -----------------------------------------------------------
 
-    /// Only the listed originals of one displayed group; the save picker alone keeps the result.
-    func groupZip(batch: String, members: [MessagePayload]) async throws -> TransferFile {
-        let ticket = UUID(), current = generation
-        downloads.insert(ticket); defer { downloads.remove(ticket) }
-        let ids = members.map(\.id), limit = TimelineJSON.groupLimit(members.compactMap(\.file))
-        let zip = try await foreground { try await $0.groupZip(endpoint: $1, token: $2, batch: batch, ids: ids, limit: limit) }
-        guard current == generation else { throw CancellationError() }
-        return zip
+    static let switchBusy = "Wait for the current transfer or change to finish, or cancel it first."
+
+    /// Work that must finish (or be stopped) before leaving the timeline.
+    var timelineBusy: Bool {
+        agent.pending?.busy == true || isSending || exporting || isDownloading || !retracting.isEmpty || groups.busy || clear?.clearing == true
+            || timelineEditor?.busy == true || autoCleanup?.working == .saving
     }
 
-    /// Settings → Integrations: server-wide routes behind the same session and foreground gate.
-    func settingsRequest<T: Sendable>(_ work: @escaping @MainActor (any FerryServicing, ServerEndpoint, String) async throws -> T) async throws -> T {
-        try await foreground(work)
+    /// Unsent work that a timeline switch would discard.
+    var hasUnsentWork: Bool {
+        agent.media != nil || agent.pending?.unknown == true || replyDraft != nil || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.isEmpty || voice.busy || camera.busy || preparingFiles
+    }
+
+    /// Read the shared catalog. A server without named timelines leaves the app on Default only.
+    func openAgent(_ status: LocalAIStatus) {
+        guard status.enabled, timelines.contains(where: { $0.id == status.timelineID }) else { return }
+        requestTimeline(TimelineInfo(id: status.timelineID, name: status.timelineName, protected: true))
+    }
+
+
+    func loadTimelines() {
+        // A plain feed server has no catalog route: the app stays on Default without asking.
+        guard isActive, !localLock.locked, currentDevice != nil, catalogTicket == nil, !plainFeed else { return }
+        let ticket = UUID(), current = generation
+        catalogTicket = ticket
+        Task {
+            defer { if catalogTicket == ticket { catalogTicket = nil } }
+            do {
+                let list = try await foreground { try await $0.timelines(endpoint: $1, token: $2) }
+                guard current == generation, catalogTicket == ticket else { return }
+                timelines = list
+                if let listed = list.first(where: { $0.id == timeline.id }) {
+                    timeline = TimelineInfo(id: listed.id, name: listed.name, protected: listed.protected || timeline.protected)
+                    timelineError = nil
+                } else {
+                    timelineError = timeline.isDefault ? nil : "“\(timeline.name)” is no longer listed on this server."
+                }
+            } catch {
+                guard current == generation, catalogTicket == ticket, !Task.isCancelled, !Self.cancelled(error) else { return }
+                if (error as? FerryAPIError)?.status == 404 { timelines = []; timelineError = nil }
+                else { timelineError = "Could not load timelines: \(error.localizedDescription)" }
+            }
+        }
+    }
+
+    /// Switching never carries the draft, queue or a capture along. Busy work must finish first;
+    /// unsent work needs an explicit discard. `preparing` covers view-owned queue preparation.
+    func requestTimeline(_ target: TimelineInfo, preparing: Bool = false) {
+        guard isActive, !localLock.locked, currentDevice != nil, target.id != timeline.id,
+              let listed = timelines.first(where: { $0.id == target.id }) else { return }
+        let next = TimelineInfo(id: listed.id, name: listed.name, protected: listed.protected || target.protected)
+        if timelineBusy || preparing { timelineError = Self.switchBusy; return }
+        if hasUnsentWork { pendingTimeline = next; timelineError = nil } else { openTimeline(next) }
+    }
+
+    func cancelTimelineSwitch() { pendingTimeline = nil }
+
+    func confirmTimelineSwitch(preparing: Bool = false) {
+        guard let target = pendingTimeline else { return }
+        pendingTimeline = nil
+        guard isActive, !localLock.locked, currentDevice != nil else { return }
+        if timelineBusy || preparing { timelineError = Self.switchBusy; return }
+        openTimeline(target)
+    }
+
+    /// Cancels all old content reads and starts an independently scoped feed.
+    private func openTimeline(_ target: TimelineInfo) {
+        guard let endpoint, let token, let scoped = try? endpoint.scoped(target.id) else { return }
+        let catalog = timelines
+        let current = resetSession(endpoint: scoped, token: token)
+        timeline = target; timelines = catalog
+        phase = .connecting
+        Task { await authenticate(generation: current) }
+    }
+
+    func dismissTimelineNotice() { timelineNotice = nil; timelineError = nil }
+
+    // ---- Clear history ---------------------------------------------------------------------------
+
+    func openClearHistory() {
+        guard isActive, !localLock.locked, currentDevice != nil, clear == nil, timelineBefore != nil, !plainFeed, !hasUnsentWork, !timelineBusy else { return }
+        let review = ClearReview(), current = generation, id = timeline.id
+        clear = review
+        Task {
+            do {
+                let detail = try await foreground { try await $0.timelineDetail(endpoint: $1, token: $2, id: id) }
+                guard current == generation, clear?.id == review.id else { return }
+                clear?.detail = detail
+            } catch {
+                guard current == generation, clear?.id == review.id else { return }
+                clear?.error = "Could not review this timeline: \(Self.readable(error))"
+            }
+        }
+    }
+
+    func closeClearHistory() {
+        guard clear?.clearing != true else { return }
+        clear = nil
+    }
+
+    /// `phrase` must be the exact, untranslated confirmation. The reviewed revision binds it, and a
+    /// failure always requires a fresh review: nothing is retried against a newer revision.
+    func confirmClearHistory(_ phrase: String) {
+        guard let review = clear, let detail = review.detail, !review.clearing, phrase == TimelineJSON.clearPhrase,
+              detail.id == timeline.id, isActive, !localLock.locked, !timelineBusy, !hasUnsentWork else { return }
+        let current = generation
+        clear?.clearing = true; clear?.error = nil
+        Task {
+            do {
+                let cleared = try await foreground {
+                    try await $0.clearTimeline(endpoint: $1, token: $2, id: detail.id, revision: detail.revision)
+                }
+                guard current == generation, clear?.id == review.id else { return }
+                // Recalls arrive through the live feed from the existing cursors; nothing is reset here.
+                clear = nil
+                timelineNotice = "Cleared \(Self.messageCount(cleared)) from “\(detail.name)”."
+            } catch {
+                guard current == generation, clear?.id == review.id else { return }
+                clear?.clearing = false; clear?.detail = nil
+                clear?.error = (error as? FerryAPIError)?.status == 409 ? "The timeline changed. Close and review it again before clearing."
+                    : "Not confirmed: \(Self.readable(error)) Close and review the latest timeline before trying again."
+            }
+        }
     }
 
     static func messageCount(_ count: Int64) -> String { count == 1 ? "1 message" : "\(count) messages" }
-
-    static func cancelled(_ error: Error) -> Bool {
-        error is CancellationError || (error as? URLError)?.code == .cancelled
-    }
-
-    static func readable(_ error: Error) -> String {
-        cancelled(error) ? "The request was interrupted." : error.localizedDescription
-    }
 
     // ---- Manage timelines ------------------------------------------------------------------------
     // Add, Rename and Remove, as on Android and the Web. Catalog writes are server-wide; Rename and
@@ -1868,22 +1123,6 @@ final class AppModel {
         }
     }
 
-    /// Leaving the foreground drops a revoke awaiting consent; backgrounding also drops a removal review
-    /// whose DELETE was not sent. A name draft may wait for the user's return.
-    private func leaveManagement(background: Bool) {
-        devices?.confirm = nil
-        guard background, timelineEditor?.mode == .remove, timelineEditor?.busy != true else { return }
-        editorJob?.cancel(); editorJob = nil
-        timelineEditor = nil
-    }
-
-    /// A lock or a new session: nothing from Manage timelines or Devices survives.
-    private func resetManagement() {
-        editorJob?.cancel(); editorJob = nil
-        timelineEditor = nil; addedTimeline = nil
-        closeDevices()
-        tags.dropPanel()
-    }
 
     // ---- Devices ---------------------------------------------------------------------------------
     // The Web Devices page. Joined identities are server-wide, so requests ignore the timeline scope.
@@ -1982,6 +1221,899 @@ final class AppModel {
         }
     }
 
+
+    func settingsRequest<T: Sendable>(_ work: @escaping @MainActor (any FerryServicing, ServerEndpoint, String) async throws -> T) async throws -> T {
+        try await foreground(work)
+    }
+
+    /// Server access settings belong to the session that opened Settings.
+    func sharedAccess(password: String?) async throws -> Bool {
+        try Task.checkCancellation()
+        guard isActive, !localLock.locked, currentDevice != nil, let endpoint, let token else { throw CancellationError() }
+        let current = generation
+        do {
+            // A submitted write belongs to this session, even when its view disappears.
+            // A later read waits for it to settle; neither cancellation nor reopening replays it.
+            if let pending = accessWrite {
+                _ = await pending.task.result
+                guard current == generation, isActive, !localLock.locked else { throw CancellationError() }
+                try Task.checkCancellation()
+                if accessWrite?.id == pending.id { accessWrite = nil }
+            }
+            let policy: AccessPolicy
+            if let password {
+                let id = UUID()
+                let task = Task { [client] in
+                    try await client.accessPolicy(endpoint: endpoint, token: token, password: password)
+                }
+                accessWrite = (id, task)
+                defer { if accessWrite?.id == id { accessWrite = nil } }
+                policy = try await task.value
+            } else {
+                policy = try await client.accessPolicy(endpoint: endpoint, token: token, password: nil)
+            }
+            guard current == generation, isActive, !localLock.locked else { throw CancellationError() }
+            try Task.checkCancellation()
+            return policy.password_required
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { throw CancellationError() }
+            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
+            throw error
+        }
+    }
+
+    /// The current session and its unsent work stay untouched until another server confirms a join.
+    func beginServerChange() {
+        guard isActive, !localLock.locked, !changingServer, !isSending, !preparingFiles,
+              recallSelection?.isBusy != true else { return }
+        newServerAddress = serverAddress; newDeviceName = deviceName; newAccessPassword = ""
+        serverChangeError = nil; changingServer = true
+    }
+
+    private func retireServerChange() {
+        serverChangeTicket = UUID()
+        serverChangeTask?.cancel(); serverChangeTask = nil; serverChangeConnecting = false
+    }
+
+    func cancelServerChange() {
+        retireServerChange()
+        changingServer = false; newAccessPassword = ""; serverChangeError = nil
+    }
+
+    func confirmServerChange(expected: UUID? = nil) async {
+        guard expected == nil || expected == serverChangeTicket else { return }
+        guard changingServer, isActive, !localLock.locked, !serverChangeConnecting else { return }
+        let target: ServerEndpoint
+        do { target = try ServerEndpoint(newServerAddress) }
+        catch { serverChangeError = error.localizedDescription; return }
+        let password = newAccessPassword, name = newDeviceName, previous = endpoint?.origin
+        let current = generation, ticket = UUID()
+        serverChangeTicket = ticket; serverChangeConnecting = true; serverChangeError = nil
+        let task = Task { [client] in try await client.join(endpoint: target, password: password, name: name) }
+        serverChangeTask = task
+        defer { if serverChangeTicket == ticket { serverChangeTask = nil; serverChangeConnecting = false } }
+        do {
+            let claim = try await task.value
+            guard ticket == serverChangeTicket, current == generation, changingServer, isActive, !localLock.locked else { return }
+            // Only the acknowledged replacement retires the original session and draft.
+            let next = resetSession(endpoint: target, token: claim.token)
+            currentDevice = claim.device; deviceName = name; serverAddress = target.origin
+            defaults.set(target.origin, forKey: Self.serverKey)
+            do {
+                try credentials.save(token: claim.token, for: target.origin)
+                if let previous, previous != target.origin { try credentials.removeToken(for: previous) }
+            } catch { credentialWarning = error.localizedDescription }
+            accessPassword = ""; statusMessage = nil; phase = .connecting
+            await authenticate(generation: next)
+        } catch {
+            guard ticket == serverChangeTicket, current == generation, changingServer, !Task.isCancelled else { return }
+            serverChangeError = error.localizedDescription
+        }
+    }
+
+    func disconnect() {
+        guard let endpoint else { phase = .setup; return }
+        let removalError: String?
+        do {
+            try credentials.removeToken(for: endpoint.origin)
+            removalError = nil
+        } catch {
+            removalError = error.localizedDescription
+        }
+        _ = resetSession(endpoint: endpoint, token: nil)
+        phase = .setup
+        statusMessage = removalError
+    }
+
+    func setActive(_ active: Bool) {
+        isActive = active
+        if !active { interruptAgent() }
+        if !active {
+            tags.leaveConfirmation(); tags.dropPanel()
+            closeAutoCleanup(); integrations.closeTokens(); cancelRevoke(); pendingTimeline = nil
+            closeClearHistory(); closeTimelineEditor()
+        }
+        if !active {
+            if voice.phase == .recording || voice.phase == .finishing { voice.cancel("Recording interrupted. The unfinished voice message was discarded.") }
+            if camera.phase == .picking || camera.phase == .preparing { camera.cancel(); fileImportFailed(TransferIssue("Camera interrupted. Take the photo or video again.")) }
+        }
+        if !active { playback.stop(); earlierTask?.cancel(); exportTask?.cancel(); exportZIPTask?.cancel() }
+        if !active { foregroundJobs.values.forEach { $0() }; groups.leaveConfirmation() }
+        localLock.setActive(active)
+        if active && !localLock.locked {
+            resumeAgent()
+            voice.startIfAuthorized(in: self); camera.advance(in: self)
+            if token != nil && phase != .setup { startPolling() }
+            else { Task { await start() } }
+        } else {
+            pollTask?.cancel()
+            pollTask = nil
+            // Ferry does not transfer in the background. The upload in flight may still
+            // have arrived, so it stays queued with the rest.
+            if isSending && !files.isEmpty {
+                sendError = "Send interrupted. Check the timeline before retrying the remaining files."
+            }
+            sendTask?.cancel()
+            prepareTask?.cancel()
+            downloadTasks.values.forEach { $0.cancel() }
+            previewTasks.values.forEach { $0.cancel() }
+            senderPhotoTasks.values.forEach { $0.cancel() }
+            if recallSelection?.isBusy == true { cancelRecallSelection() }
+        }
+    }
+
+    /// A transient inactive scene (such as a system picker) only shields the switcher.
+    /// An actual background transition closes the local gate. Without one, a server change keeps
+    /// what was typed (the new address is often copied from another app) and drops only its join.
+    func didBackground() { voice.cancel(); camera.cancel(); if localLock.enabled { lockNow() } else { retireServerChange() } }
+
+    func lockNow() {
+        interruptAgent()
+        replyDraft = nil
+        tags.dropPanel()
+        closeAutoCleanup(); integrations.closeTokens(); cancelRevoke(); pendingTimeline = nil; closeClearHistory(); closeTimelineEditor()
+        guard localLock.enabled else { return }
+        cancelServerChange()
+        localLock.close()
+        foregroundJobs.values.forEach { $0() }
+        earlierTask?.cancel(); exportTask?.cancel(); exportZIPTask?.cancel()
+        voice.cancel(); camera.cancel(); playback.stop()
+        previewMemory = LinkPreviewMemory()
+        groups.reset()
+        lastStorage = nil // Keep this session's probe deadline when the local gate closes.
+        pollTask?.cancel(); pollTask = nil
+        sendTask?.cancel(); prepareTask?.cancel()
+        downloadTasks.values.forEach { $0.cancel() }
+        previewTasks.values.forEach { $0.cancel() }
+        senderPhotoTasks.values.forEach { $0.cancel() }
+        images = [:]; senderPhotos = [:]; accessPassword = ""
+        if recallSelection?.isBusy == true { cancelRecallSelection() }
+        else { recallSelection = nil }
+    }
+
+    func resumeAfterUnlock() async {
+        guard isActive, !localLock.locked else { return }
+        if token != nil { await authenticate(generation: generation) }
+        else { await start() }
+    }
+
+    /// Fetches an image attachment once. The row asks on appear; a message that
+    /// already has an entry -- decoded or failed -- is never fetched again, and
+    /// a response that outlives its session is discarded rather than written
+    /// into the timeline that replaced it.
+    func loadImage(for message: MessagePayload) async {
+        guard let file = message.file, file.canPreview, isActive, !localLock.locked else { return }
+        guard images[message.id] == nil, !loadingImages.contains(message.id) else { return }
+        guard let endpoint, let token else { return }
+        let current = generation
+        loadingImages.insert(message.id)
+        defer { if current == generation { loadingImages.remove(message.id); previewTasks[message.id] = nil } }
+        do {
+            let task = Task { [client] in try await client.attachment(endpoint: endpoint, token: token, path: file.downloadURL) }
+            previewTasks[message.id] = task
+            let data = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard data.count <= FileInfo.previewLimit, Int64(data.count) == file.size else { throw FerryClient.ClientError.invalidResponse }
+            let decoded = await ImageSample.decodeInBackground(data, maxPixel: 1600)
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled, messageStates[message.id] != .retracted else { return }
+            images[message.id] = decoded.map { UIImage(cgImage: $0) }
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled, messageStates[message.id] != .retracted else { return }
+            images[message.id] = UIImage?.none
+        }
+    }
+
+    /// A disk-backed download remains alive only while the native exporter owns it.
+    func fileDownload(for message: MessagePayload) async -> TransferFile? {
+        guard isActive, !localLock.locked, let file = message.file, let endpoint, let token else { return nil }
+        let current = generation, ticket = UUID()
+        let task = Task { [client] in try await client.download(endpoint: endpoint, token: token, file: file) }
+        downloadTasks[ticket] = task
+        defer { if current == generation { downloadTasks[ticket] = nil } }
+        do {
+            let result = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled, messageStates[message.id] != .retracted else { return nil }
+            return result
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return nil }
+            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
+            else { sendError = error.localizedDescription }
+            return nil
+        }
+    }
+
+    func shareProfile(photo: Bool = true, name: Bool = true) {
+        guard currentDevice != nil, isActive, !localLock.locked else { return }
+        profilePhotoDirty = profilePhotoDirty || (photo && supportsSenderPhotos)
+        profileNameDirty = profileNameDirty || (name && supportsSenderNames)
+        guard profilePhotoDirty || profileNameDirty else { return }
+        guard profileSyncTask == nil else { return }
+        let current = generation
+        profileSyncTask = Task {
+            defer {
+                if current == generation {
+                    profileSyncTask = nil
+                    if profileNameDirty || profilePhotoDirty { shareProfile(photo: false, name: false) }
+                }
+            }
+            while current == generation, isActive, !localLock.locked, !Task.isCancelled, let device = currentDevice,
+                  profileNameDirty || profilePhotoDirty {
+                let name = profileNameDirty, photo = profilePhotoDirty
+                profileNameDirty = false; profilePhotoDirty = false
+                do {
+                    if name {
+                        let alias = (defaults.string(forKey: LocalPreferences.aliasKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                        try await foreground { try await $0.setDeviceName(endpoint: $1, token: $2, device: device.id, name: alias.isEmpty ? nil : alias) }
+                    }
+                    if photo {
+                        let bytes = defaults.data(forKey: LocalPreferences.photoKey).flatMap { $0.isEmpty ? nil : $0 }
+                        try await foreground { try await $0.setDevicePhoto(endpoint: $1, token: $2, device: device.id, jpeg: bytes) }
+                    }
+                    guard current == generation else { return }
+                    profileShareIssue = nil
+                } catch {
+                    guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return }
+                    profileShareIssue = "Saved on this device, but the server profile was not updated: \(error.localizedDescription)"
+                }
+            }
+        }
+    }
+
+    func senderPhoto(for message: MessagePayload) -> UIImage? {
+        guard let id = message.senderID, let revision = message.senderPhoto else { return nil }
+        return senderPhotos[id + ":" + revision] ?? nil
+    }
+
+    func loadSenderPhoto(for message: MessagePayload) async {
+        guard isActive, !localLock.locked, supportsSenderPhotos, let id = message.senderID, let revision = message.senderPhoto,
+              let endpoint, let token else { return }
+        let key = id + ":" + revision, current = generation
+        guard senderPhotos[key] == nil, senderPhotoTasks[key] == nil else { return }
+        let task = Task { [client] in try await client.devicePhoto(endpoint: endpoint, token: token, device: id) }
+        senderPhotoTasks[key] = task
+        defer { if current == generation { senderPhotoTasks[key] = nil } }
+        do {
+            let data = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            let image = await ImageSample.decodeInBackground(data, maxPixel: 96)
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return }
+            senderPhotos[key] = image.map { UIImage(cgImage: $0) }
+            let retained = Set((messages + Array(historyRecords.values)).compactMap { row -> String? in
+                guard let device = row.senderID, let revision = row.senderPhoto else { return nil }
+                return device + ":" + revision
+            })
+            senderPhotos = senderPhotos.filter { retained.contains($0.key) }
+
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return }
+            senderPhotos[key] = UIImage?.none
+        }
+    }
+
+    func connectedDevices() async throws -> [ConnectedDevice] {
+        try await foreground { try await $0.devices(endpoint: $1, token: $2) }
+    }
+
+    var storageSession: UUID? {
+        phase == .connected && currentDevice != nil && isActive && !localLock.locked ? generation : nil
+    }
+
+    var serverStorage: ServerStorage? {
+        guard storageSession != nil, let storageNotBefore, storageClock.now < storageNotBefore else { return nil }
+        return lastStorage
+    }
+
+    // A session owns the one-minute budget and the read itself. Reserve before awaiting so reopening the
+    // view or failed requests cannot make it probe repeatedly. The read is not the asking view's child:
+    // SwiftUI starts and cancels the menu's task twice as it presents, and the copy that stays waits for
+    // the reservation, so a read cancelled with its view would leave the meter unknown for a minute.
+    func refreshServerStorageIfDue(session: UUID) async throws -> ContinuousClock.Instant {
+        try Task.checkCancellation()
+        guard storageSession == session else { throw CancellationError() }
+        let now = storageClock.now
+        if let storageNotBefore, now < storageNotBefore { return storageNotBefore }
+        let reservation = now.advanced(by: Self.storageInterval)
+        storageNotBefore = reservation; lastStorage = nil
+        let sample: ServerStorage? = try? await Task {
+            try await self.foreground { client, endpoint, token in
+                guard self.storageSession == session else { throw CancellationError() }
+                // An optional storage failure is an unknown reading, not a conversation failure:
+                // swallowed here, before `foreground` could treat a 401 as a revoked session.
+                return try? await client.serverStorage(endpoint: endpoint, token: token)
+            }
+        }.value
+        guard storageSession == session, storageNotBefore == reservation else { throw CancellationError() }
+        lastStorage = sample
+        let next = storageClock.now.advanced(by: Self.storageInterval)
+        storageNotBefore = next
+        try Task.checkCancellation()
+        return next
+    }
+
+    func readFileLimit() async throws -> Int64 {
+        let current = generation
+        if let pending = fileLimitWrite {
+            _ = await pending.task.result
+            guard current == generation else { throw CancellationError() }
+            if fileLimitWrite?.id == pending.id { fileLimitWrite = nil }
+        }
+        let value = try await foreground { try await $0.fileLimit(endpoint: $1, token: $2) }
+        maxFileBytes = value
+        return value
+    }
+
+    func saveFileLimit(_ bytes: Int64) async throws -> Int64 {
+        try Task.checkCancellation()
+        guard fileLimitWrite == nil else { throw TransferIssue("Wait for the maximum file size change to finish.") }
+        let expected = maxFileBytes, current = generation, id = UUID()
+        let task = Task { try await self.foreground { try await $0.setFileLimit(endpoint: $1, token: $2, bytes: bytes, expected: expected) } }
+        fileLimitWrite = (id, task)
+        defer { if fileLimitWrite?.id == id { fileLimitWrite = nil } }
+        let value = try await task.value
+        guard current == generation else { throw CancellationError() }
+        maxFileBytes = value
+        try Task.checkCancellation()
+        return value
+    }
+
+    /// Reads or sets the server-wide link preview switch; the server's answer is the new state.
+    func refreshLinkPreviews(set enabled: Bool? = nil) async throws {
+        let current = generation
+        let value = try await foreground { client, endpoint, token in
+            if let enabled { return try await client.setLinkPreviews(endpoint: endpoint, token: token, enabled: enabled) }
+            return try await client.linkPreviews(endpoint: endpoint, token: token)
+        }
+        guard current == generation else { throw CancellationError() }
+        linkPreviews = value
+    }
+
+    /// Own every foreground request, so a view or lifecycle exit cancels its transport.
+    private func foreground<T: Sendable>(_ request: @escaping @MainActor (any FerryServicing, ServerEndpoint, String) async throws -> T) async throws -> T {
+        try Task.checkCancellation()
+        guard isActive, !localLock.locked, currentDevice != nil, let endpoint, let token else { throw CancellationError() }
+        let current = generation, id = UUID()
+        let task = Task { [client] in
+            try Task.checkCancellation()
+            guard current == self.generation, self.isActive, !self.localLock.locked else { throw CancellationError() }
+            return try await request(client, endpoint, token)
+        }
+        foregroundJobs[id] = { task.cancel() }
+        defer { foregroundJobs.removeValue(forKey: id) }
+        do {
+            let result = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled, !task.isCancelled else { throw CancellationError() }
+            return result
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled, !task.isCancelled else { throw CancellationError() }
+            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
+            throw error
+        }
+    }
+
+    private func resetSession(endpoint: ServerEndpoint, token: String?) -> UUID {
+        resetAgent()
+        rememberNotificationCursor()
+        if self.endpoint?.origin != endpoint.origin || self.token != token {
+            notificationRoute = nil
+            notifier.clear()
+            awaitedTurn = nil; endAgentWait()
+            NotifyCursors.clear(defaults)
+            FerryBackgroundRefresh.cancel()
+        }
+        replyDraft = nil; supportsReplies = false; supportsReplyGroups = false
+        resetExpiry(); resetAutoCleanup(); tags.reset()
+        closeDevices()
+        editorJob?.cancel(); editorJob = nil; timelineEditor = nil; addedTimeline = nil
+        timeline = .defaultTimeline; timelines = []; pendingTimeline = nil; timelineError = nil; timelineNotice = nil
+        clear = nil; catalogTicket = nil
+        lastStorage = nil; storageNotBefore = nil
+        foregroundJobs.values.forEach { $0() }
+        exportTask?.cancel(); exportZIPTask?.cancel(); exportTask = nil; exportZIPTask = nil
+        voice.cancel(); camera.cancel(); playback.stop()
+        previewMemory = LinkPreviewMemory()
+        groups.reset()
+        cancelServerChange()
+        pollTask?.cancel()
+        pollTask = nil
+        sendTask?.cancel()
+        sendTask = nil
+        prepareTask?.cancel()
+        prepareTask = nil
+        generation = UUID()
+        downloadTasks.values.forEach { $0.cancel() }; downloadTasks = [:]
+        previewTasks.values.forEach { $0.cancel() }; previewTasks = [:]
+        maxFileBytes = SelectedFile.maximumBytes
+        linkPreviews = false
+        supportsSenderNames = false; supportsSenderPhotos = false
+        profileSyncTask?.cancel(); profileSyncTask = nil; profileNameDirty = false; profilePhotoDirty = false
+        senderPhotoTasks.values.forEach { $0.cancel() }; senderPhotoTasks = [:]; senderPhotos = [:]; profileShareIssue = nil
+        self.endpoint = endpoint
+        self.token = token
+        sessionConfirmed = false
+        currentDevice = nil
+        messages = []
+        images = [:]
+        loadingImages = []
+        cursor = 0
+        retractionCursor = 0
+        usesPagedHistory = false; timelineBefore = nil; plainFeed = false; unknownStarRevision = 0
+        earlierTask?.cancel(); earlierTask = nil
+        favoriteCursor = 0; favorites = [:]; supportsFavorites = false; starring = []
+        historyRecords = [:]
+        editCursor = 0; pendingEdits = [:]; supportsTextEdits = false
+        editTasks.values.forEach { $0.cancel() }; editTasks = [:]
+        messageStates = [:]
+        retracting = []
+        recallSelection = nil
+        draft = ""
+        integrations.reset()
+        isSending = false
+        upload = nil; cancellingUpload = false; uploadTicket = UUID()
+        files = []
+        sendError = nil
+        credentialWarning = nil
+        return generation
+    }
+
+    private func authenticate(generation current: UUID) async {
+        guard current == generation, isActive, !localLock.locked, let endpoint, let token else { return }
+        do {
+            let info = try await client.sessionInfo(endpoint: endpoint, token: token)
+            guard current == generation, isActive, !localLock.locked else { return }
+            if !sessionConfirmed { usesPagedHistory = info.supportsHistory; plainFeed = !info.supportsHistory }
+            sessionConfirmed = true
+            currentDevice = info.device
+            loadTimelines()
+            maxFileBytes = info.max_file_bytes.flatMap { FileLimitFormat.valid($0) ? $0 : nil } ?? SelectedFile.maximumBytes
+            linkPreviews = info.link_previews ?? false
+            supportsSenderNames = info.senderNames; supportsSenderPhotos = info.senderPhotos
+            supportsReplies = info.replies; supportsReplyGroups = info.replyGroups
+            shareProfile(photo: defaults.object(forKey: LocalPreferences.photoKey) != nil,
+                         name: defaults.object(forKey: LocalPreferences.aliasKey) != nil)
+            phase = .connected
+            statusMessage = nil
+            await refreshMessages(generation: current)
+            startPolling()
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
+            return
+        } catch {
+            handle(error, generation: current)
+            if current == generation { startPolling() }
+        }
+    }
+
+    private func startPolling() {
+        guard isActive, !localLock.locked, pollTask == nil, token != nil else { return }
+        let current = generation
+        pollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                if !sessionConfirmed {
+                    await authenticate(generation: current)
+                    if !sessionConfirmed { try? await Task.sleep(for: .seconds(2)) }
+                    continue
+                }
+                let more = await refreshMessages(generation: current)
+                if more { await Task.yield() }
+                else { try? await Task.sleep(for: .seconds(2)) }
+            }
+        }
+    }
+
+    @discardableResult
+    private func refreshMessages(generation current: UUID) async -> Bool {
+        refreshAgentIfDue()
+        guard current == generation, isActive, !localLock.locked, let endpoint, let token else { return false }
+        do {
+            if usesPagedHistory && timelineBefore == nil {
+                do {
+                    let snapshot = try await client.history(endpoint: endpoint, token: token, favorites: false, before: 0)
+                    guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return false }
+                    tags.noteSnapshot(snapshot, initial: true, model: self)
+                    append(snapshot.results.messages)
+                    followSenderProfiles(snapshot.results.messages)
+                    snapshot.results.favorite_changes.forEach(mergeFavorite)
+                    timelineBefore = snapshot.results.next_before
+                    cursor = max(cursor, snapshot.next_cursor)
+                    retractionCursor = max(retractionCursor, snapshot.next_retraction_cursor)
+                    editCursor = max(editCursor, snapshot.next_edit_cursor)
+                    favoriteCursor = max(favoriteCursor, snapshot.next_favorite_cursor)
+                    supportsFavorites = true; supportsTextEdits = true
+                    return true
+                } catch FerryClient.ClientError.plainFeedOnly {
+                    usesPagedHistory = false; plainFeed = true; tags.noteUnavailable()
+                }
+            }
+            let tagMark = tags.cursor
+            let page = try await client.messages(endpoint: endpoint, token: token, after: cursor, afterRetraction: retractionCursor, afterEdit: editCursor, afterFavorite: favoriteCursor, liveOnly: !plainFeed, afterTag: tagMark)
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { return false }
+            if let tagMark, (!page.hasTagStream || page.nextTagCursor < tagMark) { throw FerryClient.ClientError.invalidResponse }
+            supportsTextEdits = page.supportsEdits
+            supportsFavorites = page.supportsFavorites
+            for change in page.favorites {
+                if change.favorite && !messages.contains(where: { $0.id == change.id }) && historyRecords[change.id] == nil && change.sequence > (favorites[change.id]?.sequence ?? 0) { unknownStarRevision &+= 1 }
+                mergeFavorite(change)
+            }
+            let more = page.hasMore(after: cursor, afterRetraction: retractionCursor, afterEdit: editCursor, afterFavorite: favoriteCursor) || tagMark.map { page.hasTagBacklog(after: $0) } == true
+            page.retractedIDs.forEach(removeMessage)
+            tags.notePage(page, model: self)
+            append(page.messages)
+            append(page.edits, allowInsert: false)
+            followSenderProfiles(page.messages + page.edits)
+            cursor = max(cursor, page.nextCursor)
+            retractionCursor = max(retractionCursor, page.nextRetractionCursor)
+            editCursor = max(editCursor, page.nextEditCursor)
+            favoriteCursor = max(favoriteCursor, page.nextFavoriteCursor)
+            if !usesPagedHistory && !more { timelineBefore = 0 }
+            phase = .connected
+            statusMessage = nil
+            return more
+        } catch is CancellationError {
+            return false
+        } catch let error as URLError where error.code == .cancelled {
+            return false
+        } catch { handle(error, generation: current) }
+        return false
+    }
+
+    /// The server resolves a sender's name and photo when it reads a row, and each row is read once. The latest
+    /// read is current, so earlier rows follow it instead of showing one person under two names. This device's
+    /// own rows keep `ownReceipt`'s rule.
+    private func followSenderProfiles(_ rows: [MessagePayload]) {
+        var latest: [String: MessagePayload] = [:]
+        for row in rows { if let id = row.senderID, id != currentDevice?.id { latest[id] = row } }
+        guard !latest.isEmpty else { return }
+        for index in messages.indices {
+            let row = messages[index]
+            guard let id = row.senderID, let source = latest[id],
+                  row.senderDisplayName != source.senderDisplayName || row.senderPhoto != source.senderPhoto else { continue }
+            messages[index] = row.withSenderProfile(id: id, name: source.senderDisplayName, photo: source.senderPhoto)
+        }
+        for key in Array(historyRecords.keys) {
+            guard let row = historyRecords[key], let id = row.senderID, let source = latest[id] else { continue }
+            historyRecords[key] = row.withSenderProfile(id: id, name: source.senderDisplayName, photo: source.senderPhoto)
+        }
+    }
+
+    /// Legacy POST receipts omit profiles. Local preferences already supply this device's own
+    /// choices; retain its last known shared profile until the modern feed confirms this row.
+    private func ownReceipt(_ message: MessagePayload) -> MessagePayload {
+        guard message.senderID == nil, let device = currentDevice, ProfileIdentity.validID(device.id) else { return message }
+        let previous = messages.first { $0.id == message.id && $0.senderID == device.id }
+            ?? messages.last { $0.senderID == device.id }
+        return message.withSenderProfile(id: device.id, name: previous?.senderDisplayName, photo: previous?.senderPhoto)
+    }
+
+    /// Edits update a row in place. Older polls and upload receipts cannot overwrite a newer version;
+    /// deletion tombstones always win. An edit received before its original waits for that timeline row.
+    private func append(_ incoming: [MessagePayload], allowInsert: Bool = true) {
+        defer { for row in messages { noteMenu(row) } }
+        tags.absorb(incoming, mark: 0, model: self)
+        var fresh: [MessagePayload] = []
+        for message in incoming {
+            switch messageStates[message.id] {
+            case nil where allowInsert:
+                let pending = pendingEdits.removeValue(forKey: message.id)
+                messageStates[message.id] = .visible
+                fresh.append(pending.flatMap { $0.sequence == message.sequence && $0.editSequence > message.editSequence ? $0 : nil } ?? message)
+            case nil:
+                if message.editSequence > (pendingEdits[message.id]?.editSequence ?? -1) { pendingEdits[message.id] = message }
+            case .visible:
+                // Seen again (a send confirmation, a poll, an edit receipt): keep the newest text.
+                guard let index = messages.firstIndex(where: { $0.id == message.id }) else { continue }
+                let old = messages[index]
+                guard message.sequence == old.sequence else { continue }
+                var newest = message.editSequence > old.editSequence ? message : old
+                // A feed read can refresh a profile without changing the text's edit sequence.
+                // Conversely, a legacy receipt cannot erase an already known shared profile.
+                if let id = message.senderID {
+                    newest = newest.withSenderProfile(id: id, name: message.senderDisplayName, photo: message.senderPhoto)
+                } else if let id = old.senderID {
+                    newest = newest.withSenderProfile(id: id, name: old.senderDisplayName, photo: old.senderPhoto)
+                }
+                messages[index] = newest
+            case .retracted:
+                continue
+            }
+        }
+        fresh.sort { $0.sequence < $1.sequence }
+        guard let first = fresh.first else { return }
+        // A send confirmation can reach us before a poll with older messages.
+        let overlaps = messages.last.map { $0.sequence > first.sequence } ?? false
+        messages.append(contentsOf: fresh)
+        if overlaps { messages.sort { $0.sequence < $1.sequence } }
+    }
+
+    func isFavorite(_ id: String) -> Bool { favorites[id]?.favorite == true }
+
+    private func mergeFavorite(_ change: FavoriteChange) {
+        guard messageStates[change.id] != .retracted, change.sequence > (favorites[change.id]?.sequence ?? 0) else { return }
+        favorites[change.id] = change
+    }
+
+    func favoriteRemoval(for message: MessagePayload) -> FavoriteRemoval? {
+        FavoriteRemoval(messageID: message.id, star: favorites[message.id], session: sessionID)
+    }
+
+    func setFavorite(_ message: MessagePayload, value: Bool, confirmation: FavoriteRemoval? = nil) async {
+        guard supportsFavorites, !starring.contains(message.id), messageStates[message.id] != .retracted else { return }
+        if !value {
+            guard let confirmation, confirmation.applies(star: favorites[message.id], listed: messages.contains { $0.id == message.id } || historyRecords[message.id] != nil, session: sessionID) else { return }
+        }
+        let current = generation
+        starring.insert(message.id)
+        defer { if current == generation { starring.remove(message.id) } }
+        do {
+            let change = try await foreground { try await $0.setFavorite(endpoint: $1, token: $2, id: message.id, value: value) }
+            guard current == generation else { return }
+            mergeFavorite(change)
+        } catch {
+            guard current == generation, !Task.isCancelled else { return }
+            sendError = "Could not update favorite: \(error.localizedDescription)"
+        }
+    }
+
+    // iOS document-picker URLs carry implicit scope; macOS-only bookmark
+    // options are not needed. Never persist an active grant or start a transfer here.
+    func rememberExportFolder(_ url: URL, session: UUID) throws {
+        guard generation == session, !localLock.locked, let endpoint else { throw CancellationError() }
+        guard url.startAccessingSecurityScopedResource() else { throw TransferIssue("Folder access expired. Choose the folder again.") }
+        defer { url.stopAccessingSecurityScopedResource() }
+        let data = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+        defaults.set(data, forKey: "ferry.export.folder:" + endpoint.origin)
+    }
+
+    func exportFolder() throws -> URL? {
+        guard !localLock.locked, let endpoint, let data = defaults.data(forKey: "ferry.export.folder:" + endpoint.origin) else { return nil }
+        var stale = false
+        let url = try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard !stale else { throw TransferIssue("Saved folder access expired. Choose the folder again.") }
+        return url
+    }
+
+    func export(folder: URL, progress: @escaping @MainActor @Sendable (String) -> Void) async throws -> String {
+        guard !exporting else { throw TransferIssue("Another export is still finishing.") }
+        let current = generation
+        let task = Task {
+            try await ArchiveExport.shared.run(folder: folder) { after, revision in
+                try await self.foreground { try await $0.manifest(endpoint: $1, token: $2, after: after, revision: revision) }
+            } fetch: { id, file in
+                let info = FileInfo(name: "attachment", mediaType: "application/octet-stream", size: file.size, downloadURL: file.download_url)
+                return try await self.foreground { try await $0.download(endpoint: $1, token: $2, file: info) }
+            } progress: { if current == self.generation && self.isActive && !self.localLock.locked { progress($0) } }
+        }
+        exportTask = task
+        defer { if current == generation { exportTask = nil } }
+        return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+    }
+
+    static func cancelled(_ error: Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled
+    }
+
+    func exportZip(progress: @escaping @MainActor @Sendable (Int64) -> Void) async throws -> TransferFile {
+        guard !exporting else { throw TransferIssue("Another export is still finishing.") }
+        let current = generation
+        let task = Task {
+            let page = try await self.foreground { try await $0.manifest(endpoint: $1, token: $2, after: 0, revision: nil) }
+            return try await self.foreground { client, endpoint, token in
+                try await client.exportZip(endpoint: endpoint, token: token, name: "Ferry-\(page.archive_id).zip") { bytes in
+                    Task { @MainActor in if current == self.generation && self.isActive && !self.localLock.locked { progress(bytes) } }
+                }
+            }
+        }
+        exportZIPTask = task
+        defer { if current == generation { exportZIPTask = nil } }
+        return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+    }
+
+    func linkPreview(for message: MessagePayload, url: String, session: UUID) async throws -> LinkPreviewPayload {
+        let result = try await foreground { client, endpoint, token in
+            try await self.previewReads.read {
+                guard session == self.generation, self.isActive, !self.localLock.locked, !self.plainFeed,
+                      self.linkPreviews,
+                      !self.retracting.contains(message.id), self.isCurrentHit(message) else { throw CancellationError() }
+                return try await client.linkPreview(endpoint: endpoint, token: token, id: message.id, url: url)
+            }
+        }
+        guard session == generation, linkPreviews,
+              !retracting.contains(message.id), isCurrentHit(message) else { throw CancellationError() }
+        return result
+    }
+
+    func playbackURL(for message: MessagePayload, session: UUID) async throws -> URL {
+        guard let file = message.file, file.playbackKind != nil else { throw FerryClient.ClientError.invalidResponse }
+        func stillListed() -> Bool {
+            let current = messages.first { $0.id == message.id } ?? historyRecords[message.id]
+            return session == generation && !retracting.contains(message.id) && !isRecalled(message.id) && current?.file == file
+        }
+        let url = try await foreground { client, endpoint, token in
+            guard stillListed() else { throw CancellationError() }
+            return try await client.playbackURL(endpoint: endpoint, token: token, id: message.id, file: file)
+        }
+        guard stillListed() else { throw CancellationError() }
+        return url
+    }
+
+    func loadEarlier() async throws {
+        guard let before = timelineBefore, before > 0, earlierTask == nil, !plainFeed else { return }
+        let current = generation
+        let task = Task { try await self.foreground { try await $0.history(endpoint: $1, token: $2, favorites: false, before: before) } }
+        earlierTask = task
+        defer { if current == generation { earlierTask = nil } }
+        let snapshot = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+        guard current == generation, !Task.isCancelled else { throw CancellationError() }
+        tags.noteSnapshot(snapshot, initial: false, model: self)
+        append(snapshot.results.messages)
+        followSenderProfiles(snapshot.results.messages)
+        snapshot.results.favorite_changes.forEach(mergeFavorite)
+        timelineBefore = snapshot.results.next_before
+    }
+
+    func loadFavorites(before: Int64) async throws -> HistorySnapshot {
+        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
+        let snapshot = try await foreground { try await $0.history(endpoint: $1, token: $2, favorites: true, before: before) }
+        tags.noteSnapshot(snapshot, initial: false, model: self)
+        for row in snapshot.results.messages where !isRecalled(row.id) {
+            if row.editSequence >= (historyRecords[row.id]?.editSequence ?? 0) { historyRecords[row.id] = row }
+        }
+        snapshot.results.favorite_changes.forEach(mergeFavorite)
+        followSenderProfiles(snapshot.results.messages)
+        return snapshot
+    }
+
+    func hasUnloadedStar(since mark: Int64) -> Bool {
+        favorites.values.contains { change in change.favorite && change.sequence > mark && historyRecords[change.id] == nil && !messages.contains(where: { $0.id == change.id }) }
+    }
+
+    func favoriteRows(ids: Set<String>, before: Int64, since firstSnapshot: Int64) -> [MessagePayload] {
+        var loaded = historyRecords
+        for row in messages { loaded[row.id] = row }
+        return favorites.values.compactMap { change -> MessagePayload? in
+            guard change.favorite, !isRecalled(change.id), let row = loaded[change.id],
+                  ids.contains(row.id) || (change.sequence > firstSnapshot && row.sequence >= before) else { return nil }
+            return row
+        }.sorted { $0.sequence > $1.sequence }
+    }
+
+    func search(_ term: String, kind: HistoryFilter, tag: String? = nil, before: Int64) async throws -> HistoryResults {
+        try await search(term, kinds: kind == .all ? [] : [kind], tags: tag.map { [$0] } ?? [], before: before)
+    }
+
+    func search(_ term: String, kinds: [HistoryFilter], tags requestedTags: [String], before: Int64) async throws -> HistoryResults {
+        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
+        let result = try await foreground { try await $0.search(endpoint: $1, token: $2, term: term, kinds: kinds, tags: requestedTags, before: before) }
+        tags.absorb(result.messages, mark: 0, model: self)
+        for row in result.messages where !isRecalled(row.id) {
+            if row.editSequence >= (historyRecords[row.id]?.editSequence ?? 0) { historyRecords[row.id] = row }
+        }
+        result.favorite_changes.forEach(mergeFavorite)
+        followSenderProfiles(result.messages)
+        return result
+    }
+
+    func currentHistoryRow(_ hit: MessagePayload) -> MessagePayload? {
+        guard !isRecalled(hit.id) else { return nil }
+        let current = [messages.first { $0.id == hit.id }, pendingEdits[hit.id], historyRecords[hit.id]]
+            .compactMap { $0 }.max { $0.editSequence < $1.editSequence }
+        guard let current else { return hit }
+        guard current.editSequence <= hit.editSequence else { return nil }
+        // Text search membership belongs to the returned edit version; current profiles may still replace its metadata.
+        if let id = current.senderID { return hit.withSenderProfile(id: id, name: current.senderDisplayName, photo: current.senderPhoto) }
+        return hit
+    }
+
+    func isCurrentHit(_ hit: MessagePayload) -> Bool { currentHistoryRow(hit) != nil }
+
+    func releaseHistoryRows() { historyRecords = [:] }
+
+    func locate(id: String, sequence: Int64) async throws -> MessagePayload {
+        guard sequence > 0, TimelineJSON.hex(id) else { throw FerryClient.ClientError.invalidResponse }
+        guard let original = try await foreground({ try await $0.message(endpoint: $1, token: $2, sequence: sequence, liveOnly: !self.plainFeed) }),
+              original.id == id, original.sequence == sequence, !isRecalled(id) else {
+            throw TransferIssue("That message is no longer available. Refresh the results.")
+        }
+        append([original])
+        return messages.first { $0.id == id } ?? original
+    }
+
+    func locate(_ hit: MessagePayload) async throws -> MessagePayload {
+        guard let original = try await foreground({ try await $0.message(endpoint: $1, token: $2, sequence: hit.sequence, liveOnly: !self.plainFeed) }),
+              original.id == hit.id, !isRecalled(hit.id) else { throw TransferIssue("That message is no longer available. Refresh the results.") }
+        append([original]) // A jump never advances polling cursors or changes the draft.
+        return messages.first { $0.id == hit.id } ?? original
+    }
+
+    func isRecalled(_ id: String) -> Bool { messageStates[id] == .retracted }
+    static func readable(_ error: Error) -> String {
+        cancelled(error) ? "The request was interrupted." : error.localizedDescription
+    }
+
+    func recallOne(_ id: String) async throws {
+        guard !isRecalled(id) else { return }
+        guard !retracting.contains(id) else { throw TransferIssue("Delete is already in progress.") }
+        let current = generation
+        retracting.insert(id)
+        defer { if current == generation { retracting.remove(id) } }
+        try await foreground { try await $0.retract(endpoint: $1, token: $2, id: id) }
+        removeMessage(id)
+    }
+
+    /// A group action already reviewed the displayed IDs and owns its confirmation.
+    func setFavorite(_ id: String, value: Bool) async throws {
+        guard supportsFavorites, !isRecalled(id) else { throw TransferIssue("The message is no longer available.") }
+        let receipt = try await foreground { try await $0.setFavorite(endpoint: $1, token: $2, id: id, value: value) }
+        mergeFavorite(receipt)
+    }
+
+    func groupZip(batch: String, members: [MessagePayload]) async throws -> TransferFile {
+        guard !members.isEmpty, members.count <= 200, members.allSatisfy({ $0.file != nil && $0.batchID == batch && !isRecalled($0.id) }) else {
+            throw TransferIssue("The group changed. Review the files again.")
+        }
+        return try await foreground { try await $0.groupZip(endpoint: $1, token: $2, batch: batch, ids: members.map(\.id)) }
+    }
+
+    func editText(_ original: MessagePayload, text: String) async throws {
+        try Task.checkCancellation()
+        guard isActive, !localLock.locked, original.kind == .text, let endpoint, let token else { throw CancellationError() }
+        guard supportsTextEdits else { throw TransferIssue("This server does not support text editing yet.") }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 65_536 else {
+            throw TransferIssue("Enter text up to 64 KiB.")
+        }
+        guard messageStates[original.id] != .retracted else { throw TransferIssue("This message was deleted.") }
+        if let latest = messages.first(where: { $0.id == original.id }), latest.editSequence != original.editSequence {
+            throw FerryAPIError(status: 409, code: "edit_conflict", message: "Another device edited this message.")
+        }
+        guard editTasks[original.id] == nil else { throw TransferIssue("Wait for the current edit to finish.") }
+        let current = generation
+        // A submitted edit remains owned by the session when its sheet disappears; it is never replayed.
+        let task = Task { [client] in try await client.editText(endpoint: endpoint, token: token, original: original, text: text) }
+        editTasks[original.id] = task
+        defer { if current == generation { editTasks[original.id] = nil } }
+        do {
+            let receipt = try await task.value
+            guard current == generation, isActive, !localLock.locked else { throw CancellationError() }
+            guard receipt.id == original.id, receipt.sequence == original.sequence, receipt.kind == .text,
+                  receipt.text == text, receipt.editSequence > original.editSequence else { throw FerryClient.ClientError.invalidResponse }
+            guard messageStates[original.id] != .retracted else { throw TransferIssue("This message was deleted.") }
+            append([receipt], allowInsert: false)
+            try Task.checkCancellation()
+        } catch {
+            guard current == generation, isActive, !localLock.locked, !Task.isCancelled else { throw CancellationError() }
+            if error as? FerryClient.ClientError == .unauthorized { handle(error, generation: current) }
+            throw error
+        }
+    }
+
+    func latestText(for original: MessagePayload) async throws -> MessagePayload {
+        guard let latest = try await foreground({ try await $0.message(endpoint: $1, token: $2, sequence: original.sequence, liveOnly: !self.plainFeed) }),
+              latest.id == original.id, latest.kind == .text, messageStates[original.id] != .retracted else {
+            throw TransferIssue("This message was deleted.")
+        }
+        append([latest], allowInsert: false)
+        return messages.first(where: { $0.id == latest.id && $0.editSequence >= latest.editSequence }) ?? latest
+    }
+
     private func handle(_ error: Error, generation current: UUID) {
         guard current == generation else { return }
         statusMessage = error.localizedDescription
@@ -1994,12 +2126,7 @@ final class AppModel {
             phase = token == nil ? .setup : .offline
         }
     }
-
-    // ---- Agent turns -------------------------------------------------------------------------------
-    // The managed timeline takes deliberate turns through the interaction API, never ordinary content.
-    // Readiness comes only from the binding read here. Only an explicit Send, reply choice or receipt
-    // check makes a request; an outcome that was not confirmed is reconciled by receipt, never resent.
-
+    // ---- Managed Agent timeline -------------------------------------------------------------
     private(set) var agent = AgentPanel()
     private var agentTask: Task<Void, Never>?
     private var agentTicket: UUID?
@@ -2010,7 +2137,6 @@ final class AppModel {
     private var receiptTicket: UUID?
     private var progressTask: Task<Void, Never>?
     private var progressTicket: UUID?
-    /// 403 or 404 stops watching until the managed timeline is left.
     private var progressHalted = false
 
     private static func newRequestID() -> String {
@@ -2069,7 +2195,7 @@ final class AppModel {
 
     /// One-shot reply choice. All siblings refer to this choice, so the whole menu is fenced at once.
     @discardableResult func chooseReply(_ message: MessagePayload, _ choice: ReplyChoice) -> Task<Void, Never>? {
-        guard isActive, !localLock.locked, records[message.id] == message, timelineIDs.contains(message.id), agentChoiceReady,
+        guard isActive, !localLock.locked, messages.contains(message), agentChoiceReady,
               !agent.used.contains(message.id), menuLive(message),
               message.replyMarkup?.contains(where: { $0.contains(choice) }) == true else { return nil }
         agent.used.insert(message.id)
@@ -2078,7 +2204,7 @@ final class AppModel {
 
     private func sendAgent() -> Task<Void, Never>? {
         guard let status = agentStatus, agentReady, agent.pending == nil else { return nil }
-        guard files.isEmpty && agent.media == nil else { return sendAgentMedia(status) }
+        if !files.isEmpty || agent.media != nil { return sendAgentMedia(status) }
         let text = draft
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         if text.utf8.count > 65536 { agent.feedback = "Text exceeds 64 KiB. Shorten the message."; return nil }
@@ -2197,7 +2323,7 @@ final class AppModel {
         let queue = files
         let total = (existing?.ids.count ?? 0) + queue.count
         let bytes = queue.reduce(existing?.bytes ?? 0) { $0 + $1.size }
-        guard (1...16).contains(total), queue.allSatisfy({ $0.size <= 50 << 20 }), bytes <= 64 << 20 else {
+        guard (1...16).contains(total), queue.allSatisfy({ $0.size >= 0 && $0.size <= min(maxFileBytes, 50 << 20) }), bytes <= 64 << 20 else {
             agent.feedback = "Choose 1–16 files, up to 50 MiB each and 64 MiB together. Nothing was submitted."
             return nil
         }
@@ -2214,7 +2340,7 @@ final class AppModel {
         let started = media
         agent.media = started
         agent.pending = AgentSubmission(id: "", draft: caption, draftRevision: revision, media: true)
-        isSending = true; sendError = nil
+        isSending = true; sendError = nil; uploadTicket = UUID()
         let ticket = UUID()
         agentTicket = ticket
         let task = Task { await uploadAgentMedia(queue, media: started, caption: caption, revision: revision, ticket: ticket) }
@@ -2225,6 +2351,7 @@ final class AppModel {
     private func uploadAgentMedia(_ queue: [SelectedFile], media: AgentMedia, caption: String, revision: UInt64, ticket: UUID) async {
         let current = generation, id = timeline.id
         func live() -> Bool { current == generation && agentTicket == ticket && timeline.id == id }
+        defer { if live() { upload = nil; isSending = false } }
         var ids = media.ids, bytes = media.bytes
         for entry in queue {
             guard live() else { return }
@@ -2232,12 +2359,15 @@ final class AppModel {
             agent.media?.inFlight = entry.name
             var tagged = entry
             tagged.batchID = media.batch
-            let upload = tagged
+            let original = tagged
+            upload = UploadProgress(file: entry.id, position: ids.count + 1, count: media.total, name: entry.name, done: bytes,
+                size: entry.size, total: media.bytes + queue.reduce(0) { $0 + $1.size })
+            let progress = uploadReporter(file: entry.id)
             do {
-                let message = try await foreground { try await $0.sendFile(endpoint: $1, token: $2, file: upload) }
+                let message = try await foreground { try await $0.sendFile(endpoint: $1, token: $2, file: original, progress: progress) }
                 guard live() else { return }
                 guard message.kind == .file, !ids.contains(message.id) else { throw TransferIssue("Inconsistent upload receipt.") }
-                append(message)
+                append([ownReceipt(message)])
                 ids.append(message.id); bytes += entry.size // Kept even if the view changes while awaiting this ACK.
                 agent.media?.ids = ids; agent.media?.bytes = bytes; agent.media?.inFlight = nil
                 removeFile(entry.id)
@@ -2251,7 +2381,7 @@ final class AppModel {
             }
         }
         guard live() else { return }
-        isSending = false
+        isSending = false; upload = nil
         // The set belongs to the binding it was started under. The caption is the one sent; a later edit stays in the draft.
         guard agentStatus?.revision == media.revision, agentReady else {
             agent.pending = nil
@@ -2270,7 +2400,6 @@ final class AppModel {
             + (name.map { " Upload outcome unknown for “\($0)”. Check the timeline; this set cannot be resent." } ?? "")
     }
 
-    /// Follow the newest receipt for a short while; a failed read says nothing about the outcome.
     @discardableResult private func watchReceipt(manual: Bool = false) -> Task<Void, Never>? {
         receiptTask?.cancel(); receiptTask = nil; receiptTicket = nil
         for i in agent.receipts.indices where agent.receipts[i].checking { agent.receipts[i].checking = false }
@@ -2335,10 +2464,9 @@ final class AppModel {
         for i in agent.receipts.indices where agent.receipts[i].checking { agent.receipts[i].checking = false }
         guard var p = agent.pending, p.busy else { return }
         if p.id.isEmpty {
-            // Still sharing originals: no turn was submitted, but the upload in flight may have been stored.
-            isSending = false
+            isSending = false; upload = nil
             agent.pending = nil
-            failAgentUpload(Self.readable(CancellationError()), unknown: agent.media?.inFlight)
+            failAgentUpload("Upload interrupted.", unknown: agent.media?.inFlight)
         } else {
             p.busy = false; p.unknown = true
             agent.pending = p
@@ -2400,13 +2528,13 @@ final class AppModel {
             guard let reply = turn.messageID, agent.activity[reply] == nil, let summary = AgentActivity.summary(turn.blocks) else { continue }
             agent.activity[reply] = summary
             agent.activityOrder.append(reply)
-            if records[reply] == nil { arrived = true }
+            if !messages.contains(where: { $0.id == reply }) { arrived = true }
         }
         while agent.activityOrder.count > AgentActivity.keep {
             agent.activity[agent.activityOrder.removeFirst()] = nil
         }
         // Read the reply now rather than on the next poll tick.
-        if arrived { let current = generation; Task { await refreshMessages(generation: current) } }
+        if arrived { let current = generation; Task { _ = await refreshMessages(generation: current) } }
     }
 
     private func resumeAgent() {
@@ -2436,15 +2564,15 @@ final class AppModel {
     private(set) var notificationIssue: String?
     /// Bumped by an explicit action (turning an option on, an admitted Agent turn); the app scene then asks iOS.
     private(set) var notificationPermissionWanted = 0
-    private var notificationChecking = false
-    private var notificationTicker: Task<Void, Never>?
     private var agentWaitTicket: UUID?
     private var agentWaitTask: Task<Void, Never>?
     private var agentWaitID = UIBackgroundTaskIdentifier.invalid
+    private var awaitedTurn: NotifyTurn?
+    private var notificationChecking = false
+    private var notificationTicker: Task<Void, Never>?
     private var notificationRoute: NotifyRoute?
     private var notificationRouteRead = false
     /// The latest turn this device submitted, kept across timeline switches until its receipt settles.
-    private var awaitedTurn: NotifyTurn?
     private static let notificationInterval: Duration = .seconds(15)
     private static let notificationPages = 10
 
@@ -2476,8 +2604,15 @@ final class AppModel {
 
     /// A check's results apply only while the credential it used is still the session's.
     private func notificationLive(_ session: NotifySession) -> Bool {
-        if session.cold { return token == nil || token == session.token }
-        return token == session.token && endpoint?.origin == session.endpoint.origin
+        notificationIdentityMatches(session.endpoint.origin, credential: session.token, cold: session.cold)
+    }
+
+    /// Also usable before a cold check has received the device ID needed to create NotifySession.
+    private func notificationIdentityMatches(_ origin: String, credential: String, cold: Bool) -> Bool {
+        guard !Task.isCancelled, defaults.string(forKey: Self.serverKey) == origin,
+              (try? credentials.token(for: origin)) == credential else { return false }
+        if cold && endpoint == nil { return true }
+        return token == credential && endpoint?.origin == origin
     }
 
     /// The scene's phase, from `FerryApp`. Leaving active ends viewing; the background keeps only allowed checks.
@@ -2550,24 +2685,25 @@ final class AppModel {
             return notificationFailed(error, session: session) ? .signedOut : .skipped
         }
         guard !Task.isCancelled, notificationLive(session) else { return .skipped }
-        let tracked = catalog.filter { settings.tracks($0) }
+        let tracked = catalog.filter { notifySettings.tracks($0) }
         var cursors = NotifyCursors.load(defaults, owner: session.owner)
         cursors.keep(Set(tracked.map(\.id)))
         cursors.save(defaults)
         for info in tracked where !notificationViewing(info.id) {
             guard !Task.isCancelled, notificationLive(session) else { return .skipped }
-            do { try await checkTimelineNotifications(info, session: session, settings: settings) }
+            do { try await checkTimelineNotifications(info, session: session) }
             catch { if notificationFailed(error, session: session) { return .signedOut } }
         }
         return .checked
     }
 
-    private func checkTimelineNotifications(_ info: TimelineInfo, session: NotifySession, settings: NotifySettings) async throws {
+    private func checkTimelineNotifications(_ info: TimelineInfo, session: NotifySession) async throws {
+        guard notificationLive(session), notifySettings.tracks(info) else { throw CancellationError() }
         let scoped = try session.endpoint.scoped(info.id)
         guard var next = NotifyCursors.load(defaults, owner: session.owner).timelines[info.id] else {
             // The first check starts at the newest sequence, so nothing already in the history notifies.
-            let snapshot = try await client.history(endpoint: scoped, token: session.token, source: .timeline, before: 0)
-            guard notificationLive(session) else { throw CancellationError() }
+            let snapshot = try await client.history(endpoint: scoped, token: session.token, favorites: false, before: 0)
+            guard notificationLive(session), notifySettings.tracks(info) else { throw CancellationError() }
             storeNotificationCursor(NotifyCursor(message: snapshot.next_cursor, retraction: snapshot.next_retraction_cursor),
                                     for: info.id, owner: session.owner)
             return
@@ -2576,33 +2712,40 @@ final class AppModel {
         var newest: [NotifyKind: MessagePayload] = [:]
         for _ in 0..<Self.notificationPages {
             let after = next
-            let page = try await client.messages(endpoint: scoped, token: session.token, after: after.message,
-                                                 afterRetraction: after.retraction, afterEdit: nil, afterFavorite: nil,
-                                                 limit: HistoryResults.limit)
-            guard notificationLive(session) else { throw CancellationError() }
+            let page = try await client.notificationArrivals(endpoint: scoped, token: session.token, after: after.message, afterRetraction: after.retraction)
+            guard notificationLive(session), notifySettings.tracks(info) else { throw CancellationError() }
+            let currentSettings = notifySettings
             for message in page.messages where message.sequence > after.message {
-                if let kind = NotifyRules.kind(of: message, in: info, settings: settings, viewing: false) { newest[kind] = message }
+                if let kind = NotifyRules.kind(of: message, in: info, settings: currentSettings, viewing: false) { newest[kind] = message }
             }
             next = NotifyCursor(message: max(after.message, page.nextCursor), retraction: max(after.retraction, page.nextRetractionCursor))
-            guard page.messages.count == HistoryResults.limit, next.message > after.message else { break }
+            guard page.messages.count == NotifyRules.pageSize, next.message > after.message else { break }
         }
         // The user may have opened this timeline meanwhile; the chat shows these rows itself.
         if !notificationViewing(info.id) {
             for kind in NotifyKind.allCases {
                 guard let message = newest[kind] else { continue }
-                let text = NotifyRules.text(for: kind, message: message, timeline: info, settings: settings, lockEnabled: localLock.enabled)
-                do { try await notifier.post(NotifyNotice(kind: kind, text: text, origin: session.endpoint.origin, timeline: info.id)) }
-                catch { notificationIssue = "Could not show a notification: \(error.localizedDescription)" }
+                do {
+                    try await notifier.post { [weak self] in
+                        guard let self, self.notificationLive(session), !self.notificationViewing(info.id) else { return nil }
+                        let current = self.notifySettings
+                        guard NotifyRules.kind(of: message, in: info, settings: current, viewing: false) == kind else { return nil }
+                        let text = NotifyRules.text(for: kind, message: message, timeline: info, settings: current,
+                                                    lockEnabled: self.localLock.hidesNotificationPreviews)
+                        return NotifyNotice(kind: kind, text: text, origin: session.endpoint.origin, timeline: info.id)
+                    }
+                } catch { notificationIssue = "Could not show a notification: \(error.localizedDescription)" }
             }
         }
+        guard notificationLive(session), notifySettings.tracks(info) else { throw CancellationError() }
         storeNotificationCursor(next, for: info.id, owner: session.owner)
     }
 
     /// Whether the session ended. An unreachable server or a removed timeline only skips this check.
     private func notificationFailed(_ error: Error, session: NotifySession) -> Bool {
-        guard error as? FerryClient.ClientError == .unauthorized else { return false }
+        guard error as? FerryClient.ClientError == .unauthorized, notificationLive(session) else { return false }
         // The same outcome as any other request: a revoked device loses its credential.
-        if !session.cold && notificationLive(session) { handle(error, generation: generation) }
+        if !session.cold { handle(error, generation: generation) }
         return true
     }
 
@@ -2617,9 +2760,13 @@ final class AppModel {
               let stored = try credentials.token(for: base.origin) else { return nil }
         let device: Device
         do { device = try await client.currentDevice(endpoint: base, token: stored) }
-        catch FerryClient.ClientError.unauthorized { return nil }
-        guard endpoint == nil || token == stored else { throw CancellationError() }
-        return NotifySession(endpoint: base, token: stored, device: device.id, cold: true)
+        catch FerryClient.ClientError.unauthorized {
+            guard notificationIdentityMatches(base.origin, credential: stored, cold: true) else { throw CancellationError() }
+            return nil
+        }
+        let session = NotifySession(endpoint: base, token: stored, device: device.id, cold: true)
+        guard notificationLive(session) else { throw CancellationError() }
+        return session
     }
 
     /// BGAppRefreshTask. SwiftUI cancels this task when iOS expires it; checks only read. Every run reads the enabled
@@ -2721,6 +2868,7 @@ final class AppModel {
 
     /// Settings changed an option. Cursors of timelines no longer followed go, so following one again reseeds it.
     func notificationPreferencesChanged(turnedOn: Bool) {
+        notifier.clear()
         let settings = notifySettings
         notificationIssue = nil
         if !settings.anyEnabled {

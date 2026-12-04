@@ -1,27 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The background notification job declares a network constraint; JobScheduler refuses it without this. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Notifications: asked for only after an explicit action (Android 13+). -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- The short background wait for this device's Agent reply (AgentWaitService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- No permission to request package installs, on purpose: Open on a saved .apk shows the Downloads app, which installs it. -->
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Asked only after an explicit download or notification action on Android 13+. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Lets the download notification check that some app opens the saved file's type, or else shows
-         Downloads (Android 11+). -->
+    <!-- Resolve the saved file viewer or the system Downloads screen on Android 11+. -->
     <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="*/*" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW_DOWNLOADS" />
-        </intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="*/*" /></intent>
+        <intent><action android:name="android.intent.action.VIEW_DOWNLOADS" /></intent>
     </queries>
 
     <application
@@ -34,6 +26,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Ferry"
         android:usesCleartextTraffic="true">
+        <service android:name=".AgentWaitService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".NotificationJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <provider
             android:name=".CameraProvider"
             android:authorities="${applicationId}.camera"
@@ -41,14 +35,6 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/camera_paths" />
         </provider>
-        <service
-            android:name=".AgentWaitService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <service
-            android:name=".NotificationJob"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

@@ -23,8 +23,8 @@ func newJobsFixture(t *testing.T) *aiFixture {
 	t.Helper()
 	h, s := newRawTestApp(t, false)
 	f := &aiFixture{t: t, h: h, store: s, client: testAIID(t)}
-	f.peer = joinEditDevice(t, h, "Peer")
-	f.owner = joinEditDevice(t, h, "Owner") // need not be the first device
+	f.peer = joinTestDevice(t, h, "Peer")
+	f.owner = joinTestDevice(t, h, "Owner") // need not be the first device
 	f.status()
 	if f.settings.Enabled || !f.settings.CanOperate || f.settings.TimelineID != "" {
 		t.Fatal("fresh installation did not offer opt-in AI to a joined device")

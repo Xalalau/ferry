@@ -1,4 +1,4 @@
-// Shared by Search, Favorites and the timeline filter. messageFrame/paintTextMessage and fileBatchLayout
+// Shared by Search, Favorites and the timeline filter. messageFrame/paintEditedText and fileBatchLayout
 // also build the timeline: this adapter adds navigation, not a second bubble design.
 // Filter first. Importing a whole timeline batch would expose nonmatching members.
 function createResultList(element, {flat = false} = {}) {
@@ -9,7 +9,7 @@ function createResultList(element, {flat = false} = {}) {
     const row = messageFrame(message);
     row.article.classList.add('message-result');
     if (message.kind === 'text') {
-      paintTextMessage(row.article, message);
+      paintEditedText(row.article, message);
       if (context) {
         const note = document.createElement('small');
         note.className = 'match-context'; note.textContent = `Match: ${context}`;
@@ -57,3 +57,5 @@ function createResultList(element, {flat = false} = {}) {
   }
   return {rows, add, remove, clear, preferenceChanged};
 }
+
+function paintTextMessage(article, message) { paintEditedText(article, message); }

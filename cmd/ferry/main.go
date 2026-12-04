@@ -105,8 +105,7 @@ func run(ctx context.Context, value config) error {
 		return err
 	}
 	defer store.Close()
-	// Expiry and auto-cleanup run for the server's lifetime and stop before
-	// the store closes; an interrupted round resumes from its recall intents.
+	// Device retention runs until shutdown and stops before the store closes.
 	sweeperContext, stopSweeper := context.WithCancel(ctx)
 	sweeperDone := make(chan struct{})
 	go func() {

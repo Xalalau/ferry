@@ -1,8 +1,5 @@
 package com.max1874.ferry
 
-internal fun exceedsMessageLimit(text: String): Boolean = text.length > FerryJson.MAX_TEXT_BYTES ||
-    (text.length > FerryJson.MAX_TEXT_BYTES / 3 && text.toByteArray(Charsets.UTF_8).size > FerryJson.MAX_TEXT_BYTES)
-
 /** The draft is never rebound to polling results. Only an explicit review advances its base. */
 data class MessageEdit(
     val id: String,

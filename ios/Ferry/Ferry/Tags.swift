@@ -164,7 +164,7 @@ nonisolated enum TagJSON {
 
     /// The last state per message, in ascending change order, within the page's limit and cursor.
     static func validStream(_ changes: [TagChange], next: Int64) -> Bool {
-        guard next >= 0, changes.count <= HistoryResults.limit, Set(changes.map(\.id)).count == changes.count else { return false }
+        guard next >= 0, changes.count <= MessagesPage.limit, Set(changes.map(\.id)).count == changes.count else { return false }
         var last: Int64 = 0
         for change in changes {
             guard change.sequence > last else { return false }
@@ -563,7 +563,7 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
     /// the members that lack it. Only tags available in the open timeline can be applied.
     func toggle(_ tag: TagInfo, members: [MessagePayload], key: String, model: AppModel) {
         guard let catalog, catalog.available(in: model.timeline.id).contains(where: { $0.id == tag.id }),
-              !members.isEmpty, members.count <= TagJSON.maxMessages, model.isActive, !model.localLock.locked, model.currentDevice != nil,
+              !members.isEmpty, members.count <= TagJSON.maxMessages, model.featureEnabled("ferry.display.tags"), model.isActive, !model.localLock.locked, model.currentDevice != nil,
               !members.contains(where: { pending.contains($0.id) || model.isRecalled($0.id) || model.retracting.contains($0.id) }) else { return }
         let removing = mark(tag.id, members: members) == .all
         let ids = members.filter { removing || !self.ids(of: $0).contains(tag.id) }.map(\.id)
@@ -574,8 +574,10 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
         writes[write] = Task {
             defer { if epoch == started { pending.subtract(ids); writes.removeValue(forKey: write) } }
             do {
+                guard !Task.isCancelled, model.featureEnabled("ferry.display.tags") else { return }
                 let changes = try await model.settingsRequest {
-                    try await $0.setMessageTags(endpoint: $1, token: $2, ids: ids, add: add, remove: remove)
+                    guard model.featureEnabled("ferry.display.tags") else { throw CancellationError() }
+                    return try await $0.setMessageTags(endpoint: $1, token: $2, ids: ids, add: add, remove: remove)
                 }
                 guard epoch == started, model.sessionID == session else { return }
                 apply(changes, model: model)
@@ -591,7 +593,7 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
     // ---- Tags screen -------------------------------------------------------------------------------
 
     func open(model: AppModel) {
-        guard model.isActive, !model.localLock.locked, model.currentDevice != nil, panel == nil else { return }
+        guard model.featureEnabled("ferry.display.tags"), model.isActive, !model.localLock.locked, model.currentDevice != nil, panel == nil else { return }
         panel = TagsPanel(timeline: model.timeline)
         refresh(model: model)
         model.loadTimelines()
@@ -648,7 +650,10 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
         guard let target = editor.target else {
             let draft = TagDraft(name: name, color: editor.color, timelineID: editor.shared ? nil : here.id)
             runPanel(model: model, failure: { Self.failed($0, refused: "Could not add “\(name)”", unknown: "Adding “\(name)” not confirmed") }) { [self] live in
-                let tag = try await model.settingsRequest { try await $0.createTag(endpoint: $1, token: $2, draft: draft) }
+                let tag = try await model.settingsRequest {
+                    guard model.featureEnabled("ferry.display.tags") else { throw CancellationError() }
+                    return try await $0.createTag(endpoint: $1, token: $2, draft: draft)
+                }
                 guard live() else { return }
                 self.panel?.editor = nil
                 self.panel?.notice = "Added “\(tag.name)”."
@@ -677,7 +682,8 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
     private func patch(_ target: TagInfo, update: TagUpdate, revision: String, model: AppModel) {
         runPanel(model: model, failure: { Self.failed($0, refused: "Could not save “\(target.name)”", unknown: "Saving “\(target.name)” not confirmed") }) { [self] live in
             let saved = try await model.settingsRequest {
-                try await $0.updateTag(endpoint: $1, token: $2, id: target.id, update: update, expectedRevision: revision)
+                guard model.featureEnabled("ferry.display.tags") else { throw CancellationError() }
+                    return try await $0.updateTag(endpoint: $1, token: $2, id: target.id, update: update, expectedRevision: revision)
             }
             guard live() else { return }
             self.panel?.editor = nil; self.panel?.confirm = nil
@@ -710,7 +716,8 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
             let tag = confirm.tag
             runPanel(model: model, failure: { Self.failed($0, refused: "Could not delete “\(tag.name)”", unknown: "Deleting “\(tag.name)” not confirmed") }) { [self] live in
                 let removed = try await model.settingsRequest {
-                    try await $0.deleteTag(endpoint: $1, token: $2, id: tag.id, expectedRevision: confirm.revision)
+                    guard model.featureEnabled("ferry.display.tags") else { throw CancellationError() }
+                    return try await $0.deleteTag(endpoint: $1, token: $2, id: tag.id, expectedRevision: confirm.revision)
                 }
                 guard live() else { return }
                 self.panel?.notice = "Deleted “\(tag.name)”." + (removed > 0 ? " Removed it from \(TagJSON.messages(removed))." : "")
@@ -754,7 +761,8 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
         guard !ids.isEmpty else { return }
         runPanel(model: model, failure: { Self.failed($0, refused: "Could not copy the tags", unknown: "Copy not confirmed") }) { [self] live in
             let result = try await model.settingsRequest {
-                try await $0.copyTags(endpoint: $1, token: $2, expectedRevision: copy.revision, from: from, to: target, ids: ids)
+                guard model.featureEnabled("ferry.display.tags") else { throw CancellationError() }
+                    return try await $0.copyTags(endpoint: $1, token: $2, expectedRevision: copy.revision, from: from, to: target, ids: ids)
             }
             guard live() else { return }
             self.panel?.copy = nil
@@ -768,12 +776,15 @@ nonisolated struct TagsPanel: Identifiable, Equatable, Sendable {
     /// A stale revision closes the form: the user reviews the current catalog before trying again.
     private func runPanel(model: AppModel, failure: @escaping @MainActor (Error) -> String,
                           work: @escaping @MainActor (_ live: @escaping @MainActor () -> Bool) async throws -> Void) {
-        guard let panel, !panel.busy else { return }
+        guard model.featureEnabled("ferry.display.tags"), let panel, !panel.busy else { return }
         let started = epoch, session = model.sessionID, screen = panel.id
         self.panel?.busy = true
         panelJob = Task {
-            let live: @MainActor () -> Bool = { [self] in epoch == started && model.sessionID == session && self.panel?.id == screen }
-            do { try await work(live) } catch {
+            let live: @MainActor () -> Bool = { [self] in epoch == started && model.sessionID == session && self.panel?.id == screen && model.featureEnabled("ferry.display.tags") }
+            do {
+                guard !Task.isCancelled, live() else { return }
+                try await work(live)
+            } catch {
                 if live() {
                     if (error as? FerryAPIError)?.code == "tags_changed" {
                         self.panel?.editor = nil; self.panel?.copy = nil; self.panel?.confirm = nil

@@ -34,14 +34,11 @@ grep -Fq 'Android App' README.md || fail "README must describe Android"
 grep -Fq 'Superseded on 2026-08-30' docs/four-digit-pairing.md || fail "pairing document must stay historical"
 grep -Fq 'licensed under the [MIT License](LICENSE)' README.md || fail "README license statement is missing"
 
-# Only the upstream image-only release bundle should offer FERRY_IMAGE.
-release_dir=deploy/upstream-release
-compose_image=$(sed -n 's/^    image: \${FERRY_IMAGE:-\(.*\)}$/\1/p' "$release_dir/compose.yaml")
-[ -n "$compose_image" ] || fail "release bundle must default to a published image"
-grep -Fxq "FERRY_IMAGE=$compose_image" "$release_dir/.env.example" || fail "release bundle image defaults differ"
-if grep -q FERRY_IMAGE compose.yaml compose.build.yaml .env.example; then
-    fail "a checkout must not use the release bundle image selector"
-fi
+# The deployment bundle ships both files; a user who copies .env.example must
+# get the same image that compose.yaml would choose without it.
+compose_image=$(sed -n 's/^    image: \${FERRY_IMAGE:-\(.*\)}$/\1/p' compose.yaml)
+[ -n "$compose_image" ] || fail "compose.yaml must default FERRY_IMAGE to a published image"
+grep -Fxq "FERRY_IMAGE=$compose_image" .env.example || fail ".env.example must name $compose_image like compose.yaml"
 
 unpinned_actions=$(awk '
     /^[[:space:]]*- uses:/ {
@@ -57,8 +54,6 @@ grep -Fxq 'trap cleanup EXIT' scripts/ferry-data.sh || fail "data cleanup must o
 grep -Fxq "trap 'exit 129' HUP" scripts/ferry-data.sh || fail "HUP must remain non-zero"
 grep -Fxq "trap 'exit 130' INT" scripts/ferry-data.sh || fail "INT must remain non-zero"
 grep -Fxq "trap 'exit 143' TERM" scripts/ferry-data.sh || fail "TERM must remain non-zero"
-
-python3 scripts/sync-file-limit.py --check
 
 for script in scripts/*.sh; do
     sh -n "$script"

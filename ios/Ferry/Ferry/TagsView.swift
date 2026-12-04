@@ -216,6 +216,7 @@ struct TagsView: View {
                 Text(error).foregroundStyle(.red)
                 Button("Retry") { store.refresh(model: model) }.disabled(store.loading)
             }
+            Text("Up to 64 tags; names use at most 32 characters.").font(.footnote).foregroundStyle(.secondary)
             Button("Add tag", systemImage: "plus") { store.openEditor(nil) }
                 .disabled(catalog == nil || panel.busy)
             Button("Copy tags…", systemImage: "doc.on.doc") { store.openCopy(model: model) }

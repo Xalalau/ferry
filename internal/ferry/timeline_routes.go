@@ -14,6 +14,7 @@ func (s *server) registerTimelineRoutes(api *protectedAPI) {
 	api.HandleFunc("DELETE /api/v1/timelines/{timeline_id}", s.deleteTimeline)
 	api.HandleFunc("GET /api/v1/timelines/{timeline_id}/retention", s.timelineRetention)
 	api.HandleFunc("PUT /api/v1/timelines/{timeline_id}/retention", s.updateTimelineRetention)
+
 	api.HandleFunc("POST /api/v1/timelines/{timeline_id}/interactions", s.inTimeline(s.aiInvoke))
 	api.HandleFunc("GET /api/v1/timelines/{timeline_id}/interactions/{id}", s.inTimeline(s.aiReceipt))
 	api.HandleFunc("GET /api/v1/timelines/{timeline_id}/ai/progress", s.inTimeline(s.aiProgressGet))

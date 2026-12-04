@@ -111,7 +111,7 @@ struct LinkedChatText: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var source: some View {
-        ChatText(text: linked.body).accessibilityIdentifier("message-text")
+        Text(linked.body).accessibilityIdentifier("message-text")
     }
 
     var body: some View {

@@ -277,7 +277,7 @@ func decodeClaim(t *testing.T, response *httptest.ResponseRecorder) claimRespons
 	var claim claimResponse
 	if response.Code == http.StatusCreated {
 		decodeResponse(t, response, &claim)
-		assertJSONKeys(t, response.Body.Bytes(), "access join", []string{"device", "max_file_bytes", "token"})
+		assertJSONKeys(t, response.Body.Bytes(), "access join", []string{"device", "token"})
 	}
 	return claim
 }

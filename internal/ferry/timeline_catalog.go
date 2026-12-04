@@ -25,7 +25,7 @@ var (
 	errTimelineNameTaken = errors.New("a timeline with that name already exists")
 	errTimelineLimit     = errors.New("the timeline limit has been reached")
 	errTimelineDefault   = errors.New("the default timeline cannot be renamed or deleted")
-	errTimelineProtected = errors.New("the managed AI timeline cannot be renamed or deleted")
+	errTimelineProtected = errors.New("a protected timeline cannot be renamed or deleted")
 	errTimelineChanged   = errors.New("the timeline changed; review it again before confirming")
 	errTimelineCleanup   = errors.New("recalls were recorded but cleanup is incomplete")
 )
@@ -52,8 +52,8 @@ func (s *Store) timelineAvailable(ctx context.Context, id string) (bool, error) 
 	return available, err
 }
 
-// Protection follows the bound ID, even while disabled. Only enumeration
-// filters on enabled; detail and content access by ID are unchanged.
+// Protection follows the bound ID even while disabled. Enumeration filters
+// on enabled; detail and content access by ID remain available.
 const catalogWithBinding = ` FROM timelines t LEFT JOIN ai_binding b ON b.timeline_id=t.id `
 
 func (s *Store) catalogEntries(ctx context.Context) ([]timelineEntry, error) {
@@ -92,28 +92,6 @@ func (s *Store) catalogDetail(ctx context.Context, id string) (timelineInfo, err
 // Acquire SQLite's writer reservation before reading the predicates for a
 // later mutation, including filesystem operations that SQL cannot roll back.
 // A plain BeginTx starts a deferred transaction (not BEGIN IMMEDIATE).
-func (s *Store) beginCatalogWrite(ctx context.Context) (*sql.Tx, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE timelines SET name=name WHERE 0`); err != nil {
-		tx.Rollback()
-		return nil, err
-	}
-	return tx, nil
-}
-
-func requireCatalogWriter(ctx context.Context, tx *sql.Tx, deviceID string) error {
-	var live bool
-	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM devices WHERE id=?)`, deviceID).Scan(&live); err != nil {
-		return err
-	}
-	if !live {
-		return ErrUnauthorized
-	}
-	return nil
-}
 
 func normalizeTimelineName(name string) (string, error) {
 	if !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
@@ -241,10 +219,9 @@ func (s *Store) confirmTimelineRecall(ctx context.Context, deviceID, id, confirm
 	if inserted != count {
 		return 0, 0, fmt.Errorf("could not capture the complete scoped recall set")
 	}
-	// Fence the dispatcher in the clear-intent transaction, not later during
-	// physical cleanup. Even an empty clear consumes the current generation.
+	// Clear fences leases at the durable intent, before physical cleanup.
 	if managed {
-		if _, err := tx.ExecContext(ctx, `UPDATE ai_binding SET generation=lower(hex(randomblob(16))), toggle_from=NULL WHERE timeline_id=?`, id); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE ai_binding SET generation=lower(hex(randomblob(16))),toggle_from=NULL WHERE timeline_id=?`, id); err != nil {
 			return 0, 0, err
 		}
 	}
@@ -355,9 +332,9 @@ func (s *Store) finishPendingRecall(ctx context.Context, tx *sql.Tx, scope, id s
 	case errors.Is(err, os.ErrNotExist): // already unlinked, or text
 	case err != nil:
 		return false, err
-	case !file || !info.Mode().IsRegular() || info.Size() != size.Int64:
+	case !file || !info.Mode().IsRegular():
 		return false, fmt.Errorf("unexpected entry at retracted blob path")
-	default:
+	default: // also a blob of the wrong size (a full disk, a partial restore): it cannot be served, and removing it is the point
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return false, fmt.Errorf("unlink retracted blob: %w", err)
 		}

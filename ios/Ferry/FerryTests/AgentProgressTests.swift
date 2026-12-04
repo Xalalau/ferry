@@ -1,7 +1,7 @@
 import XCTest
 @testable import Ferry
 
-extension FerryTests {
+final class AgentProgressTests: XCTestCase {
     private func progress(_ json: String) throws -> AgentProgressView { try AgentProgressView.decode(Data(json.utf8)) }
 
     func testAgentProgressDecodesTurnsAndBlocksAsStrictlyAsTheWeb() throws {
@@ -53,24 +53,4 @@ extension FerryTests {
         XCTAssertEqual(AgentActivity.statusLabel(.error), "Failed")
     }
 
-    func testProgressReplacesWorkingTurnsAndBoundsKeptActivity() throws {
-        let model = makeModel(client: FerryClient())
-        let epoch = String(repeating: "e", count: 32)
-        func hex(_ n: Int) -> String { String(format: "%032x", n) }
-        func view(_ turns: String) throws -> AgentProgressView { try progress(#"{"epoch":"\#(epoch)","revision":1,"turns":[\#(turns)]}"#) }
-
-        model.applyAgentProgress(try view(#"{"source":"\#(hex(1))","state":"working","sequence":1,"blocks":[{"type":"thinking","text":"t"}]}"#))
-        XCTAssertEqual(model.agent.progress.map(\.source), [hex(1)])
-        // Completion: the Working bubble goes and the work stays under the reply.
-        model.applyAgentProgress(try view(#"{"source":"\#(hex(1))","state":"completed","message_id":"\#(hex(2))","sequence":2,"blocks":[{"type":"thinking","text":"t"},{"type":"text","text":"Done"}]}"#))
-        XCTAssertTrue(model.agent.progress.isEmpty)
-        XCTAssertEqual(model.agent.activity[hex(2)]?.blocks, [.thinking("t")])
-
-        for n in 0..<(AgentActivity.keep + 3) {
-            model.applyAgentProgress(try view(#"{"source":"\#(hex(100 + n))","state":"completed","message_id":"\#(hex(200 + n))","sequence":1,"blocks":[{"type":"thinking","text":"t"}]}"#))
-        }
-        XCTAssertEqual(model.agent.activityOrder.count, AgentActivity.keep)
-        XCTAssertNil(model.agent.activity[hex(2)], "The oldest kept activity goes first")
-        XCTAssertNotNil(model.agent.activity[hex(200 + AgentActivity.keep + 2)])
-    }
 }

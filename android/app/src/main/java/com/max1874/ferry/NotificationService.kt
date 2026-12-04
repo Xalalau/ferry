@@ -40,8 +40,9 @@ internal class AndroidNotificationHost(private val context: Context) : Notificat
     override fun allowed() = FerryNotices.allowed(context)
     override fun requestable() = Build.VERSION.SDK_INT >= 33 &&
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    override fun post(origin: String, alerts: List<FerryAlert>) = alerts.forEach { FerryNotices.post(context, origin, it) }
+    override fun post(origin: String, token: String, alerts: List<FerryAlert>) = alerts.forEach { FerryNotices.post(context, origin, token, it) }
     override fun dismiss(timeline: String?) = FerryNotices.dismiss(context, timeline)
+    override fun privacyChanged() = FerryNotices.privacyChanged(context)
     override fun startAgentWait(wait: AgentWait) = AgentWaitService.start(context, wait)
     override fun stopAgentWait() = AgentWaitService.stop()
     override fun scheduleChecks(enabled: Boolean) = NotificationJob.schedule(context, enabled)
@@ -55,6 +56,7 @@ internal object FerryNotices {
     const val ACTION_OPEN = "com.max1874.ferry.action.OPEN_TIMELINE"
     const val EXTRA_ORIGIN = "com.max1874.ferry.extra.ORIGIN"
     const val EXTRA_TIMELINE = "com.max1874.ferry.extra.TIMELINE"
+    private val notices = Any()
     private const val MESSAGE_ID = 1
     private const val AGENT_ID = 2
     const val WAITING_ID = 3
@@ -91,9 +93,19 @@ internal object FerryNotices {
         return origin to timeline
     }
 
-    fun post(context: Context, origin: String, alert: FerryAlert) {
-        if (!allowed(context)) return
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    fun environment(context: Context): NotificationEnvironment {
+        val settings = AndroidSettingsStore(context)
+        val credentials = AndroidCredentialStore(context)
+        val store = AndroidNotificationStore(context)
+        return NotificationEnvironment(origin = { settings.origin }, credential = { credentials.token(it) },
+            allowed = { allowed(context) }, prefs = { store.prefs },
+            hidePreview = { try { settings.read() != null } catch (_: Exception) { true } })
+    }
+
+    /** Uses the same gate as cleanup: no preview can be posted after cleanup under an older lock policy. */
+    fun post(context: Context, origin: String, token: String, prepared: FerryAlert) = synchronized(notices) {
+        val alert = environment(context).delivery(origin, token)?.prepare(prepared) ?: return@synchronized
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return@synchronized
         val channel = if (alert.agent) AGENT_CHANNEL else MESSAGES_CHANNEL
         fun builder(title: String) = Notification.Builder(context, channel).setSmallIcon(R.drawable.ferry_notification)
             .setContentTitle(title).setCategory(Notification.CATEGORY_MESSAGE).setAutoCancel(true)
@@ -109,9 +121,14 @@ internal object FerryNotices {
         }
     }
 
-    fun dismiss(context: Context, timeline: String?) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (timeline != null) { manager.cancel(timeline, MESSAGE_ID); manager.cancel(timeline, AGENT_ID); return }
+    fun privacyChanged(context: Context) = synchronized(notices) {
+        val hidden = try { AndroidSettingsStore(context).read() != null } catch (_: Exception) { true }
+        if (hidden) dismiss(context, null)
+    }
+
+    fun dismiss(context: Context, timeline: String?) = synchronized(notices) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return@synchronized
+        if (timeline != null) { manager.cancel(timeline, MESSAGE_ID); manager.cancel(timeline, AGENT_ID); return@synchronized }
         manager.activeNotifications.filter { it.tag != null && (it.id == MESSAGE_ID || it.id == AGENT_ID) }.forEach { manager.cancel(it.tag, it.id) }
     }
 
@@ -188,9 +205,10 @@ class AgentWaitService : Service() {
                 else try { credentials.token(wait.origin) } catch (_: Exception) { null }
             },
             foreground = { FerryProcess.visible || wait.ticket != ticket },
+            allowed = { FerryNotices.allowed(this) },
             prefs = { store.prefs },
             hidePreview = { try { settings.read() != null } catch (_: Exception) { true } },
-            post = { alerts -> alerts.forEach { FerryNotices.post(this, wait.origin, it) } },
+            post = { token, alerts -> alerts.forEach { FerryNotices.post(this, wait.origin, token, it) } },
         )
     }
 

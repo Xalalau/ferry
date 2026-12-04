@@ -1,51 +1,71 @@
-#settings-page { overflow-wrap: anywhere; }
-#settings-page > .devices-content { container: settings / inline-size; }
-#settings-page :focus-visible { outline: 2px solid var(--contrast); outline-offset: 2px; }
-.settings-head, .settings-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.settings-head h1 { margin: 0; font-size: 34px; letter-spacing: -.045em; }
-.settings-index { display: flex; max-width: 100%; padding: 3px; background: var(--soft); border: 1px solid var(--border); border-radius: 10px; }
-.settings-index a { display: grid; place-items: center; min-width: 0; padding: .45rem .75rem; color: inherit; border-radius: 7px; font-size: .875rem; text-decoration: none; }
-.settings-index a:hover, .settings-index a:focus-visible { background: var(--hover); text-decoration: underline; text-underline-offset: .2em; }
+.settings-page .devices-head + .access-settings { margin-top: 0; }
+.settings-page .settings-intro { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.settings-actions button { min-height: 44px; }
+.settings-page button:disabled { opacity: .5; cursor: default; }
+.file-limit-fields { display: flex; align-items: end; gap: 10px; }
+.file-limit-fields label:first-child { flex: 1; min-width: 0; }
+.settings-page select { min-height: 48px; max-width: 100%; padding: 0 14px; font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--border); border-radius: 16px; }
+#file-limit-slider { min-height: 32px; padding: 0; accent-color: var(--contrast); }
 
-/* A frame per task, a divider per section, and one rail for every kind of field. */
-.settings-group { margin-block-start: 2rem; background: var(--soft); border: 1px solid var(--border); border-radius: 16px; }
-.settings-group-head, .settings-group > .access-settings { padding: 1rem clamp(.75rem, 3cqi, 1.5rem); }
-.settings-group-head h2 { margin: 0; scroll-margin-block-start: 1rem; font-size: 1.25rem; letter-spacing: -.025em; }
-.settings-group-head span { color: var(--muted); font-size: .8125rem; }
-.settings-group > .access-settings { gap: 1rem; margin: 0; padding-block: 1.25rem; background: var(--base); border: 0; border-block-start: 1px solid var(--border); border-radius: 0; }
-.settings-group > .access-settings:last-child { border-radius: 0 0 15px 15px; }
-.settings-group h3, .settings-group h4 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
-.settings-group h4 { font-size: .9375rem; }
-.settings-group .panel-copy { align-content: start; }
-.settings-split, .settings-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: .875rem; }
-.settings-fields { min-width: 0; }
-.settings-group .settings-split + .settings-split { padding-top: 1rem; border-top: 1px solid var(--border); }
-.settings-group .settings-split :is(label, .secondary) { font-size: .875rem; }
-.settings-group .settings-split .secondary { justify-self: start; text-align: start; }
-.settings-split .secondary:disabled { opacity: .55; cursor: default; }
-.settings-group .settings-split :is(.secondary, select, input:not([type=checkbox])) { min-height: 40px; border-radius: 9px; border-color: color-mix(in srgb, var(--muted) 70%, var(--border)); }
-.settings-choice select { min-width: 0; width: 100%; font-weight: 400; }
-.settings-group .settings-buttons { gap: .375rem; }
-.settings-with-preview .appearance-preview { width: min(18rem, 100%); padding: .625rem; }
-.settings-with-preview figcaption { margin-bottom: .35rem; }
-.settings-detail summary { width: fit-content; padding-block: .35rem; cursor: pointer; font-size: .8125rem; font-weight: 600; }
-.settings-detail p + p { margin-top: .5rem; }
-#expand-profile-photo { justify-self: start; margin-top: .375rem; }
-.password-row { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
-.password-row label { min-width: 0; flex: 1 1 9rem; }
-.password-row label.file-limit-unit { flex: 0 1 6rem; }
-#file-limit-slider { width: 100%; }
+:root[data-theme="light"] { color-scheme: light; color: #111; background: #fff; --base: #fff; --raised: #fff; --soft: #f4f4f4; --hover: #ebebeb; --border: #e7e7e7; --focus-border: #bdbdbd; --muted: #707070; --faint: #999; --contrast: #0a0a0a; --on-contrast: #fff; }
+:root[data-theme="dark"] { color-scheme: dark; color: #f2f2f2; background: #050505; --base: #050505; --raised: #141414; --soft: #141414; --hover: #202020; --border: #292929; --focus-border: #4a4a4a; --muted: #a3a3a3; --faint: #777; --contrast: #f3f3f3; --on-contrast: #080808; }
+[data-theme="dark"] .composer { box-shadow: 0 8px 32px rgba(0, 0, 0, .35); }
+[data-theme="dark"] :is(#recall-result.error, .recall-failure) { color: #ff7167; }
+[data-theme="dark"] :is(.form-error, .footnote.error, .connect-copy .connect-note.error) { color: #ff7167 !important; }
+.file-title { font-size: 15px; }
+.device-connection-name { color: var(--muted); font-weight: 400; }
+:root[data-text-size="small"] :is(.message-text, .file-title, .edit-text) { font-size: 13px; }
+:root[data-text-size="large"] :is(.message-text, .file-title, .edit-text) { font-size: 19px; }
+:root[data-density="compact"] .messages { gap: 6px; }
+:root[data-density="compact"] .message-body:not(.has-image) { padding: 5px 12px; }
+.profile-photo-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+:root { --profile-radius: 20.833333%; }
+#profile-preview { border-radius: var(--profile-radius); object-fit: cover; }
+.sender-photo { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.preview-image { margin-top: 8px; }
+#app-confirm-accept.non-destructive { color: var(--on-contrast); background: var(--contrast); border-color: var(--contrast); }
+.access-settings .settings-check { display: flex; align-items: center; gap: 10px; }
+.access-settings .settings-check input { width: 18px; min-height: 18px; flex: none; accent-color: var(--contrast); }
 
-/* Below this width the same fields stack, with live previews after the controls. */
-@container settings (min-width: 35rem) {
-  .settings-group .settings-split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 2rem; }
-  .settings-group .settings-with-preview { grid-template-rows: auto 1fr; row-gap: .75rem; }
-  .settings-with-preview > .settings-fields { grid-area: 1 / 2 / span 2; }
+#photo-editor { width: min(24rem, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px); overflow: auto; overscroll-behavior: contain; padding: 16px; color: inherit; background: var(--raised); border: 1px solid var(--border); border-radius: 20px; }
+#photo-editor::backdrop { background: rgb(0 0 0 / .55); }
+#photo-editor h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+#photo-editor p { margin: 6px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+#photo-editor p:empty { display: none; }
+#crop-stage { position: relative; width: min(100%, 44vh); margin-inline: auto; overflow: hidden; border-radius: 10px; background: var(--soft); touch-action: none; user-select: none; cursor: grab; }
+#crop-stage:active { cursor: grabbing; }
+#crop-stage:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+#crop-preview { display: block; width: 100%; height: auto; }
+/* The middle 128px of the 192px canvas is the complete saved raster. Round
+   only its display mask, just like the avatar; the viewer keeps all four corners. */
+.crop-frame { position: absolute; inset: calc(100% / 6); border-radius: var(--profile-radius); outline: 1px solid white; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .54); pointer-events: none; }
+.crop-tools { display: grid; grid-template-columns: auto minmax(0,1fr) 5ch; gap: 0 10px; align-items: center; margin-top: 8px; font-size: 14px; }
+.crop-tools span { text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; }
+.crop-tools input { min-width: 0; min-height: 44px; margin: 0; accent-color: var(--contrast); }
+.crop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.crop-pair { display: flex; gap: 4px; }
+.crop-pair:last-child { margin-inline-start: auto; }
+#photo-editor button { min-height: 44px; padding-inline: 10px; font-size: 14px; touch-action: manipulation; }
+#photo-editor button:disabled { opacity: .5; cursor: default; }
+@media (max-height: 420px) and (min-width: 540px) {
+  #photo-editor[open] { display: grid; width: min(40rem, calc(100% - 24px)); grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); column-gap: 16px; }
+  #crop-stage { grid-column: 1; grid-row: 1 / span 5; align-self: center; width: min(100%, 76vh); }
+  #photo-editor > :not(#crop-stage) { grid-column: 2; }
 }
-@media (pointer: coarse) {
-  .settings-index a, .settings-detail summary, .settings-group .settings-split :is(.secondary, select, input:not([type=checkbox]), .settings-checks label) { min-height: 44px; }
-  .settings-detail summary { align-content: center; }
-}
 
-/* Notifications: the timeline checklist is one indented column under its choice. */
-#notify-timeline-list { flex-direction: column; gap: .25rem; padding-inline-start: 1.7rem; }
+.edited-by { color: var(--muted); font-size: 10px; }
+.message-editor { width: min(32rem, 100%); min-width: 0; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; font-size: 14px; }
+.message-editor label { display: grid; gap: 6px; }
+.message-editor textarea { width: 100%; box-sizing: border-box; min-height: 5em; max-height: 50vh; padding: 8px; border: 1px solid var(--border); border-radius: 8px; resize: vertical; font-size: 15px; line-height: 1.5; }
+.message-editor textarea:focus-visible { outline: 2px solid var(--focus-border); }
+.message-editor p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.edit-latest { max-height: 200px; overflow: auto; padding: 10px; background: var(--soft); border-radius: 10px; }
+.edit-latest p { margin: 6px 0 0; }
+.edit-status { margin: 0; color: var(--muted); }
+.edit-status:empty { display: none; }
+.edit-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.edit-buttons button { max-width: 100%; }
+.edit-buttons button:disabled { opacity: .55; cursor: default; }
+.edit-recovery { margin-block: 12px; }
+.is-editing .edit-action { visibility: hidden; }

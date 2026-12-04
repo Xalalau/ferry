@@ -54,6 +54,8 @@ interface DownloadHost {
     fun finished(key: String, name: String, uri: String)
     fun failed(key: String, name: String, reason: String)
     fun dismiss(key: String)
+    /** A local lock change removes previously posted download previews. */
+    fun privacyChanged() {}
 }
 
 /** Progress updates only when the visible value changes: whole percents, or every MiB when the size is unknown. */
@@ -119,8 +121,17 @@ internal fun downloadNotice(stage: DownloadStage) = when (stage) {
 internal const val DOWNLOAD_PROGRESS_CHANNEL = "downloads"
 internal const val DOWNLOAD_RESULT_CHANNEL = "download_results"
 
-internal class AndroidDownloadHost(private val context: Context) : DownloadHost {
+/** The local opening lock hides file names and error details, even while the app is unlocked. */
+internal fun downloadPreviewsHidden(lock: LockStore): Boolean = try { lock.read() != null } catch (_: Exception) { true }
+
+internal data class DownloadContent(val title: String, val text: String)
+
+internal fun downloadContent(name: String, stage: DownloadStage, hidden: Boolean, detail: String? = null) =
+    DownloadContent(if (hidden) "Ferry" else name, if (hidden) downloadNotice(stage).text else detail ?: downloadNotice(stage).text)
+
+internal class AndroidDownloadHost(private val context: Context, private val lock: LockStore) : DownloadHost {
     private val manager = context.getSystemService(NotificationManager::class.java)
+    private val notices = Any()
 
     init {
         // Progress on a low channel (no sound per update); the result on a default one. A finished download posted to
@@ -129,6 +140,7 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
             NotificationChannel(DOWNLOAD_PROGRESS_CHANNEL, "Downloads in progress", NotificationManager.IMPORTANCE_LOW),
             NotificationChannel(DOWNLOAD_RESULT_CHANNEL, "Completed downloads", NotificationManager.IMPORTANCE_DEFAULT),
         ))
+        privacyChanged()
     }
 
     override val available = Build.VERSION.SDK_INT >= 29
@@ -154,7 +166,7 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
         check(context.contentResolver.update(Uri.parse(uri), values, null, null) == 1) { "The file could not be published to Downloads." }
     }
 
-    override fun notifies() = FerryNotices.allowed(context)
+    override fun notifies() = notificationsAllowed()
 
     override fun requestable() = Build.VERSION.SDK_INT >= 33 &&
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -173,10 +185,11 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
         Toast.makeText(context, ((open as? DownloadOpen.Downloads) ?: DownloadOpen.Downloads(install = false)).notice, Toast.LENGTH_LONG).show()
     }
 
-    private fun builder(name: String, stage: DownloadStage): Notification.Builder {
+    private fun builder(name: String, stage: DownloadStage, hidden: Boolean): Notification.Builder {
         val notice = downloadNotice(stage)
+        val content = downloadContent(name, stage, hidden)
         return Notification.Builder(context, notice.channel).setSmallIcon(R.drawable.ferry_notification)
-            .setContentTitle(name).setContentText(notice.text).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentTitle(content.title).setContentText(content.text).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOngoing(notice.ongoing).setAutoCancel(!notice.ongoing)
     }
 
@@ -207,39 +220,61 @@ internal class AndroidDownloadHost(private val context: Context) : DownloadHost 
         }
     }
 
-    override fun progress(key: String, name: String, written: Long, total: Long?) = post(key, builder(name, DownloadStage.Running)
-        .setCategory(Notification.CATEGORY_PROGRESS).setOnlyAlertOnce(true)
-        .setProgress(100, if (total == null) 0 else downloadStep(written, total).toInt(), total == null).build())
+    override fun progress(key: String, name: String, written: Long, total: Long?) =
+        post(key, name, DownloadStage.Running) { builder, _ ->
+            builder.setCategory(Notification.CATEGORY_PROGRESS).setOnlyAlertOnce(true)
+                .setProgress(100, if (total == null) 0 else downloadStep(written, total).toInt(), total == null)
+        }
 
     override fun finished(key: String, name: String, uri: String) {
         val target = notificationOpen(name, uri)
-        val text = downloadDoneText(target?.second)
-        val builder = builder(name, DownloadStage.Done).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
-        // The tap and the explicit "Open" action share one PendingIntent. Without a target there is no Open to fail silently.
-        target?.let { (intent, _) ->
-            val open = PendingIntent.getActivity(context, key.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            builder.setContentIntent(open)
-            for (label in downloadNotice(DownloadStage.Done).actions) builder.addAction(Notification.Action.Builder(null as Icon?, label, open).build())
-        }
-        post(key, builder.build())
-    }
-
-    override fun failed(key: String, name: String, reason: String) = post(key, builder(name, DownloadStage.Failed)
-        .setStyle(Notification.BigTextStyle().bigText("Download failed. $reason")).build())
-
-    override fun dismiss(key: String) { manager?.cancel(key, ID) }
-
-    private fun post(key: String, notification: Notification) {
-        if (!FerryNotices.allowed(context)) return
-        try {
-            manager?.notify(key, ID, notification)
-        } catch (error: SecurityException) {
-            Log.w(FerryNotices.TAG, "Download notification not posted: ${error.javaClass.simpleName}") // Permission revoked since the check.
+        post(key, name, DownloadStage.Done) { builder, hidden ->
+            val text = downloadContent(name, DownloadStage.Done, hidden, downloadDoneText(target?.second)).text
+            builder.setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+            // These files have been explicitly saved outside Ferry. Open still uses the system viewer or Downloads.
+            target?.let { (intent, _) ->
+                val open = PendingIntent.getActivity(context, key.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                builder.setContentIntent(open)
+                for (label in downloadNotice(DownloadStage.Done).actions) builder.addAction(Notification.Action.Builder(null as Icon?, label, open).build())
+            }
         }
     }
+
+    override fun failed(key: String, name: String, reason: String) = post(key, name, DownloadStage.Failed) { builder, hidden ->
+        val text = downloadContent(name, DownloadStage.Failed, hidden, "Download failed. $reason").text
+        builder.setStyle(Notification.BigTextStyle().bigText(text))
+    }
+
+    override fun dismiss(key: String) { synchronized(notices) { manager?.cancel(key, ID) } }
+
+    override fun privacyChanged() {
+        synchronized(notices) {
+            if (!downloadPreviewsHidden(lock)) return
+            // Query the system so entries from an earlier Activity or process are withdrawn too.
+            manager?.activeNotifications?.filter { it.id == ID }?.forEach { manager.cancel(it.tag, it.id) }
+        }
+    }
+
+    private fun post(key: String, name: String, stage: DownloadStage, change: (Notification.Builder, Boolean) -> Unit) {
+        synchronized(notices) {
+            if (!notificationsAllowed()) return
+            // Build under the same gate that withdraws old notices; never reuse a pre-lock title or error.
+            val hidden = downloadPreviewsHidden(lock)
+            val builder = builder(name, stage, hidden)
+            change(builder, hidden)
+            try {
+                manager?.notify(key, ID, builder.build())
+            } catch (error: SecurityException) {
+                Log.w("FerryDownloads", "Download notification not posted: ${error.javaClass.simpleName}")
+            }
+        }
+    }
+
+    private fun notificationsAllowed() = manager?.areNotificationsEnabled() == true &&
+        (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     private companion object {
-        const val ID = 4 // FerryNotices uses 1–3.
+        const val ID = 4
         const val DOWNLOADS_DOCUMENTS = "com.android.providers.downloads.documents"
     }
 }

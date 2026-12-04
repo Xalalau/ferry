@@ -44,7 +44,7 @@ func migrateAISchema(ctx context.Context, tx *sql.Tx) ([]byte, error) {
 		return nil, err
 	}
 	if !exists {
-		// The shipped six-column table has a CHECK admitting only the two
+		// The shipped seven-column table has a CHECK admitting only the two
 		// legacy scopes. SQLite cannot widen it in place. Do not silently
 		// discard additional columns of an unknown schema. Copy all rows,
 		// including rowids (management list order), without reissuing secrets.
@@ -57,12 +57,12 @@ func migrateAISchema(ctx context.Context, tx *sql.Tx) ([]byte, error) {
 			WHERE s.type='table' AND f."table"='integration_tokens' COLLATE NOCASE)`).Scan(&columns, &referenced); err != nil {
 			return nil, err
 		}
-		if columns != 6 || referenced {
+		if columns != 7 || referenced {
 			return nil, fmt.Errorf("unrecognized integration token schema")
 		}
 		if _, err := tx.ExecContext(ctx, `ALTER TABLE integration_tokens RENAME TO legacy_integration_tokens;`+integrationTokensSchema+`
-			INSERT INTO integration_tokens(rowid,id,device_id,name,scope,token_hash,last4)
-			SELECT rowid,id,device_id,name,scope,token_hash,last4 FROM legacy_integration_tokens;
+			INSERT INTO integration_tokens(rowid,id,device_id,name,scope,token_hash,last4,last_seen_at)
+			SELECT rowid,id,device_id,name,scope,token_hash,last4,last_seen_at FROM legacy_integration_tokens;
 			DROP TABLE legacy_integration_tokens;`); err != nil {
 			return nil, err
 		}

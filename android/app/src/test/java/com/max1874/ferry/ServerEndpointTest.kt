@@ -38,4 +38,16 @@ class ServerEndpointTest {
         assertThrows(IllegalArgumentException::class.java) { origin.scoped("Work") }
         assertThrows(IllegalArgumentException::class.java) { work.content("/api/v1/timelines/x/messages") }
     }
+
+    @Test fun automaticContentRoutingNeverScopesCredentialsOrIssuedTickets() {
+        val work = ServerEndpoint.parse("https://example.com").scoped("0123456789abcdef0123456789abcdef")
+        val scope = work.origin + "/api/v1/timelines/" + work.timeline
+        listOf("/api/v1/messages", "/api/v1/messages/text", "/api/v1/files/abc", "/api/v1/files/abc/preview", "/api/v1/search", "/api/v1/export", "/api/v1/export/zip-link").forEach {
+            assertEquals(scope + it.removePrefix("/api/v1"), work.route(it))
+        }
+        listOf("/api/v1/session", "/api/v1/devices", "/api/v1/settings/integrations", "/api/v1/timelines",
+            "/api/v1/downloads/ticket", "/api/v1/export/downloads/ticket").forEach {
+            assertEquals(work.origin + it, work.route(it))
+        }
+    }
 }

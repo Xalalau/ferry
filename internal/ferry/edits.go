@@ -6,6 +6,28 @@ import (
 	"fmt"
 )
 
+const editsSchema = `
+CREATE TABLE IF NOT EXISTS message_edits (
+	sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+	message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+	edited_by TEXT NOT NULL,
+	editor_device_id TEXT CHECK(editor_device_id IS NULL OR length(editor_device_id) = 32)
+);
+`
+
+type editRow struct {
+	row        rowScanner
+	sequence   *int64
+	by, byName *string
+}
+
+func (r editRow) Scan(dest ...any) error {
+	return r.row.Scan(append(dest, r.sequence, r.by, r.byName)...)
+}
+
+const modernMessageFrom = ` FROM messages m JOIN timelines t ON t.id=m.timeline_id LEFT JOIN message_edits e ON e.message_id = m.id `
+const selectModernMessage = `SELECT ` + modernMessageColumns + modernMessageFrom
+
 func (s *Store) EditText(ctx context.Context, requesterID, id, text string, expected int64) (Message, error) {
 	if !validID(requesterID) {
 		return Message{}, ErrUnauthorized
@@ -47,7 +69,7 @@ func (s *Store) EditText(ctx context.Context, requesterID, id, text string, expe
 	if _, err := tx.ExecContext(ctx, `UPDATE messages SET text_body = ? WHERE timeline_id = ? AND id = ?`, text, timelineID(ctx), id); err != nil {
 		return Message{}, fmt.Errorf("replace message text: %w", err)
 	}
-	message, _, err := scanMessage(tx.QueryRowContext(ctx, selectMessage+`WHERE m.timeline_id = ? AND m.id = ?`, timelineID(ctx), id))
+	message, _, err := scanModernMessage(tx.QueryRowContext(ctx, selectModernMessage+`WHERE m.timeline_id = ? AND m.id = ?`, timelineID(ctx), id))
 	if err != nil {
 		return Message{}, err
 	}
@@ -82,11 +104,31 @@ func editRejection(ctx context.Context, tx *sql.Tx, requesterID, id string) erro
 }
 
 func (s *Store) ListEdits(ctx context.Context, after int64, limit int) ([]Message, int64, error) {
-	messages, err := s.queryMessages(ctx, `SELECT `+messageColumns+` FROM message_edits e
+	messages, err := s.queryModernMessages(ctx, `SELECT `+modernMessageColumns+` FROM message_edits e
 		JOIN messages m ON m.id=e.message_id WHERE e.live_timeline_id=? AND e.sequence>?
 		ORDER BY e.sequence LIMIT ?`, timelineID(ctx), after, limit)
 	if len(messages) > 0 {
 		after = messages[len(messages)-1].EditSequence
 	}
 	return messages, after, err
+}
+
+func (s *Store) queryModernMessages(ctx context.Context, query string, args ...any) ([]Message, error) {
+	rows, err := s.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query messages: %w", err)
+	}
+	defer rows.Close()
+	messages := make([]Message, 0)
+	for rows.Next() {
+		message, _, err := scanModernMessage(rows)
+		if err != nil {
+			return nil, err
+		}
+		messages = append(messages, message)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate messages: %w", err)
+	}
+	return messages, nil
 }

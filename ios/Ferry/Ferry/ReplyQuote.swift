@@ -1,48 +1,5 @@
 import SwiftUI
 
-/// What `GET /api/v1/session` advertises for this join. Unknown (an older server or a failed probe) is off.
-nonisolated struct ServerFeatures: Equatable, Sendable {
-    /// `X-Ferry-Replies`: text sends and prompts accept `reply_to`; without it Reply is hidden.
-    var replies = false
-    /// `X-Ferry-Reply-Groups`: sends also accept `reply_to_group` and a quote may carry `group_count`; without it a
-    /// file group's menu has no Reply.
-    var replyGroups = false
-    /// `X-Ferry-Sender-Photos`: devices can share a photo and messages may carry `sender_id`/`sender_photo`.
-    var senderPhotos = false
-    /// `X-Ferry-Sender-Names`: devices can share a display name and messages may carry `sender_display_name`.
-    var senderNames = false
-
-    init(replies: Bool = false, replyGroups: Bool = false, senderPhotos: Bool = false, senderNames: Bool = false) {
-        self.replies = replies
-        self.replyGroups = replyGroups
-        self.senderPhotos = senderPhotos
-        self.senderNames = senderNames
-    }
-
-    init(headers: HTTPURLResponse?) {
-        replies = headers?.value(forHTTPHeaderField: "X-Ferry-Replies") == "1"
-        replyGroups = headers?.value(forHTTPHeaderField: "X-Ferry-Reply-Groups") == "1"
-        senderPhotos = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Photos") == "1"
-        senderNames = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Names") == "1"
-    }
-}
-
-/// A shared photo's bytes and revision. The server stores at most 256 KiB.
-nonisolated struct DevicePhoto: Equatable, Sendable {
-    static let limit = 256 << 10
-    let data: Data
-    let revision: String
-}
-
-struct SessionInfo: Sendable {
-    let device: Device
-    let features: ServerFeatures
-    /// The server's maximum file size; the former fixed default on a server without the setting.
-    var maxFileBytes = FerryFileLimit.defaultBytes
-    /// Shared server policy; an omitted field from an older server means off.
-    var linkPreviews = false
-}
-
 /// The message a text replies to, resolved by the server on every read. A recalled, expired or
 /// malformed original is only "Original message unavailable", never a partial quote.
 nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
@@ -82,7 +39,7 @@ nonisolated struct ReplyRef: Decodable, Equatable, Sendable {
         sequence = (try? values.decode(Int64.self, forKey: .sequence)) ?? 0
         kind = try? values.decode(MessagePayload.Kind.self, forKey: .kind)
         senderName = (try? values.decode(String.self, forKey: .senderName)) ?? ""
-        senderDisplayName = SenderRuns.sharedName(try? values.decodeIfPresent(String.self, forKey: .senderDisplayName))
+        senderDisplayName = ProfileIdentity.displayName(try? values.decodeIfPresent(String.self, forKey: .senderDisplayName))
         text = try? values.decode(String.self, forKey: .text)
         let file = try? values.decode(File.self, forKey: .file)
         fileName = file?.name

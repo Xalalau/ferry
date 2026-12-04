@@ -15,20 +15,19 @@ import (
 )
 
 const (
-	MaxTextBytes   = 64 << 10
-	MaxSenderBytes = 64
-	MaxFileBytes   = limits.MaxFileBytes // highest value of the server-wide maximum file size
-	// DefaultMaxFileBytes applies until a device changes the setting.
+	MaxTextBytes        = 64 << 10
+	MaxSenderBytes      = 64
+	MaxFileBytes        = limits.MaxFileBytes
 	DefaultMaxFileBytes = limits.DefaultMaxFileBytes
 	MaxFileName         = 255
 )
 
 var (
 	ErrInvalid      = errors.New("invalid input")
+	ErrEditConflict = errors.New("edit conflict")
 	ErrTooLarge     = errors.New("input too large")
 	ErrNotFound     = errors.New("not found")
 	ErrUnauthorized = errors.New("unauthorized")
-	ErrEditConflict = errors.New("message has a newer edit")
 )
 
 type Kind string
@@ -57,29 +56,28 @@ type FileInfo struct {
 }
 
 type Message struct {
+	Agent               bool       `json:"agent,omitempty"`
+	ReplyMarkup         *aiMarkup  `json:"reply_markup,omitempty"`
+	ReplyTo             *ReplyRef  `json:"reply_to,omitempty"`
+	Tags                []string   `json:"tags,omitempty"`
+	ExpiresAt           string     `json:"expires_at,omitempty"`
+	BatchID             string     `json:"batch_id,omitempty"`
+	EditSequence        int64      `json:"edit_sequence,omitempty"`
+	EditedBy            string     `json:"edited_by,omitempty"`
+	EditedByDisplayName string     `json:"edited_by_display_name,omitempty"`
+	SenderID            string     `json:"sender_id,omitempty"`
+	SenderPhoto         string     `json:"sender_photo,omitempty"`
+	SenderDisplayName   string     `json:"sender_display_name,omitempty"`
 	ID                  string     `json:"id"`
 	Sequence            int64      `json:"sequence"`
 	Kind                Kind       `json:"kind"`
 	SenderName          string     `json:"sender_name"`
 	SenderKind          DeviceKind `json:"sender_kind"`
 	SenderDeviceID      string     `json:"-"`
-	BatchID             string     `json:"batch_id,omitempty"`
 	IsCurrentDevice     bool       `json:"is_current_device"`
 	CreatedAt           string     `json:"created_at"`
-	EditSequence        int64      `json:"edit_sequence,omitempty"`
-	EditedBy            string     `json:"edited_by,omitempty"`
-	EditedByDisplayName string     `json:"edited_by_display_name,omitempty"`
 	Text                *string    `json:"text,omitempty"`
 	File                *FileInfo  `json:"file,omitempty"`
-	Agent               bool       `json:"agent,omitempty"`
-	ReplyMarkup         *aiMarkup  `json:"reply_markup,omitempty"`
-	ExpiresAt           string     `json:"expires_at,omitempty"`
-	Tags                []string   `json:"tags,omitempty"`
-	ReplyTo             *ReplyRef  `json:"reply_to,omitempty"`
-	SenderID            string     `json:"sender_id,omitempty"`
-	SenderPhoto         string     `json:"sender_photo,omitempty"`
-	// The sending device's current shared display name, read at query time; Sender stays as stored.
-	SenderDisplayName string `json:"sender_display_name,omitempty"`
 }
 
 type Device struct {
@@ -139,7 +137,6 @@ func normalizeSenderName(value string) (string, error) {
 	return normalizeNameField("sender_name", value)
 }
 
-// normalizeNameField trims a name and rejects empty, oversized or control-character values.
 func normalizeNameField(field, value string) (string, error) {
 	value = strings.TrimSpace(value)
 	if value == "" {

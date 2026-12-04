@@ -24,15 +24,15 @@ type lifecycleApp struct {
 	t     *testing.T
 	h     http.Handler
 	store *Store
-	clock *progressClock
+	clock *lifecycleClock
 	dev   claimResponse
 }
 
 func newLifecycleApp(t *testing.T) *lifecycleApp {
 	t.Helper()
-	a := &lifecycleApp{t: t, store: openTestStore(t), clock: &progressClock{t: time.Now().UTC()}}
+	a := &lifecycleApp{t: t, store: openTestStore(t), clock: &lifecycleClock{t: time.Now().UTC()}}
 	a.h = newHandler(a.store, HandlerOptions{Logger: log.New(io.Discard, "", 0)}, a.clock.now)
-	a.dev = joinEditDevice(t, a.h, "Lifecycle Mac")
+	a.dev = joinTestDevice(t, a.h, "Lifecycle Mac")
 	return a
 }
 
@@ -666,28 +666,10 @@ func TestTimelineRetentionRoutesAndSweep(t *testing.T) {
 	a.count(0, `SELECT COUNT(*) FROM timelines WHERE retention_seconds IS NOT NULL`)
 }
 
-func TestManagedTimelineRetention(t *testing.T) {
-	h, store := newRawTestApp(t, false)
-	owner := joinEditDevice(t, h, "AI Mac")
-	st := aiTestToggle(t, h, owner.Token, aiTestStatus(t, h, owner.Token).Revision, true, 200)
-	if !validID(st.TimelineID) {
-		t.Fatalf("no managed timeline: %+v", st)
-	}
-	m, err := store.CreateTextForDevice(withTimeline(t.Context(), st.TimelineID), owner.Device, "managed history")
-	if err != nil {
-		t.Fatal(err)
-	}
-	path := "/api/v1/timelines/" + st.TimelineID + "/retention"
-	assertStatus(t, authenticatedRequest(t, h, "PUT", path, `{"seconds":86400,"expected_seconds":0}`, owner.Token), 200)
-	w := authenticatedRequest(t, h, "GET", catalogPath+"/"+st.TimelineID, "", owner.Token)
-	assertJSONKeys(t, w.Body.Bytes(), "managed detail", []string{"id", "name", "protected", "revision", "message_count", "retention_seconds"})
-	var info timelineInfo
-	decodeResponse(t, w, &info)
-	if info.RetentionSeconds != 86400 || !info.Protected {
-		t.Fatalf("managed detail = %+v", info)
-	}
-	if n, err := store.sweep(t.Context(), time.Now().Add(86401*time.Second)); err != nil || n != 1 {
-		t.Fatalf("managed sweep = %d, %v", n, err)
-	}
-	catalogDBCount(t, store, 0, `SELECT COUNT(*) FROM messages WHERE id=?`, m.ID)
+type lifecycleClock struct {
+	mu sync.Mutex
+	t  time.Time
 }
+
+func (c *lifecycleClock) now() time.Time          { c.mu.Lock(); defer c.mu.Unlock(); return c.t }
+func (c *lifecycleClock) advance(d time.Duration) { c.mu.Lock(); defer c.mu.Unlock(); c.t = c.t.Add(d) }

@@ -6,7 +6,7 @@ async function decodeProfilePhoto(file) {
   const header = rasterHeader(bytes);
   const fits = size => size && size.width > 0 && size.height > 0 && Math.max(size.width, size.height) <= 4096;
   if (!fits(header)) throw new Error('Choose a PNG or JPEG up to 4096 pixels on each side.');
-  const bitmap = await createImageBitmap(new Blob([bytes], {type: header.type}));
+  const bitmap = await createImageBitmap(new Blob([bytes], {type: header.type}), {imageOrientation: 'from-image'});
   if (!fits(bitmap)) { bitmap.close(); throw new Error('The decoded photo is too large.'); }
   return bitmap;
 }
@@ -18,10 +18,9 @@ function createPhotoCrop({readBase, save, notice}) {
   const choose = $('choose-profile-photo'), input = $('profile-photo'), status = $('crop-status');
   const side = 128, margin = (canvas.width - side) / 2;
   let draft, picker, drag;
-  const active = () => !choose.closest('[hidden]');
+  const active = () => !choose.disabled && !choose.closest('[hidden]');
 
   function discard() {
-    if (picker) picker = {stale:true};
     if (!draft) return false;
     draft.bitmap?.close();
     draft = drag = null;
@@ -64,12 +63,12 @@ function createPhotoCrop({readBase, save, notice}) {
     draw();
   }
   stage.addEventListener('pointerdown', e => {
-    if (!draft?.bitmap || e.button !== 0 || drag) return;
+    if (!draft?.bitmap || commit.disabled || e.button !== 0 || drag) return;
     stage.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY};
   });
   stage.addEventListener('pointermove', e => {
-    if (e.pointerId !== drag?.id) return;
+    if (commit.disabled || e.pointerId !== drag?.id) return;
     const scale = canvas.width / stage.getBoundingClientRect().width;
     pan((e.clientX - drag.x) * scale, (e.clientY - drag.y) * scale);
     drag.x = e.clientX; drag.y = e.clientY;
@@ -77,12 +76,14 @@ function createPhotoCrop({readBase, save, notice}) {
   stage.addEventListener('lostpointercapture', e => { if (e.pointerId === drag?.id) drag = null; });
   const arrows = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
   stage.addEventListener('keydown', e => {
-    if (!draft?.bitmap || !Object.hasOwn(arrows, e.key)) return;
+    if (!draft?.bitmap || commit.disabled || !Object.hasOwn(arrows, e.key)) return;
     e.preventDefault();
     const [dx, dy] = arrows[e.key], step = e.shiftKey ? 16 : 2;
     pan(dx * step, dy * step);
   });
   function setReady(ready) {
+    stage.setAttribute('aria-disabled', String(!ready));
+    if (!ready) drag = null;
     for (const control of [zoom, angle, rotate, reset, commit]) control.disabled = !ready;
   }
   function update() {
@@ -107,10 +108,12 @@ function createPhotoCrop({readBase, save, notice}) {
     update();
   });
   reset.addEventListener('click', center);
-  dialog.addEventListener('cancel', e => { e.preventDefault(); discard(); });
+  dialog.addEventListener('cancel', e => { e.preventDefault(); if (!$('crop-cancel').disabled) discard(); });
   $('crop-cancel').addEventListener('click', discard);
-  commit.addEventListener('click', () => {
+  commit.addEventListener('click', async () => {
     if (!draft?.bitmap || !active() || !dialog.open) return;
+    const current = draft;
+    setReady(false); $('crop-cancel').disabled = true;
     try {
       const crop = document.createElement('canvas');
       crop.width = crop.height = side;
@@ -119,11 +122,19 @@ function createPhotoCrop({readBase, save, notice}) {
       // A storage event from a sibling can still be queued when Save is pressed.
       if (draft.base !== readBase()) {
         discard(); notice('Photo not saved. Local settings changed; choose the photo again.');
-      } else if (save(data)) discard();
-      else status.textContent = 'Photo not saved. Check browser storage and try again.';
-    } catch { status.textContent = 'Photo not saved. Check browser storage and try again.'; }
+      } else {
+        status.textContent = 'Saving photo…';
+        const saved = await save(data);
+        if (draft !== current) return;
+        if (saved) discard();
+        else status.textContent = 'Photo not confirmed. Read the current profile before trying again.';
+      }
+    } catch { if (draft === current) status.textContent = 'Photo not saved. Please try again.'; }
+    finally { $('crop-cancel').disabled = false; if (draft === current) setReady(true); }
   });
 
+  // A pick outlives the page being hidden: mobile browsers hide it behind the system chooser.
+  // The base comparison is what rejects a pick made under other settings or another session.
   choose.addEventListener('click', () => {
     if (!active() || dialog.open) return;
     try { picker = {base:readBase()}; input.click(); }
@@ -138,7 +149,7 @@ function createPhotoCrop({readBase, save, notice}) {
     let visit;
     try {
       const base = readBase();
-      if (selection && (selection.stale || selection.base !== base)) throw new Error('Local settings changed; choose the photo again.');
+      if (selection && selection.base !== base) throw new Error('Local settings changed; choose the photo again.');
       visit = draft = {base, bitmap:null};
       center(); setReady(false);
       status.textContent = 'Opening photo…';

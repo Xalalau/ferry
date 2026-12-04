@@ -2,7 +2,7 @@
 
 > English | [简体中文](features.zh-Hans.md)
 
-This guide describes the current source, not the features of an already installed release. Upgrade the server before the clients. Follow the [README](../README.md) to run the intended source revision and back up the server before upgrading. Presentation switches in Settings apply only to this installation; shared actions affect the server and its connected devices. Chat, Search, Favorites and exports in Web and the current native clients use the selected timeline. Timelines share joined devices; they are not private rooms.
+This guide describes the current source, not the features of an already installed release. Upgrade the server before the clients. Follow the [README](../README.md) to run the intended source revision and back up the server before upgrading. Presentation switches in Settings apply only to this installation; shared actions affect the server and its connected devices.
 
 ## Shared favorites
 
@@ -44,7 +44,7 @@ In tap-to-preview mode, selecting an image authorizes that image to load, not un
 
 ## Search the full history
 
-Open **Search** from the chat's magnifier and enter part of a message, URL or filename. The server searches all current history in the selected timeline, including messages older than the loaded chat. Matching is a literal, case-insensitive substring comparison; punctuation such as percent signs is ordinary text. It searches current edited text and filenames, not file contents. Search text is sent to your Ferry server.
+Open **Search** from the chat's magnifier and enter part of a message, URL or filename. The server searches all current history, including messages older than the loaded chat. Matching is a literal, case-insensitive substring comparison; punctuation such as percent signs is ordinary text. It searches current edited text and filenames, not file contents. Search text is sent to your Ferry server.
 
 Results are newest first and load in pages. **Go to message** opens the exact original, fetching older chat pages when needed. It does not navigate to a merely similar message. Deleted originals become unavailable rather than reappearing from a stale result.
 
@@ -60,7 +60,7 @@ An older server may only provide the original forward feed. Web then offers **Lo
 
 ## Filter by content type
 
-The chat filter searches the whole history. Choose one or more types: **Media**, **Files**, **Links**, **Music**, **Voice** or **GIFs**; **All** clears the content-type filter. Search offers the same choices and can browse a chosen type with an empty search field.
+The chat filter searches the whole history. Choose one type: **Media**, **Files**, **Links**, **Music**, **Voice** or **GIFs**; **All** returns to the ordinary chat. Search offers the same choices and can browse a chosen type with an empty search field.
 
 | Type | Included content |
 | --- | --- |
@@ -73,44 +73,44 @@ The chat filter searches the whole history. Choose one or more types: **Media**,
 
 Ferry classifies from text, names and file types. It does not listen to recordings, inspect attachment contents or visit links to choose a category. A renamed or imported recording may appear under Music.
 
-Filtered results are individual matching messages, newest first. Nonmatching files from the same send are not included. Use **Show more** for older results and **Go to message** for the original. Clearing both filters restores the ordinary chat, its draft and reading place. Multiple types match any selected category. Timeline tags are an additional filter: a message must match a selected type and at least one selected tag. **All** and **All tags** clear their respective filters; **Reset filters** clears both.
+Filtered results are individual matching messages, newest first. Nonmatching files from the same send are not included. Use **Show more** for older results and **Go to message** for the original. Clearing the filter restores the ordinary chat, its draft and reading place. This version selects one type at a time.
 
 ## Export a readable folder
 
-Open **Export** on Web or **Export chat** in the native app menu, then choose the folder/file export option. Pick a parent folder and keep the page or app in the foreground. Ferry exports the selected timeline into a `Ferry-<archive_id>` folder containing `conversation.txt` and original attachments under `files/`. The English transcript includes timestamps, sending device names, current text, shared stars and relative file paths.
+Open **Export** on Web or **Export chat** in the native app menu, then choose the folder/file export option. Pick a parent folder and keep the page or app in the foreground. Ferry writes a `Ferry-<archive_id>` folder containing `conversation.txt` and original attachments under `files/`. The English transcript includes timestamps, sending device names, current text, shared stars and relative file paths.
 
 Reuse the same exporter, destination and browser/app profile to resume an export. Keep its receipts and exported files intact: they let Ferry recognize completed originals without overwriting unrelated files. A changed or missing receipt, changed saved file or filename collision may require a fresh destination. If shared history changes during export, Ferry stops rather than claiming a mixed copy is complete; run it again when the content is stable.
 
 This is a readable copy, **not a restorable server backup**. It excludes device credentials and the server database. Keep using the [backup procedure](../README.md#upgrade-and-back-up) for restoration.
 
-Web folder export needs a secure browser context, a writable directory picker and the required storage/locking APIs. To export **Default** on plain LAN HTTP or an unsupported browser, the destination computer can use the CLI from the same source checkout (Go 1.26.3 or newer and a filesystem that supports hard links):
+Web folder export needs a secure browser context, a writable directory picker and the required storage/locking APIs. On plain LAN HTTP or an unsupported browser, the destination computer can use the CLI from the same source checkout (Go 1.26.3 or newer and a filesystem that supports hard links):
 
 ```sh
 go build -o ferry-export ./cmd/ferry-export
 ./ferry-export -server http://192.168.1.20:42817 -dest ./MyExports
 ```
 
-The CLI exports only **Default**, regardless of the timeline open in an app. It joins as **Ferry Export** and stores its device token in a private user configuration directory, outside the export. If joining needs a password, supply it through `FERRY_ACCESS_PASSWORD`; an existing device token can be supplied through `FERRY_DEVICE_TOKEN` to skip joining and token storage. Keep credentials out of command arguments, URLs and the exported folder. Stop with Ctrl+C and rerun against the same destination to resume verified completed files.
+The CLI joins as **Ferry Export** and stores its device token in a private user configuration directory, outside the export. If joining needs a password, supply it through `FERRY_ACCESS_PASSWORD`; an existing device token can be supplied through `FERRY_DEVICE_TOKEN` to skip joining and token storage. Keep credentials out of command arguments, URLs and the exported folder. Stop with Ctrl+C and rerun against the same destination to resume verified completed files.
 
 ## Download an export as ZIP or individual files
 
 On Web, **Download all (.zip)** starts one standard ZIP containing `conversation.txt` and the matching original files. Native **Export chat → One ZIP** offers the same complete export through the system save flow. This is separate from **Save group**, which includes only the represented group members and has no transcript.
 
-A ZIP is streamed as it is downloaded; Ferry does not keep an archive on the server. Its short-lived download link must start within two minutes. The transfer may then continue within the server's transfer budget. It holds the messages that existed when its link was issued, so messages sent meanwhile from other devices do not stop it; editing, starring or deleting an included message does, and the partial file never opens as a complete ZIP. Each full ZIP is a new complete copy, not an incremental folder update.
+A ZIP is streamed as it is downloaded; Ferry does not keep an archive on the server. Its short-lived download link must start within two minutes. The transfer may then continue within the server's transfer budget. It holds the messages that existed when the download was requested, so messages sent meanwhile from other devices do not stop it; editing, starring or deleting an included message does, and the partial file never opens as a complete ZIP. Each full ZIP is a new complete copy, not an incremental folder update.
 
-Keep the native app in the foreground. If you stop a save, included content changes, or the connection fails, treat the partial output as incomplete and request a fresh export. A browser handing a download to its download manager cannot tell Ferry whether the file reached disk. Check the browser/system result before relying on the archive.
+Keep the native app in the foreground. If you stop a save, shared history changes, or the connection fails, treat the partial output as incomplete and request a fresh export. A browser handing a download to its download manager cannot tell Ferry whether the file reached disk. Check the browser/system result before relying on the archive.
 
-The Web individual-download list shows 25 attachments per page, with Previous/Next and the transcript listed separately. Paging does not limit a full export. Hovering an eligible small PNG/JPEG may show a bounded thumbnail; saving still returns the original. The separately prepared browser transcript is limited to 32 MiB. Full ZIP supports up to 100,000 attachments and the server's 40-minute transfer limit; use incremental folder export or, for **Default**, the CLI for larger work.
+The Web individual-download list shows 25 attachments per page, with Previous/Next and the transcript listed separately. Paging does not limit a full export. Hovering an eligible small PNG/JPEG may show a bounded thumbnail; saving still returns the original. The separately prepared browser transcript is limited to 32 MiB. Full ZIP supports up to 100,000 attachments and the server's 40-minute transfer limit; use incremental folder export or the CLI for larger work.
 
 ## Optional link previews
 
-Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and devices can show cards unless their local **Address only** preference suppresses them. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
+Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
 
 Cards use published titles, descriptions and, where eligible, a small same-site image. Unsupported pages, redirects, unavailable sites or unhelpful metadata can leave only the original address. Ferry does not invent a title to make a failed preview look complete.
 
 YouTube video previews are a separate choice on each device, also off, and available only while the server switch is on. When enabled, the server can fetch public video details and the client can fetch the thumbnail directly from YouTube; the thumbnail request reveals the viewer's IP address and video ID. On Web, **only activating the thumbnail** loads the embedded privacy-enhanced player. That player contacts YouTube and may receive the Ferry origin according to its request/referrer policy. A video that works on YouTube may still refuse embedded playback.
 
-Switching back to Address only stops preview requests and removes the current preview/player. Leaving the view, locking or hiding the client retires its active preview work. The server switch is shared; Address only and YouTube thumbnails are additional choices on this device. Local Address only cannot stop another device from requesting a preview. Previews can fetch links that other devices sent, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request. See [Privacy](../PRIVACY.md) for the distinction between shared Ferry content and optional requests to publishers.
+Switching back to Address only stops preview requests and removes the current preview/player. Leaving the view, locking or hiding the client retires its active preview work. These choices belong to this installation, but its previews also fetch links that other devices sent, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request. See [Privacy](../PRIVACY.md) for the distinction between shared Ferry content and optional requests to publishers.
 
 ## Play attached audio and video
 
@@ -140,6 +140,150 @@ Use the microphone to record a voice message and grant access when the system as
 
 Web offers a local preview of the queued recording. Live browser recording requires microphone access, MediaRecorder support and a secure context such as loopback or HTTPS. On an unsupported or plain HTTP LAN origin, the audio picker is used instead; the device may offer a recording option or existing files. Web **Photos** accepts images and videos through the operating system picker, which may offer capture. Ferry does not add a custom Web camera or video recorder.
 
-On Android and iOS, use the camera control, choose photo or video, and confirm the capture in the system camera. Back in Ferry, it is still an unsent queued file. Cancel or denied permission keeps the text draft and other attachments. iOS video capture is capped at ten minutes. The server's ordinary per-file size limit applies to every capture; record a shorter clip if it is too large.
+On Android, use the camera control; on iOS, open **+** and choose Take Photo or Record Video. Choose photo or video, and confirm the capture in the system camera. Back in Ferry, it is still an unsent queued file. Cancel or denied permission keeps the text draft and other attachments. iOS video capture is capped at ten minutes. The server's ordinary per-file size limit applies to every capture; record a shorter clip if it is too large.
 
 Capture is foreground-only. Leaving its flow, locking, changing session or moving the app to the background retires the pending capture instead of publishing a late result. Ferry does not add captured files to your photo library; camera output may contain metadata. Existing files chosen for upload retain their original bytes, and the server does not transcribe or convert recordings. See [Privacy](../PRIVACY.md).
+
+## Upload progress and cancellation
+
+A file Send locks the selected queue and shows the filename, item count and total byte progress. **Cancel** stops the active upload and leaves that file and the unsent tail queued for another explicit Send. Files already acknowledged remain sent and are refreshed immediately. If all bytes left the device before cancellation, the server may already have accepted the file: check the timeline before sending it again. Losing the session also cancels the active request. Native clients display the queue separately; keep the app in the foreground while sending.
+
+## Message bubbles and metadata
+
+Chat, Search and Favorites use the same message bubble, with clickable addresses and source-device and edit details. Hover the source icon or time for its full value; assistive technology can read the source name. An edited message keeps its original time and exposes the editor's name. Checkboxes appear only during explicit selection, without reserving an empty checkbox gutter in ordinary browsing.
+
+## Scoped API tokens
+
+Open **Settings → Integrations → Manage API tokens** on any device. It lists every token on the server with the device that issued it and when it was last used. There is no default token. Generate a named **Read only** token for history, search, original files and export manifests, or **Read and write** to also send, edit, favorite and delete messages. Neither scope can manage devices, security settings or timelines, or issue download tickets.
+
+Ferry displays the secret only after creation or regeneration; save it then. Only the issuing device can regenerate a token, and regeneration invalidates the previous secret immediately. Any device can revoke any token; revoking a token or its owning device ends access. If a local app password is set, enter it again before creating, regenerating or revoking a token; it is verified locally and never sent to the server. Closing the manager, locking or leaving the tab clears the secret. After an uncertain response, refresh the list rather than replaying the operation.
+
+## Shared timelines
+
+Choose a timeline from the sidebar; the compact sidebar opens the same selector in **Manage timelines**. Add, rename or remove named timelines there. A server supports at most **64 timelines including Default**, and names are limited to **64 UTF-8 bytes**. Default cannot be renamed or removed. Renaming preserves history and rejects a stale previously observed name.
+
+Each browser tab owns the timeline in its URL. Sending, search, favorites, file previews and exports stay in that timeline. Switching waits for active transfers or changes, and asks **Discard and leave** for an unsent draft, editor or queue. A removed or invalid timeline never falls back to Default or silently sends elsewhere. If a peer removes the current timeline, copy the recovered draft or save queued files before deliberately leaving.
+
+**Clear history** reviews the current name and full message count, including unloaded history. Type `Delete all` exactly to clear; type `Delete timeline` exactly to remove a named timeline. The phrases are different, pressing Enter does not confirm, and a changed revision requires a fresh review. Clear retains the timeline and removes its messages, attachments and favorites without affecting other timelines. Copies, downloads and backups outside Ferry remain.
+
+## Devices and forgotten connections
+
+Devices shows the server address, connection information and each other device's last authenticated contact. **Revoke** asks for confirmation before disconnecting that device and invalidating its integration tokens; Cancel leaves it connected. The list retains keyboard focus during ordinary updates.
+
+The server checks for stale connections on startup and at most once per month. It forgets devices whose last contact was more than **183 days** ago, except devices with integration tokens. If no device has contacted the whole server for more than **30 days**, cleanup is skipped so restarting a long-idle server does not disconnect everyone. Forgetting a device does not delete its historical messages.
+
+## Settings by task and scope
+
+Open Settings from the profile avatar or the navigation button. **Profile & appearance** contains the shared profile and this device's appearance choices, with a live text sample. **Timeline & sending** groups content display, feature visibility and deliberate sending; its local photo/link sample changes immediately with the available controls and makes no network requests. **Access & integrations** contains the local lock, shared server settings and API tokens. The labels distinguish device preferences from changes for everyone on this server. The server's link-preview switch stays off by default; the sample cannot turn it on.
+
+## Chat bar navigation
+
+The chat bar keeps content filters on the left and **Favorites**, **Search** and **More options** on the right. More options contains selection and timeline actions; keyboard arrows move through its available entries and Escape closes it. Filtering hides unrelated chat actions and the composer without deleting the draft. Search, Favorites and Export offer **Back to timeline**, returning focus to their initiating control. The compact and expanded layouts retain the same controls and order.
+
+## Expiring messages and auto-cleanup
+
+The composer timer applies a lifetime to the next Send. Choose a preset, a custom whole duration from 1 minute to 365 days, or a browser default. A confirmed send resets the timer to that default; a failed send keeps the choice. A queued file tail keeps the expiry selected for its original Send, including a retry. Older servers that acknowledge a send without applying its expiry produce an explicit warning and stop the remaining file queue.
+
+Message metadata shows the remaining lifetime and the exact local expiry on hover. **Auto-cleanup** in More options applies an age limit to the open shared timeline, including favorites. Enabling or shortening the limit first previews the affected count and requires a destructive confirmation. Changes are bound to the value read, so a change on another device must be reviewed again. The server removes due messages in bounded, recoverable batches and releases their files; changing message text does not extend its lifetime. Local visibility switches hide the timer or cleanup control without disabling server cleanup already set.
+
+## Tags
+
+Open **Tags** from the timeline sidebar to add, rename, recolor, share, delete or copy labels. A server holds up to 64 tags; names contain at most 32 Unicode characters. Tags can be shared with every timeline or belong to one timeline. Moving a shared tag to one timeline previews how many assignments will be removed elsewhere; the messages remain. Copying transfers selected local tag names and colors to another timeline, skipping names already there. Catalog writes carry the revision reviewed by the user.
+
+A message or file-group actions menu applies tags atomically to the visible selection. Metadata shows two shortened pills and a count for additional tags, with the full names available to assistive technology. Tags synchronize through a separate cursor, so an older history page cannot undo a newer change or revive a recalled message. Search and the chat bar can narrow results to a tag available in the current timeline. The local Tags switch hides the controls and pills while keeping server assignments intact.
+
+## Multiple tag and type filters
+
+The chat bar accepts several types and several tags at once. Types match **any** selected type, and tags match **any** selected tag; when both menus have choices, a message must match both groups. Results use scoped server history, including messages not loaded in the chat. **Reset filters** clears both menus, restores the reading position and keeps the unsent draft and queued files. Deleted or unavailable tags drop out of the active query. On narrow screens empty filters use a compact icon while preserving a 44-pixel touch target and an accessible name.
+
+## Native cross-screen behavior
+
+Native Tags, search results and the playback bar share the same current timeline and message state. A delayed search result must not restore a tag removed by a newer live update, and disconnecting invalidates a pending assignment. On iOS, Tags can open while a filter is applied, playback can locate its message from the filtered view, and a file-group tag action exposes its pending or failed result. The Settings descriptions distinguish device preferences from changes shared by the server.
+
+## Native navigation menu
+
+The native navigation menu keeps the profile and storage summary at the top, followed by the current shared timeline and its management controls. Its destinations follow the same order: Tags, Export chat, Devices, Settings and Change server. The chat bar owns Clear history and selection actions. Its More menu stays hidden while filtering, so a filtered result does not expose actions meant for the complete timeline.
+
+## Native media controls
+
+The local **Compact media controls** preference chooses a circular Play control at the end of a file bar or a separate button below it. Android now saves this choice alongside its other display preferences; iOS exposes the same choice with matching wording. Inline playback and the persistent play bar remain separate controls, so hiding a player stops playback and the display preference does not start media automatically.
+
+## Android saves to Downloads
+
+Android asks before downloading an attachment, file-group ZIP or exported ZIP. On Android 10 and later it saves the completed file in **Downloads/Ferry**, with progress, cancellation and an Open action. An incomplete transfer stays unpublished and is removed when it fails or is canceled. Older Android versions keep the system Save As picker. APK downloads open the system Downloads view for the next deliberate action. Local password protection hides file names and server details in download notifications and clears earlier download previews when enabled.
+
+## Reply with a quote
+
+Choose **Reply** in a message's menu, or in a file group's menu to quote the whole send. Web, Android and iOS keep the chosen original above the text composer until you send or cancel it. The preview names the sender's shared profile name when available. Choosing Reply never sends anything, and a quoted text reply is separate from queued attachments.
+
+A sent reply stores a reference in the same timeline. Activate its quote to open the exact original, loading older history if needed; a group quote highlights the represented send. An edited original updates its quote. A deleted original, or a group that can no longer be resolved, becomes unavailable instead of linking to a different message. A group reply gives the connector its first original when used in a compatible Agent timeline.
+
+Changing timelines asks before discarding an unsent reply. Locking or ending the session clears the reply draft. On iOS, a configured local lock applies whenever the app goes into the background and discards the reply draft. Older clients keep their compatible message feed; upgrade the client to see and create structured quotes.
+
+## Sender photos and names
+
+In the chat timeline, consecutive messages from one sender form a run. Its first row shows the current shared profile name above the bubble and the photo beside it, on the left for other devices and on the right for this device. Without a shared name or photo, Ferry uses the device name and the sender’s initial. Attributed connector replies use a robot icon.
+
+Web, Android and iOS recompute runs as history arrives or messages are deleted. Search, Favorites and filtered results keep their own result layout and source metadata. The recorded device name remains available in message details even when a shared name is displayed. Updating a profile changes its presentation; it does not change the stored sender or make the profile an identity-verification mechanism.
+
+## Local notifications
+
+In **Settings → Writing and sending → Notifications**, **Agent replies** starts on, **New messages** starts off, and **Show message preview** starts off. New-message notifications can cover all or selected timelines and either messages and files or files only. These choices belong to this installation. Ferry asks for system/browser permission only after an explicit choice or the first Agent turn, and does not repeatedly ask after refusal.
+
+Ferry does not notify about your own messages, old history, edits, deletions, stars or tag changes, or a timeline you are viewing. Opening a notification follows the normal switch review and preserves unsent work until you choose to discard it. A configured local lock suppresses message previews even if preview display is enabled.
+
+Notifications read new messages from your Ferry server with the stored device credential; they send no messages and download no attachments. There is no cloud push relay. Web requires an open tab, a secure context and browser support. Android schedules a roughly 15-minute background job and can follow this device's pending Agent turn with a foreground service for at most 30 minutes. iOS uses the background refresh time the system grants. Mobile background checks can run without the foreground app, but their timing depends on the operating system; force-stop, unavailable network and restricted background execution can prevent delivery. Cursors and preferences are stored, not message bodies.
+
+## Performance and browser updates
+
+The Web app revalidates its packaged resources with the server so an unchanged resource can reuse its cached bytes and a changed one receives a fresh copy. Reload after a server upgrade. This does not cache private message responses as public assets.
+
+File-group lookups use a dedicated database index. Native timeline rendering avoids redundant row work while keeping the same scroll and own-send behavior. Regression fixtures are bounded; duplicate source-shape checks are removed while interaction, recovery and protocol checks remain.
+
+## Chat commands and menus
+
+A connector-capable timeline can advertise a command menu and reply buttons. **Commands** fills the draft; only **Send** submits that draft. Activating an inline reply button submits its registered one-use choice immediately, without filling the composer. Recognized commands use the negotiated command form. Unknown slash text stays literal, and ordinary timelines always treat slash text as a normal message. Reading history, selecting a command, editing a message and viewing a menu never start a turn.
+
+The server owns command availability, queue state and one-use reply choices. Stale buttons cannot silently act on a replacement item. Queue controls can keep or skip waiting work and adjust its dispatch priority without rewriting the prompt. **/abort** requests interruption of active work; **/stop** also cancels waiting work when advertised. Session changes must settle outstanding work. An uncertain send is checked by its receipt ID, never automatically submitted a second time. Controls stay unavailable until a supported online connector and operator permission are present.
+
+## Set up an AI connector token
+
+AI compatibility starts off. In **Settings → Integrations**, enable **AI compatibility**, then separately choose **Generate AI token**. Enabling alone reserves the managed binding but creates no credential and submits no work. At most one active AI token belongs to that binding. Install a connector that implements Ferry's protocol; pi-ferry is an example, not a required provider.
+
+All devices can list the AI token with its issuing device and last use and can revoke it; only the issuer can regenerate it. A secret is revealed once, with a deliberate copy action. If a local lock is configured, entering its current password is required again for credential actions. An unknown write outcome requires a refreshed list before another decision.
+
+The connector token has a separate restricted scope: it is not a device credential or a general history token. Revoking it stops future authenticated connector access. Connector conversation controls appear only with the server's managed-chat capability; setup never turns ordinary chat into an AI request.
+
+## Chat in the Agent timeline
+
+After AI compatibility is enabled, open the managed **Agent** timeline from the selector or Integrations. Ferry binds it by an immutable ID; an existing user-created timeline named Agent remains ordinary. Turning AI off hides the managed timeline without deleting its history. Re-enabling restores the same binding. Its protected name and identity cannot be reassigned as an ordinary timeline.
+
+Web, Android and iOS submit deliberate text turns, advertised commands and reply choices to the connector. The connector returns attributed replies shared with the server's connected devices. **Shared on Ferry** also means the connector receives submitted turns and may forward them to its chosen service. Ferry does not select the provider or run inference. Trust the connector's processing before sending sensitive content.
+
+An offline connector or stale permission blocks a new turn instead of rerouting it. Uncertain sends use receipt lookup. Disabling compatibility, clearing the managed history or revoking credentials invalidates stale work and buttons. Final replies remain ordinary stored history for search, favorites and export. Link previews use the existing server-wide switch, default off, with the same disclosure as every other timeline.
+
+## Send and receive Agent files
+
+An online connector that advertises media support can receive one ordered file set per **Send**, with an optional literal caption. Picking, dropping or recording only queues local files. Limits are 1–16 files, at most 50 MiB per file and 64 MiB together. Device uploads also obey a lower configured server file limit; connector-returned artifacts use the fixed media limits. The caption is at most 64 KiB. Separate Sends never silently combine.
+
+Uploads are confirmed individually before the turn is submitted. Already uploaded files are shared Ferry messages and remain if turn admission fails. If an upload's outcome is unknown, inspect the timeline and discard or review the draft; Ferry does not resend the uncertain bytes or run only the caption. A rejected turn is not proof that earlier uploads disappeared.
+
+The connector can read only the exact admitted originals for its live lease, not arbitrary history. Returned files and optional final text publish together for that lease, with Agent attribution, and keep their original bytes. Saving a result on another device uses the normal file save flow. Cancelling or deleting cannot undo bytes a connector already received or external work it already performed.
+
+## Formatted Agent replies
+
+Web displays attributed Agent answers with conservative headings, paragraphs, lists, quotes, code, links and tables. It treats embedded HTML as text and uses Ferry's existing link controls. Ordinary messages and prompts stay plain. Search, copying and export preserve the original answer text; formatting does not rewrite the stored message or bypass preview settings. Native apps retain their normal text presentation.
+
+## Connector status
+
+Integrations shows a green or red dot beside the connector's online/offline text on Web, Android and iOS. It reflects Ferry's current connector observation, not device presence or a promise that a model will complete the next task. Refresh after a connection change; an unavailable or stale descriptor cannot authorize a new turn.
+
+## The empty Agent timeline
+
+An empty managed Agent timeline on Web explains that you can write to the connector or type **/** for its commands, then press **Send**. It does not offer the ordinary device-connection guide. Ordinary empty timelines keep **Connect another device**. The guide follows actual empty history and sends nothing by itself.
+
+## Live Agent activity
+
+A compatible connector can publish transient progress for a claimed turn: thinking text, tool calls with their inputs and outputs, and the answer so far. Web, Android and iOS display it while an authorized operator views the managed timeline. Expand a tool to inspect its details. The connector chooses what to publish, and every operator with access to that timeline can see it.
+
+When the final reply arrives, the client keeps the observed work in a collapsed **Activity** disclosure under that reply. This is presentation for the current view, not permanent chat history. The client can keep up to 32 observed summaries until the view resets or an entry is evicted. Server progress lives only in memory: completed snapshots are available for up to 120 seconds, may be evicted sooner, and expire on the next read or write. A server restart clears that server state. Progress is not searched, exported or backed up. Leaving or locking the view stops active progress reads. Progress never renews a lease, changes job authority or replaces final result publication; a missing progress snapshot is not a failed or completed turn.

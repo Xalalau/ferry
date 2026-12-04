@@ -83,32 +83,40 @@ function createFileLimitSettings({form, request, active, session, lostSession, a
   // sent is the value a PUT asked for; reads leave it undefined.
   async function exchange(view, options, message, sent) {
     const owner = session(), live = () => !view.aborted && !options.signal.aborted && active() && session() === owner;
+    const deadline = settingsRequestDeadline(options.signal);
     const failed = detail => render(null, `Could not confirm the maximum file size. ${detail}`, true);
+    const applyOutsideVisit = bytes => {
+      if (sent !== undefined && bytes === sent && FileLimitFormat.valid(bytes) &&
+          session() === owner && !options.signal.aborted) applied(bytes);
+    };
     try {
-      const response = await request('/api/v1/settings/file-limit', {cache: 'no-store', ...options});
+      const response = await request('/api/v1/settings/file-limit', {cache: 'no-store', ...options, signal: deadline.signal});
       if (!live()) {
         // Leaving Settings does not undo a confirmed change: local checks still follow it.
         if (sent !== undefined && response.ok && session() === owner) {
           const {max_file_bytes: bytes} = await response.json();
-          if (bytes === sent && session() === owner) applied(bytes);
+          applyOutsideVisit(bytes);
         }
         return;
       }
       if (response.status === 401) { lostSession(); return; }
       if (response.status === 409) {
         // Never replay the write: show the value the other device saved.
+        deadline.finish();
         await exchange(view, {signal: view}, 'The maximum file size was changed on another device. Review it and save again.');
         return;
       }
       if (response.status === 404 && !options.method) return render(null, 'This server does not support changing the maximum file size.');
       if (!response.ok) return failed(`Server returned HTTP ${response.status}.`);
       const {max_file_bytes: bytes} = await response.json();
-      if (!live()) return;
+      if (!live()) { applyOutsideVisit(bytes); return; }
       if (!FileLimitFormat.valid(bytes) || (sent !== undefined && bytes !== sent)) return failed('Unexpected server response.');
       render(bytes, message);
     } catch {
       // A failed PUT may have reached the server. Retry reads; it never replays a write.
-      if (live()) failed('Check the connection and retry.');
+      if (live()) failed(deadline.timedOut ? 'The request timed out. Read the current value before trying again.' : 'Check the connection and retry.');
+    } finally {
+      deadline.finish();
     }
   }
   async function load() {
@@ -125,14 +133,17 @@ function createFileLimitSettings({form, request, active, session, lostSession, a
     const view = visit?.signal;
     if (!view) return;
     const sent = draft, body = JSON.stringify({max_file_bytes: sent, expected_max_file_bytes: confirmed});
+    // Disabling the focused control drops keyboard focus to the page; it returns when the write settles.
+    const hadFocus = form.contains(document.activeElement);
     for (const control of [slider, field, unit]) control.disabled = true;
     status.textContent = 'Saving the maximum file size…';
     const write = pendingWrite = exchange(view, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body, signal: writeSignal()},
-      `Saved. Every device on this server now accepts files up to ${FileLimitFormat.format(sent)}.`, sent);
+      `Saved. New uploads to this server can be up to ${FileLimitFormat.format(sent)}.`, sent);
     updateSave();
     await write;
     if (pendingWrite === write) pendingWrite = null;
     updateSave();
+    if (hadFocus && !form.contains(document.activeElement) && !field.disabled) field.focus();
   }
   function typed() {
     const bytes = FileLimitFormat.parse(field.value, unit.value);

@@ -1,6 +1,7 @@
 // API and AI use the same verifier, confirmation, write and show-once lifecycle.
-// Outside the open manager keep only an ownership flag, never rows or a secret.
-function createIntegrations({session, request, lostSession, bridgeBinding, bridgeTimeline, bridgeRevision}) {
+// Every device lists and revokes tokens; only the issuing device regenerates.
+// Outside the open manager keep only a presence flag, never rows or a secret.
+function createIntegrations({session, deviceId, request, lostSession, bridgeBinding, bridgeTimeline, bridgeRevision}) {
   const $ = suffix => document.getElementById(`integration-${suffix}`);
   const dialog = $('dialog'), catalog = $('catalog'), list = $('list'), form = $('form'), reveal = $('reveal');
   const name = $('name'), scope = $('scope'), password = $('password'), secret = $('secret'), apply = $('apply');
@@ -27,8 +28,9 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
     const rows = new Map();
     for (const item of data.tokens) {
       const row = metadata(item);
-      if (rows.has(row.id) || 'token' in item) throw new Error();
-      rows.set(row.id, row);
+      if (rows.has(row.id) || 'token' in item || typeof item.device_id !== 'string' || typeof item.device_name !== 'string' ||
+          !['undefined', 'string'].includes(typeof item.last_used_at)) throw new Error();
+      rows.set(row.id, {...row, own:item.device_id === deviceId(), device:item.device_name, used:item.last_used_at || ''});
     }
     return rows;
   }
@@ -105,9 +107,11 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
     for (const row of v.rows?.values() || []) {
       const li = document.createElement('li'), details = document.createElement('div'), buttons = document.createElement('div');
       const title = document.createElement('strong'), meta = document.createElement('small');
-      title.textContent = row.name; meta.textContent = `${scopeName[row.scope]} · Ending in ${row.last4}`;
+      title.textContent = row.name;
+      meta.textContent = [scopeName[row.scope], `Ending in ${row.last4}`, row.own ? 'This device' : `Issued by ${row.device}`,
+        row.used ? `Last used ${new Date(row.used).toLocaleString()}` : 'Never used'].join(' · ');
       details.append(title, meta); buttons.className = 'settings-buttons';
-      for (const [kind, label] of [['regenerate', 'Regenerate'], ['revoke', 'Revoke']]) {
+      for (const [kind, label] of row.own ? [['regenerate', 'Regenerate'], ['revoke', 'Revoke']] : [['revoke', 'Revoke']]) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.textContent = label;
         b.setAttribute('aria-label', `${label} ${v.timeline ? 'AI token for ' : ''}${row.name} ending in ${row.last4}`);
         if (kind === 'regenerate' && v.timeline) b.dataset.aiBinding = row.timeline_id;
@@ -116,7 +120,7 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
       li.append(details, buttons); list.append(li);
     }
     catalog.hidden = false; updateCatalog(v);
-    status.textContent = message || (v.rows?.size ? '' : v.timeline ? 'No AI token on this device.' : 'No API tokens yet.');
+    status.textContent = message || (v.rows?.size ? '' : v.timeline ? 'No AI token on this server.' : 'No API tokens yet.');
     if (focus) (v.rows && !$('new').hidden ? $('new') : $('refresh')).focus();
   }
   async function load(v, generate = false) {
@@ -130,7 +134,7 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
       if (!current(v)) return;
       v.rows = new Map([...rows].filter(([,r]) => v.timeline ? r.scope === 'ai_bridge' && r.timeline_id === v.timeline : r.scope !== 'ai_bridge'));
       rememberAI(v);
-      showList(v, v.conflict ? 'Revoke the AI token on the device that generated it, then close this dialog and refresh status.' :
+      showList(v, v.conflict ? 'Refresh the list to review and revoke the existing AI token, then refresh status.' :
         v.timeline && v.rows.size && v.timeline !== bridgeBinding() ? 'You can revoke this token. To regenerate it, enable AI compatibility on an authorized device.' : '', !!v.timeline);
       if (generate && !v.rows.size && revision === bridgeRevision()) review(v, 'create');
     } catch (error) {
@@ -163,11 +167,12 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
   function review(v, kind, row) {
     if (!current(v) || catalog.hidden || !v.rows || (row && v.rows.get(row.id) !== row)) return;
     const create = kind === 'create', regenerate = kind === 'regenerate', apiFields = create && !v.timeline;
+    if (regenerate && !row?.own) return;
     if (v.timeline && kind !== 'revoke' && (bridgeBinding() !== v.timeline || (create && (v.rows.size || v.conflict)))) return;
     clearStep(); v.action = {kind, row, revision:bridgeRevision(), busy:false, sent:false};
     heading.textContent = apply.textContent = `${create ? 'Generate' : regenerate ? 'Regenerate' : 'Revoke'} ${v.timeline ? 'AI' : 'API'} token`;
     $('review').textContent = create ? (v.timeline ? 'Use this token in your AI connector to receive turns and reply in Agent.' : 'Choose the least access your integration needs.') :
-      `${row.name} · ${scopeName[row.scope]} · Ending in ${row.last4}. ` + (regenerate ?
+      `${row.name} · ${scopeName[row.scope]} · Ending in ${row.last4}${row.own ? '' : ` · Issued by ${row.device}`}. ` + (regenerate ?
         `The current token will stop working. Update ${v.timeline ? 'your connector' : 'your integration'} with the new token.` :
         'This token will stop working. This cannot be undone.');
     $('scopes').hidden = $('fields').hidden = name.disabled = scope.disabled = !apiFields;
@@ -243,7 +248,7 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
         // Only known codes select local copy; never display arbitrary response text.
         v.conflict = create && !!v.timeline && code === 'ai_bridge_exists';
         knownDenial = v.conflict || code === 'integration_limit' || (!!v.timeline && response.status === 403);
-        failure = v.conflict ? 'An AI token already exists. Refresh the list. If it isn’t listed, manage it on the device that generated it.' :
+        failure = v.conflict ? 'An AI token already exists. Refresh the list to review it.' :
           code === 'integration_limit' ? 'The token limit for this device has been reached.' :
           knownDenial ? 'Use an authorized device to manage this AI token.' :
           !create && response.status === 404 ? 'This token is no longer available.' : `Change not confirmed (HTTP ${response.status}).`;
@@ -258,7 +263,7 @@ function createIntegrations({session, request, lostSession, bridgeBinding, bridg
       const row = metadata(data);
       if ((create ? v.rows.has(row.id) : row.id !== a.row.id) || row.name !== expected.name || row.scope !== expected.scope ||
           (row.scope === 'ai_bridge' && row.timeline_id !== expected.timeline_id) || typeof data.token !== 'string' || !/^ferry_int_[A-Za-z0-9_-]{43}$/.test(data.token) || !data.token.endsWith(row.last4)) throw new Error();
-      v.rows.set(row.id, row); rememberAI(v); clearStep();
+      v.rows.set(row.id, {...row, own:true, device:'', used:''}); rememberAI(v); clearStep();
       if (v.timeline && v.timeline !== bridgeBinding()) return showList(v, 'AI settings changed. Refresh before managing this token.', true);
       heading.textContent = `${v.timeline ? 'AI' : 'API'} token for ${row.name}`;
       $('reveal-hint').textContent = v.timeline ? 'Copy this token into your connector, not into chat. Ferry won’t show it again after you leave.' : apiHint;

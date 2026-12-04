@@ -28,7 +28,7 @@ class DroppedFile internal constructor(private val channel: FileChannel, interna
 internal fun directoryType(type: String?) = type == android.provider.DocumentsContract.Document.MIME_TYPE_DIR ||
     type == "inode/directory" || type?.startsWith("vnd.android.cursor.dir/") == true
 
-internal suspend fun ContentStore.stageDrop(uri: String, cacheDir: File, limit: Long): SelectedContent {
+internal suspend fun ContentStore.stageDrop(uri: String, cacheDir: File, limit: Long = FerryJson.MAX_FILE_BYTES): SelectedContent {
     val metadata = describe(uri)
     require(!directoryType(metadata.mediaType)) { "Drop a file, not a directory." }
     return metadata.diskSnapshot(cacheDir, limit) { openForDrop(uri) }

@@ -8,6 +8,7 @@ const {startFixture, sendText, enableLinkPreviews} = require('./web-test-fixture
 const {clickChatAction} = require('../internal/webui/test-actions.cjs');
 
 require('./web-reply-quote-cases.cjs')({enable, call, ok});
+require('./web-artifact-menu-cases.cjs')({enable, sendTurn, call, ok});
 const ID = () => randomBytes(16).toString('hex');
 const settingsPath = '/api/v1/settings/local-ai';
 require('./web-turn-activity-cases.cjs')({enable, sendTurn});
@@ -80,7 +81,7 @@ async function enable(t, media = false, onExternal = null) {
   assert.ok(/^ferry_int_[A-Za-z0-9_-]{43}$/.test(bridge));
   await page.locator('#integration-done').click(); await page.locator('#integration-close').click();
   const client_id = ID(), post = (endpoint,body) => call(origin,bridge,`/api/v1/ai/${endpoint}`,'POST',{...body,client_id});
-  const claim = async () => ok(await post('claim',{busy:false, ...(media && {controls_version:2,media_version:1})}),200);
+  const claim = async () => ok(await post('claim',{busy:false, controls_version:2, ...(media && {media_version:1})}),200);
   async function readAttachment({generation,job}, file_id) {
     const r = await fetch(new URL('/api/v1/ai/attachment', origin), {method:'POST', redirect:'error',
       headers:{Authorization:`Bearer ${bridge}`, 'Content-Type':'application/json'},
@@ -106,7 +107,7 @@ async function enable(t, media = false, onExternal = null) {
   return {...f, origin,id,revision,root,state,claim,result,post,readAttachment,artifactResult,device,other};
 }
 
-require('./web-artifact-menu-cases.cjs')({enable,sendTurn,call,ok});
+
 
 test('Manage timelines protects Default and the bound Agent; disabling hides only Agent and clearing keeps its ID', async t => {
   const {page,peer,errors} = await startFixture(t,null,null,{contextOptions:{hasTouch:true,colorScheme:'dark',reducedMotion:'reduce'}});
@@ -212,7 +213,7 @@ test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, 
 });
 
 test('Agent composer: completion, busy rejection and explicit /queue via Send and Enter', async t => {
-  const {page,root,claim,result,errors} = await enable(t,true);
+  const {page,root,claim,result,errors} = await enable(t);
   const input = page.locator('#text'), menu = page.locator('#interaction-menu'), send = page.locator('#send');
   const posts = [];
   page.on('request', r => { if (r.method() === 'POST' && new URL(r.url()).pathname === root+'/interactions') posts.push(r.postDataJSON()); });
@@ -287,6 +288,27 @@ function writes(page) {
   page.on('request',r => { if(r.method() === 'POST') log.push(new URL(r.url()).pathname); });
   return log;
 }
+
+test('a live Agent reply and a changed menu do not move a reader away from older messages', async t => {
+  const {page,root,origin,device,other,revision,claim,result,post,errors} = await enable(t);
+  // The reader does not send a turn while scrolled away. A second tab of the same enrolled device does.
+  for (let i=0;i<65;i++) ok(await call(origin,other,root+'/messages/text','POST',{text:`Reading anchor ${i}`}),201);
+  await page.reload(); const chat = page.locator('#messages article.message');
+  await chat.nth(49).waitFor({state:'attached'});
+  const anchor = row(page,'Reading anchor 35');
+  await anchor.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const y = () => anchor.evaluate(el=>el.getBoundingClientRect().top);
+  const first = await y(); assert.ok(await page.evaluate(()=>document.body.scrollHeight-scrollY-innerHeight>innerHeight));
+  await claim();
+  ok(await call(origin,device,root+'/interactions','POST',{id:ID(),revision,kind:'prompt',text:'Change the menu.'}),200,201,202);
+  const run = await claim(), reply = await result(run,'Newest reply.',[[{text:'More',prompt:'more please'}]]);
+  const newest = row(page,'Newest reply.'); await newest.getByRole('button',{name:'More',exact:true}).waitFor({state:'attached'});
+  assert.ok(Math.abs(await y()-first)<=2,'Receiving a reply moved the visible message');
+  ok(await post('menu',{generation:run.generation,message_id:reply.message_id,expected_edit_sequence:0,inline_keyboard:[[{text:'Less',prompt:'less please'}]]}),200);
+  await newest.getByRole('button',{name:'Less',exact:true}).waitFor({state:'attached'});
+  assert.ok(Math.abs(await y()-first)<=2,'Updating an offscreen menu moved the visible message');
+  assert.deepEqual(errors,[]);
+});
 
 test('media: picker and drop stay local; explicit Send leases exactly the ordered bytes and optional literal caption', async t => {
   const {page,peer,root,claim,result,readAttachment,errors} = await enable(t,true);
@@ -368,25 +390,4 @@ test('media: ambiguous upload keeps the complete draft locked, never guesses an 
   await page.locator('#interaction-new').click(); await page.locator('#app-confirm-accept').click(); await feedback(page,'File draft discarded.');
   assert.deepEqual(await names(page),[]); assert.equal(await page.locator('#text').inputValue(),'');
   assert.deepEqual(log,Array(2).fill(root+'/messages/file')); assert.equal((await claim()).job,null); assert.deepEqual(errors,[]);
-});
-
-test('a live Agent reply and a changed menu do not move a reader away from older messages', async t => {
-  const {page,root,origin,device,other,revision,claim,result,post,errors} = await enable(t);
-  // The reader does not send a turn while scrolled away. A second tab of the same enrolled device does.
-  for (let i=0;i<65;i++) ok(await call(origin,other,root+'/messages/text','POST',{text:`Reading anchor ${i}`}),201);
-  await page.reload(); const chat = page.locator('#messages article.message');
-  await chat.nth(49).waitFor({state:'attached'});
-  const anchor = row(page,'Reading anchor 35');
-  await anchor.evaluate(el=>el.scrollIntoView({block:'center'}));
-  const y = () => anchor.evaluate(el=>el.getBoundingClientRect().top);
-  const first = await y(); assert.ok(await page.evaluate(()=>document.body.scrollHeight-scrollY-innerHeight>innerHeight));
-  await claim();
-  ok(await call(origin,device,root+'/interactions','POST',{id:ID(),revision,kind:'prompt',text:'Change the menu.'}),200,201,202);
-  const run = await claim(), reply = await result(run,'Newest reply.',[[{text:'More',prompt:'more please'}]]);
-  const newest = row(page,'Newest reply.'); await newest.getByRole('button',{name:'More',exact:true}).waitFor({state:'attached'});
-  assert.ok(Math.abs(await y()-first)<=2,'Receiving a reply moved the visible message');
-  ok(await post('menu',{generation:run.generation,message_id:reply.message_id,expected_edit_sequence:0,inline_keyboard:[[{text:'Less',prompt:'less please'}]]}),200);
-  await newest.getByRole('button',{name:'Less',exact:true}).waitFor({state:'attached'});
-  assert.ok(Math.abs(await y()-first)<=2,'Updating an offscreen menu moved the visible message');
-  assert.deepEqual(errors,[]);
 });

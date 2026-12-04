@@ -12,7 +12,7 @@ import (
 )
 
 // The server-wide maximum file size. No row means DefaultMaxFileBytes, so an
-// existing database keeps its former fixed limit until a device changes it.
+// existing database starts at that limit until a device changes it.
 // The upper bound is checked in Go, not in the table, so it can change later.
 const fileLimitSchema = `
 CREATE TABLE IF NOT EXISTS file_limit_settings (

@@ -86,7 +86,8 @@ test('only attributed final text gets rich display; chat, search, favorites and 
   assert.deepEqual(previewRequests.map(r => r.postDataJSON()), [{url}]);
   assert.deepEqual(external, [`https://i.ytimg.com/vi/${url.split('/').pop()}/hqdefault.jpg`]);
   // Address only applies here as everywhere: the card goes, the link stays, nothing more is asked.
-  await peer.locator('#settings-button').click(); await peer.locator('#links').selectOption('address');
+  await peer.locator('#settings-button').click(); await peer.locator('#link-previews:enabled').uncheck();
+  await peer.locator('#link-previews-status').filter({hasText:'Off for every device on this server.'}).waitFor();
   await peer.locator('#timeline-button').click(); await row.getByRole('heading',{name:'Result',level:2}).waitFor();
   assert.equal(await row.locator('ferry-link-preview').count(), 0);
   assert.equal(await row.locator('blockquote a').getAttribute('href'), url);

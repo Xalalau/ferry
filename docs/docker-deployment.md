@@ -2,20 +2,20 @@
 
 > English | [简体中文](docker-deployment.zh-Hans.md)
 
-For a new installation, start with the [README](../README.md). For an existing installation, [stop writes and back up the whole volume before updating](user-guide.md#update-and-back-up). Keep the same Compose project name, network overrides and `ferry-data:/data` mount.
+The README is the deployment guide. This document records the container boundary behind it: listen addresses, reverse proxies, the gates that protect them and the decisions that shaped them. The original 2026-08-30 test-server delivery and its pairing-era evidence follow as history.
 
-- **Published release:** The [v1.0.5 bundle](releases/1.0.5.md) runs `ghcr.io/max1874/ferry:1.0.5` by default. Run `docker compose up -d` from the unpacked bundle. No source build is needed.
-- **Current source (unreleased changes):** Check out the revision you intend to run. From its root, `docker compose up -d --build` builds the Server and embedded Web app from those sources instead of using a published release image. Use `git rev-parse HEAD` to check the commit and `docker compose config` to check that the `ferry` service’s `build.context` is that directory. The image name does not establish what was built.
+## Build the checked-out revision
 
-The storage indicator reports capacity on the filesystem backing the attachment directory (`/data/blobs` with this mount), including space used by other data on that filesystem. It is not a measure of the volume’s Ferry files or a per-timeline quota.
+The default Compose model and release bundle continue to select the published image. For a source checkout, use both files:
 
-The source build may fetch Go/Alpine base images and Go modules. It needs neither `COMPOSE_FILE` nor `FERRY_IMAGE`. The old `compose.build.yaml` override is a no-op; a stale `FERRY_IMAGE` in `.env` does not turn the checkout into a release deployment.
+```sh
+docker compose -f compose.yaml -f compose.build.yaml config
+docker compose -f compose.yaml -f compose.build.yaml up -d --build
+```
 
-[AI compatibility](user-guide.md#ai-compatibility) is off by default. On a joined device, check **AI compatibility** under **Settings → Integrations**, then select **Generate AI token**. Give the token only to a trusted connector implementing the [Ferry wire protocol](ai-connector-protocol.md); do not put it in `.env`. Enabling the feature needs no rebuild or restart. Compose starts neither a connector nor a model service. The browser submits to Ferry; the connector polls Ferry for work and chooses how and where to process it. Keep Ferry on the trusted private network as before.
+The build override selects this directory, names the image `ferry:local`, and uses `pull_policy: never`; a stale `FERRY_IMAGE` cannot substitute a published application image. Use the same file selection for backups and append custom overrides last. `scripts/check-compose.sh` renders both models without a daemon and checks their service, port and volume contract.
 
-**Phone on the LAN + host connector that needs loopback (e.g. standalone pi-ferry):** a port published only on the private LAN IP is not available on host loopback. Keep `FERRY_HOST_IP` set to the specific private LAN address and add `-f compose.yaml -f compose.ai-loopback.yaml` to the source Compose commands. Before starting, inspect `docker compose -f compose.yaml -f compose.ai-loopback.yaml config`: it should publish only the chosen private address and `127.0.0.1` on the same Ferry port. The phone uses the former; the connector uses the latter. Do not publish the model port to the LAN. Skip this override if Ferry is already published on loopback, e.g. with a private TLS proxy for browsers. A connector in a separate bridge container has its own loopback and cannot use the host mapping directly.
-
-**Connector version:** The 16-command catalogue requires a fresh V2 connector heartbeat; a V1 connector gets only the original five commands. File turns additionally require [live media negotiation](ai-connector-protocol.md#optional-media-v1); upgrading Ferry alone does not enable them. For an optional local setup, the [standalone pi-ferry quickstart](user-guide.md#example-standalone-pi-ferry) uses a private token file and one test model on loopback. That CLI requires loopback for both Ferry and the model service, has no cloud fallback and needs no Telegram setup.
+The Docker build context includes only the server, its Go dependencies and embedded Web assets. Environment files, user data, native signing files and unrelated tooling stay outside it. No workflow or release packaging change is required.
 
 ## Listen address options
 
@@ -26,47 +26,20 @@ The source build may fetch Go/Alpine base images and Go modules. It needs neithe
 | `0.0.0.0` or `::` | every container interface | through the published port, plus containers on every attached network | the container joins several networks, such as a proxy network |
 
 - With the default, startup fails if the container has zero or several IP addresses; the error names `FERRY_LISTEN_HOST` as the way out.
-- In the supplied bridge configuration, `0.0.0.0` widens the listener inside the container. It does not add host port mappings: the base Compose file names one host IP, which Ferry requires to be loopback, private or link-local. Other containers on the attached networks may also reach the listener.
-- With `network_mode: host`, `ports:` is ignored and `0.0.0.0` means every host interface. Check host routing and firewall rules before using host networking. With bridge networking, do not rely on a host firewall alone to restrict a Docker-published port; keep each host IP mapping explicit.
+- In a bridge container, `0.0.0.0` does not widen access from outside the host: Docker still publishes only on `FERRY_HOST_IP`, which Ferry validates as loopback or private.
+- With `network_mode: host`, `ports:` is ignored and `0.0.0.0` means every host interface. Reachability then depends entirely on the host firewall. Note that Docker's own published ports bypass host firewalls such as ufw, which is why Compose always names a host IP.
 - Ferry logs a warning whenever it listens on every interface.
 
 ### Behind a reverse proxy
 
-Use an existing TLS proxy reachable only on your private network. Replace `ferry.example.com` with your private hostname, set `FERRY_TRUSTED_ORIGIN=https://ferry.example.com` in `.env` to match the browser origin exactly, and keep `FERRY_HOST_IP=127.0.0.1`. Preserve the original `Host` (Caddy’s default for HTTP backends). Ferry does not read `X-Forwarded-*`; the hop from Caddy to Ferry is plain HTTP. For uploads from the current source, any proxy body limit must allow the server's maximum file size (512 MiB by default, up to 56 GiB) plus multipart overhead.
+| Where the proxy runs | Ferry settings | Proxy target |
+| --- | --- | --- |
+| On the host, or a container with `network_mode: host` | `FERRY_TRUSTED_ORIGIN` | `127.0.0.1:42817` (the loopback-published port) |
+| In its own bridge container | `FERRY_TRUSTED_ORIGIN`, `FERRY_LISTEN_HOST=0.0.0.0`, and a Compose override that adds the proxy's external network next to `default` | `ferry:42817` |
+| Ferry run from source | `-listen 127.0.0.1:42817 -trusted-origin …` | `127.0.0.1:42817` |
 
-**Caddy on the host or using host networking:** proxy to Ferry’s loopback-published port. For Ferry running directly without Docker, use `-listen 127.0.0.1:42817 -trusted-origin https://ferry.example.com` with the same Caddyfile:
-
-```Caddyfile
-ferry.example.com {
-    reverse_proxy 127.0.0.1:42817
-}
-```
-
-**Caddy in a bridge container:** loopback inside that container reaches Caddy itself. Keep the same origin and host publication, set `FERRY_LISTEN_HOST=0.0.0.0` inside the Ferry container via `.env`, and add this `compose.override.yaml` beside `compose.yaml`. Replace `caddy_default` with Caddy’s existing network name (`docker network ls`):
-
-```yaml
-services:
-  ferry:
-    networks: [default, proxy]
-networks:
-  default: {}
-  proxy:
-    external: true
-    name: caddy_default
-```
-
-```Caddyfile
-ferry.example.com {
-    reverse_proxy ferry:42817
-}
-```
-
-If you select files with `-f` or `COMPOSE_FILE`, include `compose.override.yaml` last; it is no longer loaded automatically. Check `docker compose config` with the same file selection before recreating Ferry with `docker compose up -d`.
-
-#### Historical proxy evidence
-
-- **Observed (2026-09-14)**: the host-proxy configuration was exercised on a Linux host with Caddy v2.11.3 on host networking and Ferry built from `382f194`: without the trusted origin the proxied page returned 421; with it, Chrome joined two sessions, exchanged text, an image and a 12 MB video, and foreign `Host` / `Origin` values were rejected.
-- The bridge-container configuration has not been exercised end to end.
+- **Observed (2026-09-14)**: the host-proxy row was exercised on a Linux host with Caddy v2.11.3 on host networking and Ferry built from `382f194`: without the trusted origin the proxied page returned 421; with it, Chrome joined two sessions, exchanged text, an image and a 12 MB video, and foreign `Host` / `Origin` values were rejected.
+- The bridge-container row has not been exercised end to end.
 
 ## Governing gates
 
@@ -74,15 +47,15 @@ If you select files with `-f` or `COMPOSE_FILE`, include `compose.override.yaml`
 - Image build must compile the same `./cmd/ferry` entry point used outside Docker.
 - Startup must fail if `FERRY_LISTEN_HOST` is unset and the container address is empty or ambiguous, or if `FERRY_HOST_IP` is not loopback/private/link-local; Ferry itself remains the final numeric/private-address judge for both listener and published host.
 - Compose defaults to loopback publication; a deployment opts into a LAN address through its untracked `.env` file.
-- CI must exercise both candidate architectures through the image-only manifest in `deploy/upstream-release/`, including restart and switching from a checkout build on the same volume (`scripts/image-smoke.sh`). Only CI in `max1874/ferry` packages the release templates as `compose.yaml` and `.env.example`; publication is restricted to that repository.
-- `scripts/check-compose.sh` checks the resolved source, compatibility and release models. `scripts/ferry-data.sh self-test` builds the current checkout through `compose.yaml` in a disposable project; it must never test a pulled image.
+- CI builds both architectures, starts each through `compose.yaml`, asserts the startup log's browser address, keeps a device, text, file and password across a restart, and moves a source-built deployment to the image without losing them (`scripts/image-smoke.sh`).
+- `scripts/ferry-data.sh self-test` builds the current source through `compose.build.yaml`; it must never test a pulled image.
 - `git diff --check` and a full-file security review gate shipping.
 
 ## Decisions
 
-- **Decided (Max, 2026-09-13, issue #1)**: an operator-run TLS reverse proxy is now supported through `FERRY_TRUSTED_ORIGIN` / `-trusted-origin`. The listener rule is unchanged: the proxy reaches the published port or the container address, so no wildcard bind is needed. For proxied browser writes, the configured origin is an additional match for `Host` and `Origin`; it does not disable normal direct LAN/loopback access. Ferry ignores `X-Forwarded-*`.
+- **Decided (Max, 2026-09-13, issue #1)**: an operator-run TLS reverse proxy is now supported through `FERRY_TRUSTED_ORIGIN` / `-trusted-origin`. The listener rule is unchanged: the proxy reaches the published port or the container address, so no wildcard bind is needed. Ferry admits only the configured origin in `Host` and `Origin` and ignores `X-Forwarded-*`.
 - **Decided (Max, 2026-09-14)**: the listen address is the deployer's choice. `FERRY_LISTEN_HOST` defaults to the container's single IP, as before, and may be set to a specific private IP or to `0.0.0.0` / `::`. Outside Docker, `-lan` now accepts `0.0.0.0` and `[::]`; without `-lan` Ferry still listens on loopback only. This supersedes the 2026-08-30 rejection of `0.0.0.0` below.
-- **Decided (Max, 2026-09-14)**: deployment switched to the published `ghcr.io/max1874/ferry:<version>` image for `linux/amd64` and `linux/arm64`, with `compose.build.yaml` then used for source builds. `FERRY_IMAGE` still selects the version in a release bundle; the current checkout builds locally without an override. See the [release process](release-process.md).
+- **Decided (Max, 2026-09-14)**: deployment defaults to the published image `ghcr.io/max1874/ferry:<version>` for `linux/amd64` and `linux/arm64`. `compose.yaml` pulls it, `FERRY_IMAGE` selects the version, and `compose.build.yaml` builds the current source for developers and for the data self-test. The service name, volume, data directory and runtime user are unchanged, so a source deployment upgrades in place. The release flow lives in `docs/release-process.md`.
 - **Observed**: the image's build stage cross-compiles on the builder's platform (`CGO_ENABLED=0`), so the `arm64` image does not compile Go under emulation.
 - **Observed**: Ferry's Go process embeds both the Web UI and API, and persists SQLite plus blobs below `-data-dir`.
 - **Observed (2026-08-30; superseded 2026-09-14)**: Ferry rejected wildcard listeners even in LAN mode, so a normal bridge container could not bind `0.0.0.0`.
@@ -92,14 +65,14 @@ If you select files with `-f` or `COMPOSE_FILE`, include `compose.override.yaml`
 
 ## History: the 2026-08-30 test-server delivery
 
-> Admission was changed on 2026-08-30: current Ferry joins directly and optionally uses the password configured in Web settings. Pairing-code journey notes below are historical deployment evidence; `docs/password-access.md` governs the live access contract. The deployment variables do not set the product password.
+> Admission was changed on 2026-08-30: current Ferry joins directly and optionally uses the password configured in Web settings. Pairing-code journey notes below are historical deployment evidence; `docs/password-access.md` governs the live access contract. Docker environment values configure only network publication, never the product password.
 
 ### Delivery record
 
-- Historical status: the test server was reported as `deployed` in August 2026. This is not a current health check. Cross-device revalidation under passwordless/optional-password admission is tracked in [release readiness](release-readiness.md).
+- Status: `deployed` on the test server under the current passwordless/optional-password admission model; cross-device home-LAN revalidation is tracked in `docs/release-readiness.md` rather than under the retired pairing flow.
 - Subject: the original container deployment; the pairing-code checklist below is retained only as historical evidence for the original container boundary.
 - Requested (2026-08-30): run Ferry Server and Web on the test server in Docker on a high port rather than 8080.
-- Acceptance target at the time: Web and iPhone use `http://192.168.1.20:42817`, exchange real messages, and retain data across a container restart.
+- Done: Web and iPhone use `http://192.168.1.20:42817`, exchange real messages, and retain data across a container restart.
 - Non-goals at the time: TLS, a domain, reverse proxying, public-Internet exposure, and migration of the temporary laptop test data.
 - Depth: contract, because the deployment must preserve Ferry's authenticated LAN-listener boundary.
 - Budget: Dockerfile, Compose, `.dockerignore`, deployment documentation, and directly necessary tests; no API or database changes.

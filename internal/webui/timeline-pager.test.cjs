@@ -6,7 +6,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const vm = require('node:vm');
 const source = name => readFileSync(join(__dirname, 'assets', name), 'utf8');
-const {create, motion, anchor, editIndex} = vm.runInNewContext(source('search.js') + '\n' + source('timeline-pager.js') +
+const {create, motion, anchor, editIndex} = vm.runInNewContext(source('result-pages.js') + '\n' + source('current-edits.js') + '\n' + source('timeline-pager.js') +
   '\n({create: createTimelinePager, motion: createHistoryPrefetch, anchor: historyAnchor, editIndex: createTimelineEdits})', {AbortController});
 const message = sequence => ({id: `id-${sequence}`, sequence, kind: 'text', text: `${sequence}`});
 const page = (numbers, before = 0, fields = {}) => ({messages: numbers.map(message), next_before: before, has_more: !!before,
@@ -44,48 +44,6 @@ test('a single latest page seeds four independent live marks; idle polls do not 
   assert.deepEqual(f.requests.map(r => r.url), [history, live, live, live]);
   assert.equal(f.pages.length, 1); assert.equal(f.pages[0][1], true);
   assert.equal(f.pager.before, 9951); assert.deepEqual(f.anchors, []);
-});
-
-test('send refresh waits for a read begun after the send while timer polls remain coalesced', async () => {
-  const f = fixture(); await opened(f);
-  const stale = f.pager.poll(), previous = f.requests.at(-1);
-  await f.pager.poll();
-  assert.equal(f.requests.length, 2, 'a timer during a read must not schedule another read');
-  let settled = false;
-  const refresh = f.pager.refresh().then(() => { settled = true; });
-  await Promise.resolve();
-  assert.equal(settled, false);
-  previous.resolve(feed()); await stale;
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(f.requests.length, 3, 'the send needs its own later read');
-  assert.equal(settled, false);
-  f.requests.at(-1).resolve(feed({messages: [message(10001)], next_cursor: 10001}));
-  await refresh;
-  assert.equal(f.feeds.at(-1).messages[0].sequence, 10001);
-});
-
-test('send refresh waits for every live catch-up page', async () => {
-  const f = fixture(); await opened(f);
-  let settled = false;
-  const refreshed = f.pager.refresh().then(() => { settled = true; });
-  await new Promise(resolve => setImmediate(resolve));
-  f.requests.at(-1).resolve(feed({messages: Array.from({length: 200}, (_, i) => message(10001 + i)), next_cursor: 10200}));
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(f.requests.length, 3); assert.equal(settled, false);
-  assert.match(f.requests.at(-1).url, /after=10200&/);
-  f.requests.at(-1).resolve(feed({messages: [message(10201)], next_cursor: 10201}));
-  await refreshed;
-  assert.equal(f.feeds.length, 2); assert.deepEqual(f.errors, []);
-});
-
-test('a send refresh abandoned with its session cannot read into the replacement session', async () => {
-  const f = fixture(); await opened(f);
-  const prior = f.pager.poll(), held = f.requests.at(-1);
-  const refreshed = f.pager.refresh();
-  f.switchSession();
-  held.resolve(feed()); await prior; await refreshed;
-  assert.equal(f.requests.length, 2, 'an old send must not start a new session read');
-  assert.equal(f.pager.opening, true);
 });
 
 test('older and live replies may cross; only a live reply advances live marks', async () => {
@@ -178,19 +136,6 @@ test('overlapped unseen edit: re-read the same page once, never drop a stale mem
   recalled.clear(); assert.doesNotThrow(() => index.commit({messages:[message(4)], retracted_ids:['id-4']}));
   const simultaneous={messages:[message(4)],edited_messages:[edited(4,12)]}; index.commit(simultaneous);
   assert.equal(simultaneous.messages[0].text,'Edit 12');
-});
-
-test('agent file menu deltas fence stale pages without changing file identity or granting a keyboard to another file', () => {
-  const index = editIndex(version, () => null, new Set());
-  const original = {id:'artifact',sequence:10,kind:'file',agent:true,file:{name:'original'},batch_id:'batch',reply_markup:{inline_keyboard:[[{text:'Old'}]]}};
-  const replacement = {...original,edit_sequence:1,file:{name:'other'},batch_id:'other',reply_markup:{inline_keyboard:[[{text:'New'}]]}};
-  const merge = row => {const page={messages:[row]}; index.commit(page); return page.messages[0];};
-  index.observe(replacement,9); const updated = merge(original);
-  assert.equal(updated.reply_markup,replacement.reply_markup); assert.equal(updated.file,original.file); assert.equal(updated.batch_id,'batch');
-  assert.equal(merge({...original,agent:false,reply_markup:undefined}).reply_markup,undefined);
-  index.observe({...replacement,edit_sequence:2,reply_markup:undefined},9);
-  assert.equal(merge(updated).reply_markup,undefined); index.advanced(10);
-  assert.throws(()=>merge(original),/Retry/, 'an evicted delta is a version floor, not permission to resurrect an old menu');
 });
 
 test('cancelled stale read cannot refetch into the next session', async () => {

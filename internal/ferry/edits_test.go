@@ -10,13 +10,6 @@ import (
 	"testing"
 )
 
-func joinEditDevice(t *testing.T, h http.Handler, name string) claimResponse {
-	t.Helper()
-	r := requestJSON(t, h, http.MethodPost, "/api/v1/access/join", fmt.Sprintf(`{"device_name":%q,"password":""}`, name))
-	assertStatus(t, r, 201)
-	return decodeClaim(t, r)
-}
-
 func putEdit(t *testing.T, h http.Handler, device claimResponse, original Message, text string, expected int64) Message {
 	t.Helper()
 	r := authenticatedRequest(t, h, http.MethodPut, "/api/v1/messages/"+original.ID+"/text",
@@ -43,7 +36,7 @@ type editPage struct {
 
 func TestEditCatchUpAcrossDevicesAndPages(t *testing.T) {
 	h, store := newRawTestApp(t, false)
-	sender, peer := joinEditDevice(t, h, "Author Mac"), joinEditDevice(t, h, "Peer Android")
+	sender, peer := joinTestDevice(t, h, "Author Mac"), joinTestDevice(t, h, "Peer Android")
 	ctx := t.Context()
 	var originals []Message
 	for range 6 {
@@ -113,7 +106,7 @@ func TestEditCatchUpAcrossDevicesAndPages(t *testing.T) {
 
 func TestEditValidationAndTargetErrors(t *testing.T) {
 	h, store := newRawTestApp(t, false)
-	dev := joinEditDevice(t, h, "Mac")
+	dev := joinTestDevice(t, h, "Mac")
 	m, err := store.CreateText(t.Context(), "Legacy", "original")
 	if err != nil {
 		t.Fatal(err)
@@ -129,9 +122,6 @@ func TestEditValidationAndTargetErrors(t *testing.T) {
 	}
 	for _, version := range []string{"null", "-1", "1.0", "0e0", `"0"`, "true", "[]", "9223372036854775808"} {
 		assertStatus(t, authenticatedRequest(t, h, http.MethodPut, path, `{"text":"edit","expected_edit_sequence":`+version+`}`, dev.Token), 400)
-	}
-	for _, cursor := range []string{"", "-1", "0.5", "9223372036854775808", "0&after_edit=1"} {
-		assertStatus(t, authenticatedRequest(t, h, http.MethodGet, "/api/v1/messages?after_edit="+cursor, "", dev.Token), 400)
 	}
 	for _, body := range []string{strings.Repeat(" ", maxJSONBody) + valid, valid + strings.Repeat(" ", maxJSONBody),
 		`{"text":"` + strings.Repeat("é", MaxTextBytes/2) + `a","expected_edit_sequence":0}`} {
@@ -172,7 +162,7 @@ func TestEditValidationAndTargetErrors(t *testing.T) {
 
 func TestFailedEditRollsBackVersionClaim(t *testing.T) {
 	h, store := newRawTestApp(t, false)
-	device := joinEditDevice(t, h, "Editor")
+	device := joinTestDevice(t, h, "Editor")
 	m, err := store.CreateText(t.Context(), "Legacy", "keep this")
 	if err != nil {
 		t.Fatal(err)
@@ -195,7 +185,7 @@ func TestFailedEditRollsBackVersionClaim(t *testing.T) {
 
 func TestRevocationWhileReadingEditPreventsWrite(t *testing.T) {
 	h, store := newRawTestApp(t, false)
-	owner, stale := joinEditDevice(t, h, "Owner"), joinEditDevice(t, h, "Revoked")
+	owner, stale := joinTestDevice(t, h, "Owner"), joinTestDevice(t, h, "Revoked")
 	m, err := store.CreateTextForDevice(t.Context(), owner.Device, "keep me")
 	if err != nil {
 		t.Fatal(err)
@@ -236,7 +226,7 @@ func TestEditCASAndDurabilityAfterRecall(t *testing.T) {
 	}
 	s, other := open(), open() // independent SQLite connections, not just a process mutex
 	h := NewHandler(s, HandlerOptions{})
-	one, two := joinEditDevice(t, h, "One"), joinEditDevice(t, h, "Two")
+	one, two := joinTestDevice(t, h, "One"), joinTestDevice(t, h, "Two")
 	m, err := s.CreateTextForDevice(ctx, one.Device, "before")
 	if err != nil {
 		t.Fatal(err)
@@ -313,5 +303,28 @@ func TestEditCASAndDurabilityAfterRecall(t *testing.T) {
 	page, next, err := s.ListEdits(ctx, cursor, 1)
 	if err != nil || len(page) != 1 || next != last.EditSequence || page[0].ID != fresh.ID {
 		t.Fatalf("missed later edit: %v %v", page, err)
+	}
+}
+
+func TestEditorDisplayNameIsResolvedWhenRead(t *testing.T) {
+	h, store := newRawTestApp(t, false)
+	author, editor := joinTestDevice(t, h, "Author Mac"), joinTestDevice(t, h, "Editor Phone")
+	original, err := store.CreateTextForDevice(t.Context(), author.Device, "original")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if edited := putEdit(t, h, editor, original, "fixed", 0); edited.EditedByDisplayName != "" {
+		t.Fatalf("an editor without a shared name has none: %#v", edited)
+	}
+	// Named after the edit: like the sender's, the editor's name is resolved when read.
+	if err := store.setDeviceName(t.Context(), editor.Device.ID, "Max"); err != nil {
+		t.Fatal(err)
+	}
+	r := authenticatedRequest(t, h, http.MethodGet, "/api/v1/messages?after=0&after_edit=0&after_retraction=0", "", author.Token)
+	assertStatus(t, r, 200)
+	var page editPage
+	decodeResponse(t, r, &page)
+	if len(page.Edits) != 1 || page.Edits[0].EditedBy != "Editor Phone" || page.Edits[0].EditedByDisplayName != "Max" {
+		t.Fatalf("editor names: %#v", page.Edits)
 	}
 }

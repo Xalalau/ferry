@@ -73,6 +73,7 @@ nonisolated struct NotifyText: Equatable, Sendable {
 
 nonisolated enum NotifyRules {
     static let previewLength = 100
+    static let pageSize = 4
 
     /// Which notification, if any, a new forward-feed row deserves. Edits, recalls and tag changes never reach
     /// here: only rows past the stored cursor do. The Agent's replies follow `Agent replies` alone.
@@ -211,20 +212,55 @@ nonisolated struct NotifyRouteState: Equatable, Sendable {
     let loading: Bool
 }
 
-/// The system notification center; tests replace it.
+/// The system notification center; tests replace it. The delivery closure reads the current session, preferences
+/// and local lock after all asynchronous work, immediately before submitting to UserNotifications.
 @MainActor protocol LocalNotifying {
     func authorization() async -> NotifyAccess
     func requestAuthorization() async throws -> Bool
-    func post(_ notice: NotifyNotice) async throws
+    func post(_ delivery: @escaping @MainActor () -> NotifyNotice?) async throws
+    func clear()
 }
 
-struct SystemNotifications: LocalNotifying {
+@MainActor final class SystemNotifications: LocalNotifying {
+    private var generation = UUID()
+
     func authorization() async -> NotifyAccess { await SystemNotificationCenter.authorization() }
     func requestAuthorization() async throws -> Bool { try await SystemNotificationCenter.request() }
-    func post(_ notice: NotifyNotice) async throws { try await SystemNotificationCenter.post(notice) }
+
+    func post(_ delivery: @escaping @MainActor () -> NotifyNotice?) async throws {
+        guard await authorization() == .allowed, !Task.isCancelled, let notice = delivery() else { return }
+        let current = generation
+        let center = UNUserNotificationCenter.current()
+        let content = UNMutableNotificationContent()
+        content.title = notice.title
+        content.body = notice.body
+        content.sound = .default
+        content.threadIdentifier = notice.timeline
+        content.userInfo = [NotifyNotice.originKey: notice.origin, NotifyNotice.timelineKey: notice.timeline]
+        let request = UNNotificationRequest(identifier: notice.id, content: content, trigger: nil)
+        // No actor hop or suspension between the live delivery check and submitting this request.
+        try await withCheckedThrowingContinuation { (completion: CheckedContinuation<Void, Error>) in
+            center.add(request) { error in
+                if let error { completion.resume(throwing: error) } else { completion.resume() }
+            }
+        }
+        // A lock/session/preference change may occur while iOS accepts it. clear() withdraws already accepted
+        // notices; this second check also withdraws a request whose acceptance completed after that cleanup.
+        if current != generation || Task.isCancelled || delivery() != notice {
+            center.removePendingNotificationRequests(withIdentifiers: [notice.id])
+            center.removeDeliveredNotifications(withIdentifiers: [notice.id])
+        }
+    }
+
+    func clear() {
+        generation = UUID()
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+    }
 }
 
-/// UserNotifications objects stay inside these functions; only Sendable values cross.
+/// Authorization objects stay inside these functions; only Sendable values cross.
 nonisolated enum SystemNotificationCenter {
     @concurrent static func authorization() async -> NotifyAccess {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
@@ -233,16 +269,6 @@ nonisolated enum SystemNotificationCenter {
 
     @concurrent static func request() async throws -> Bool {
         try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
-    }
-
-    @concurrent static func post(_ notice: NotifyNotice) async throws {
-        let content = UNMutableNotificationContent()
-        content.title = notice.title
-        content.body = notice.body
-        content.sound = .default
-        content.threadIdentifier = notice.timeline
-        content.userInfo = [NotifyNotice.originKey: notice.origin, NotifyNotice.timelineKey: notice.timeline]
-        try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
     }
 }
 

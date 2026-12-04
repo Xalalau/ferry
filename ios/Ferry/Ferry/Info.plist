@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array>
-		<string>com.max1874.ferrydrop.refresh</string>
-	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -32,13 +28,17 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo or record a video to queue as an attachment. It stays on this device until you tap Send.</string>
+	<string>Take a photo or record a video to queue in Ferry. Only Send shares it.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record voice messages or sound for a video you choose to record. Recordings stay on this device until you tap Send.</string>
+	<string>Record voice messages or sound for a camera video. Only Send shares the queued recording.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Ferry connects to the self-hosted Ferry Server on your local network.</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array><string>fetch</string></array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array><string>com.max1874.ferrydrop.refresh</string></array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -46,10 +46,6 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

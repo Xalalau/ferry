@@ -19,9 +19,9 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 	}
 	clock := time.Now().Add(time.Hour).UTC()
 	h := newHandler(store, HandlerOptions{Logger: log.New(io.Discard, "", 0)}, func() time.Time { return clock })
-	owner := joinEditDevice(t, h, "Mac")
-	phone := joinEditDevice(t, h, "Pixel")
-	idle := joinEditDevice(t, h, "Old tablet")
+	owner := joinTestDevice(t, h, "Mac")
+	phone := joinTestDevice(t, h, "Pixel")
+	idle := joinTestDevice(t, h, "Old tablet")
 
 	type listed struct {
 		Devices []struct {
@@ -39,6 +39,9 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 		if err := json.Unmarshal(r.Body.Bytes(), &page); err != nil {
 			t.Fatal(err)
 		}
+		if page.ServerTime != clock.UTC().Format(time.RFC3339Nano) {
+			t.Fatalf("server clock %q, want %q", page.ServerTime, clock.UTC().Format(time.RFC3339Nano))
+		}
 		seen := map[string]*string{}
 		for _, d := range page.Devices {
 			seen[d.ID] = d.LastSeenAt
@@ -55,15 +58,10 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 		return value
 	}
 
-	// Joining is the first contact; the server's clock comes with the list.
-	page, seen := list(h)
-	if page.ServerTime != stamp(clock) {
-		t.Fatalf("server_time = %q, want %q", page.ServerTime, stamp(clock))
-	}
-	for _, d := range page.Devices {
-		if d.ID == phone.Device.ID && (seen[d.ID] == nil || *seen[d.ID] != d.CreatedAt) {
-			t.Fatalf("a just-joined device was last seen at %v, not its join %s", seen[d.ID], d.CreatedAt)
-		}
+	// Joining alone has not authenticated with the issued device token.
+	_, seen := list(h)
+	if seen[phone.Device.ID] != nil || seen[idle.Device.ID] != nil {
+		t.Fatal("unseen devices gained a contact")
 	}
 
 	// Its own requests move it forward. Within a minute only memory changes; the list shows the exact time.
@@ -87,15 +85,11 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 		t.Fatalf("after a minute stored %q, want %q", got.String, stamp(persisted))
 	}
 
-	// An integration token owned by the phone acts for it, but is not the phone.
-	created := authenticatedRequest(t, h, http.MethodPost, integrationSettingsPath, `{"name":"Script"}`, phone.Token)
-	assertStatus(t, created, http.StatusCreated)
-	var integration issuedIntegration
-	decodeResponse(t, created, &integration)
+	// Failed authentication must not advance a real device's contact.
 	clock = clock.Add(5 * time.Minute)
-	assertStatus(t, authenticatedRequest(t, h, http.MethodGet, "/api/v1/messages", "", integration.Token), http.StatusOK)
+	assertStatus(t, authenticatedRequest(t, h, http.MethodGet, "/api/v1/session", "", phone.Token+"!"), http.StatusUnauthorized)
 	if _, seen = list(h); *seen[phone.Device.ID] != stamp(persisted) {
-		t.Fatalf("an integration request moved the owner's last seen to %q", *seen[phone.Device.ID])
+		t.Fatal("failed authentication moved last seen")
 	}
 
 	// A device not seen since this version started recording has no last_seen_at.
@@ -124,7 +118,7 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 	// Revoking a device forgets its in-memory contact.
 	assertStatus(t, authenticatedRequest(t, restarted, http.MethodDelete, "/api/v1/devices/"+phone.Device.ID, "", owner.Token), http.StatusNoContent)
 	reopened.presence.mu.Lock()
-	_, kept := reopened.presence.seen[phone.Device.ID]
+	_, kept := reopened.presence.seen[deviceSeen(phone.Device.ID)]
 	reopened.presence.mu.Unlock()
 	if kept {
 		t.Fatal("a revoked device's contact stayed in memory")
@@ -134,19 +128,19 @@ func TestDeviceListReportsLastSeenFromDeviceTokensOnly(t *testing.T) {
 func TestLastSeenWriteFailureIsRetriedOnTheNextContact(t *testing.T) {
 	store := openTestStore(t)
 	h := newRawTestHandler(store)
-	phone := joinEditDevice(t, h, "Pixel")
+	phone := joinTestDevice(t, h, "Pixel")
 	at := time.Now().Add(time.Hour)
 	if _, err := store.db.ExecContext(t.Context(), `CREATE TRIGGER refuse_seen BEFORE UPDATE OF last_seen_at ON devices BEGIN SELECT RAISE(ABORT, 'refused'); END`); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.markSeen(t.Context(), phone.Device.ID, at); err == nil {
+	if err := store.markSeen(t.Context(), deviceSeen(phone.Device.ID), at); err == nil {
 		t.Fatal("a refused write was not reported")
 	}
 	if _, err := store.db.ExecContext(t.Context(), `DROP TRIGGER refuse_seen`); err != nil {
 		t.Fatal(err)
 	}
 	// Within the interval, but the failed write did not count as persisted.
-	if err := store.markSeen(t.Context(), phone.Device.ID, at.Add(time.Second)); err != nil {
+	if err := store.markSeen(t.Context(), deviceSeen(phone.Device.ID), at.Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}
 	var value string

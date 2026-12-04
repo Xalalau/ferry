@@ -2,7 +2,6 @@ package com.max1874.ferry
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,14 +30,6 @@ class FerryJsonTest {
         assertEquals(2, page.nextCursor)
     }
 
-    @Test fun fileMetadataAcceptsTheFileLimitInclusive() {
-        fun message(size: Long) = """{"id":"$id1","sequence":1,"sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","kind":"file",
-            "file":{"name":"large.jpg","media_type":"image/jpeg","size":$size,"download_url":"/api/v1/files/$id1"}}""".toByteArray()
-        val cap = FerryFileLimit.MAX_BYTES
-        assertEquals(cap, (FerryJson.message(message(cap)) as FerryMessage.File).file.size)
-        assertThrows(FerryProtocolException::class.java) { FerryJson.message(message(cap + 1)) }
-    }
-
     @Test fun rejectsPayloadConfusionAndUntrustedDownloadPaths() {
         val confused = """{"id":"$id1","sequence":1,"sender_name":"x","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"x","file":{}}"""
         assertThrows(FerryProtocolException::class.java) { FerryJson.message(confused.toByteArray()) }
@@ -47,34 +38,29 @@ class FerryJsonTest {
         assertThrows(FerryProtocolException::class.java) { FerryJson.message(redirected.toByteArray()) }
     }
 
-    @Test fun editStreamUsesItsOwnVersionOrderAndLegacyMessagesHaveNoEditedLabel() {
-        fun text(id: String, sequence: Long, metadata: String) = """{"id":"$id","sequence":$sequence,"sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"hi"$metadata}"""
-        val legacy = text(id1, 1, "")
-        val original = FerryJson.messages("""{"messages":[$legacy],"next_cursor":1}""".toByteArray())
-        assertTrue(original.editedMessages.isEmpty())
-        assertEquals(0L, original.nextEditCursor)
-        assertEquals(null, (original.messages.single() as FerryMessage.Text).editLabel)
-        val newer = text(id1, 1, ""","edit_sequence":8,"edited_by":"Laptop"""")
-        val older = text(id2, 2, ""","edit_sequence":4,"edited_by":"Tablet"""")
-        fun page(updates: String) = FerryJson.messages("""{"messages":[],"next_cursor":2,"edited_messages":[$updates],"next_edit_cursor":8}""".toByteArray())
-        assertEquals(listOf("Edited by Tablet", "Edited by Laptop"), page("$older,$newer").editedMessages.map { (it as FerryMessage.Text).editLabel })
-        assertThrows(FerryProtocolException::class.java) { page("$newer,$older") }
-        assertThrows(FerryProtocolException::class.java) { page(legacy) }
-    }
-
-    @Test fun favoritesDistinguishAbsentStreamFromEmptyAndValidateVersions() {
-        val yes = """{"id":"$id1","favorite":true,"sequence":4}"""
-        val no = """{"id":"$id2","favorite":false,"sequence":7}"""
-        fun page(fields: String) = FerryJson.messages("""{"messages":[],"next_cursor":0$fields}""".toByteArray())
-        fun fields(rows: String, next: Long) = """, "favorite_changes":[$rows], "next_favorite_cursor":$next"""
-        assertEquals(null, page("").nextFavoriteCursor); assertEquals(0L, page(fields("", 0)).nextFavoriteCursor)
-        val supported = page(fields("$yes,$no", 7))
-        assertEquals(listOf(FavoriteChange(id1, true, 4), FavoriteChange(id2, false, 7)), supported.favoriteChanges)
-        for (bad in listOf(fields("$no,$yes", 7), fields("$yes,$no", 4), fields(no.replace(":7", ":0"), 0),
-            fields(yes.replace("true", "\"true\""), 4), fields(yes.replace(":4", ":4.5"), 4), fields(yes.replace(id1, "bad"), 4),
-            """, "next_favorite_cursor":0""", """, "favorite_changes":[]""")) {
-            assertThrows(FerryProtocolException::class.java) { page(bad) }
+    @Test fun optionalProfilesAndLocalDisplayOptionsRemainBackwardCompatible() {
+        val device = """{"id":"$id1","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}"""
+        val session = FerryJson.session("""{"device":$device}""".toByteArray())
+        assertEquals(null, session.displayName)
+        assertEquals(null, session.photo)
+        val own = JSONObject(device).put("display_name", "Desk").put("photo", "0123456789abcdef")
+        val peer = JSONObject(device).put("id", id2).put("display_name", "Other device")
+        val parsed = FerryJson.deviceProfile("""{"devices":[$peer,$own]}""".toByteArray(), id1)
+        assertEquals("Desk", parsed.displayName)
+        assertEquals("0123456789abcdef", parsed.photo)
+        assertThrows(FerryProtocolException::class.java) {
+            FerryJson.deviceProfile("""{"devices":[$peer]}""".toByteArray(), id1)
         }
+        val message = """{"id":"$id1","sequence":1,"sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"hello","sender_id":"$id2","sender_display_name":"Desk","sender_photo":"0123456789abcdef"}"""
+        assertEquals(SenderProfile(id2, "0123456789abcdef", "Desk"), FerryJson.message(message.toByteArray()).profile)
+        val malformed = JSONObject(message).put("sender_id", "bad").toString().toByteArray()
+        assertEquals(null, FerryJson.message(malformed).profile)
+        val prefs = DisplayOptions(alias = "Desk", theme = ThemeChoice.Dark, size = MessageSize.Large, spacing = Spacing.Compact,
+            automaticImages = false, aliasConfigured = true)
+        assertEquals(prefs, DisplayOptions.decode(prefs.encode()))
+        assertEquals(DisplayOptions(), DisplayOptions.decode("{}"))
+        assertTrue(validProfileName("é".repeat(32)))
+        assertTrue(!validProfileName("é".repeat(33)))
     }
 
     @Test fun convertsMalformedErrorBodiesToBoundedGenericError() {
@@ -84,6 +70,23 @@ class FerryJsonTest {
         assertTrue(error.message!!.contains("502"))
     }
 
+    @Test fun devicePresenceUsesTheServerClockAndKeepsOlderListsCompatible() {
+        val device = JSONObject().put("id", id1).put("name", "Phone").put("kind", "iphone")
+            .put("created_at", "2000-01-01T00:00:00Z").put("last_seen_at", "2000-01-01T00:01:00Z")
+        val envelope = JSONObject().put("devices", org.json.JSONArray().put(device))
+        assertEquals(null, FerryJson.devices(envelope.toString().toByteArray()).single().lastSeen)
+        envelope.put("server_time", "2000-01-01T00:03:00Z")
+        val seen = FerryJson.devices(envelope.toString().toByteArray()).single().lastSeen
+        assertEquals(LastSeen.Ago(120_000L), seen)
+        assertEquals("Last seen 3 minutes ago", presenceText(seen, 60_000L))
+        device.put("last_seen_at", "2000-01-01T00:04:00Z")
+        assertEquals("Last seen just now", presenceText(FerryJson.devices(envelope.toString().toByteArray()).single().lastSeen, 0L))
+        device.remove("last_seen_at")
+        assertEquals(LastSeen.Unrecorded, FerryJson.devices(envelope.toString().toByteArray()).single().lastSeen)
+        envelope.put("server_time", "invalid")
+        assertThrows(FerryProtocolException::class.java) { FerryJson.devices(envelope.toString().toByteArray()) }
+    }
+
     @Test fun rejectsCredentialsThatDoNotMatchTheServerContract() {
         val device = """{"id":"$id1","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}"""
         listOf("short", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPB").forEach { token ->
@@ -91,38 +94,5 @@ class FerryJsonTest {
                 FerryJson.accessClaim("""{"device":$device,"token":"$token"}""".toByteArray())
             }
         }
-    }
-
-    @Test fun agentRepliesCarryAValidatedOneShotMenuAndFileMenuEditsAreAccepted() {
-        val id = "0123456789abcdef0123456789abcdef"
-        fun row(extra: String, kind: String = "text") = """{"id":"$id","sequence":3,"kind":"$kind","sender_name":"Agent","sender_kind":"browser",
-            "is_current_device":false,"created_at":"2026-08-30T10:00:00Z",""" + (if (kind == "text") "\"text\":\"Pick\"" else
-            "\"file\":{\"name\":\"a.png\",\"media_type\":\"image/png\",\"size\":3,\"download_url\":\"/api/v1/files/$id\"}") + extra + "}"
-        val menu = ""","agent":true,"reply_markup":{"inline_keyboard":[[{"text":"Yes","callback_data":"${"e".repeat(32)}"},{"text":"No","callback_data":"${"f".repeat(32)}"}]]}"""
-        val text = FerryJson.message(row(menu).toByteArray())
-        assertTrue(text.agent)
-        assertEquals(listOf(listOf("Yes", "No")), text.replyMarkup?.map { line -> line.map { it.text } })
-        val duplicate = ""","agent":true,"reply_markup":{"inline_keyboard":[[{"text":"Yes","callback_data":"${"e".repeat(32)}"},{"text":"No","callback_data":"${"e".repeat(32)}"}]]}"""
-        assertNull(FerryJson.message(row(duplicate).toByteArray()).replyMarkup) // Shown as plain output, never partial buttons.
-        assertThrows(FerryProtocolException::class.java) { FerryJson.message(row(""","reply_markup":{"inline_keyboard":[]}""").toByteArray()) }
-        val page = { file: String -> """{"messages":[],"next_cursor":0,"edited_messages":[$file],"next_edit_cursor":9}""".toByteArray() }
-        val edited = FerryJson.messages(page(row(""","agent":true,"edit_sequence":9""" + menu.removePrefix(""","agent":true"""), "file")))
-        assertEquals(9L, edited.editedMessages.single().version)
-        assertThrows(FerryProtocolException::class.java) { FerryJson.messages(page(row(""","edit_sequence":9""", "file"))) }
-    }
-
-    @Test fun aiStatusCarriesItsCommandCatalogueAndMediaVersion() {
-        val status = IntegrationJson.ai("""{"enabled":true,"timeline_id":"${"a".repeat(32)}","timeline_name":"Agent","revision":"${"b".repeat(32)}",
-            "can_operate":true,"online":true,"media_version":1,"commands":[{"command":"status","description":"Show"},{"command":"/queue","description":"Q"}]}""".toByteArray())
-        assertEquals(listOf("/status", "/queue"), status.commands.map { it.command })
-        assertEquals(1, status.mediaVersion)
-        assertThrows(FerryProtocolException::class.java) {
-            IntegrationJson.ai("""{"enabled":true,"timeline_id":"${"a".repeat(32)}","timeline_name":"Agent","revision":"r","can_operate":true,"online":true,
-                "commands":[{"command":"status","description":""},{"command":"/status","description":""}]}""".toByteArray())
-        }
-        assertTrue(AgentCommands.isCommand(status, "/status"))
-        assertTrue(!AgentCommands.isCommand(status, "/status now"))
-        assertTrue(!AgentCommands.isCommand(status, "/queue clear")) // Only the expanded catalogue (with /next) has it.
-        assertTrue(!AgentCommands.isCommand(status, "/pick abc"))
     }
 }

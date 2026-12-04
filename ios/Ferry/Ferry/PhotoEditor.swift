@@ -43,6 +43,7 @@ nonisolated struct PhotoCrop {
 
     /// Move the photo by (`dx`, `dy`) on screen, where `view` screen points show the saved square's side.
     func panned(_ frame: PhotoFrame, dx: Double, dy: Double, view: Double) -> PhotoFrame {
+        guard view.isFinite, view > 0 else { return clamped(frame) }
         let radians = frame.degrees * .pi / 180, perPoint = side(frame) / view
         var next = frame
         next.cx -= (cos(radians) * dx + sin(radians) * dy) * perPoint

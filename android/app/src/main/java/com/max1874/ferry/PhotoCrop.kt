@@ -1,11 +1,9 @@
 package com.max1874.ferry
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import java.io.ByteArrayOutputStream
-import java.io.InputStream
 import java.util.Base64
 import kotlin.math.PI
 import kotlin.math.abs
@@ -76,34 +74,6 @@ internal class PhotoCrop(val width: Int, val height: Int) {
 
 /** A decoded photo waiting in the editor, and why its last Save failed. Lock, leaving Settings or Cancel drop it. */
 data class PhotoDraft(val image: Bitmap, val error: String? = null)
-
-/** The stored photo's side: the bound [decodeHeaderPhoto] accepts. */
-internal const val HEADER_PHOTO_SIDE = 144
-
-/** Longest side of the editor's working copy. Even at 300 % it holds more pixels than the saved square. */
-private const val EDITOR_MAX_SIDE = 1024
-
-/**
- * Decode a chosen photo for the editor: at most 8 MiB, upright (EXIF applied) and subsampled so a 50 MP photo
- * is never decoded at full size. Never retain the provider URL, original bytes, animation or metadata.
- */
-internal fun headerPhotoSource(input: InputStream): Bitmap {
-    val out = ByteArrayOutputStream(); val buffer = ByteArray(8192)
-    while (true) {
-        val n = input.read(buffer); if (n < 0) break
-        require(out.size() + n <= FerryFile.MAX_INLINE_IMAGE_BYTES) { "Choose a raster photo under 8 MiB." }; out.write(buffer, 0, n)
-    }
-    val bytes = out.toByteArray(); val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-    requireNotNull(previewSampleSize(options.outWidth, options.outHeight)) { "Unsupported or oversized photo." }
-    var sample = 1
-    while (maxOf(options.outWidth, options.outHeight) > EDITOR_MAX_SIDE * sample) sample *= 2
-    options.inJustDecodeBounds = false; options.inSampleSize = sample
-    // The stored PNG has no EXIF, so the editor works on the upright raster.
-    val bitmap = oriented(bytes, requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)) { "Unsupported photo." })
-    if (bitmap.width < 1 || bitmap.height < 1) { bitmap.recycle(); throw IllegalArgumentException("Unsupported photo dimensions.") }
-    return bitmap
-}
 
 /** Render the framed square into the stored photo: a [HEADER_PHOTO_SIDE]-pixel PNG, Base64-encoded. */
 internal fun framedHeaderPhoto(source: Bitmap, frame: PhotoFrame): String {

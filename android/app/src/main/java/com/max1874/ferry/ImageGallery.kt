@@ -20,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -53,7 +54,7 @@ internal fun galleryStep(size: Int, index: Int, delta: Int): Int = if (size < 2)
  */
 @Composable
 internal fun ImageGallery(entries: List<FerryMessage.File>, currentId: String, state: FerryUiState, model: FerryViewModel,
-                          surface: PreviewSurface, save: (String, FerryFile) -> Unit, select: (String) -> Unit, close: () -> Unit) {
+                          save: (String, FerryFile) -> Unit, select: (String) -> Unit, close: () -> Unit) {
     val index = entries.indexOfFirst { it.id == currentId }.takeIf { it >= 0 } ?: return
     val current = entries[index]
     val step by rememberUpdatedState { delta: Int -> select(entries[galleryStep(entries.size, index, delta)].id) }
@@ -61,7 +62,7 @@ internal fun ImageGallery(entries: List<FerryMessage.File>, currentId: String, s
     val window = if (state.display.automaticImages) listOf(index - 1, index, index + 1) else listOf(index)
     for (i in window.distinct()) {
         val entry = entries.getOrNull(Math.floorMod(i, entries.size)) ?: continue
-        LaunchedEffect(entry.id, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { model.loadImage(entry, surface) } }
+        LaunchedEffect(entry.id, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { model.loadImage(entry, explicitlyRequested = true) } }
     }
     val threshold = with(LocalDensity.current) { 72.dp.toPx() }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -95,4 +96,18 @@ internal fun ImageGallery(entries: List<FerryMessage.File>, currentId: String, s
             }
         }
     }
+}
+
+@Composable
+internal fun GallerySurface(messages: List<FerryMessage>, state: FerryUiState, model: FerryViewModel,
+                            save: (String, FerryFile) -> Unit, surface: PreviewSurface = PreviewSurface.Timeline, content: @Composable () -> Unit) {
+    var selected by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val entries = messages.filterIsInstance<FerryMessage.File>().filter { it.file.canPreviewInline }
+    selected?.let { id ->
+        if (entries.none { it.id == id }) androidx.compose.runtime.SideEffect { selected = null }
+        else ImageGallery(entries, id, state, model, save, { selected = it }) { selected = null }
+    }
+    val viewport = androidx.compose.runtime.remember { androidx.compose.ui.layout.LayoutBoundsHolder() }
+    androidx.compose.runtime.CompositionLocalProvider(LocalGallery provides { id: String -> selected = id },
+        LocalPreviewViewport provides viewport, LocalPreviewSurface provides surface, content = content)
 }

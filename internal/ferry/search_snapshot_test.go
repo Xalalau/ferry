@@ -4,7 +4,7 @@ import "testing"
 
 func TestSearchSnapshotIncludesCurrentFavoriteWatermark(t *testing.T) {
 	h, s := newRawTestApp(t, false)
-	d := joinEditDevice(t, h, "Reader")
+	d := joinTestDevice(t, h, "Reader")
 	m, err := s.CreateTextForDevice(t.Context(), d.Device, "Needle")
 	if err != nil {
 		t.Fatal(err)

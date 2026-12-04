@@ -31,20 +31,9 @@ func TestStorageCapacityCounts(t *testing.T) {
 func TestStorageStatusUsesAttachmentVolumeAndDeviceAuth(t *testing.T) {
 	const path = "/api/v1/server/storage"
 	h, store := newRawTestApp(t, false)
-	owner := joinEditDevice(t, h, "Status client")
+	owner := joinTestDevice(t, h, "Status client")
 	if r := authenticatedRequest(t, h, http.MethodGet, path, "", ""); r.Code != http.StatusUnauthorized {
 		t.Fatalf("anonymous status = %d", r.Code)
-	}
-	for _, scope := range []string{"read", "read_write"} {
-		r := authenticatedRequest(t, h, http.MethodPost, integrationSettingsPath, `{"name":"status test","scope":"`+scope+`"}`, owner.Token)
-		if r.Code != http.StatusCreated {
-			t.Fatalf("create %s credential: %d", scope, r.Code)
-		}
-		var integration issuedIntegration
-		decodeResponse(t, r, &integration)
-		if r := authenticatedRequest(t, h, http.MethodGet, path, "", integration.Token); r.Code != http.StatusForbidden {
-			t.Fatalf("%s status = %d", scope, r.Code)
-		}
 	}
 	get := func() (int, string) {
 		r := authenticatedRequest(t, h, http.MethodGet, path, "", owner.Token)

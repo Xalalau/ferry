@@ -2,21 +2,21 @@ package com.max1874.ferry
 
 import android.Manifest
 import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.enableEdgeToEdge
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
-import androidx.compose.runtime.SideEffect
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
-import androidx.activity.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 
@@ -31,14 +31,15 @@ class MainActivity : ComponentActivity() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 val client = FerryClient(content)
+                val settings = AndroidSettingsStore(applicationContext)
                 return FerryViewModel(
                     service = client,
                     exportDestination = AndroidExportDestination(applicationContext, client),
                     credentials = AndroidCredentialStore(applicationContext),
-                    settings = AndroidSettingsStore(applicationContext),
+                    settings = settings,
                     contentStore = content,
                     defaultDeviceName = deviceName,
-                    downloads = AndroidDownloadHost(applicationContext),
+                    downloads = AndroidDownloadHost(applicationContext, settings),
                 ).apply { attachNotifications(AndroidNotificationHost(applicationContext)) } as T
             }
         }
@@ -46,11 +47,9 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var host: TimelineDropHost
     private lateinit var screen: ComposeView
-    private lateinit var pickers: Pickers
     private lateinit var camera: SystemCamera
-    private var dropVisible by mutableStateOf(false)
-    private var paused = false
-    // Registered before STARTED, as the Activity Result API requires. Only an explicit action launches it.
+    private var dropTargetVisible by mutableStateOf(false)
+
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         model.notificationPermissionResult()
     }
@@ -61,31 +60,25 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // The flag keeps the window out of the task snapshot and of screenshots; dialog windows inherit it.
-        secureWindow(protectsScreen(null)) // Fail private until the first surface is known.
-        pickers = Pickers(this, model)
+        model.notificationPrompt = notificationPrompt
+        if (savedInstanceState == null) openNotification(intent)
+        secureWindow(protectsScreen(null))
+        val pickers = FerryPickers(this, model)
         camera = SystemCamera(this, model, savedInstanceState?.getString("camera-ticket"))
-        host = TimelineDropHost(this, model) { dropVisible = it }
+        host = TimelineDropHost(this, model) { dropTargetVisible = it }
         setContentView(host)
-        // The content is defined once, here. onResume only puts the view back: a ComposeView composes this same
-        // content again each time it returns to the window, after onPause removed it and disposed its composition.
         screen = ComposeView(this).apply {
             setContent {
                 val state by model.state.collectAsStateWithLifecycle()
-                val secure = protectsScreen(state)
-                SideEffect { secureWindow(secure) }
-                // Retain private state in the VM across rotation, never in the task's saved instance bundle.
-                CompositionLocalProvider(LocalSaveableStateRegistry provides null) { FerryApp(model, dropVisible, pickers, state, camera::launch) }
+                SideEffect { secureWindow(protectsScreen(state)) }
+                // Private drafts, profile inputs and dialog state never enter the Activity's saved-state bundle.
+                CompositionLocalProvider(LocalSaveableStateRegistry provides null) { FerryApp(model, dropTargetVisible, pickers, state, camera::launch) }
             }
         }
-        model.notificationPrompt = notificationPrompt
-        if (savedInstanceState == null) openNotification(intent) // A recreated activity already handled its intent.
     }
 
     private fun secureWindow(secure: Boolean) {
-        if (secure != (window.attributes.flags and FLAG_SECURE != 0)) {
-            if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
-        }
+        if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -113,8 +106,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (paused && model.state.value.lockConfigured) model.setActive(false)
-        paused = false
         if (Build.VERSION.SDK_INT < 29) model.setWindowFocused(true)
         model.setActive(true)
         model.start()
@@ -122,17 +113,17 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        paused = true
         model.setWindowFocused(false)
-        // A permission prompt can pause us before capture starts. Never retain a live mic.
         model.state.value.voice?.takeIf { it.recording }?.let { model.interruptVoice(it.ticket) }
+        if (model.state.value.cameraTicket != null) model.setActive(false)
         if (protectsScreen(model.state.value)) {
-            // Remove synchronously, including dialog windows. A lifecycle-collected flow alone
-            // could draw its last private frame before collection restarts on the next opening.
-            host.removeAllViews(); screen.disposeComposition()
-            // A camera return is an external opening, including if the activity rotates while covered.
-            model.setActive(false, keepOpening = model.state.value.cameraTicket == null)
-        } else if (model.state.value.cameraTicket != null) model.setActive(false)
+            secureWindow(true)
+            // Dispose synchronously, including dialog windows, before the system can keep an old private frame.
+            // Only hiding: a pause is also rotation or the notification shade, and must not cut a send short.
+            // Leaving the app (onStop) is what locks it.
+            host.removeAllViews()
+            screen.disposeComposition()
+        }
         super.onPause()
     }
 
@@ -142,14 +133,14 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        camera.close() // Only the registration belongs to the activity, not the shot.
+        camera.close()
         if (model.notificationPrompt === notificationPrompt) model.notificationPrompt = null
         super.onDestroy()
     }
 
     override fun onStop() {
-        model.discardVoice() // Invalidate pending permission even on rotation.
-        model.cancelPendingDrop() // The grant belongs to this activity, even across rotation.
+        model.discardVoice()
+        model.cancelPendingDrop()
         if (!isChangingConfigurations) { model.enteredBackground(); model.setActive(false) }
         super.onStop()
     }

@@ -60,25 +60,6 @@ func TestHEICPreviewIsRenderedOnceAndLeavesWithItsMessage(t *testing.T) {
 		t.Fatalf("recalled photo kept its rendering: %v", err)
 	}
 	assertStatus(t, authenticatedRequest(t, handler, http.MethodGet, photo.File.DownloadURL+"/preview", "", claim.Token), http.StatusNotFound)
-
-	// The fork's named timelines must use the same preview and cleanup path,
-	// without exposing their files through the unscoped Default route.
-	scope := addSyntheticRoom(t, store, "Photos")
-	named, err := store.CreateFileForDevice(scope, claim.Device, "named.heic", "image/heic", bytes.NewReader(original.Bytes()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertStatus(t, authenticatedRequest(t, handler, http.MethodGet, named.File.DownloadURL+"/preview", "", claim.Token), http.StatusNotFound)
-	prefix := "/api/v1/timelines/" + timelineID(scope)
-	assertStatus(t, authenticatedRequest(t, handler, http.MethodGet, prefix+"/files/"+named.ID+"/preview", "", claim.Token), http.StatusOK)
-	namedRendering := filepath.Join(store.blobsDir, named.ID+".preview.jpg")
-	if _, err := os.Stat(namedRendering); err != nil {
-		t.Fatal(err)
-	}
-	assertStatus(t, authenticatedRequest(t, handler, http.MethodDelete, prefix+"/messages/"+named.ID, "", claim.Token), http.StatusOK)
-	if _, err := os.Stat(namedRendering); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("named timeline kept its rendering: %v", err)
-	}
 }
 
 func TestStartupRemovesRenderingsWithoutTheirOriginal(t *testing.T) {

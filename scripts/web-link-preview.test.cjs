@@ -29,14 +29,14 @@ test('link previews stay off until explicit opt-in and retain one original link 
     await client.waitForResponse(r => new URL(r.url()).pathname.endsWith('/messages') && new URL(r.url()).searchParams.has('after'));
     assert.equal(await row(client,video).locator('ferry-link-preview').count(), 0);
   }
-  assert.equal(previewRequests.length,0,'Server previews default off without lookups');
+  assert.equal(previewRequests.length,0,'Address-only default makes no server lookup');
   assert.equal(external.length,0,'YouTube thumbnails and players are off by default');
   // One device turns previews on for the whole server; the other reads it in Settings.
   await openView(page,'settings');
   assert.equal(await page.locator('#link-previews').isChecked(),false);
   assert.ok(await page.locator('#auto-youtube-thumbnails').isDisabled(),'YouTube waits for the server switch');
-  assert.match(await page.locator('#server-preview-note').textContent(),/Applies to every device on this server.*sites linked from any device/);
-  await page.locator('#link-previews').click();
+  assert.match(await page.locator('#preview-note').textContent(),/Applies to every device on this server.*links sent from any device/);
+  await page.locator('#link-previews').check();
   await page.locator('#link-previews-status').filter({hasText:'On for every device on this server.'}).waitFor();
   for (const client of [page, peer]) {
     if (client === peer) await openView(client,'settings');
@@ -67,27 +67,5 @@ test('link previews stay off until explicit opt-in and retain one original link 
   await row(page,video).getByRole('button',{name:'Play inline on YouTube'}).press('Space');
   await page.frameLocator('iframe').getByText('Offline player').waitFor();
   assert.equal(await peer.locator('iframe').count(), 0);
-  // The local Address-only preference remains an extra opt-out, while the
-  // shared switch controls every browser, including one with saved thumbnails.
-  await openView(peer, 'settings'); await peer.locator('#links').selectOption('address');
-  await peer.locator('#timeline-button').click();
-  assert.equal(await row(peer, video).locator('ferry-link-preview').count(), 0);
-  assert.equal(await row(peer, video).locator('.message-text a').count(), 3);
-  await openView(page, 'settings'); await page.locator('#link-previews').click();
-  await page.locator('#link-previews-status').filter({hasText:'Off for every device on this server.'}).waitFor();
-  await openView(peer, 'settings');
-  await peer.locator('#link-previews:enabled:not(:checked)').waitFor();
-  await peer.locator('#links').selectOption('card');
-  assert.ok(await peer.locator('#auto-youtube-thumbnails').isChecked(), 'The local choice is saved independently');
-  assert.ok(await peer.locator('#auto-youtube-thumbnails').isDisabled(), 'A local thumbnail choice cannot bypass the server switch');
-  const reads = previewRequests.length, outside = external.length;
-  for (const client of [page, peer]) {
-    await client.reload(); await row(client, video).waitFor();
-    assert.equal(await row(client, video).locator('ferry-link-preview').count(), 0);
-  }
-  const later = 'https://example.org/after-opt-out';
-  await sendText(page, later); await row(peer, later).waitFor();
-  assert.equal(previewRequests.length, reads, 'Disabled previews make no metadata requests after reload or a new send');
-  assert.equal(external.length, outside, 'Saved YouTube opt-in cannot fetch a thumbnail while the server switch is off');
   assert.deepEqual(errors, []);
 });

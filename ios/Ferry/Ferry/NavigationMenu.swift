@@ -1,29 +1,20 @@
 import SwiftUI
 
-enum MenuChoice: Equatable {
-    case timeline(TimelineInfo), manage(TimelineEdit), tags, devices, export, settings, changeServer
-}
+enum MenuChoice: Equatable { case tags, devices, settings, changeServer, export, timeline(TimelineInfo), manage(TimelineEdit) }
 
-/// The profile and server storage first, then the timeline selector and the destinations.
-/// Choosing records the destination; the chat acts on it after this sheet has gone.
+/// The source navigation sheet with the destinations available in this feature series.
+/// Record the choice before dismissing; the chat opens its destination after this sheet has gone.
 struct NavigationMenu: View {
     let model: AppModel
     let choose: (MenuChoice) -> Void
     var prefs = LocalPreferences()
     @Environment(\.dismiss) private var dismiss
 
-    private var profileName: String {
-        let alias = prefs.alias.trimmingCharacters(in: .whitespacesAndNewlines)
-        return alias.isEmpty ? model.currentDevice?.name ?? "FerryDrop" : alias
-    }
-
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    ServerStorageHeader(model: model, style: prefs.showStorageIndicator ? prefs.storageStyle : nil,
-                                        name: profileName, timelineName: model.timeline.name,
-                                        openProfile: { choose(.settings) }, autoCleanup: prefs.autoCleanup ? model.retentionSeconds : nil)
+                    ServerStorageIndicator(model: model, openProfile: { choose(.settings) })
                 }
                 Section {
                     let listed = model.timelines.isEmpty ? [model.timeline] : model.timelines
@@ -50,7 +41,7 @@ struct NavigationMenu: View {
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                     if model.plainFeed {
-                        Text(PlainFeed.updateNote).font(.footnote).foregroundStyle(.secondary)
+                        Text("This Ferry server only supports sending, receiving and deleting. Update your Ferry server for the rest.").font(.footnote).foregroundStyle(.secondary)
                             .accessibilityIdentifier("plain-feed-note")
                     } else if model.timelines.isEmpty && model.timelineError == nil {
                         Text("Only Default is available on this server.").font(.footnote).foregroundStyle(.secondary)
@@ -64,12 +55,15 @@ struct NavigationMenu: View {
                     }
                 }
                 Section {
-                    // Tags and the export need routes a plain feed server does not have.
-                    if prefs.tags && !model.plainFeed { Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil) }
-                    if !model.plainFeed { Button("Export chat", systemImage: "square.and.arrow.down") { choose(.export) } }
+                    if prefs.tags && model.tags.supported != false && !model.plainFeed {
+                        Button("Tags", systemImage: "tag") { choose(.tags) }.disabled(model.currentDevice == nil)
+                    }
+                    if !model.plainFeed { Button("Export chat", systemImage: "square.and.arrow.down") { choose(.export) }.disabled(model.currentDevice == nil) }
                     Button("Devices", systemImage: "iphone") { choose(.devices) }.disabled(model.currentDevice == nil)
                     Button("Settings", systemImage: "slider.horizontal.3") { choose(.settings) }
+                        .accessibilityIdentifier("open-settings")
                     Button("Change server", systemImage: "server.rack") { choose(.changeServer) }
+                        .disabled(model.isSending || model.preparingFiles || model.recallSelection?.isBusy == true)
                 }
             }
             .navigationTitle("FerryDrop")
@@ -79,8 +73,8 @@ struct NavigationMenu: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear { model.loadTimelines() }
     }
-
     /// Add, Rename and Remove. Rename and Remove act on the open timeline only.
     private var manageMenu: some View {
         let editable = model.canEditTimeline
@@ -88,12 +82,13 @@ struct NavigationMenu: View {
             Button("Add timeline", systemImage: "plus") { choose(.manage(.add)) }
             Button("Rename timeline", systemImage: "pencil") { choose(.manage(.rename)) }.disabled(!editable)
             Button("Remove timeline", systemImage: "trash", role: .destructive) { choose(.manage(.remove)) }.disabled(!editable)
-            if !editable { Text("Default and the managed Agent timeline can’t be renamed or removed.") }
+            if !editable { Text("Default and protected timelines can’t be renamed or removed.") }
         } label: {
             Label("Manage timelines", systemImage: "square.and.pencil").labelStyle(.iconOnly)
         }
         .accessibilityIdentifier("manage-timelines")
     }
+
 }
 
 /// Add, Rename or Remove one timeline. The typed name and the removal phrase live only while it shows.
@@ -159,6 +154,7 @@ struct TimelineEditorView: View {
                 .autocorrectionDisabled().submitLabel(.done).disabled(editor.busy)
                 .onSubmit { if nameReady { model.saveTimelineName(name) } }
                 .accessibilityIdentifier("timeline-name")
+            Text("Up to 64 timelines; names use at most 64 UTF-8 bytes.").font(.footnote).foregroundStyle(.secondary)
             if !name.isEmpty, let problem = TimelineJSON.nameProblem(name) {
                 Text(problem).font(.footnote).foregroundStyle(.red)
             }

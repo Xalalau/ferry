@@ -9,76 +9,81 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/ferry-icon-64.png">
     <link rel="apple-touch-icon" sizes="256x256" href="/ferry-icon-256.png">
     <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/settings.css">
+    <link rel="stylesheet" href="/settings-layout.css">
+    <link rel="stylesheet" href="/expiry.css">
+    <link rel="stylesheet" href="/turn-activity.css">
     <link rel="stylesheet" href="/agent-rich.css">
     <link rel="stylesheet" href="/agent-progress.css">
     <link rel="stylesheet" href="/timeline-example.css">
-    <link rel="stylesheet" href="/turn-activity.css">
-    <link rel="stylesheet" href="/settings.css">
-    <link rel="stylesheet" href="/expiry.css">
+    <link rel="stylesheet" href="/server-storage.css">
     <script src="/qrcodegen-v1.8.0-es6.js" defer></script>
-    <script src="/link-preview.js" defer></script>
+    <script src="/confirmation.js" defer></script>
     <script src="/agent-rich.js" defer></script>
     <script src="/agent-progress.js" defer></script>
-    <script src="/site-preview.js" defer></script>
+    <script src="/preview-bytes.js" defer></script>
     <script src="/file-limit.js" defer></script>
     <script src="/file-limit-settings.js" defer></script>
     <script src="/link-preview-settings.js" defer></script>
-    <script src="/export.js" defer></script>
-    <script src="/media-preview.js" defer></script>
-    <script src="/voice-recorder.js" defer></script>
-    <script src="/message-results.js" defer></script>
-    <script src="/search.js" defer></script>
-    <script src="/timeline-filter.js" defer></script>
-    <script src="/confirmation.js" defer></script>
-    <script src="/favorites.js" defer></script>
-    <script src="/local-lock.js" defer></script>
+    <script src="/access-settings.js" defer></script>
+    <script src="/raster-header.js" defer></script>
     <script src="/timeline-example.js" defer></script>
-    <script src="/photo-crop.js" defer></script>
-    <script src="/settings.js" defer></script>
+    <script src="/preferences.js" defer></script>
+    <script src="/profile-settings.js" defer></script>
+    <script src="/local-lock.js" defer></script>
     <script src="/local-gate.js" defer></script>
-    <script src="/integrations.js" defer></script>
-    <script src="/local-ai.js" defer></script>
-    <script src="/turn-activity.js" defer></script>
-    <script src="/reply-quote.js" defer></script>
-    <script src="/timeline-interactions.js" defer></script>
-    <script src="/group-actions.js" defer></script>
-    <script src="/file-batches.js" defer></script>
-    <script src="/sender-runs.js" defer></script>
-    <script src="/message-context.js" defer></script>
-    <script src="/image-gallery.js" defer></script>
-    <script src="/timelines.js" defer></script>
-    <script src="/notifications.js" defer></script>
     <script src="/server-storage.js" defer></script>
-    <script src="/sidebar.js" defer></script>
-    <script src="/timeline-pager.js" defer></script>
-    <script src="/chat-menu.js" defer></script>
     <script src="/device-presence.js" defer></script>
+    <script src="/photo-crop.js" defer></script>
+    <script src="/result-pages.js" defer></script>
+  <script src="/current-edits.js" defer></script>
+  <script src="/transfer.js" defer></script>
+  <script src="/group-actions.js" defer></script>
+  <script src="/file-batches.js" defer></script>
+  <script src="/message-results.js" defer></script>
+  <script src="/favorites.js" defer></script>
+  <script src="/message-context.js" defer></script>
+  <script src="/image-gallery.js" defer></script>
+  <script src="/search.js" defer></script>
+  <script src="/timeline-pager.js" defer></script>
+  <script src="/timeline-filter.js" defer></script>
+  <script src="/export.js" defer></script>
+  <script src="/link-preview.js" defer></script>
+  <script src="/site-preview.js" defer></script>
+  <script src="/media-preview.js" defer></script>
+  <script src="/voice-recorder.js" defer></script>
+  <script src="/chat-menu.js" defer></script>
+  <script src="/timelines.js" defer></script>
+  <script src="/integrations.js" defer></script>
     <script src="/expiry.js" defer></script>
     <script src="/auto-cleanup.js" defer></script>
     <script src="/tags.js" defer></script>
+    <script src="/notifications.js" defer></script>
+    <script src="/sender-runs.js" defer></script>
+    <script src="/reply-quote.js" defer></script>
+    <script src="/turn-activity.js" defer></script>
+    <script src="/timeline-interactions.js" defer></script>
+    <script src="/local-ai.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <section class="access" id="local-gate" hidden>
+    <section class="access" id="local-gate" aria-labelledby="unlock-title" hidden>
       <form class="access-card" id="unlock-form">
-        <h1>Unlock Ferry</h1>
+        <h1 id="unlock-title">Unlock Ferry</h1>
         <p>Enter this browser’s local app password.</p>
-        <label>Local password<input id="unlock-password" type="password" autocomplete="current-password" required></label>
+        <label>Local password<input id="unlock-password" type="password" autocomplete="current-password" maxlength="256" required></label>
         <button class="primary" type="submit">Unlock</button>
         <output class="form-error" id="unlock-error" role="alert"></output>
       </form>
     </section>
-    <div id="app-shell" hidden>
-      <div id="action-notice" hidden>
-        <span id="action-notice-text" role="status"></span>
-        <button id="action-notice-close" type="button" aria-label="Dismiss message">×</button>
-      </div>
+    <noscript><p>JavaScript is required to open Ferry.</p></noscript>
+    <div id="app-shell" hidden inert>
     <aside class="sidebar" id="sidebar" aria-label="Ferry navigation" hidden>
       <div class="sidebar-top">
         <div class="sidebar-header">
-          <button class="sidebar-brand" id="profile-button" type="button" aria-controls="local-profile" title="Ferry — Open local profile settings">
-            <img id="sidebar-photo" class="brand-mark" src="/ferry-icon-64.png" alt="">
-            <strong id="sidebar-name">Ferry</strong><span class="sr-only"> — Open local profile settings</span>
+          <button class="sidebar-brand" id="profile-button" type="button" aria-label="Open local profile settings" title="Ferry — Open local profile settings">
+            <img class="brand-mark" id="sidebar-photo" src="/ferry-icon-64.png" alt="">
+            <strong id="sidebar-name">Ferry</strong>
           </button>
           <button class="sidebar-item sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path class="sidebar-chevron" d="m16 9-3 3 3 3"></path></svg>
@@ -110,6 +115,7 @@
           <form id="timeline-create" aria-labelledby="timeline-form-title" hidden>
             <h3 id="timeline-form-title"></h3>
             <p id="timeline-form-info"></p>
+            <p>Up to 64 timelines; each name is limited to 64 UTF-8 bytes.</p>
             <label id="timeline-name-label" for="timeline-name">New timeline name</label>
             <input id="timeline-name" autocomplete="off" required maxlength="64" aria-describedby="timeline-form-info">
             <div class="timeline-buttons">
@@ -137,43 +143,64 @@
       <div class="sidebar-bottom">
         <nav class="sidebar-nav" aria-label="Server and browser">
           <button class="sidebar-item device-button" id="device-button" type="button" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 7h6M10 17h4"></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 7h6M10 17h4"></path></svg>
             <span>Devices</span>
           </button>
-          <button class="sidebar-item" id="settings-button" type="button" aria-controls="settings-page">
+          <button class="sidebar-item" id="settings-button" type="button" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h2m4 0h10"></path><circle cx="13" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
             <span>Settings</span>
           </button>
         </nav>
-        <div class="sidebar-server">
-          <img class="server-mark" src="/ferry-icon-64.png" alt="">
-          <strong class="server-title">Ferry Server</strong>
-          <button id="server-info" type="button" aria-describedby="server-notice">
-            <img class="compact-server-mark" src="/ferry-icon-64.png" alt="">
-            <span class="connection" id="connection">Connecting</span><span class="sr-only" id="server-info-kind" hidden> — server privacy and storage</span>
-          </button>
-          <button id="storage-meter" type="button" aria-label="Server storage" aria-describedby="storage-details" hidden>
-            <svg class="storage-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"></circle><circle class="storage-arc" cx="22" cy="22" r="19" pathLength="100"></circle></svg>
-            <span class="storage-line" aria-hidden="true"><i></i></span>
-            <span class="storage-segments" aria-hidden="true"></span>
-          </button>
-          <div class="server-popover" hidden>
-            <div id="storage-details" hidden><strong id="storage-summary">Storage unavailable</strong><small id="storage-usage">Server storage</small></div>
-            <p id="server-notice" role="tooltip" hidden>Your data stays on this Ferry server.</p>
-          </div>
+      <div class="sidebar-server">
+        <img class="server-mark" src="/ferry-icon-64.png" alt="">
+        <strong class="server-title">Ferry Server</strong>
+        <button id="server-info" type="button" aria-describedby="server-notice">
+          <img class="compact-server-mark" src="/ferry-icon-64.png" alt="">
+          <span class="connection" id="connection">Connecting</span><span class="sr-only" id="server-info-kind" hidden> — server privacy and storage</span>
+        </button>
+        <button id="storage-meter" type="button" aria-label="Server storage" aria-describedby="storage-details" hidden>
+          <svg class="storage-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"></circle><circle class="storage-arc" cx="22" cy="22" r="19" pathLength="100"></circle></svg>
+          <span class="storage-line" aria-hidden="true"><i></i></span>
+          <span class="storage-segments" aria-hidden="true"></span>
+        </button>
+        <div class="server-popover" hidden>
+          <div id="storage-details" hidden><strong>Storage unavailable</strong><small>Server storage</small></div>
+          <p id="server-notice" role="tooltip" hidden>Your data stays on this Ferry server.</p>
         </div>
+      </div>
       </div>
     </aside>
     <button id="sidebar-shade" type="button" tabindex="-1" aria-label="Close sidebar" hidden></button>
 
-    <dialog class="timeline-dialog" id="app-confirm-dialog" role="alertdialog" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-message">
-      <h2 id="app-confirm-title"></h2>
-      <p id="app-confirm-message"></p>
-      <div class="timeline-buttons">
-        <button class="secondary" id="app-confirm-cancel" type="button" autofocus>Cancel</button>
-        <button class="secondary" id="app-confirm-accept" type="button"></button>
-      </div>
-    </dialog>
+    <section class="access" id="access" hidden>
+      <form class="access-card" id="access-form">
+        <div class="access-brand"><img class="welcome-mark" src="/ferry-icon-256.png" alt=""><h1>Ferry</h1></div>
+        <h2>Connect to your Ferry</h2>
+        <p>Move text and files between your devices.</p>
+        <label>Device name<input id="device-name" name="device_name" maxlength="64" autocomplete="nickname" required></label>
+        <label id="password-field" hidden>Password<input id="access-password" name="password" type="password" maxlength="256" autocomplete="current-password"></label>
+        <button class="primary" type="submit">Enter Ferry</button>
+        <p class="form-error" id="access-error" role="alert"></p>
+        <small id="http-notice">Ferry currently uses unencrypted HTTP. Connect only on a trusted network.</small>
+      </form>
+    </section>
+
+    <template id="image-gallery-template">
+      <dialog class="viewer image-gallery">
+        <header class="gallery-header">
+          <span class="gallery-caption" role="status"></span>
+          <button class="gallery-control viewer-save" type="button">Save</button>
+          <button class="gallery-control gallery-close" type="button" aria-label="Close image viewer" autofocus>Close</button>
+        </header>
+        <div class="gallery-stage">
+          <img class="gallery-image" alt="" hidden>
+          <div class="gallery-notice"><span role="status"></span> <button type="button" class="gallery-control gallery-retry" hidden>Retry</button></div>
+          <button type="button" class="gallery-control gallery-prev" aria-label="Previous image">&#x276E;</button>
+          <button type="button" class="gallery-control gallery-next" aria-label="Next image">&#x276F;</button>
+        </div>
+        <div class="gallery-strip" role="group" aria-label="Image thumbnails"></div>
+      </dialog>
+    </template>
     <dialog class="timeline-dialog" id="timeline-confirm-dialog" aria-labelledby="timeline-confirm-title" aria-describedby="timeline-confirm-summary">
       <h2 id="timeline-confirm-title"></h2>
       <p id="timeline-confirm-summary" role="status"></p>
@@ -234,42 +261,11 @@
         </div>
       </section>
     </main>
-
-    <section class="access" id="access" hidden>
-      <form class="access-card" id="access-form">
-        <div class="access-brand"><img class="welcome-mark" src="/ferry-icon-256.png" alt=""><h1>Ferry</h1></div>
-        <h2>Connect to your Ferry</h2>
-        <p>Move text and files between your devices.</p>
-        <label>Device name<input id="device-name" name="device_name" maxlength="64" autocomplete="nickname" required></label>
-        <label id="password-field" hidden>Password<input id="access-password" name="password" type="password" maxlength="256" autocomplete="current-password"></label>
-        <button class="primary" type="submit">Enter Ferry</button>
-        <p class="form-error" id="access-error" role="alert"></p>
-        <small id="http-notice">Ferry currently uses unencrypted HTTP. Connect only on a trusted network.</small>
-      </form>
-    </section>
-
-    <template id="image-gallery-template">
-      <dialog class="viewer image-gallery">
-        <header class="gallery-header">
-          <span class="gallery-caption" role="status"></span>
-          <button class="gallery-control viewer-save" type="button">Save</button>
-          <button class="gallery-control gallery-close" type="button" aria-label="Close image viewer" autofocus>Close</button>
-        </header>
-        <div class="gallery-stage">
-          <img class="gallery-image" alt="" hidden>
-          <div class="gallery-notice"><span role="status"></span> <button type="button" class="gallery-control gallery-retry" hidden>Retry</button></div>
-          <button type="button" class="gallery-control gallery-prev" aria-label="Previous image">&#x276E;</button>
-          <button type="button" class="gallery-control gallery-next" aria-label="Next image">&#x276F;</button>
-        </div>
-        <div class="gallery-strip" role="group" aria-label="Image thumbnails"></div>
-      </dialog>
-    </template>
-
     <main class="conversation" id="conversation" aria-live="polite" hidden>
       <section class="welcome" id="welcome">
         <div class="welcome-brand"><img class="welcome-mark" src="/ferry-icon-256.png" alt=""><h1>Ferry</h1></div>
         <div class="welcome-guide" id="welcome-guide" hidden>
-          <p id="welcome-text">Paste text or a link, or choose or drop files here. Then press Send.</p>
+          <p>Paste text or a link, or choose or drop files here. Then press Send.</p>
           <button class="secondary welcome-connect" id="welcome-connect" type="button">Connect another device</button>
         </div>
       </section>
@@ -313,27 +309,7 @@
         <button class="secondary" id="cancel-selection" type="button" hidden>Cancel</button>
         <button class="revoke" id="recall-selected" type="button" disabled hidden>Delete</button>
       </div>
-      <template id="message-editor-template">
-        <form class="message-editor" aria-label="Edit posted text">
-          <label>Edit message<textarea class="edit-text" rows="4" aria-describedby="edit-feedback" required></textarea></label>
-          <p id="edit-feedback" class="edit-status" role="status"></p>
-          <details class="edit-latest" open hidden><summary>Latest posted text</summary><p></p></details>
-          <div class="edit-controls">
-            <button type="button" class="secondary edit-rebase" hidden>Use latest version as base</button>
-            <button type="submit" class="secondary edit-save">Save</button>
-            <button type="button" class="secondary edit-cancel">Cancel</button>
-          </div>
-        </form>
-      </template>
-      <p class="sr-only" id="message-actions-hint">Press Enter or Shift+F10 for message actions.</p>
-      <nav class="messages" id="history-paging" aria-label="Timeline history" hidden>
-        <div>
-          <button class="secondary" id="history-more" type="button" aria-controls="messages">Load older messages</button>
-          <span id="history-status" role="status"></span>
-        </div>
-      </nav>
-      <div class="messages" id="messages"></div>
-      <div class="messages" id="agent-progress" hidden></div>
+      <p class="sr-only" id="message-actions-hint">Right-click, hold, or press Enter or Shift+F10 for message actions. Use Select messages for multiple messages.</p>
       <section id="timeline-filter-panel" aria-label="Filtered timeline" hidden>
         <h2 id="timeline-filter-heading"></h2>
         <div class="timeline-filter-summary">
@@ -343,6 +319,14 @@
         <div class="messages" id="timeline-filter-results"></div>
         <button type="button" class="secondary" id="timeline-filter-more" hidden>Show more</button>
       </section>
+      <nav class="messages" id="history-paging" aria-label="Timeline history" hidden>
+        <div>
+          <button class="secondary" id="history-more" type="button" aria-controls="messages">Load older messages</button>
+          <span id="history-status" role="status"></span>
+        </div>
+      </nav>
+      <div class="messages" id="messages"></div>
+      <div class="messages" id="agent-progress" hidden></div>
       <footer class="composer-shell" id="composer-shell" hidden>
         <button id="jump-to-bottom" type="button" aria-label="Jump to bottom" title="Jump to bottom" aria-controls="messages" hidden>
           <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-7-7 7 7 7-7"></path></svg>
@@ -378,7 +362,20 @@
         </div>
         <p class="footnote" id="status" role="status"></p>
         <form class="composer" id="composer" tabindex="-1" aria-label="Message composer">
-          <template id="attachment-template">
+          <template id="message-editor-template">
+      <form class="message-editor" aria-label="Edit posted text">
+        <label>Edit message<textarea class="edit-text" rows="4" aria-label="Edited text" spellcheck="true"></textarea></label>
+        <div class="edit-latest" hidden><strong>Latest posted text</strong><p></p></div>
+        <p class="edit-status" role="status"></p>
+        <div class="edit-buttons">
+          <button class="secondary edit-rebase" type="button" hidden>Use this version</button>
+          <button class="secondary edit-save" type="submit">Save</button>
+          <button class="secondary edit-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+    </template>
+
+    <template id="attachment-template">
             <li class="file-chip">
               <img class="file-preview" alt="">
               <span class="file-kind-icon" aria-hidden="true">
@@ -455,7 +452,7 @@
 
     <main class="devices-page" id="search-page" hidden>
       <div class="devices-content">
-        <div class="page-bar" role="group" aria-label="Search controls"><button class="secondary back-to-chat" type="button" data-opener="chat-search"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
+        <div class="page-bar" role="group" aria-label="Search controls"><button id="search-back" class="secondary back-to-chat" type="button" data-opener="chat-search"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
         <header class="devices-head"><p>Ferry timeline</p><h1>Search</h1></header>
         <form id="search-form" class="access-settings" role="search">
           <label>Message text, URL or filename<input id="search-query" type="search" autocomplete="off" spellcheck="false"></label>
@@ -474,21 +471,9 @@
         </fieldset>
       </div>
     </main>
-
-    <main class="devices-page" id="favorites-page" hidden>
-      <div class="devices-content">
-        <div class="page-bar" role="group" aria-label="Favorites controls"><button class="secondary back-to-chat" type="button" data-opener="chat-favorites"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
-        <header class="devices-head"><p>Ferry timeline</p><h1 id="favorites-title" tabindex="-1">Favorites</h1></header>
-        <p>Star a message in the timeline to save it here for all connected devices.</p>
-        <p id="favorites-status" role="status"></p>
-        <section class="messages" id="favorites-results" aria-label="Favorite messages"></section>
-        <button class="secondary" id="favorites-more" type="button" aria-controls="favorites-results" hidden>More favorites</button>
-      </div>
-    </main>
-
     <main class="devices-page" id="export-page" hidden>
       <div class="devices-content">
-        <div class="page-bar" role="group" aria-label="Export controls"><button class="secondary back-to-chat" type="button" data-opener="export-button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
+        <div class="page-bar" role="group" aria-label="Export controls"><button id="export-back" class="secondary back-to-chat" type="button" data-opener="export-button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
         <header class="devices-head"><p>Ferry timeline</p><h1>Export</h1></header>
         <section class="access-settings export-method" id="export-archive" aria-labelledby="export-archive-title">
           <div class="panel-copy">
@@ -522,7 +507,7 @@
             </div>
             <details class="export-details" id="export-help"><summary>Download details</summary>
               <p>Attachments keep their original names. Your browser controls where each download is saved.</p>
-              <p>Starting over may download another copy. Files already saved survive deletion. The ferry-export command-line tool reads only the Default timeline.</p>
+              <p>Starting over may download another copy. Files already saved survive deletion. The ferry-export command-line tool also supports incremental folder exports.</p>
             </details>
             <button class="secondary" id="export-prepare" type="button">List separate files</button>
             <output id="export-status" role="status"></output>
@@ -549,10 +534,49 @@
       </div>
     </main>
 
+    <main class="devices-page" id="favorites-page" hidden>
+      <div class="devices-content">
+        <div class="page-bar" role="group" aria-label="Favorites controls"><button id="favorites-back" class="secondary back-to-chat" type="button" data-opener="chat-favorites"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
+        <header class="devices-head"><p>Ferry timeline</p><h1 id="favorites-title" tabindex="-1">Favorites</h1></header>
+        <p>Star a message in the timeline to save it here for all connected devices.</p>
+        <p id="favorites-status" role="status"></p>
+        <section class="messages" id="favorites-results" aria-label="Favorite messages"></section>
+        <button class="secondary" id="favorites-more" type="button" aria-controls="favorites-results" hidden>More favorites</button>
+      </div>
+    </main>
+    <main class="devices-page" id="devices-page" hidden>
+      <div class="devices-content">
+        <header class="devices-head">
+          <p>Ferry server</p>
+          <h1>Devices</h1>
+          <p id="current-device"></p>
+        </header>
+        <section class="connect-device" aria-labelledby="connect-device-title">
+          <div class="connect-copy">
+            <h2 id="connect-device-title">Connect another device</h2>
+            <p>Open this address in a browser on your phone or another computer. That device must be on the same private network; no app is needed.</p>
+            <div class="connect-address">
+              <input id="server-address" type="text" readonly spellcheck="false" aria-label="Ferry server address">
+              <button class="secondary" id="copy-address" type="button">Copy</button>
+            </div>
+            <p class="connect-note" id="connect-status" role="status"></p>
+            <p class="connect-note" id="connect-hint"></p>
+          </div>
+          <div class="connect-qr" id="connect-qr" hidden></div>
+        </section>
+        <section class="devices-section" aria-labelledby="connected-devices-title">
+          <h2 id="connected-devices-title">Connected devices</h2>
+          <p class="connect-note">Last seen is the most recent authenticated contact with this server. It does not indicate whether a device is online.</p>
+          <div class="device-list" id="device-list" aria-live="polite"></div>
+        </section>
+        <p id="devices-status" role="status"></p>
+      </div>
+    </main>
     <main class="devices-page" id="tags-page" aria-labelledby="tags-title" hidden>
       <div class="devices-content">
         <div class="page-bar" role="group" aria-label="Tags controls"><button class="secondary back-to-chat" type="button" data-opener="tags-button"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>Back to timeline</button></div>
         <header class="devices-head"><p id="tags-subtitle">Ferry timeline</p><h1 id="tags-title" tabindex="-1">Tags</h1></header>
+        <p id="tags-limits">Up to 64 tags per server, with names of at most 32 characters.</p>
         <div class="tags-toolbar">
           <button class="secondary" id="tag-add" type="button" aria-haspopup="dialog" aria-controls="tag-editor">Add tag</button>
           <button class="secondary" id="tag-copy" type="button" aria-haspopup="dialog" aria-controls="tag-copy-dialog" aria-describedby="tag-copy-note">Copy tags…</button>
@@ -568,7 +592,7 @@
             <h2 id="tag-editor-title">Add tag</h2>
             <div id="tag-fields">
               <label for="tag-name">Name</label>
-              <input id="tag-name" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="tag-editor-status">
+              <input id="tag-name" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="tags-limits tag-editor-status">
               <fieldset class="tag-swatches">
                 <legend>Color</legend>
                 <label class="tag-swatch" title="Gray"><input type="radio" name="tag-color" value="gray" aria-label="Gray"><span class="tag-color-gray" aria-hidden="true"></span></label>
@@ -634,34 +658,7 @@
       </div>
     </main>
 
-    <main class="devices-page" id="devices-page" hidden>
-      <div class="devices-content">
-        <header class="devices-head">
-          <p>Ferry server</p>
-          <h1>Devices</h1>
-          <p id="current-device"></p>
-        </header>
-        <section class="connect-device" aria-labelledby="connect-device-title">
-          <div class="connect-copy">
-            <h2 id="connect-device-title">Connect another device</h2>
-            <p>Open this address in a browser on your phone or another computer. That device must be on the same private network; no app is needed.</p>
-            <div class="connect-address">
-              <input id="server-address" type="text" readonly spellcheck="false" aria-label="Ferry server address">
-              <button class="secondary" id="copy-address" type="button">Copy</button>
-            </div>
-            <p class="connect-note" id="connect-status" role="status"></p>
-            <p class="connect-note" id="connect-hint"></p>
-          </div>
-          <div class="connect-qr" id="connect-qr" hidden></div>
-        </section>
-        <section class="devices-section" aria-labelledby="connected-devices-title">
-          <h2 id="connected-devices-title">Connected devices</h2>
-          <div class="device-list" id="device-list" aria-live="polite"></div>
-          <output id="devices-status" role="status"></output>
-        </section>
-      </div>
-    </main>
-    <main class="devices-page" id="settings-page" aria-labelledby="settings-title" hidden>
+    <main class="devices-page settings-page" id="settings-page" aria-labelledby="settings-title" hidden>
       <div class="devices-content">
         <header class="settings-head">
           <div><p class="settings-eyebrow">Ferry preferences</p><h1 id="settings-title" tabindex="-1">Settings</h1></div>
@@ -671,36 +668,37 @@
             <a href="#settings-access" aria-label="Access &amp; integrations">Access</a>
           </nav>
         </header>
-
         <section class="settings-group" aria-labelledby="settings-personal">
           <header class="settings-group-head"><h2 id="settings-personal" tabindex="-1">Profile &amp; appearance</h2><span>This browser</span></header>
-          <section class="access-settings settings-split" id="local-profile" aria-labelledby="profile-title">
+          <form class="access-settings settings-split" id="profile-settings" aria-labelledby="profile-title">
             <div class="panel-copy">
               <h3 id="profile-title" tabindex="-1">Local profile</h3>
               <p>The name and photo are shown to the other devices on this server. Device names stay as they are.</p>
               <button id="expand-profile-photo" type="button" aria-label="Expand local profile photo" aria-haspopup="dialog" disabled>
-                <img id="profile-preview" src="/ferry-icon-256.png" alt="Default Ferry icon">
+                <img id="profile-preview" src="/ferry-icon-256.png" alt="Default Ferry icon" width="96" height="96">
               </button>
             </div>
             <div class="settings-fields">
-              <label>Display name<input id="profile-name" maxlength="64" placeholder="Ferry" autocomplete="off"></label>
+              <label>Display name<input id="profile-name" maxlength="64" placeholder="Ferry" autocomplete="off" disabled></label>
               <div class="panel-copy">
                 <div class="settings-buttons">
-                  <button class="secondary" id="choose-profile-photo" type="button" aria-describedby="profile-photo-hint">Choose photo</button>
-                  <input type="file" id="profile-photo" accept="image/png,image/jpeg" aria-labelledby="choose-profile-photo" hidden>
-                  <button class="secondary" id="remove-photo" type="button">Remove photo</button>
+                  <button class="secondary" id="choose-profile-photo" type="button" aria-describedby="profile-photo-hint" disabled>Choose photo</button>
+                  <input id="profile-photo" type="file" accept="image/png,image/jpeg" aria-labelledby="choose-profile-photo" hidden>
+                  <button class="secondary" id="remove-profile-photo" type="button" disabled>Remove photo</button>
                 </div>
                 <p id="profile-photo-hint">PNG or JPEG, up to 2 MiB.</p>
               </div>
+              <output id="profile-status" role="status"></output>
+              <button class="secondary" id="retry-profile" type="button" hidden>Retry profile sync</button>
             </div>
-          </section>
-          <section class="access-settings settings-split settings-with-preview" aria-labelledby="appearance-title">
+          </form>
+          <section class="access-settings settings-split settings-with-preview" id="device-preferences" aria-labelledby="appearance-title">
             <h3 id="appearance-title">Appearance</h3>
             <div class="settings-fields">
               <label class="settings-choice">Theme<select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
               <label class="settings-choice">Message text size<select id="text-size"><option value="small">Small</option><option value="standard">Standard</option><option value="large">Large</option></select></label>
               <label class="settings-choice">Timeline spacing<select id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
-              <div class="settings-checks"><label><input type="checkbox" id="storage-enabled" checked>Show storage indicator</label></div>
+              <div class="settings-checks"><label><input id="storage-enabled" type="checkbox" checked>Show storage indicator</label></div>
               <label class="settings-choice">Indicator style<select id="storage-style"><option value="ring">Ring (default)</option><option value="line">Continuous line</option><option value="segments">Segments</option></select></label>
               <p>Interface language: English</p>
             </div>
@@ -710,32 +708,6 @@
             </figure>
           </section>
         </section>
-        <dialog id="photo-editor" aria-labelledby="crop-title">
-          <h2 id="crop-title">Edit profile photo</h2>
-          <p id="crop-hint">Drag the photo or use the arrow keys to position it.</p>
-          <div id="crop-stage" tabindex="0" role="application" aria-label="Photo position" aria-describedby="crop-hint" autofocus>
-            <canvas id="crop-preview" width="192" height="192" aria-hidden="true"></canvas>
-            <span class="crop-frame" aria-hidden="true"></span>
-          </div>
-          <div class="crop-tools">
-            <label for="crop-zoom">Zoom</label>
-            <input id="crop-zoom" type="range" min="100" max="300" step="10" value="100"><span id="crop-zoom-value" aria-hidden="true"></span>
-            <label for="crop-angle">Angle</label>
-            <input id="crop-angle" type="range" min="-180" max="180" step="1" value="0"><span id="crop-angle-value" aria-hidden="true"></span>
-          </div>
-          <p id="crop-status" role="status"></p>
-          <div class="crop-actions">
-            <div class="crop-pair">
-              <button class="secondary" id="crop-rotate" type="button" aria-label="Rotate clockwise by 90 degrees">↻ 90°</button>
-              <button class="secondary" id="crop-reset" type="button">Reset</button>
-            </div>
-            <div class="crop-pair">
-              <button class="secondary" id="crop-cancel" type="button">Cancel</button>
-              <button class="primary" id="crop-save" type="button" disabled>Save</button>
-            </div>
-          </div>
-        </dialog>
-
         <section class="settings-group" aria-labelledby="settings-timeline">
           <header class="settings-group-head"><h2 id="settings-timeline" tabindex="-1">Timeline &amp; sending</h2><span>This browser · All timelines</span></header>
           <section class="access-settings settings-split settings-with-preview" aria-labelledby="display-title">
@@ -743,10 +715,9 @@
             <div class="settings-fields">
               <div class="settings-checks"><label><input type="checkbox" id="group-files" checked>Group files from the same send</label></div>
               <label class="settings-choice">Inline images<select id="images" aria-describedby="images-hint"><option value="auto">Preview automatically</option><option value="tap">Tap to preview</option></select></label>
-              <label class="settings-choice">Supported links<select id="links" aria-describedby="preview-note"><option value="card">Automatic previews</option><option value="address">Address only</option></select></label>
-              <div class="settings-checks"><label><input type="checkbox" id="auto-youtube-thumbnails" aria-describedby="preview-note" disabled>Show YouTube video previews</label></div>
+              <div class="settings-checks"><label><input type="checkbox" id="auto-youtube-thumbnails" aria-describedby="youtube-preview-note" disabled>Show YouTube video previews</label></div>
               <div class="panel-copy">
-                <p id="preview-note">Available only when link previews are enabled under This server. Address only hides cards in this browser; it does not prevent other devices from requesting previews.</p>
+                <p id="youtube-preview-note">Link previews use the shared switch under This server. Turning them on lets the server contact linked sites. YouTube video previews remain this browser’s separate choice.</p>
                 <details class="settings-detail">
                   <summary>Preview limits &amp; privacy</summary>
                   <p id="images-hint">Images over 8 MiB are download-only.</p>
@@ -770,6 +741,7 @@
                 <div class="settings-checks"><label><input type="checkbox" id="show-favorites" aria-describedby="show-favorites-hint" checked>Favorites</label></div>
                 <p id="show-favorites-hint">Off hides stars and the Favorites page here. Other devices still see your stars.</p>
               </div>
+
               <div class="panel-copy">
                 <div class="settings-checks"><label><input type="checkbox" id="show-tags" aria-describedby="show-tags-hint" checked>Tags</label></div>
                 <p id="show-tags-hint">Off hides tag pills, Tags menus, the Tags page and the tag filter here. Tags stay on the server.</p>
@@ -790,6 +762,8 @@
                 <div class="settings-checks"><label><input type="checkbox" id="show-auto-cleanup" aria-describedby="show-auto-cleanup-hint" checked>Auto-cleanup</label></div>
                 <p id="show-auto-cleanup-hint">Off hides Auto-cleanup in More options and the chat bar. Auto-cleanup set on the server keeps running.</p>
               </div>
+
+
             </div>
           </section>
           <section class="access-settings settings-split" aria-labelledby="composer-title">
@@ -806,6 +780,7 @@
               </div>
             </div>
           </section>
+
           <section class="access-settings settings-split" id="notification-settings" aria-labelledby="notifications-title">
             <div class="panel-copy">
               <h3 id="notifications-title">Notifications</h3>
@@ -834,7 +809,6 @@
             </div>
           </section>
         </section>
-
         <section class="settings-group" aria-labelledby="settings-access">
           <header class="settings-group-head"><h2 id="settings-access" tabindex="-1">Access &amp; integrations</h2></header>
           <section class="access-settings" id="authentication-settings" aria-labelledby="authentication-title">
@@ -842,7 +816,7 @@
             <form class="settings-split" id="lock-settings" aria-labelledby="local-lock-title">
               <div class="panel-copy">
                 <h4 id="local-lock-title">Local app lock</h4>
-                <p>Locks this browser only, without encryption. Clearing site data removes the lock.</p>
+                <p>Locks this browser only, without encryption. Clearing site data removes the lock. You must enter the local password again to create, regenerate or revoke API tokens.</p>
               </div>
               <div class="settings-fields">
                 <p id="lock-state"></p>
@@ -851,8 +825,11 @@
                   <button class="secondary" id="lock-disable" type="button" hidden>Remove</button>
                   <button class="secondary" id="lock-cancel" type="button" hidden>Cancel</button>
                 </div>
-                <button class="secondary" id="lock-save" type="submit" disabled>Set local password</button>
+                <div class="settings-buttons">
+                  <button class="secondary" id="lock-save" type="submit" disabled>Set local password</button>
+                </div>
                 <output id="lock-status" role="status"></output>
+                <details class="settings-detail"><summary>Local password scope</summary><p>Required when you open Ferry. Your local password never goes to the server.</p><p>Creating, regenerating or revoking tokens asks for this local password again. Notification previews stay hidden while a local password is set.</p></details>
               </div>
             </form>
             <form class="settings-split" id="shared-access-settings" aria-labelledby="access-password-title">
@@ -862,8 +839,8 @@
               </div>
               <div class="settings-fields">
                 <div class="password-row">
-                  <label>Shared password<input id="settings-password" type="password" maxlength="256" autocomplete="new-password" required disabled></label>
-                  <button class="secondary" id="remove-access" type="button" aria-label="Remove shared password" hidden>Remove</button>
+                  <label>Shared password<input id="settings-password" type="password" maxlength="256" autocomplete="new-password" aria-describedby="access-settings-status" disabled></label>
+                  <button class="secondary" id="remove-access" type="button" aria-label="Remove shared password" disabled>Remove</button>
                 </div>
                 <button class="secondary" id="save-access" type="submit" disabled>Save new password</button>
                 <output id="access-settings-status" role="status"></output>
@@ -873,16 +850,6 @@
           </section>
           <section class="access-settings" id="server-settings" aria-labelledby="server-settings-title">
             <h3 id="server-settings-title">This server</h3>
-            <div class="settings-split" aria-labelledby="link-previews-title">
-              <div class="panel-copy">
-                <h4 id="link-previews-title">Link previews</h4>
-                <p id="server-preview-note">Applies to every device on this server. Off by default. Turning this on lets the server contact sites linked from any device, exposing its IP address and the requested path and query. Previewing a one-time sign-in or password-reset link may use it up.</p>
-              </div>
-              <div class="settings-fields">
-                <div class="settings-checks"><label><input type="checkbox" id="link-previews" aria-describedby="server-preview-note" disabled>Show link previews</label></div>
-                <output id="link-previews-status" role="status"></output>
-              </div>
-            </div>
             <form class="settings-split" id="file-limit-settings" aria-labelledby="file-limit-title" novalidate>
               <div class="panel-copy">
                 <h4 id="file-limit-title">Maximum file size</h4>
@@ -898,15 +865,26 @@
                 <button class="secondary" id="file-limit-save" type="submit" disabled>Save maximum file size</button>
                 <output id="file-limit-status" role="status"></output>
                 <button class="secondary" id="file-limit-retry" type="button" hidden>Retry</button>
+                <p>Android keyboard image paste has a separate 16 MiB limit. Choose Files or Photos for larger images.</p>
               </div>
             </form>
+            <div class="settings-split" id="link-preview-settings" aria-labelledby="link-previews-title">
+              <div class="panel-copy">
+                <h4 id="link-previews-title">Link previews</h4>
+                <p id="preview-note">Applies to every device on this server. Off (the default) shows link addresses only. On, your Ferry server contacts the sites that links point to, for links sent from any device. Those sites receive your server’s IP address and the requested path and query, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request.</p>
+              </div>
+              <div class="settings-fields">
+                <div class="settings-checks"><label><input type="checkbox" id="link-previews" aria-describedby="preview-note" disabled>Show link previews</label></div>
+                <output id="link-previews-status" role="status"></output>
+              </div>
+            </div>
           </section>
-          <section class="access-settings" aria-labelledby="integrations-title">
+                  <section class="access-settings" aria-labelledby="integrations-title">
             <h3 id="integrations-title">Integrations</h3>
             <div class="settings-split">
               <div class="panel-copy">
                 <h4 id="api-tokens-title">API tokens</h4>
-                <p>Give apps access to shared timelines. Manage tokens on the issuing device.</p>
+                <p>Give apps access to shared messages. Every device sees and can revoke every token; only the device that issued one can regenerate it.</p>
               </div>
               <button class="secondary" id="manage-integrations" type="button" aria-haspopup="dialog" aria-controls="integration-dialog">Manage API tokens</button>
             </div>
@@ -933,7 +911,7 @@
                 <button class="secondary" id="integration-close" type="button" autofocus>Close</button>
               </header>
               <div id="integration-scopes" class="panel-copy">
-                <p><strong>Read only</strong> can read and search messages across all shared timelines and read files and export manifests directly.</p>
+                <p><strong>Read only</strong> can read and search messages across all shared messages and read files and export manifests directly.</p>
                 <p><strong>Read and write</strong> can also post text and files, edit text, add or remove shared favorites, and delete individual messages.</p>
                 <p>Neither scope can manage devices, settings or timelines, or issue download tickets.</p>
               </div>
@@ -972,9 +950,44 @@
             </dialog>
           </section>
         </section>
+
         <p class="preferences-notice" id="preferences-status" role="status"></p>
       </div>
     </main>
+        <dialog id="photo-editor" aria-labelledby="crop-title">
+          <h2 id="crop-title">Edit profile photo</h2>
+          <p id="crop-hint">Drag the photo or use the arrow keys to position it.</p>
+          <div id="crop-stage" tabindex="0" role="application" aria-label="Photo position" aria-describedby="crop-hint" autofocus>
+            <canvas id="crop-preview" width="192" height="192" aria-hidden="true"></canvas>
+            <span class="crop-frame" aria-hidden="true"></span>
+          </div>
+          <div class="crop-tools">
+            <label for="crop-zoom">Zoom</label>
+            <input id="crop-zoom" type="range" min="100" max="300" step="10" value="100"><span id="crop-zoom-value" aria-hidden="true"></span>
+            <label for="crop-angle">Angle</label>
+            <input id="crop-angle" type="range" min="-180" max="180" step="1" value="0"><span id="crop-angle-value" aria-hidden="true"></span>
+          </div>
+          <p id="crop-status" role="status"></p>
+          <div class="crop-actions">
+            <div class="crop-pair">
+              <button class="secondary" id="crop-rotate" type="button" aria-label="Rotate clockwise by 90 degrees">↻ 90°</button>
+              <button class="secondary" id="crop-reset" type="button">Reset</button>
+            </div>
+            <div class="crop-pair">
+              <button class="secondary" id="crop-cancel" type="button">Cancel</button>
+              <button class="primary" id="crop-save" type="button" disabled>Save</button>
+            </div>
+          </div>
+        </dialog>
+
+    <dialog class="app-confirm" id="app-confirm-dialog" role="alertdialog" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-message">
+      <h2 id="app-confirm-title"></h2>
+      <p id="app-confirm-message"></p>
+      <div class="dialog-buttons">
+        <button class="secondary" id="app-confirm-cancel" type="button" autofocus>Cancel</button>
+        <button class="secondary" id="app-confirm-accept" type="button"></button>
+      </div>
+    </dialog>
     </div>
   </body>
 </html>

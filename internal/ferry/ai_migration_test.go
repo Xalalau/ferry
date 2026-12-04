@@ -17,6 +17,10 @@ const legacyIntegrationsFixture = `CREATE TABLE integration_tokens (
  CREATE INDEX integration_tokens_device ON integration_tokens(device_id);`
 
 func TestLocalAIMigrationLegacyTokens(t *testing.T) {
+	t.Run("six columns", func(t *testing.T) { testLocalAIMigrationLegacyTokens(t, false) })
+	t.Run("PR58 last use", func(t *testing.T) { testLocalAIMigrationLegacyTokens(t, true) })
+}
+func testLocalAIMigrationLegacyTokens(t *testing.T, withLastSeen bool) {
 	ctx, dir := t.Context(), t.TempDir()
 	seedSingletonArchive(t, dir, "")
 	db, err := sql.Open("sqlite", filepath.Join(dir, "ferry.db"))
@@ -27,6 +31,13 @@ func TestLocalAIMigrationLegacyTokens(t *testing.T) {
 	if _, err := db.Exec(`CREATE TABLE devices(id TEXT PRIMARY KEY,name TEXT NOT NULL,token_hash BLOB UNIQUE NOT NULL,created_at TEXT NOT NULL);
  INSERT INTO devices VALUES('` + oldArchiveID + `','Mac',randomblob(32),'2026-11-01T00:00:00Z');` + legacyIntegrationsFixture); err != nil {
 		t.Fatal(err)
+	}
+	lastSeen := ""
+	if withLastSeen {
+		lastSeen = "2026-12-01T12:34:56Z"
+		if _, err := db.Exec(`ALTER TABLE integration_tokens ADD COLUMN last_seen_at TEXT`); err != nil {
+			t.Fatal(err)
+		}
 	}
 	type expected struct {
 		rowid                int
@@ -44,6 +55,11 @@ func TestLocalAIMigrationLegacyTokens(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if withLastSeen {
+		if _, err := db.Exec(`UPDATE integration_tokens SET last_seen_at=?`, lastSeen); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +69,7 @@ func TestLocalAIMigrationLegacyTokens(t *testing.T) {
 		if err != nil || state.Enabled || state.TimelineID != "" {
 			t.Fatal("migration armed an integration", err)
 		}
-		entries, err := s.listIntegrations(ctx, oldArchiveID)
+		entries, err := s.listIntegrations(ctx)
 		if err != nil || len(entries) != len(rows) {
 			t.Fatal("lost legacy credentials", err)
 		}
@@ -64,8 +80,8 @@ func TestLocalAIMigrationLegacyTokens(t *testing.T) {
 			if err := s.db.QueryRow(`SELECT rowid,token_hash,timeline_id IS NULL FROM integration_tokens WHERE id=?`, r.id).Scan(&rowid, &stored, &unbound); err != nil {
 				t.Fatal(err)
 			}
-			if rowid != r.rowid || !bytes.Equal(stored, r.hash[:]) || !unbound || entries[i] != (integrationMetadata{ID: r.id, Name: r.name, Scope: r.scope, Last4: r.raw[len(r.raw)-4:]}) {
-				t.Fatal("changed token hash, metadata, order or scope")
+			if rowid != r.rowid || !bytes.Equal(stored, r.hash[:]) || !unbound || entries[i].integrationMetadata != (integrationMetadata{ID: r.id, Name: r.name, Scope: r.scope, Last4: r.raw[len(r.raw)-4:]}) || entries[i].LastUsedAt != lastSeen || entries[i].DeviceID != oldArchiveID {
+				t.Fatal("changed token hash, metadata, order, last use or scope")
 			}
 			dev, scope, err := s.authenticateIntegration(ctx, r.raw)
 			if err != nil || dev.ID != oldArchiveID || scope != r.scope {
@@ -147,8 +163,8 @@ func TestLocalAIBridgeOrphanNeverPivotsAfterReopen(t *testing.T) {
 	if !reopened.Enabled || reopened.TimelineID != replacement.TimelineID || reopened.Revision == replacement.Revision || reopened.Online {
 		t.Fatal("restart lost prior state or failed to fence work")
 	}
-	entries, err := s.listIntegrations(ctx, owner.Device.ID)
-	if err != nil || len(entries) != 2 || entries[0] != retired.integrationMetadata || entries[1] != fresh.integrationMetadata {
+	entries, err := s.listIntegrations(ctx)
+	if err != nil || len(entries) != 2 || entries[0].integrationMetadata != retired.integrationMetadata || entries[1].integrationMetadata != fresh.integrationMetadata {
 		t.Fatal("reopen changed old or live scope associations", err)
 	}
 	aiTestGrant(t, s, aiTestPrincipal(t, s, retired.Token), ErrTimelineNotFound)

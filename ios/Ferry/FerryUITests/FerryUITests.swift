@@ -14,7 +14,7 @@ final class FerryUITests: XCTestCase {
         replace(app.secureTextFields["access-password"], with: password)
         app.buttons["connect-device"].tap()
 
-        assertConnected(as: "iPhone UI Test", in: app)
+        assertCurrentDevice("iPhone UI Test", in: app)
         let input = app.textViews["message-input"]
         XCTAssertTrue(input.waitForExistence(timeout: 3))
         input.tap()
@@ -35,79 +35,14 @@ final class FerryUITests: XCTestCase {
         XCTAssertEqual(app.descendants(matching: .any)["access-error"].label, "This device is no longer connected.")
     }
 
-    /// The message menu and the selection bar on a message this test sends and then deletes itself.
-    func testMessageMenuJourney() throws {
-        let bundle = Bundle(for: Self.self)
-        let server = try XCTUnwrap(bundle.object(forInfoDictionaryKey: "FERRY_UI_SERVER") as? String)
-        let password = bundle.object(forInfoDictionaryKey: "FERRY_UI_PASSWORD") as? String ?? ""
-        let app = XCUIApplication()
-        app.launch()
-
-        replace(app.textFields["server-address"], with: server)
-        replace(app.textFields["device-name"], with: "iPhone Menu Test")
-        replace(app.secureTextFields["access-password"], with: password)
-        app.buttons["connect-device"].tap()
-        assertConnected(as: "iPhone Menu Test", in: app)
-
-        let body = "menu journey \(UUID().uuidString.prefix(8))"
-        let input = app.textViews["message-input"]
-        XCTAssertTrue(input.waitForExistence(timeout: 3))
-        input.tap()
-        input.typeText(body)
-        app.buttons["send-message"].tap()
-        let sent = message(body, in: app)
-        XCTAssertTrue(sent.waitForExistence(timeout: 10))
-
-        // A long press opens the message menu: Select text follows Copy, and the last action is Delete.
-        sent.press(forDuration: 1.2)
-        let selectText = app.buttons["select-text"]
-        XCTAssertTrue(selectText.waitForExistence(timeout: 5))
-        XCTAssertEqual(selectText.label, "Select text")
-        XCTAssertTrue(app.buttons["copy-message"].exists)
-        XCTAssertEqual(app.buttons["recall-message"].label, "Delete")
-        selectText.tap()
-
-        // The sheet shows the whole text in a selectable text view and closes with Done.
-        let selectable = app.textViews["select-text-body"]
-        XCTAssertTrue(selectable.waitForExistence(timeout: 5))
-        XCTAssertEqual(selectable.value as? String, body)
-        XCTAssertTrue(app.navigationBars["Select text"].exists)
-        app.buttons["select-text-done"].tap()
-        XCTAssertTrue(selectable.waitForNonExistence(timeout: 5))
-
-        // Selecting messages offers Delete and Cancel; Cancel leaves the mode and the message.
-        app.buttons["more-options"].tap()
-        let selectMessages = app.buttons["Select messages"]
-        XCTAssertTrue(selectMessages.waitForExistence(timeout: 3))
-        selectMessages.tap()
-        let deleteNone = app.buttons["Delete 0"]
-        XCTAssertTrue(deleteNone.waitForExistence(timeout: 3))
-        XCTAssertFalse(deleteNone.isEnabled)
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.buttons["open-menu"].waitForExistence(timeout: 3))
-
-        // Delete from the message menu asks first, then the message leaves the chat.
-        sent.press(forDuration: 1.2)
-        let delete = app.buttons["recall-message"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
-        delete.tap()
-        XCTAssertTrue(app.staticTexts["Delete this message from all devices?"].waitForExistence(timeout: 5))
-        app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(sent.waitForNonExistence(timeout: 10))
-    }
-
-    /// Once connected the chat shows its top bar. The device entry sits in the navigation menu sheet: open the
-    /// menu, check the profile button, and close the menu again.
-    private func assertConnected(as name: String, in app: XCUIApplication) {
+    private func assertCurrentDevice(_ name: String, in app: XCUIApplication) {
         let menu = app.buttons["open-menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         menu.tap()
-        let currentDevice = app.buttons["current-device"]
-        XCTAssertTrue(currentDevice.waitForExistence(timeout: 5))
-        XCTAssertEqual(currentDevice.label, "Open profile settings")
-        XCTAssertEqual(currentDevice.value as? String, name)
+        let profile = app.buttons["current-device"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 3))
+        XCTAssertEqual(profile.value as? String, name)
         app.buttons["close-menu"].tap()
-        XCTAssertTrue(currentDevice.waitForNonExistence(timeout: 5))
     }
 
     private func replace(_ field: XCUIElement, with value: String) {

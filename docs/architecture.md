@@ -2,8 +2,6 @@
 
 > English | [简体中文](architecture.zh-Hans.md)
 
-> **Historical design:** this is Ferry’s first Server and Web milestone, before device admission. By [v1.0.5](releases/1.0.5.md), devices joined one shared timeline and the file limit was still 64 MiB. The current source adds named timelines and makes the file limit a server setting (512 MiB by default, up to 56 GiB). See the [user guide](user-guide.md) for current behavior and the [OpenAPI contract](../api/openapi.yaml) for integrations.
-
 ## In three sentences
 
 This milestone touches only Ferry's Server, persistence protocol and embedded Web app, so that a user can start one program and send text and files. The Server writes message metadata to SQLite and file content into a blob directory whose names the Server chooses, then offers the same HTTP contract to every future client. If the boundaries are designed wrongly, the most direct consequences are unauthorised file reads, clients interpreting messages inconsistently, or history lost after a restart.
@@ -22,7 +20,7 @@ flowchart LR
 
 ## Problem and evidence
 
-1. **Observed**: at the start of this milestone the repository held only collaboration notes, with no application, protocol or deployment structure.
+1. **Observed**: the repository currently holds only collaboration notes, with no application, protocol or deployment structure.
 2. **Decided (Max, 2026-08-29)**: the final product has iOS, Android, a self-hosted Web app and a self-hosted Server.
 3. **Decided (Max, 2026-08-29)**: the first vertical slice proves text, files, the timeline, downloads and persistence across restart through a real Server plus Web app.
 4. **Inferred**: four runtimes need one explicit, language-neutral protocol; if each invents its own model first, the second client becomes an incompatible rewrite.
@@ -50,12 +48,12 @@ flowchart LR
 
 ## Decisions
 
-- The original scope record attributes candidate A to Max; `a58b323` implements it. The candidate comparison is the rationale for that milestone.
+- **Decided (Max, 2026-08-29)**: the user confirmed candidate A in the scope card.
 - **Decided**: this slice has a single default space, and messages are sent deliberately by the user.
 - **Decided**: until authentication exists, the Server may listen only on localhost or a loopback IP; `-listen` may change the port or choose another loopback address, but cannot open to the LAN.
 - **Recommended**: the next slice designs pairing and authentication first, before opening a LAN default experience and mobile clients.
 
-## Data and I/O guarantees of the first slice
+## Data and I/O guarantees
 
 | Rule | Mechanism | Counterexample and check |
 | --- | --- | --- |
@@ -68,11 +66,11 @@ flowchart LR
 | History survives a Server restart | SQLite and blobs both live in an explicit data directory | Restart with the same data dir: messages and downloads are still readable |
 | An unauthenticated service stays on loopback and accepts neither cross-site writes nor DNS-rebinding Hosts | Startup configuration rejects non-loopback listeners; every Host is limited to localhost/loopback; write requests carrying an Origin must be same-origin | `-listen 0.0.0.0:8080` fails to start; `Host: evil.example` returns 421; a cross-site POST returns 403 |
 
-An upload is written straight to `blobs/<id>.blob` and its message is inserted afterwards, so a crash during the upload, or between the finished write and the SQLite insert, leaves a blob that no message references. On the next start, before serving requests, the Server deletes every regular `<id>.blob` file that no message in any timeline references. It does so only while it holds the database exclusively: when another Ferry process has the same data directory open, the sweep is skipped, because that process’s unfinished uploads have no message yet. A blob directory with files beside a missing database, or one without a readable `messages` table, stops the start instead of being emptied. Recorded recalls and Agent artifact staging (`blobs/.ai-<ticket>/`) keep their own startup recovery, and a periodic sweeper recalls expired messages and those past a timeline’s auto-cleanup age (see [Message recall](message-recall.md)). For a direct launch the data root defaults to `./ferry-data`; Compose mounts the `ferry-data` volume at `/data`. Both layouts keep `ferry.db` and `blobs/<id>.blob` under that root. An exported transcript and its attachments are not a backup of the database.
+A crash between the blob finishing its write and close and the SQLite insert can leave an unreachable orphan blob; the first slice does not promise crash atomicity. A startup sweep can be added later without widening this scope.
 
 ## API contract
 
-These are the unauthenticated routes and fields in `a58b323:api/openapi.yaml` (0.1.0), **not** current send examples:
+The machine-readable version is `api/openapi.yaml`, and every client treats it as the boundary.
 
 - `GET /api/v1/messages?after=<sequence>&limit=<1...200>`
 - `POST /api/v1/messages/text`, JSON: `sender_name`, `text`
@@ -82,9 +80,7 @@ These are the unauthenticated routes and fields in `a58b323:api/openapi.yaml` (0
 
 A message is a union discriminated by `kind`: `text` carries only `text`, `file` carries only a `file` object. Times are UTC RFC 3339 with up to nanosecond precision; clients treat them only as timestamps and never derive identity or order from the precision of the string.
 
-Today a joined device supplies a Bearer token; the server derives the sender rather than accepting `sender_name` on a send. Ordinary `read` / `read_write` integration tokens act within their scopes as the issuing device, not as new devices. AI connector credentials are a separate grant. Web can select named timelines; current Android and iOS use unscoped Default history snapshots and then poll. The Default feed for v1.0.5 clients skips files over 64 MiB before pagination; neither current history pages nor full export exclude originals on that basis. LAN listening requires `-lan`; TLS at a private reverse proxy is separate from the Go listener.
-
-## First consumer: original acceptance journey
+## First consumer: the real user journey
 
 Precondition: the Server uses a temporary data directory, the browser opens the Server's root page, and the timeline is empty.
 

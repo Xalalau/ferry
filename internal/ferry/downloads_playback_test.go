@@ -38,6 +38,10 @@ func TestPlaybackMediaType(t *testing.T) {
 	}
 	for _, file := range []FileInfo{
 		{Name: "page.mp3", MediaType: "text/html"},
+		{Name: "movie.mkv", MediaType: "application/octet-stream"},
+		{Name: "movie.mkv", MediaType: "video/mp4"},
+		{Name: "movie", MediaType: "video/matroska"},
+		{Name: "movie", MediaType: "video/x-matroska"},
 		{Name: "song.mp3.html", MediaType: "application/octet-stream"},
 		{Name: "movie.mp4", MediaType: "text/html"},
 		{Name: "movie.mp4", MediaType: "video/unknown"},
@@ -77,13 +81,12 @@ func TestDownloadLinkVideoPlayback(t *testing.T) {
 func checkPlaybackDownload(t *testing.T, name, storedType, playbackType string) {
 	t.Helper()
 	d := newDownloadTest(t, "ordinary file")
-	a := newExportTestTimeline(t, d, d.phone.Token, "Media")
 	const body = "0123456789"
-	m, err := d.store.CreateFileForDevice(withTimeline(t.Context(), a), d.owner.Device, name, storedType, strings.NewReader(body))
+	m, err := d.store.CreateFileForDevice(t.Context(), d.owner.Device, name, storedType, strings.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := d.linkAt(t, "/api/v1/timelines/"+a+"/files/"+m.ID+"/link")
+	u := d.linkAt(t, "/api/v1/files/"+m.ID+"/link")
 	for _, tc := range []struct {
 		method, byteRange  string
 		code               int
@@ -138,12 +141,11 @@ func TestDownloadLinkRefusesNonMediaPlayback(t *testing.T) {
 }
 
 func TestDownloadLinkPlaybackRechecksAdmission(t *testing.T) {
-	for _, loss := range []string{"recall", "expiry", "issuer", "timeline"} {
+	for _, loss := range []string{"recall", "expiry", "issuer"} {
 		t.Run(loss, func(t *testing.T) {
 			d := newDownloadTest(t, "unrelated")
-			a := newExportTestTimeline(t, d, d.phone.Token, "Audio")
-			base := "/api/v1/timelines/" + a
-			m, err := d.store.CreateFileForDevice(withTimeline(t.Context(), a), d.owner.Device, "clip", "audio/mpeg", strings.NewReader("clip"))
+			base := "/api/v1"
+			m, err := d.store.CreateFileForDevice(t.Context(), d.owner.Device, "clip", "audio/mpeg", strings.NewReader("clip"))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -157,9 +159,6 @@ func TestDownloadLinkPlaybackRechecksAdmission(t *testing.T) {
 				d.now = d.now.Add(playbackLinkIdle)
 			case "issuer":
 				assertStatus(t, authenticatedRequest(t, d, "DELETE", "/api/v1/devices/"+d.phone.Device.ID, "", d.owner.Token), 204)
-			case "timeline":
-				rev := getExportAt(t, d, d.phone.Token, base+"/export", "").Revision
-				assertStatus(t, authenticatedRequest(t, d, "DELETE", base, catalogPhrase("Delete timeline", rev), d.owner.Token), 200)
 			}
 			for _, method := range []string{"HEAD", "GET"} {
 				assertStatus(t, d.byteRequest(t, method, u, "bytes=2-"), http.StatusNotFound)
@@ -186,7 +185,6 @@ func TestMatroskaRemainsOriginalDownloadOnly(t *testing.T) {
 }
 
 // A player keeps reading ranges long after the five-minute admission window.
-
 func TestDownloadLinkPlaybackKeepsLinkWhilePlaying(t *testing.T) {
 	d := newDownloadTest(t, "unrelated")
 	m, err := d.store.CreateFileForDevice(t.Context(), d.owner.Device, "voice.m4a", "audio/mp4", strings.NewReader("voice note"))

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Decided (Victor, 2026-11-28): once a month the server forgets the devices
+// Decided (Max, 2026-11-30): once a month the server forgets the devices
 // that have not contacted it for six months: the joined identity, its name in
 // the Devices list and its shared photo. Their messages stay, and such a device
 // can join again like any new one.
@@ -23,20 +23,30 @@ const (
 	staleDeviceAge      = 183 * 24 * time.Hour
 	staleDeviceInterval = 30 * 24 * time.Hour
 	staleDeviceTask     = "stale_devices"
+	// When this server first ran with device cleanup. Released servers did not record
+	// contact, so a device without a recorded contact counts from here, not from joining.
+	contactSinceTask = "device_contact_since"
 )
+
+// recordContactSince keeps the first time; later starts change nothing.
+func (s *Store) recordContactSince(ctx context.Context) error {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO maintenance (task, ran_at) VALUES (?, ?) ON CONFLICT(task) DO NOTHING`,
+		contactSinceTask, time.Now().UTC().Format(time.RFC3339Nano))
+	return err
+}
 
 // removeStaleDevices runs at most once per staleDeviceInterval, however often
 // it is called, and returns how many devices it removed.
 //
 // Two things are never taken for staleness:
-//   - A device that issued an API or AI token. A tool's requests do not record
+//   - A device that issued an API token. A tool's requests do not record
 //     contact for the device that issued its token, and removing the device
 //     would silently stop the tool.
 //   - Every device at once. If no device at all contacted the server within the
 //     last interval, the server was switched off or its clock is wrong, and
 //     nothing is removed.
 func (s *Store) removeStaleDevices(ctx context.Context, now time.Time) (int, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
+	tx, err := s.beginCatalogWrite(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("begin device cleanup: %w", err)
 	}
@@ -51,6 +61,10 @@ func (s *Store) removeStaleDevices(ctx context.Context, now time.Time) (int, err
 		if last, err := time.Parse(time.RFC3339Nano, ran); err == nil && now.Sub(last) < staleDeviceInterval {
 			return 0, nil
 		}
+	}
+	var since string
+	if err := tx.QueryRowContext(ctx, `SELECT ran_at FROM maintenance WHERE task = ?`, contactSinceTask).Scan(&since); err != nil {
+		return 0, fmt.Errorf("read device contact start: %w", err)
 	}
 	rows, err := tx.QueryContext(ctx, `
         SELECT d.id, d.created_at, d.last_seen_at,
@@ -69,13 +83,18 @@ func (s *Store) removeStaleDevices(ctx context.Context, now time.Time) (int, err
 			rows.Close()
 			return 0, fmt.Errorf("read device for cleanup: %w", err)
 		}
-		// A device never seen since last contact was recorded counts from when it joined.
-		contact := created
-		if seen.Valid && seen.String != "" {
-			contact = seen.String
+		// Without a recorded contact, the later of joining and the start of recording.
+		contact := []string{seen.String}
+		if !seen.Valid || seen.String == "" {
+			contact = []string{created, since}
 		}
-		at, err := time.Parse(time.RFC3339Nano, contact)
-		if err != nil {
+		var at time.Time
+		for _, value := range contact {
+			if parsed, err := time.Parse(time.RFC3339Nano, value); err == nil && parsed.After(at) {
+				at = parsed
+			}
+		}
+		if at.IsZero() {
 			continue // An unreadable time is not evidence of absence.
 		}
 		if at.After(newest) {
@@ -108,7 +127,7 @@ func (s *Store) removeStaleDevices(ctx context.Context, now time.Time) (int, err
 		return 0, fmt.Errorf("commit device cleanup: %w", err)
 	}
 	for _, id := range stale {
-		s.forgetSeen(id)
+		s.forgetSeen(deviceSeen(id))
 	}
 	return len(stale), nil
 }

@@ -73,7 +73,7 @@ function createTimelines({session, request, lostSession, onReadyChange, onLost, 
 
   // The only content paths accepted by the named router. Never prefix catalog,
   // session, device, settings or issued ticket URLs (including ticket status).
-  const content = /^\/api\/v1\/(?:messages(?:\/(?:text|file|tags|[a-f0-9]{32}(?:\/(?:text|favorite|link-preview))?))?|files\/[a-f0-9]{32}(?:\/link)?|search|export(?:\/(?:zip-link|group-zip-link))?)$/;
+  const content = /^\/api\/v1\/(?:messages(?:\/(?:text|file|tags|[a-f0-9]{32}(?:\/(?:text|favorite|link-preview))?))?|files\/[a-f0-9]{32}(?:\/(?:link|preview))?|search|export(?:\/(?:zip-link|group-zip-link))?)$/;
   function route(url) {
     if (!/^\/api\/v1\/(?:messages|files|search|export)(?:\/|$)/.test(url.pathname) ||
         /^\/api\/v1\/export\/downloads\/[\w-]{43}$/.test(url.pathname)) return false;
@@ -154,7 +154,7 @@ function createTimelines({session, request, lostSession, onReadyChange, onLost, 
       const before = draftState();
       const accepted = await requestConfirmation({title: 'Leave this timeline?',
         message: 'Leave this timeline and discard unsent text, edits and queued attachments? Nothing will be sent to another timeline.',
-        action: 'Discard and leave', destructive: true});
+        action: 'Discard and leave', destructive: true, isCurrent: current});
       if (accepted !== true || !current() || !idle()) return;
       const now = draftState();
       if (before.length !== now.length || before.some((item, i) => item !== now[i])) return;

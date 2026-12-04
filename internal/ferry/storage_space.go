@@ -23,8 +23,10 @@ func capacityFromBlocks(available, total, unit uint64) (storageSpace, error) {
 }
 
 func (s *server) serverStorage(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	space, err := volumeCapacity(s.store.blobsDir)
 	if err != nil {
+		s.logger.Printf("read storage capacity: %v", err)
 		writeError(w, http.StatusServiceUnavailable, "storage_unavailable", "Server storage information is unavailable.")
 		return
 	}

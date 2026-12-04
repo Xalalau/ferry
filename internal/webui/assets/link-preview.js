@@ -79,11 +79,12 @@ function webAnchor(href, label = href) {
   return anchor;
 }
 
-function renderMessageLinks(body, message, preferences, requestPreview) {
+// cards: the server's link preview switch; videos: this browser's YouTube thumbnail choice.
+function renderMessageLinks(body, message, {cards: previews, videos}, requestPreview) {
   for (const old of body.querySelectorAll('ferry-link-preview')) old.remove();
   const raw = message.text, links = messageLinks(raw), cards = new Map();
-  if (preferences.links === 'card') {
-    const eligible = links.filter(l => l.previewable && (!l.id || preferences['auto-youtube-thumbnails']));
+  if (previews) {
+    const eligible = links.filter(l => l.previewable && (!l.id || videos));
     // Keep specialized previews even if several ordinary URLs precede them.
     for (const link of [...eligible.filter(l => l.provider), ...eligible.filter(l => !l.provider)]) {
       if (!cards.has(link.href)) cards.set(link.href, link);
@@ -101,29 +102,6 @@ function renderMessageLinks(body, message, preferences, requestPreview) {
   }
   body.querySelector('.message-text').replaceChildren(...nodes, raw.slice(at));
   body.append(...panels);
-}
-
-// Content-Length is optional. Bound the bytes actually delivered, including
-// chunked or compressed responses, before asking an image decoder to read them.
-async function boundedPreviewBlob(response, max) {
-  if (!response.body || Number(response.headers.get('Content-Length')) > max) {
-    await response.body?.cancel(); throw new Error('Preview too large or missing.');
-  }
-  const reader = response.body.getReader();
-  const chunks = [];
-  let bytes = 0;
-  try {
-    for (;;) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > max) { await reader.cancel(); throw new Error('Preview is too large'); }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  return new Blob(chunks, {type: response.headers.get('Content-Type') || ''});
 }
 
 async function thumbnailJPEG(response) {

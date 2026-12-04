@@ -32,7 +32,7 @@ internal object FileLimitFormat {
     /** Bytes for a plain decimal [text] in [unit], or null when it is not one or falls outside 1 B…[FerryFileLimit.MAX_BYTES]. */
     fun parse(text: String, unit: SizeUnit): Long? {
         val trimmed = text.trim()
-        if (!number.matches(trimmed)) return null
+        if (trimmed.length > 32 || !number.matches(trimmed)) return null
         val bytes = BigDecimal(trimmed).multiply(BigDecimal.valueOf(unit.factor)).setScale(0, RoundingMode.HALF_UP)
         return bytes.takeIf { it >= BigDecimal.ONE && it <= BigDecimal.valueOf(FerryFileLimit.MAX_BYTES) }?.toLong()
     }

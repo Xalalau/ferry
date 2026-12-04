@@ -7,7 +7,6 @@ Normal browser tests use these checked-in files and need no encoder.
 import os
 import subprocess
 import sys
-import wave
 from pathlib import Path
 
 
@@ -59,10 +58,6 @@ def main():
     clip(dest / "Signal.mp4", "libx264", "mp4")
     clip(dest / "Signal.webm", "libvpx", "webm")
     clip(dest / "Signal.mkv", "libx264", "matroska")
-    (dest / "Truncated.mp4").write_bytes((dest / "Signal.mp4").read_bytes()[:64])
-    with wave.open(str(dest / "Tone.wav"), "wb") as wav:
-        wav.setparams((1, 1, 8000, 0, "NONE", "not compressed"))
-        wav.writeframes((b"\x90" * 10 + b"\x70" * 10) * 8000)
 
 
 

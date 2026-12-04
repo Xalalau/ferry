@@ -1,34 +1,24 @@
 package com.max1874.ferry
 
+import android.app.Activity
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,57 +27,93 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.ui.unit.round
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.layout.LayoutBoundsHolder
-import androidx.compose.ui.layout.layoutBounds
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -97,53 +123,77 @@ private val darkScheme = darkColorScheme(primary = ferryBlue, background = Color
 private val lightScheme = lightColorScheme(primary = Color(0xFF0066CC), background = Color(0xFFFAFAFA), surface = Color.White)
 
 @Composable
-internal fun FerryApp(model: FerryViewModel, dropTargetVisible: Boolean, pickers: Pickers, state: FerryUiState, onCamera: (CameraKind) -> Unit) {
-    val dark = when (state.display.theme) { ThemeChoice.System -> isSystemInDarkTheme(); ThemeChoice.Dark -> true; ThemeChoice.Light -> false }
+internal fun FerryApp(model: FerryViewModel, dropTargetVisible: Boolean, pickers: FerryPickers, state: FerryUiState, onCamera: (CameraKind) -> Unit) {
+    val dark = when (state.display.theme) {
+        ThemeChoice.System -> isSystemInDarkTheme()
+        ThemeChoice.Light -> false
+        ThemeChoice.Dark -> true
+    }
+    // enableEdgeToEdge picks the bar icons from the system theme; follow the app's instead.
+    val view = LocalView.current
+    SideEffect {
+        (view.context as? Activity)?.window?.let { window ->
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
+    PlaybackHost(bar = state.display.playBar, inline = state.display.inlineMedia) { CompositionLocalProvider(LocalGroupSave provides pickers::launchGroup, LocalNow provides rememberExpiryClock()) {
     MaterialTheme(colorScheme = if (dark) darkScheme else lightScheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            // The play bar sits above every screen and its top bar, so playback survives moving between them.
-            PlaybackHost(bar = state.display.playBar, inline = state.display.inlineMedia) { Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             NowPlayingBar(model)
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                if (state.locked) OpeningScreen(state, model)
-                else if (state.access != null) SettingsScreen(state, model) { pickers.launch(PickKind.HeaderPhoto) }
-                else if (state.changingServer || state.phase == ConnectionPhase.SETUP || state.phase == ConnectionPhase.CONNECTING) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (state.locked) {
+                    OpeningScreen(state, model)
+                } else if (state.phase == ConnectionPhase.SETUP || state.phase == ConnectionPhase.CONNECTING) {
                     SetupScreen(state, model)
-                } else CompositionLocalProvider(LocalGroupSave provides { request -> pickers.launch(PickKind.GroupZip, group = request) },
-                    LocalNow provides rememberExpiryClock()) {
-                    state.group?.takeIf { it.phase == GroupPhase.Confirming }?.let { GroupConfirmDialog(it, model) }
-                    state.downloads.asking?.let { DownloadConfirmDialog(it, model::cancelDownloadAsk, pickers::confirmDownload) }
-                    TimelineScreen(
+                } else {
+                    key(state.serverAddress, state.currentDevice?.id) { TimelineScreen(
                         state = state,
                         model = model,
                         dropTargetVisible = dropTargetVisible,
-                        onCamera = onCamera,
                         onPickPhoto = { pickers.launch(PickKind.Photos) },
                         onPickFile = { pickers.launch(PickKind.Files) },
-                        chooseFolder = { pickers.launch(PickKind.Folder) },
-                        onDownload = { id, file ->
-                            val live = model.state.value
-                            val source = if (live.viewingFavorites) live.favoriteRows else live.search?.hits ?: live.messages
-                            (source.find { it.id == id } as? FerryMessage.File)?.takeIf { it.file == file }?.let { pickers.launch(PickKind.Save, it) }
-                        },
-                    )
+                        onCamera = onCamera,
+                        onDownload = { id, file -> pickers.launch(PickKind.Save, DownloadSelection(id, file)) },
+                    ) }
                 }
+                if (!state.locked && state.viewingFavorites && state.display.favorites) FavoritesScreen(state, model) { id, file -> pickers.launch(PickKind.Save, DownloadSelection(id, file)) }
+                if (!state.locked) state.voice?.let { VoiceDialog(it, model) }
+                if (!state.locked) state.export?.let { ExportDialog(it, model, { pickers.launch(PickKind.Folder) }, pickers::launchExport) }
+                if (!state.locked) state.search?.takeUnless { it.filter }?.let { SearchDialog(it, state, model) { id, file -> pickers.launch(PickKind.Save, DownloadSelection(id, file)) } }
+                if (!state.locked) state.group?.takeIf { it.confirming }?.let { GroupConfirmDialog(it, model) }
+                if (!state.locked) state.downloadAsk?.let { DownloadConfirmDialog(it, model::cancelDownloadAsk, pickers::confirmDownload) }
+                if (!state.locked) state.autoCleanup?.let { AutoCleanupDialog(it, model) }
+                if (!state.locked) state.selectTextTarget?.let { SelectTextDialog(it, state.display, model::closeSelectText) }
+                if (!state.locked) state.edit?.let { edit ->
+                    EditMessageDialog(edit, state.editTarget, state.editSupported, state.statusMessage, model)
+                }
+                if (!state.locked && state.serverChange != null) ServerChangeDialog(state, model)
+                if (!state.locked && state.devices != null) DevicesScreen(state, model)
+                if (!state.locked && state.tagsPanel != null) TagsScreen(state, model)
+                if (!state.locked && state.access != null) SettingsScreen(state, model, onPickPhoto = { pickers.launch(PickKind.HeaderPhoto) })
             }
-            } }
         }
     }
 }
+}
+
+}
+
+}
 
 @Composable
-private fun SetupScreen(state: FerryUiState, model: FerryViewModel) {
-    BackHandler(enabled = state.changingServer, onBack = model::cancelServerChange)
-    // Connecting elsewhere replaces this session and its unsent work; only then ask.
+private fun SetupScreen(state: FerryUiState, model: FerryViewModel, change: ServerChangePanel? = null) {
+    val connecting = change?.connecting ?: (state.phase == ConnectionPhase.CONNECTING)
     var confirmChange by remember { mutableStateOf(false) }
-    if (confirmChange) AlertDialog(
+    if (confirmChange && change != null) AlertDialog(
         onDismissRequest = { confirmChange = false }, title = { Text("Change server?") },
-        text = { Text("This clears the unsent draft and queued files. An upload already sent might still arrive.") },
-        confirmButton = { TextButton(onClick = { confirmChange = false; model.connect() }) { Text("Change") } },
-        dismissButton = { TextButton(onClick = { confirmChange = false }) { Text("Cancel") } },
+        text = { Text("When the new server confirms the connection, the current draft and queued files will be cleared.") },
+        confirmButton = { TextButton({ confirmChange = false; model.confirmServerChange() }) { Text("Change") } },
+        dismissButton = { TextButton({ confirmChange = false }) { Text("Cancel") } },
     )
     Column(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -157,8 +207,9 @@ private fun SetupScreen(state: FerryUiState, model: FerryViewModel) {
         Text("Your clipboard and files, across your own devices.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(28.dp))
         OutlinedTextField(
-            value = state.serverAddress,
-            onValueChange = model::updateServerAddress,
+            value = change?.address ?: state.serverAddress,
+            onValueChange = if (change == null) model::updateServerAddress else model::updateChangeServerAddress,
+            enabled = change == null || !connecting,
             label = { Text("Server address") },
             placeholder = { Text("http://10.0.0.2:42817") },
             singleLine = true,
@@ -166,24 +217,25 @@ private fun SetupScreen(state: FerryUiState, model: FerryViewModel) {
         )
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
-            value = state.deviceName,
-            onValueChange = model::updateDeviceName,
+            value = change?.deviceName ?: state.deviceName,
+            onValueChange = if (change == null) model::updateDeviceName else model::updateChangeDeviceName,
+            enabled = change == null || !connecting,
             label = { Text("Device name") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
-            value = state.password,
-            onValueChange = model::updatePassword,
+            value = change?.password ?: state.password,
+            onValueChange = if (change == null) model::updatePassword else model::updateChangePassword,
+            enabled = change == null || !connecting,
             label = { Text("Password (if enabled)") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            // The shared join password: a password manager may fill it, and save it once the join succeeds.
-            modifier = Modifier.fillMaxWidth().semantics { secretAutofill(ContentType.Password) },
+            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
         )
-        if (state.serverAddress.trim().startsWith("http://")) {
+        if ((change?.address ?: state.serverAddress).trim().startsWith("http://")) {
             Text(
                 "Unencrypted HTTP — use only on your trusted local network.",
                 style = MaterialTheme.typography.bodySmall,
@@ -191,23 +243,49 @@ private fun SetupScreen(state: FerryUiState, model: FerryViewModel) {
                 modifier = Modifier.padding(top = 10.dp),
             )
         }
-        state.statusMessage?.let { ErrorText(it) }
+        (if (change == null) state.statusMessage else change.error)?.let { ErrorText(it) }
         Spacer(Modifier.height(18.dp))
         Button(
-            onClick = { if (state.changingServer && (state.hasUnsentWork || state.preparingFile)) confirmChange = true else model.connect() },
-            enabled = state.phase != ConnectionPhase.CONNECTING,
+            onClick = {
+                if (change == null) model.connect()
+                else if (state.draft.isNotBlank() || state.files.isNotEmpty()) confirmChange = true
+                else model.confirmServerChange()
+            },
+            enabled = !connecting,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            if (state.phase == ConnectionPhase.CONNECTING) {
+            if (connecting) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(10.dp))
             }
             Text("Connect")
         }
-        // Over a session, Settings stays in the chat's menu; first setup has no menu, so it keeps the link.
-        if (state.changingServer) TextButton(model::cancelServerChange) { Text("Cancel") }
-        else TextButton(model::openSettings, enabled = state.phase != ConnectionPhase.CONNECTING) { Text("Settings") }
+        if (change != null) TextButton(model::cancelServerChange) { Text("Cancel") }
+        else TextButton(model::openSettings, enabled = !connecting) { Text("Settings") }
     }
+}
+
+@Composable
+private fun ServerChangeDialog(state: FerryUiState, model: FerryViewModel) {
+    val change = state.serverChange ?: return
+    Dialog(onDismissRequest = model::cancelServerChange,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+            securePolicy = if (state.lockConfigured) SecureFlagPolicy.SecureOn else SecureFlagPolicy.SecureOff)) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
+            SetupScreen(state, model, change)
+        }
+    }
+}
+
+/** The chat's jump-to-latest arrow, for a list that shows the oldest message first. */
+internal object JumpToLatest {
+    /** The newest message has scrolled out of view, not merely a few pixels. */
+    fun away(lastVisibleIndex: Int?, itemCount: Int): Boolean =
+        itemCount > 0 && lastVisibleIndex != null && lastVisibleIndex < itemCount - 1
+
+    /** Sender identity never overrides a reader who has left the bottom. */
+    fun follows(previousCount: Int, count: Int, atBottom: Boolean): Boolean =
+        count > previousCount && (previousCount == 0 || atBottom)
 }
 
 @Composable
@@ -215,103 +293,69 @@ private fun TimelineScreen(
     state: FerryUiState,
     model: FerryViewModel,
     dropTargetVisible: Boolean,
-    onCamera: (CameraKind) -> Unit,
     onPickPhoto: () -> Unit,
     onPickFile: () -> Unit,
-    chooseFolder: () -> Unit,
+    onCamera: (CameraKind) -> Unit,
     onDownload: (String, FerryFile) -> Unit,
 ) {
-    val listState = rememberLazyListState()
+    val filtered = state.search?.takeIf { it.filter }
+    val displayed = filtered?.hits ?: state.messages
+    val restored = remember { model.readingPosition }
+    val chatState = rememberLazyListState(restored?.index ?: 0, restored?.offset ?: 0)
+    val filterState = rememberLazyListState()
+    val listState = if (filtered == null) chatState else filterState
+    LaunchedEffect(filtered?.query) { if (filtered != null) filterState.requestScrollToItem(0) }
+    val device = state.currentDevice?.id
+    val origin = state.serverAddress
+    DisposableEffect(chatState, device, origin) {
+        onDispose { model.rememberReadingPosition(device, origin,
+            ReadingPosition(chatState.firstVisibleItemIndex, chatState.firstVisibleItemScrollOffset, !chatState.canScrollForward)) }
+    }
+    val batch = state.bulkRecall
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var focusedResult by rememberSaveable(state.currentDevice?.id, state.timelineId) { mutableStateOf<String?>(null) }
-    var pendingReveal by remember(state.currentDevice?.id, state.timelineId) { mutableStateOf<String?>(null) }
-    // The focused original stands for its group (an opened group quote): mark the group, not the file.
-    var focusedGroup by rememberSaveable(state.currentDevice?.id, state.timelineId) { mutableStateOf(false) }
-    var previousNewest by rememberSaveable(state.currentDevice?.id, state.timelineId) { mutableLongStateOf(0L) }
-    val atNewest by remember(listState) { derivedStateOf { !listState.isScrollInProgress && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
-    // Compact arrow: appears once the newest bubble is out of view, not after a few pixels.
-    val awayFromNewest by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    var composerHeight by remember { mutableStateOf(0) }
-    var collapsed by remember(state.currentDevice?.id, state.timelineId) { mutableStateOf(emptySet<String>()) }
-    var gallery by remember(state.currentDevice?.id, state.timelineId) { mutableStateOf<String?>(null) }
-    val group = state.display.groupFiles
-    val rows = remember(state.messages, group) { timelineEntries(state.messages, group) }
-    val runStarts = remember(rows, state.senders) { senderRunStarts(rows, state.senders) }
-    fun focusOriginal(id: String, group: Boolean = false) {
-        val messages = model.state.value.messages
-        (messages.find { it.id == id } as? FerryMessage.File)?.batchId?.let { collapsed -= it }
-        val entries = timelineEntries(messages, group)
-        val index = entries.indexOfFirst { it.containsMessage(id) }
-        if (index >= 0) {
-            val batch = entries[index] is TimelineEntry.Batch
-            focusedResult = id
-            focusedGroup = group && batch
-            pendingReveal = id.takeIf { batch && !focusedGroup }
-            listState.requestScrollToItem(entries.lastIndex - index)
-        }
-    }
-    if (state.tagsPanel != null) { // Over Favorites or Search too, which return as they were.
-        TagsScreen(state, model)
-        return
-    }
-    if (state.viewingFavorites) {
-        FavoritesScreen(state, model, open = { member ->
-            focusOriginal(member.id)
-            model.closeFavorites()
-        }, save = onDownload)
-        return
-    }
-    if (state.devices != null) {
-        DevicesScreen(state, model)
-        return
-    }
-    val search = state.search
-    val filter = search?.takeIf { it.filter }
-    val jump = search?.jump
-    search?.takeIf { jump == null && !it.filter }?.let { SearchDialog(it, state, model, onDownload) }
-    LaunchedEffect(jump) {
-        if (jump != null) {
-            focusOriginal(jump.id)
-            model.finishSearchJump(jump)
-        }
-    }
-    val reveal = state.reveal
-    LaunchedEffect(reveal) {
-        if (reveal != null) {
-            focusOriginal(reveal.id, reveal.group)
-            model.finishReveal(reveal)
-        }
-    }
-    state.export?.let { ExportDialog(it, model, chooseFolder) }
-    val batch = state.bulkRecall
-    val editor = state.edit
-    val target = state.editTarget
-    if (editor != null && target != null) EditDialog(editor, target, state.statusMessage?.takeIf { state.phase == ConnectionPhase.OFFLINE }, model)
-    state.selectTextTarget?.let { SelectTextDialog(it, state.display, model::closeSelectText) }
-    val confirmDisconnect = false // Change server opens a cancellable form; it confirms only before connecting.
-    state.pendingTimeline?.let { next -> AlertDialog(
-        onDismissRequest = model::cancelTimelineSwitch, title = { Text("Leave this timeline?") },
-        text = { Text("Leave “${state.currentTimeline.name}” for “${next.name}” and discard unsent text, edits and queued attachments? Nothing will be sent to another timeline.") },
-        confirmButton = { TextButton(model::confirmTimelineSwitch) { Text("Discard and leave", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(model::cancelTimelineSwitch) { Text("Cancel") } },
-    ) }
-    state.clear?.let { ClearHistoryDialog(it, model) }
-    state.autoCleanup?.let { AutoCleanupDialog(it, model) }
-    state.timelineEditor?.let { TimelineEditorDialog(it, state, model) }
     BackHandler(enabled = batch != null, onBack = model::cancelBulkRecall)
-    BackHandler(enabled = filter != null && batch == null, onBack = model::closeSearch)
     BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
-    val newest = state.messages.lastOrNull()?.sequence ?: 0L
-    // Index zero is the newest bubble. Older pages extend the far end of the list;
-    // lazy keys retain the visible bubble and offset. Only follow appends from the bottom.
-    val follow = newest > previousNewest && atNewest &&
-        batch == null && state.search == null && focusedResult == null
-    SideEffect {
-        previousNewest = newest
-        if (follow) listState.requestScrollToItem(0)
-        if (focusedResult != null && state.messages.none { it.id == focusedResult }) focusedResult = null
+    LifecycleResumeEffect(drawer) { onPauseOrDispose { scope.launch { drawer.close() } } }
+    var previousCount by remember { mutableStateOf(if (restored == null) 0 else state.messages.size) }
+    val awayFromNewest by remember(listState) {
+        derivedStateOf { listState.layoutInfo.let { JumpToLatest.away(it.visibleItemsInfo.lastOrNull()?.index, it.totalItemsCount) } }
     }
+    // Read when the reader's own scroll ends, so a row that grows after it was placed
+    // (an image loading) does not count as leaving the bottom.
+    var atBottom by remember(listState) { mutableStateOf(restored?.atBottom ?: true) }
+    LaunchedEffect(listState) {
+        var first = true
+        snapshotFlow { listState.isScrollInProgress }.collect {
+            if (first && restored != null) first = false
+            else { first = false; if (!it) atBottom = !listState.canScrollForward }
+        }
+    }
+    // Decided against the layout from before the new rows; the request applies in the
+    // measure that adds them, instead of animating after they were placed out of view.
+    // A message arriving while the user is selecting must not scroll the rows away.
+    val rows = remember(displayed, state.display.groupFiles, filtered != null) { timelineEntries(displayed, state.display.groupFiles && filtered == null) }
+    val runStarts = remember(rows) { senderRunStarts(rows, emptyMap<String, SenderSeen>().note(displayed)) }
+    LaunchedEffect(state.reveal?.request) {
+        val reveal = state.reveal ?: return@LaunchedEffect
+        val index = rows.indexOfFirst { it.containsMessage(reveal.id) }
+        if (index >= 0) { atBottom = false; listState.scrollToItem(index + if (filtered == null && !state.legacyFeed && state.timelinePage.before != 0L) 1 else 0) }
+    }
+    val historyHead = if (filtered == null && !state.legacyFeed && state.timelinePage.before != 0L) 1 else 0
+    val working = if (filtered == null && state.timelineProtected) state.agent.progress.working else emptyList()
+    val count = rows.size + historyHead
+    val follow = batch == null &&
+        JumpToLatest.follows(previousCount, count, atBottom)
+    SideEffect {
+        previousCount = count
+        if (follow) listState.requestScrollToItem(count + working.size - 1)
+    }
+    LaunchedEffect(working) {
+        if (working.isNotEmpty() && batch == null && atBottom && !listState.isScrollInProgress && state.reveal == null)
+            listState.scrollToItem(count + working.size - 1)
+    }
+    // The selection footer keeps the composer's height, so the list does not move when selection starts.
+    var composerHeight by remember { mutableStateOf(0) }
     if (batch?.phase == BulkRecallPhase.CONFIRMING) {
         AlertDialog(
             onDismissRequest = model::cancelBulkRecall,
@@ -322,30 +366,42 @@ private fun TimelineScreen(
             dismissButton = { TextButton(onClick = model::cancelBulkRecall) { Text("Cancel") } },
         )
     }
-    val changeServer = { model.beginServerChange() }
-    // Images the chat lists in reading order, minus collapsed groups and failed previews.
-    val galleryEntries = remember(rows, collapsed, state.images) {
-        rows.flatMap { row -> when (row) {
-            is TimelineEntry.Item -> listOfNotNull(row.message as? FerryMessage.File)
-            is TimelineEntry.Batch -> if (row.batch in collapsed) emptyList() else row.members
-        } }.filter { it.file.canPreviewInline && !(state.images.containsKey(it.id) && state.images[it.id] == null) }
-    }
-    gallery?.let { id ->
-        if (galleryEntries.none { it.id == id } || batch != null || state.activePreviewSurface != PreviewSurface.Timeline) SideEffect { gallery = null }
-        else ImageGallery(galleryEntries, id, state, model, PreviewSurface.Timeline, onDownload, select = { gallery = it }) { gallery = null }
-    }
+    GallerySurface(displayed, state, model, onDownload, if (filtered == null) PreviewSurface.Timeline else PreviewSurface.Search) {
     ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
-        NavigationMenu(state, model, open = drawer.isOpen, close = { scope.launch { drawer.close() } }, changeServer = changeServer)
+        NavigationMenu(state, model, open = drawer.isOpen, close = { scope.launch { drawer.close() } })
     }) {
     Column(Modifier.fillMaxSize().imePadding()) {
-        if (batch == null) {
-            ChatHeader(state, model) {
-                model.loadTimelines()
-                scope.launch { drawer.open() }
-            }
-        } else {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically) {
+        // One minimum height for both bars, so the list does not move when selection starts.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp).heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (batch == null) {
+                IconButton(onClick = { scope.launch { drawer.open() } }, modifier = Modifier.semantics { contentDescription = "Open menu" }) {
+                    StrokeIcon(menuIconPaths, LocalContentColor.current, size = 22.dp)
+                }
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    if (!state.legacyFeed) TimelineFilters(state, model, state.timelinePage.before != null)
+                }
+                if (filtered == null) {
+                    if (state.display.favorites && state.favorites.pollCursor != null) IconButton(model::openFavorites,
+                        modifier = Modifier.semantics { contentDescription = "Favorites" }) { StrokeIcon(starIconPaths, LocalContentColor.current, size = 22.dp) }
+                    if (!state.legacyFeed && (state.features.search || state.timelinePage.before != null)) IconButton(model::openSearch, modifier = Modifier.semantics { contentDescription = "Search history" }) {
+                        StrokeIcon(searchIconPaths, LocalContentColor.current, size = 22.dp)
+                    }
+                    var more by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton({ more = true }, Modifier.semantics { contentDescription = "More options" }) { Text("⋮", fontSize = 24.sp) }
+                        DropdownMenu(more, { more = false }) {
+                            DropdownMenuItem({ Text("Select messages") }, { more = false; model.startRecallSelection() },
+                                enabled = state.messages.isNotEmpty() && state.recalling.isEmpty() && !state.isSending && !state.preparingFile)
+                            if (state.display.autoCleanup && !state.legacyFeed) AutoCleanupMenuItem(state) { more = false; model.loadTimelines(); model.openAutoCleanup() }
+                            if (!state.legacyFeed) DropdownMenuItem({ Text("Clear history") }, { more = false; model.openClearHistory() },
+                                enabled = !state.timelineBusy && !state.hasUnsentWork && state.timelinePage.before != null)
+                        }
+                    }
+                }
+            } else {
                 val stopping = batch.phase == BulkRecallPhase.STOPPING
                 TextButton(onClick = model::cancelBulkRecall, enabled = !stopping) {
                     Text(if (stopping) "Stopping…" else if (batch.busy) "Stop" else "Cancel")
@@ -353,90 +409,71 @@ private fun TimelineScreen(
                 Text("${batch.selectedIds.size} selected", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 if (!batch.busy) {
                     Button(onClick = model::requestBulkRecall, enabled = batch.selectedIds.isNotEmpty()) {
-                        Text(if (batch.attemptSize == 0) "Delete" else "Retry delete")
+                        Text(if (batch.attemptSize == 0) "Delete" else "Retry")
                     }
                 }
             }
         }
-        if (batch == null) DownloadBannerBar(state.downloads, model)
-        if (filter != null) {
-            FilteredTimeline(filter, state, model, onDownload, Modifier.weight(1f))
-            return@Column
+        if (filtered != null) {
+            Text(filterTitle(filtered.query, state), Modifier.padding(horizontal = 18.dp), style = MaterialTheme.typography.titleMedium)
+            Text(filtered.error ?: if (filtered.loading) "Loading matches…" else if (filtered.changed) "History changed. Refresh the filter." else "${filtered.hits.size} shown, newest first.",
+                Modifier.padding(horizontal = 18.dp), style = MaterialTheme.typography.bodySmall)
+            if (filtered.error != null || filtered.changed) TextButton({ model.search() }) { Text("Refresh filter") }
         }
-        if (focusedResult != null && state.messages.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Viewing history", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                TextButton(onClick = { focusedResult = null; listState.requestScrollToItem(0) }, enabled = batch == null) { Text("Go to latest") }
-            }
-        }
-        val earlier = (state.timelinePage.before ?: 0L) > 0 && !state.incompatible
-        if (state.messages.isEmpty() && !earlier) {
+        if (displayed.isEmpty() && working.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (state.timelinePage.before != 0L || state.incompatible) {
-                        Text(if (state.phase == ConnectionPhase.OFFLINE) "Chat history unavailable" else if (state.timelinePage.before == null)
-                            (if (state.legacyFeed) "Loading messages from an older server… ${state.legacyRead} read" else "Loading recent messages…")
-                            else "No messages on this page.")
-                    } else {
-                        Text("Ready to ferry", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("Send text or a file to your other devices.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(if (filtered == null && !state.legacyFeed && state.timelinePage.before == null) "Loading history…" else if (filtered == null) "Ready to ferry" else "No matching messages", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(if (filtered == null && !state.legacyFeed && state.timelinePage.before == null) state.statusMessage ?: "Reading the newest messages. Send will be ready when the snapshot is confirmed." else if (filtered == null) "Send text or a file to your other devices." else "Choose other types or tags, or reset the filters.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         } else Box(Modifier.weight(1f).fillMaxWidth()) {
-            val viewport = remember { LayoutBoundsHolder() }
-            PrefetchHistory(listState, state.timelinePage.before, state.timelinePage.loading || state.timelinePage.error != null ||
-                state.activePreviewSurface != PreviewSurface.Timeline || confirmDisconnect || state.incompatible, model::loadEarlier)
-            CompositionLocalProvider(LocalGallery provides { id: String -> gallery = id }) {
             LazyColumn(
-                state = listState, reverseLayout = true,
-                modifier = Modifier.fillMaxSize().layoutBounds(viewport),
+                state = listState,
+                modifier = Modifier.fillMaxSize().layoutBounds(LocalPreviewViewport.current!!),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(state.display.spacing.gap.dp),
             ) {
-                // Live connector turns sit below the newest row (the list is reversed), in server order.
-                if (state.timelineProtected) items(state.agent.progress.working.asReversed(), key = { "agent:working:" + it.source },
-                    contentType = { "agent:working" }) { turn -> WorkingBubble(turn) { AgentLiveText(it, state.display) } }
-                items(rows.asReversed(), key = { it.key }, contentType = ::timelineContentType) { row ->
-                    val lead = when (row) { is TimelineEntry.Item -> row.message; is TimelineEntry.Batch -> row.members.first() }
-                    SenderRunRow(runStarts[row.key], lead.isCurrentDevice, state, model) { when (row) {
-                        is TimelineEntry.Item -> MessageRow(row.message, rememberRowState(state, listOf(row.message)), model, onDownload, focusedResult == row.message.id, thumbnailViewport = viewport.takeIf { state.activePreviewSurface == PreviewSurface.Timeline && !confirmDisconnect })
-                        is TimelineEntry.Batch -> BatchBubble(row, rememberRowState(state, row.members), model, onDownload, focusedResult.takeIf { !focusedGroup }, pendingReveal, revealed = { pendingReveal = null },
-                            highlighted = focusedGroup && focusedResult != null && row.containsMessage(focusedResult!!),
-                            expanded = row.batch !in collapsed, thumbnailViewport = viewport.takeIf { state.activePreviewSurface == PreviewSurface.Timeline && !confirmDisconnect },
-                            toggle = { collapsed = if (row.batch in collapsed) collapsed - row.batch else collapsed + row.batch })
-                    } }
-                }
-                if (earlier) item(key = "timeline:earlier", contentType = "timeline:earlier") {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (historyHead != 0) item(key = "history:older") {
+                    Column {
                         state.timelinePage.error?.let { ErrorText(it) }
-                        TextButton(model::loadEarlier, enabled = !state.timelinePage.loading) {
-                            Text(if (state.timelinePage.loading) "Loading earlier messages…" else "Load earlier messages")
-                        }
+                        OutlinedButton(model::loadMoreHistory, enabled = !state.timelinePage.loading) { Text(if (state.timelinePage.error == null) "Load older messages" else "Retry history") }
                     }
                 }
+                items(rows, key = { it.key }, contentType = ::timelineContentType) { row ->
+                    val members = when (row) { is TimelineEntry.Item -> listOf(row.message); is TimelineEntry.Batch -> row.members }
+                    val rowState = rememberRowState(state, members)
+                    if (filtered == null) {
+                        val first = when (row) { is TimelineEntry.Item -> row.message; is TimelineEntry.Batch -> row.members.first() }
+                        SenderRunRow(runStarts[row.key], first.isCurrentDevice, state, model) { TimelineEntryRow(row, rowState, model, onDownload) }
+                    } else TimelineEntryRow(row, rowState, model, onDownload)
+                }
+                items(working, key = { "agent:working:" + it.source }, contentType = { "agent:working" }) { turn ->
+                    WorkingBubble(turn) { AgentLiveText(it, state.display) }
+                }
+                if (filtered != null && filtered.nextBefore != 0L) item(key = "filter:more") {
+                    OutlinedButton({ model.search(more = true) }, enabled = !filtered.busy) { Text("Load more matches") }
+                }
             }
-            }
-            // Return to the newest message without sending the draft or reading more history.
-            if (awayFromNewest && batch == null) SmallFloatingActionButton(
-                onClick = { focusedResult = null; scope.launch { listState.scrollToItem(0) } },
+            // Return to the newest message without sending the draft.
+            if (filtered == null && awayFromNewest) SmallFloatingActionButton(
+                onClick = { atBottom = true; listState.requestScrollToItem(count + working.size - 1) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 8.dp).size(40.dp)
                     .semantics { contentDescription = "Jump to latest message" },
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            ) { Text("↓", fontSize = 18.sp) }
+            ) { Text("↓", Modifier.clearAndSetSemantics {}, fontSize = 18.sp) }
         }
+        if (batch == null) DownloadFeedback(state, model)
+        state.group?.takeUnless { it.confirming }?.let { GroupFeedback(it, model) }
         if (batch == null && dropTargetVisible) {
             Text("Drop files to queue them", Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.primary)
         }
-        if (batch == null) state.group?.takeIf { it.surface == PreviewSurface.Timeline }?.let { GroupFeedback(it, model) }
-        if (batch == null) Box(Modifier.onSizeChanged { composerHeight = it.height }) {
-            Composer(state, model, onPickPhoto, onPickFile, onCamera)
-        }
-        else Column(Modifier.fillMaxWidth().heightIn(min = with(LocalDensity.current) { composerHeight.toDp() }).padding(16.dp)) {
+        if (batch == null && filtered == null) Box(Modifier.onSizeChanged { composerHeight = it.height }) { Composer(state, model, onPickPhoto, onPickFile, onCamera) }
+        else if (batch != null) Column(Modifier.fillMaxWidth().heightIn(min = with(LocalDensity.current) { composerHeight.toDp() }).padding(16.dp)) {
             if (state.phase == ConnectionPhase.OFFLINE) state.statusMessage?.let { ErrorText(it) }
             if (batch.attemptSize == 0) {
-                Text("Check the messages you want to delete.")
+                Text("Select messages to delete.")
             } else {
                 val progress = "${batch.attemptSize - batch.selectedIds.size} of ${batch.attemptSize} deleted."
                 Text(if (batch.busy) "Deleting… $progress" else progress)
@@ -447,251 +484,284 @@ private fun TimelineScreen(
             }
         }
     }
-    }
+}
 }
 
-/** Profile and server storage, the timeline selector, then the destinations that used to live in the overflow and attachment menus. */
+}
+
+
 @Composable
-private fun NavigationMenu(state: FerryUiState, model: FerryViewModel, open: Boolean, close: () -> Unit, changeServer: () -> Unit) {
-    var manage by remember { mutableStateOf(false) }
-    ModalDrawerSheet(Modifier.widthIn(max = 320.dp)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-            ProfileStorageHeader(state, model, visible = open) { close(); model.openSettings() }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Row(Modifier.padding(start = 28.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Timeline", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                if (state.timelines.isNotEmpty()) Box {
-                    IconButton({ manage = true }, Modifier.semantics { contentDescription = "Manage timelines" }) {
-                        StrokeIcon(manageIconPaths, LocalContentColor.current, size = 20.dp)
+internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: FerryViewModel,
+                        onDownload: (String, FerryFile) -> Unit, selection: BulkRecall? = state.bulkRecall, grouped: Boolean = false, tile: Boolean = false) {
+    val reveal = state.reveal?.takeIf { it.id == message.id && LocalPreviewSurface.current == PreviewSurface.Timeline }
+    val bring = remember { BringIntoViewRequester() }
+    var placed by remember(message.id) { mutableStateOf(false) }
+    LaunchedEffect(reveal?.request, placed) {
+        if (reveal != null && placed) {
+            androidx.compose.runtime.withFrameNanos { }
+            bring.bringIntoView()
+            kotlinx.coroutines.delay(1600)
+            model.revealed(reveal.request)
+        }
+    }
+    val downloading = state.downloadingMessageId == message.id
+    val downloadBusy = state.downloadingMessageId != null
+    val images = state.images
+    val onLoadImage = model::loadImage
+    val display = state.display
+    val currentDevice = state.currentDevice
+    val senderPhotos = state.senderPhotos
+    val onLoadSenderPhoto = model::requestSenderPhoto
+    val recalling = message.id in state.recalling
+    val onRecall = { model.recall(message) }
+    val browseOnly = state.search?.filter == true
+    val editable = !browseOnly && state.editSupported && state.edit == null && !state.isSending && !state.preparingFile
+    val onEdit = { model.beginEdit(message.id) }
+    val onToggleSelection = { model.toggleRecallSelection(message.id) }
+    val tagSurface = LocalPreviewSurface.current
+    var tagMenu by remember(message.id, selection) { mutableStateOf(false) }
+    var menu by remember(message.id, selection) { mutableStateOf<Offset?>(null) }
+    var unstar by remember(message.id) { mutableStateOf<FavoriteChange?>(null) }
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    unstar?.let { asked -> if (selection == null) RemoveFavoriteDialog({ unstar = null }) { unstar = null; model.removeFavorite(message.id, asked) } }
+    var confirmingRecall by remember { mutableStateOf(false) }
+    if (confirmingRecall && selection == null) {
+        AlertDialog(
+            onDismissRequest = { confirmingRecall = false },
+            title = { Text("Delete this message?") },
+            text = { Text("Remove it from all devices. Copies and downloads already saved will remain.") },
+            confirmButton = { TextButton(onClick = { confirmingRecall = false; onRecall() }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmingRecall = false }) { Text("Cancel") } },
+        )
+    }
+    // Other devices' text reads as plain full-width text; this device's sends sit
+    // in a bubble on the right, as in a chat. Attachments keep their own shape.
+    val mine = message.isCurrentDevice
+    val side = if (mine) Alignment.End else Alignment.Start
+    val interactive = selection == null
+    val selected = selection != null && message.id in selection.selectedIds
+    val failure = selection?.failures?.get(message.id)
+    Box(Modifier.fillMaxWidth().bringIntoViewRequester(bring).onGloballyPositioned { placed = true }
+        .then(if (reveal != null) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = .15f), RoundedCornerShape(12.dp)) else Modifier)
+        .then(if (interactive) Modifier.messageContext { menu = it } else Modifier)) {
+        // While selecting, the overlay below speaks for the row, so its own content and controls leave the
+        // accessibility tree and stay out of reach.
+        Column(Modifier.fillMaxWidth().then(if (interactive) Modifier else Modifier.clearAndSetSemantics { }), horizontalAlignment = side) {
+            // The line keeps the checkbox's height in both modes, so bubbles do not move when selection starts;
+            // the checkbox itself takes room only while selecting, after the time.
+            if (!grouped || selection != null) Row(Modifier.heightIn(min = SelectionSlotSize), verticalAlignment = Alignment.CenterVertically) {
+                ExpiryBadge(message.expiresAt)
+                OriginIcon(message)
+                if (state.display.tags) TagPills(state.tags.of(message, state.timelineId))
+                (message as? FerryMessage.Text)?.editLabel?.let { editor ->
+                    Text("Edited", Modifier.padding(start = 4.dp).semantics { contentDescription = editor },
+                        style = MaterialTheme.typography.labelSmall)
+                }
+                Text(formatTime(message.createdAt), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (selection != null) SelectionSlot(selected, enabled = selection.phase == BulkRecallPhase.SELECTING)
+            }
+            MessageBubble(mine, padding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                widthFraction = if (grouped) 1f else .9f, fill = message is FerryMessage.File) {
+                when (message) {
+                    is FerryMessage.Text -> Column(Modifier.padding(horizontal = 14.dp, vertical = 9.dp)) {
+                        message.replyTo?.let { ReplyQuote(it, model, interactive) }
+                        MessageText(message, display, LocalPreviewViewport.current, Modifier,
+                            interactive, LocalPreviewSurface.current, model)
                     }
-                    val editable = !state.timeline.isDefault && !state.timeline.protected
-                    DropdownMenu(manage, { manage = false }) {
-                        DropdownMenuItem({ Text("Add timeline") }, { manage = false; model.openTimelineEditor(TimelineEdit.Add) })
-                        DropdownMenuItem({ Text("Rename timeline") }, { manage = false; model.openTimelineEditor(TimelineEdit.Rename) }, enabled = editable)
-                        DropdownMenuItem({ Text("Remove timeline", color = MaterialTheme.colorScheme.error) },
-                            { manage = false; model.openTimelineEditor(TimelineEdit.Remove) }, enabled = editable,
-                            leadingIcon = { StrokeIcon(trashIconPaths, MaterialTheme.colorScheme.error, size = 18.dp) })
-                        if (!editable) Text("Default and the managed Agent timeline can’t be renamed or removed.",
-                            Modifier.padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 240.dp), style = MaterialTheme.typography.bodySmall)
+                    is FerryMessage.File -> {
+                        var tapped by remember(message.id, display.automaticImages) { mutableStateOf(false) }
+                        val kind = message.file.playbackKind.takeIf { display.inlineMedia }
+                        if (kind != null) Column(Modifier.fillMaxWidth()) {
+                            InlinePlayback(message, kind, model, LocalPreviewSurface.current,
+                                interactive && state.playbackRowActive(message.id, LocalPreviewSurface.current),
+                                LocalPreviewViewport.current, compact = display.compactMedia) { play ->
+                                FileCard(message, downloading, downloadBusy, onDownload, interactive, play = play)
+                            }
+                        } else if (message.file.canPreviewInline && (display.automaticImages || tapped)) {
+                            ImageAttachment(message, images[message.id], images.containsKey(message.id),
+                                            { onLoadImage(message, tapped) }, downloading, downloadBusy, onDownload, interactive, tile)
+                        } else {
+                            FileCard(message, downloading, downloadBusy, onDownload, interactive,
+                                onPreview = if (message.file.canPreviewInline) { { tapped = true } } else null)
+                        }
                     }
                 }
             }
-            val listed = state.timelines.ifEmpty { listOf(state.currentTimeline) }
-            for (timeline in listed) {
-                val selected = timeline.id == state.timelineId
-                NavigationDrawerItem(
-                    label = { Text(timeline.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    selected = selected,
-                    onClick = { if (!selected) { model.requestTimeline(timeline); close() } },
-                    icon = { StrokeIcon(if (timeline.protected) agentIconPaths else timelineIconPaths, LocalContentColor.current, size = 18.dp) },
-                    badge = { if (timeline.protected) Text("Managed", style = MaterialTheme.typography.labelSmall) },
-                    modifier = Modifier.padding(horizontal = 12.dp).semantics { this.selected = selected },
-                )
+            if (!browseOnly && state.timelineProtected) {
+                ReplyKeyboard(message, state, model)
+                if (message.agent) state.agent.progress.activity[message.id]?.let { ActivityDisclosure(it) }
             }
-            if (state.timelines.isEmpty() && state.timelineError == null) Text(if (state.legacyFeed)
-                "Older Ferry server: only Default, with sending, saving and deleting. Update the server for favorites, search, tags and the other newer features."
-                else "Only Default is available on this server.",
-                Modifier.padding(horizontal = 28.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
-            state.timelineError?.let { Box(Modifier.padding(horizontal = 28.dp)) { ErrorText(it) } }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            if (state.display.tags && !state.legacyFeed) NavigationDrawerItem({ Text("Tags") }, selected = false, onClick = { close(); model.openTags() },
-                icon = { StrokeIcon(tagIconPaths, LocalContentColor.current, size = 18.dp) },
-                modifier = Modifier.padding(horizontal = 12.dp))
-            if (!state.legacyFeed) NavigationDrawerItem({ Text("Export chat") }, selected = false, onClick = { close(); model.openExport() },
-                icon = { StrokeIcon(exportIconPaths, LocalContentColor.current, size = 18.dp) },
-                modifier = Modifier.padding(horizontal = 12.dp))
-            NavigationDrawerItem({ Text("Devices") }, selected = false, onClick = { close(); model.openDevices() },
-                icon = { StrokeIcon(devicesIconPaths, LocalContentColor.current, size = 18.dp) },
-                modifier = Modifier.padding(horizontal = 12.dp))
-            NavigationDrawerItem({ Text("Settings") }, selected = false, onClick = { close(); model.openSettings() },
-                icon = { StrokeIcon(settingsIconPaths, LocalContentColor.current, size = 18.dp) },
-                modifier = Modifier.padding(horizontal = 12.dp))
-            NavigationDrawerItem({ Text("Change server") }, selected = false, onClick = { close(); changeServer() },
-                icon = { StrokeIcon(serverIconPaths, LocalContentColor.current, size = 18.dp) },
-                modifier = Modifier.padding(horizontal = 12.dp))
+            failure?.let { ErrorText(it) }
+            if (message.id in state.favorites.pending) Text("Updating favorite…", style = MaterialTheme.typography.labelSmall)
+            state.favorites.errors[message.id]?.let { ErrorText(it) }
+            if (state.display.tags && message.id in state.tags.pending) Text("Updating tags…", style = MaterialTheme.typography.labelSmall)
+            if (state.display.tags) state.tags.errors[message.id]?.let { ErrorText(it) }
+        }
+        menu?.let { point -> if (interactive) Box(Modifier.absoluteOffset { point.round() }) {
+            if (tagMenu) TagMenu(listOf(message), message.id, tagSurface, state, model, back = { tagMenu = false }, close = { tagMenu = false; menu = null })
+            else DropdownMenu(true, { menu = null }) {
+                if (!browseOnly && model.canReply(message)) DropdownMenuItem({ Text("Reply") }, { menu = null; model.beginReply(message) })
+                if (!browseOnly) TagsMenuItem(state, !recalling) { tagMenu = true }
+                if (browseOnly) DropdownMenuItem({ Text("Go to message") }, { menu = null; model.goToSearchHit(message) }, enabled = !state.search!!.busy)
+                if (message is FerryMessage.Text) {
+                    if (editable) DropdownMenuItem({ Text("Edit") }, { menu = null; onEdit() }, enabled = !recalling)
+                    DropdownMenuItem({ Text("Copy") }, { menu = null; clipboard.setText(AnnotatedString(message.text)); confirmCopy(context) })
+                    if (state.offersSelectText(message)) DropdownMenuItem({ Text("Select text") }, { menu = null; model.beginSelectText(message.id) })
+                } else if (message is FerryMessage.File) {
+                    DropdownMenuItem({ Text("Save file") }, { menu = null; onDownload(message.id, message.file) }, enabled = !downloadBusy)
+                }
+                if (!browseOnly && state.display.favorites && state.favorites.pollCursor != null) DropdownMenuItem({
+                    Text(if (state.favorites.starred(message.id)) "Remove from favorites" else "Add to favorites")
+                }, {
+                    menu = null
+                    if (state.favorites.starred(message.id)) unstar = state.favorites.versions[message.id] else model.setFavorite(message.id, true)
+                }, enabled = !recalling && state.favorites.canSet(message.id))
+                if (!browseOnly) DropdownMenuItem({ Text("Delete", color = MaterialTheme.colorScheme.error) }, { menu = null; confirmingRecall = true }, enabled = !recalling)
+            }
+        } }
+        // While selecting, a tap anywhere on the row toggles it, even on an image or a file card.
+        if (selection != null) {
+            val description = when (message) {
+                is FerryMessage.Text -> message.text.take(80)
+                is FerryMessage.File -> message.file.name
+            }
+            Box(Modifier.matchParentSize()
+                .toggleable(value = selected, enabled = selection.phase == BulkRecallPhase.SELECTING, role = Role.Checkbox,
+                    onValueChange = { onToggleSelection() })
+                .semantics {
+                    contentDescription = "Select message from ${message.senderName}: $description" +
+                        (failure?.let { ". Delete failed: $it" } ?: "")
+                })
         }
     }
 }
 
 @Composable
-private fun TimelineEditorDialog(editor: TimelineEditor, state: FerryUiState, model: FerryViewModel) {
-    val add = editor.mode == TimelineEdit.Add
-    var name by remember(editor.mode) { mutableStateOf(if (editor.mode == TimelineEdit.Rename) state.timeline.name else "") }
-    var phrase by remember(editor.detail?.revision) { mutableStateOf("") }
-    LifecycleResumeEffect(Unit) { onPauseOrDispose { phrase = "" } }
-    val removing = editor.mode == TimelineEdit.Remove
-    AlertDialog(onDismissRequest = model::closeTimelineEditor,
-        title = { Text(when (editor.mode) { TimelineEdit.Add -> "Add timeline"; TimelineEdit.Rename -> "Rename timeline"; TimelineEdit.Remove -> "Permanently remove timeline" }) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (removing) {
-                val detail = editor.detail
-                if (detail == null && editor.error == null) Text("Checking “${state.timeline.name}”…")
-                if (detail != null) {
-                    Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This permanently removes the timeline itself and deletes " +
-                        "its entire history from joined devices.")
-                    OutlinedTextField(phrase, { phrase = it }, enabled = !editor.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Type ${TimelineJson.REMOVE_PHRASE} exactly to confirm") }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
-                }
-            } else {
-                Text(if (add) "All devices joined to this server can open this timeline." else "Change “${state.timeline.name}” for all joined devices. Its history stays here.")
-                OutlinedTextField(name, { name = it }, enabled = !editor.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (add) "New timeline name" else "Timeline name") })
-            }
-            editor.message?.let { Text(it) }
-            editor.error?.let { ErrorText(it) }
-        } },
-        confirmButton = {
-            if (removing) TextButton({ model.confirmRemoveTimeline(phrase) }, enabled = editor.detail != null && !editor.busy && phrase == TimelineJson.REMOVE_PHRASE) {
-                Text("Remove timeline", color = MaterialTheme.colorScheme.error)
-            } else TextButton({ model.saveTimelineName(name) }, enabled = !editor.busy && name.isNotBlank() &&
-                (add || name.trim() != state.timeline.name)) { Text(if (add) "Add and open" else "Save name") }
+private fun SelectionSlot(selected: Boolean, enabled: Boolean) {
+    Box(Modifier.size(SelectionSlotSize), contentAlignment = Alignment.Center) {
+        Checkbox(checked = selected, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+private val editIconPaths = listOf("M16 3l5 5", "M4 15 16 3l5 5L9 20l-6 1z")
+private val SelectionSlotSize = 32.dp
+
+// Compact like ChatGPT's action row: 18dp glyphs on a 36dp pitch, below
+// Material's 48dp guidance in exchange for a row that stays out of the way.
+@Composable
+private fun ActionButton(paths: List<String>, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
+        Modifier.size(36.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        StrokeIcon(paths, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else .45f), size = 18.dp)
+    }
+}
+
+@Composable
+private fun FileCard(message: FerryMessage.File, downloading: Boolean, downloadBusy: Boolean,
+                     onDownload: (String, FerryFile) -> Unit, interactive: Boolean = true, onPreview: (() -> Unit)? = null, play: (@Composable () -> Unit)? = null) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth().clickable(enabled = interactive && (onPreview != null || !downloadBusy),
+            onClickLabel = if (onPreview != null) "Load image preview" else "Save file") {
+            if (onPreview != null) onPreview() else onDownload(message.id, message.file)
         },
-        dismissButton = { TextButton(model::closeTimelineEditor, enabled = !editor.busy || removing && editor.detail == null) { Text("Cancel") } })
-}
-
-private fun Modifier.alphaIf(dim: Boolean) = if (dim) this.alpha(0.5f) else this
-
-@Composable
-private fun ClearHistoryDialog(review: ClearReview, model: FerryViewModel) {
-    var phrase by remember(review.detail?.revision) { mutableStateOf("") }
-    LifecycleResumeEffect(Unit) { onPauseOrDispose { phrase = "" } }
-    AlertDialog(onDismissRequest = model::closeClearHistory, title = { Text("Clear history?") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val detail = review.detail
-            if (detail == null && review.error == null) Text("Reviewing this timeline…")
-            if (detail != null) {
-                Text("“${detail.name}” — ${messageCount(detail.messageCount.toInt())}. This deletes its entire history, including attachments " +
-                    "and favorites, from joined devices. The timeline itself stays.")
-                Text("Copies, downloads and backups outside Ferry remain.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(phrase, { phrase = it }, enabled = !review.clearing, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Type ${TimelineJson.CLEAR_PHRASE} exactly to confirm") },
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            StrokeIcon(fileIconPaths, MaterialTheme.colorScheme.onSurfaceVariant, size = 24.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(message.file.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(byteCount(message.file.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (onPreview != null) Text("Tap to load image", style = MaterialTheme.typography.labelSmall)
             }
-            if (review.clearing) Text("Clearing history…")
-            review.error?.let { ErrorText(it) }
+            if (play != null) play() else if (onPreview == null) Text(if (downloading) "Saving…" else "Save", style = MaterialTheme.typography.labelLarge)
         }
-    }, confirmButton = {
-        TextButton({ model.confirmClearHistory(phrase) }, enabled = review.detail != null && !review.clearing && phrase == TimelineJson.CLEAR_PHRASE) {
-            Text("Clear history", color = MaterialTheme.colorScheme.error)
-        }
-    }, dismissButton = { TextButton(model::closeClearHistory, enabled = !review.clearing) { Text("Cancel") } })
+    }
 }
 
-/** Read-only results in place of the chat: no composer, grouping, selection or Clear history. */
+// `resolved` separates "not fetched yet" from "fetched and failed": both hold a
+// null bitmap, but only the first should keep showing a placeholder.
 @Composable
-private fun FilteredTimeline(panel: ChatSearch, state: FerryUiState, model: FerryViewModel, save: (String, FerryFile) -> Unit, modifier: Modifier) {
-    val viewport = remember { LayoutBoundsHolder() }
-    val list = rememberLazyListState()
-    var gallery by remember(panel.query) { mutableStateOf<String?>(null) }
-    PrefetchHistory(list, panel.nextBefore, panel.busy || panel.error != null) { model.search(more = true) }
-    val rows = remember(panel.hits) { timelineEntries(panel.hits, group = false) }
-    val images = remember(panel.hits, state.images) {
-        panel.hits.filterIsInstance<FerryMessage.File>().filter { it.file.canPreviewInline && !(state.images.containsKey(it.id) && state.images[it.id] == null) }
-    }
-    gallery?.let { id ->
-        if (images.none { it.id == id }) SideEffect { gallery = null }
-        else ImageGallery(images, id, state, model, PreviewSurface.Search, save, select = { gallery = it }) { gallery = null }
-    }
-    Column(modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-        Text(filterTitle(panel.query, state), Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
-        val status = panel.error ?: when {
-            panel.locating != null -> "Finding the original message…"
-            panel.loading && panel.hits.isEmpty() -> "Loading messages…"
-            panel.searched && panel.hits.isEmpty() -> if (panel.nextBefore != 0L) "No matching messages on these pages." else "No matching messages."
-            panel.searched -> "${panel.hits.size} shown, newest first."
-            else -> ""
-        } + if (panel.changed) " The timeline changed. Refresh to check for matches." else ""
-        Text(status, style = MaterialTheme.typography.bodySmall,
-            color = if (panel.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-        if (panel.changed || (panel.error != null && panel.nextBefore == 0L)) TextButton({ model.search() }, enabled = !panel.busy) { Text("Refresh") }
-        CompositionLocalProvider(LocalGallery provides { id: String -> gallery = id }) {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).layoutBounds(viewport), state = list,
-                verticalArrangement = Arrangement.spacedBy(state.display.spacing.gap.dp)) {
-                items(rows, key = { it.key }) { row ->
-                    HistoryEntry(row, state, model, save, viewport, HistoryActions(PreviewSurface.Search, model::goToSearchHit, !panel.busy))
+private fun ImageAttachment(message: FerryMessage.File, bitmap: Bitmap?, resolved: Boolean,
+                            onLoad: () -> Unit, downloading: Boolean, downloadBusy: Boolean,
+                            onDownload: (String, FerryFile) -> Unit, interactive: Boolean = true, tile: Boolean = false) {
+    val openGallery = LocalGallery.current
+    var viewing by remember(message.id) { mutableStateOf(false) }
+    when {
+        bitmap != null -> {
+            val image = remember(bitmap) { bitmap.asImageBitmap() }
+            Image(
+                image,
+                contentDescription = message.file.name,
+                contentScale = if (tile) ContentScale.Crop else ContentScale.Fit,
+                modifier = (if (tile) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.sizeIn(maxWidth = 260.dp, maxHeight = 320.dp))
+                    .clip(RoundedCornerShape(18.dp)).clickable(enabled = interactive) { if (openGallery != null) openGallery(message.id) else viewing = true },
+            )
+            if (viewing) {
+                Dialog(onDismissRequest = { viewing = false }) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Image(
+                            image,
+                            contentDescription = message.file.name,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxWidth().clickable { viewing = false },
+                        )
+                        // Rendering the image inline replaced the file card, which
+                        // was the only way to save it; the viewer carries that back.
+                        TextButton(
+                            onClick = { viewing = false; onDownload(message.id, message.file) },
+                            enabled = !downloadBusy,
+                        ) { Text(if (downloading) "Saving…" else "Save") }
+                    }
                 }
-                if (panel.nextBefore != 0L) item(key = "filter:more") {
-                    OutlinedButton(onClick = { model.search(more = true) }, enabled = !panel.busy) { Text("Show more") }
-                }
+            }
+        }
+        resolved -> FileCard(message, downloading, downloadBusy, onDownload, interactive)
+        else -> {
+            LaunchedEffect(message.id) { onLoad() }
+            Surface(shape = RoundedCornerShape(18.dp), tonalElevation = 2.dp,
+                    modifier = if (tile) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.size(width = 176.dp, height = 118.dp)) {
+                Box(contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }
     }
 }
 
 @Composable
-private fun EditDialog(edit: MessageEdit, latest: FerryMessage.Text, status: String?, model: FerryViewModel) {
-    AlertDialog(
-        onDismissRequest = model::cancelEdit,
-        title = { Text("Edit message") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(value = edit.draft, onValueChange = model::updateEditDraft, readOnly = edit.saving,
-                    label = { Text("Message text") }, maxLines = 6, modifier = Modifier.fillMaxWidth())
-                edit.validation?.let { ErrorText(it) }
-                edit.error?.let { ErrorText(it) }
-                if (!edit.saving && latest.editSequence > edit.base) {
-                    Text("Latest version • ${latest.editLabel ?: "Edited"}", style = MaterialTheme.typography.labelLarge)
-                    Box(Modifier.heightIn(max = 140.dp).verticalScroll(rememberScrollState())) { Text(latest.text) }
-                    Text("Compare this with your draft. Using this version as the base keeps your text and does not save it yet.")
-                    TextButton(onClick = { model.reviewLatestEdit(latest.editSequence) }) { Text("Use latest version as base") }
-                } else if (edit.conflict) {
-                    Text("Waiting for the latest version from the server…")
-                    status?.let { ErrorText(it) }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = model::saveEdit, enabled = edit.canSave(latest)) { Text(if (edit.saving) "Saving…" else "Save") } },
-        dismissButton = { TextButton(onClick = model::cancelEdit, enabled = !edit.saving) { Text("Cancel") } },
-    )
+private fun CopyableText(value: String, modifier: Modifier, textSize: Int) {
+    Text(value, modifier = modifier, style = MaterialTheme.typography.bodyLarge, fontSize = textSize.sp, lineHeight = (textSize + 7).sp)
 }
 
-/** Asked before any Save starts; Cancel starts nothing. */
-@Composable
-private fun DownloadConfirmDialog(ask: DownloadAsk, cancel: () -> Unit, download: () -> Unit) {
-    AlertDialog(onDismissRequest = cancel, title = { Text(ask.title) }, text = { Text(ask.detail) },
-        confirmButton = { TextButton(download) { Text("Download") } },
-        dismissButton = { TextButton(cancel) { Text("Cancel") } })
+// The clipboard is written only from this button. Android 12 and newer show
+// the user a toast whenever an app reads the clipboard, so Ferry never reads
+// it here; the message editor reads it only for an explicit Paste command.
+/** Android 13 and later confirm a clipboard write themselves; earlier versions need a toast. */
+private fun confirmCopy(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
 }
 
-/** The browser-like banner at the top of the chat: "Downloading <name>… 42%", then "Download complete · <size>" with
- * Open, which hides itself after a few seconds. A failure stays until dismissed. */
 @Composable
-private fun DownloadBannerBar(downloads: Downloads, model: FerryViewModel) {
-    val banner = downloads.banner ?: return
-    val outcome = downloads.outcome.takeIf { !banner.running }
-    if (outcome is DownloadOutcome.Done) LaunchedEffect(outcome.token) {
-        kotlinx.coroutines.delay(DOWNLOAD_BANNER_MILLIS)
-        model.dismissDownload(outcome.token)
-    }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), shape = MaterialTheme.shapes.medium,
-        color = if (banner.failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(banner.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    banner.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                }
-                if (outcome is DownloadOutcome.Done) TextButton({ model.openDownload(outcome.saved) }) { Text("Open") }
-                if (outcome != null) TextButton({ model.dismissDownload(outcome.token) }) { Text("Dismiss") }
-            }
-            if (banner.running) {
-                val percent = banner.percent
-                if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
-                else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-            }
+private fun CopyButton(value: String, enabled: Boolean = true) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember(value) { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            kotlinx.coroutines.delay(1600)
+            copied = false
         }
     }
+    ActionButton(if (copied) copiedIconPaths else copyIconPaths, if (copied) "Copied" else "Copy", enabled = enabled) {
+        clipboard.setText(AnnotatedString(value))
+        copied = true
+    }
 }
 
-private const val DOWNLOAD_BANNER_MILLIS = 6_000L
-
-/**
- * The files waiting to be sent, on a surface of their own so they do not read as chat: primary at 10% over the
- * background (light #E1EBF5 on #FAFAFA, dark #1E2A36 on #202020), a blue hue apart from both bubble colours
- * (secondaryContainer and surfaceVariant, both lavender/grey), and a primary border at 75% whose contrast with the
- * background is 3.4:1 (light) and 3.1:1 (dark). Text on it is onSurface (14.2:1 light, 11.3:1 dark). Each file is a
- * chip on `surface` with an outlineVariant edge and a visible × to remove it.
- */
 @Composable
 private fun SendQueue(state: FerryUiState, model: FerryViewModel) {
     val colors = MaterialTheme.colorScheme
@@ -731,7 +801,7 @@ private fun SendQueue(state: FerryUiState, model: FerryViewModel) {
                     }
                 }
             }
-            if (state.draft.isNotEmpty() && !state.timelineProtected) Text("Your text draft will be kept.", style = MaterialTheme.typography.bodySmall)
+            if (state.draft.isNotEmpty()) Text(if (state.timelineProtected && !state.timeline.isDefault) "Your text will be sent as the file caption." else "Your text draft will be kept.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -757,82 +827,65 @@ private fun messageCount(count: Int) = if (count == 1) "1 message" else "$count 
 
 @Composable
 private fun Composer(state: FerryUiState, model: FerryViewModel, onPickPhoto: () -> Unit, onPickFile: () -> Unit, onCamera: (CameraKind) -> Unit) {
-    state.voice?.let { VoiceDialog(it, model) }
-    if (state.pasteOffer != null) AlertDialog(onDismissRequest = { model.finishPaste(false) }, title = { Text("Queue pasted text as a file?") },
-        text = { Text("This paste exceeds 64 KiB. Queue Pasted text.txt without sending it. Search finds the filename, not the contents. Your existing draft stays.") },
-        confirmButton = { TextButton({ model.finishPaste(true) }) { Text("Queue .txt") } },
-        dismissButton = { TextButton({ model.finishPaste(false) }) { Text("Cancel") } })
+    var menuOpen by remember { mutableStateOf(false) }
+    if (state.pasteOffer != null) AlertDialog(
+        onDismissRequest = { model.finishPaste(false) }, title = { Text("Queue pasted text as a file?") },
+        text = { Text("This paste exceeds 64 KiB. Queue Pasted text.txt without sending it. Your existing draft stays.") },
+        confirmButton = { TextButton(onClick = { model.finishPaste(true) }) { Text("Queue .txt") } },
+        dismissButton = { TextButton(onClick = { model.finishPaste(false) }) { Text("Keep as text") } },
+    )
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
         state.credentialWarning?.let { ErrorText(it) }
         state.statusMessage?.let {
             Text(it, color = if (state.phase == ConnectionPhase.OFFLINE) Color(0xFFFFA726) else MaterialTheme.colorScheme.primary)
         }
         state.sendError?.let { Box(Modifier.heightIn(max = 88.dp).verticalScroll(rememberScrollState())) { ErrorText(it) } }
-        if (state.cameraTicket != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Preparing capture…", Modifier.weight(1f))
-                TextButton(onClick = { model.discardCamera() }) { Text("Cancel") }
-            }
-        }
         if (state.preparingFile) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Preparing attachment…", Modifier.weight(1f))
                 TextButton(onClick = model::cancelPreparation) { Text("Cancel") }
             }
         }
-        if (state.files.isNotEmpty()) SendQueue(state, model)
         if (state.timelineProtected) AgentBar(state, model)
         if (state.reply != null) ReplyPreview(state, model)
-        // The field has no underline; keyboard focus outlines the whole composer instead.
-        var editing by remember { mutableStateOf(false) }
-        Surface(shape = RoundedCornerShape(28.dp), tonalElevation = 4.dp,
-            border = if (editing) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(8.dp)) {
-                val separateEditor = maxWidth < 350.dp
-                Column {
-                    if (separateEditor) MessageInput(state, model, Modifier.fillMaxWidth()) { editing = it }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                        ComposerActions(state, model, separateEditor, onPickPhoto, onPickFile, onCamera) { editing = it }
+        if (state.files.isNotEmpty()) SendQueue(state, model)
+        Surface(shape = RoundedCornerShape(28.dp), tonalElevation = 4.dp) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.Bottom) {
+                Box {
+                    TextButton(onClick = { menuOpen = true }, enabled = state.canAddFiles, modifier = Modifier.size(48.dp)) { Text("+", fontSize = 26.sp) }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(text = { Text("Photos") }, onClick = { menuOpen = false; onPickPhoto() })
+                        DropdownMenuItem(text = { Text("Files") }, onClick = { menuOpen = false; onPickFile() })
+                        Text("Pasted images: up to 16 MiB. Use Files for larger images.",
+                            Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                if (state.showsExpiry) ExpiryButton(state, model)
+                MessageInput(state, model, Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                val canCapture = state.captureEligible && !state.capturing
+                CameraButton(canCapture, onCamera)
+                VoiceButton(canCapture, model::requestVoice)
+                val retry = state.files.firstOrNull()?.error != null && !state.isSending
+                Button(
+                    onClick = model::send,
+                    enabled = state.canSend,
+                    shape = CircleShape,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    modifier = Modifier.size(if (retry) 56.dp else 48.dp).semantics {
+                        contentDescription = if (retry) "Retry queued files" else if (state.timelineProtected && !state.timeline.isDefault && state.files.isEmpty() && state.agent.media == null && state.draft.startsWith("/") && !AgentCommands.isCommand(state.agentStatus, state.draft)) "Send text" else if (state.files.isEmpty()) "Send" else "Send queued files"
+                    },
+                    colors = ButtonDefaults.buttonColors(),
+                ) { if (retry) Text("Retry") else Text("↑", fontSize = 22.sp) }
             }
         }
+        Text(
+            "Your data stays on this Ferry server.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 7.dp),
+        )
     }
-}
-
-@Composable
-private fun RowScope.ComposerActions(state: FerryUiState, model: FerryViewModel, separateEditor: Boolean,
-    onPickPhoto: () -> Unit, onPickFile: () -> Unit, onCamera: (CameraKind) -> Unit, onFocus: (Boolean) -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { menuOpen = true }, enabled = state.canAddFiles, modifier = Modifier.size(48.dp).semantics {
-            contentDescription = "Add attachments"
-        }) { Text("+", fontSize = 26.sp) }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(text = { Text("Photos") }, onClick = { menuOpen = false; onPickPhoto() },
-                leadingIcon = { StrokeIcon(photosIconPaths, LocalContentColor.current, size = 18.dp) })
-            DropdownMenuItem(text = { Text("Files") }, onClick = { menuOpen = false; onPickFile() },
-                leadingIcon = { StrokeIcon(filesIconPaths, LocalContentColor.current, size = 18.dp) })
-        }
-    }
-    if (!state.timelineProtected && state.bulkRecall == null && state.showsExpiry) ExpiryButton(state, model)
-    if (separateEditor) Spacer(Modifier.weight(1f)) else MessageInput(state, model, Modifier.weight(1f).align(Alignment.CenterVertically), onFocus)
-    val canCapture = state.captureEligible && !state.capturing
-    CameraButton(canCapture, onCamera)
-    VoiceButton(enabled = canCapture, onClick = model::requestVoice)
-    val retry = state.files.firstOrNull()?.error != null && !state.isSending && !state.timelineProtected
-    // A slash draft that is not an advertised command goes to the connector as literal text.
-    val literal = state.timelineProtected && state.files.isEmpty() && state.draft.startsWith("/") && !AgentCommands.isCommand(state.agentStatus, state.draft)
-    Button(
-        onClick = model::send,
-        enabled = state.canSend,
-        shape = CircleShape,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-        modifier = Modifier.size(if (retry) 56.dp else 48.dp).semantics {
-            contentDescription = if (retry) "Retry queued files" else if (literal) "Send as text" else if (state.files.isEmpty()) "Send" else "Send queued files"
-        },
-        colors = ButtonDefaults.buttonColors(),
-    ) { if (retry) Text("Retry") else Text("↑", fontSize = 22.sp) }
 }
 
 private val cameraIcon = listOf("M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z",
@@ -857,7 +910,6 @@ internal fun ErrorText(value: String) {
     Text(value, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
 }
 
-// Immutable and thread-safe: parse the pattern once, not for every time label that composes.
 private val clockTime = DateTimeFormatter.ofPattern("HH:mm")
 
 internal fun formatTime(value: String, zone: ZoneId = ZoneId.systemDefault()): String = runCatching {
@@ -865,7 +917,7 @@ internal fun formatTime(value: String, zone: ZoneId = ZoneId.systemDefault()): S
 }.getOrDefault("")
 
 internal fun byteCount(value: Long): String {
-    val units = arrayOf("B", "KiB", "MiB", "GiB")
+    val units = arrayOf("B", "KB", "MB", "GB")
     var amount = value.toDouble()
     var unit = 0
     while (amount >= 1024 && unit < units.lastIndex) {
@@ -873,25 +925,4 @@ internal fun byteCount(value: Long): String {
         unit += 1
     }
     return if (unit == 0) "$value B" else String.format(java.util.Locale.ROOT, "%.1f %s", amount, units[unit])
-}
-
-/** The pending reply above the composer, with Cancel reply. Your draft stays as it is. */
-@Composable
-private fun ReplyPreview(state: FerryUiState, model: FerryViewModel) {
-    val preview = state.replyPreview()
-    val problem = state.replyProblem
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Text(preview?.first ?: "Original message unavailable", style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            preview?.second?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            val note = problem ?: if (state.reply?.agent == true)
-                "The connector receives the quoted message as reference text, not instructions. Cancel the reply to add files." else null
-            note?.let { Text(it, style = MaterialTheme.typography.bodySmall,
-                color = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        IconButton(model::cancelReply, Modifier.semantics { contentDescription = "Cancel reply" }, enabled = state.agent.pending?.busy != true) {
-            StrokeIcon(listOf("m6 6 12 12", "M18 6 6 18"), LocalContentColor.current, size = 18.dp)
-        }
-    }
 }

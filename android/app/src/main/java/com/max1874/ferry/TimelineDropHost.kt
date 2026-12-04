@@ -20,7 +20,7 @@ internal class TimelineDropHost(
         val state = model.state.value
         if (event.action == DragEvent.ACTION_DRAG_ENDED || event.action == DragEvent.ACTION_DRAG_EXITED) showTarget(false)
         if (state.phase != ConnectionPhase.CONNECTED && state.phase != ConnectionPhase.OFFLINE) return super.dispatchDragEvent(event)
-        if (state.locked || state.access != null || state.viewingFavorites || state.devices != null || state.tagsPanel != null || state.bulkRecall != null) return false
+        if (state.bulkRecall != null) return false
         return when (event.action) {
             // ClipData itself is not available until DROP. In particular, text/plain can describe a .txt file.
             DragEvent.ACTION_DRAG_STARTED -> true
@@ -35,6 +35,8 @@ internal class TimelineDropHost(
                 if (clip.itemCount == 1 && (0 until clip.description.mimeTypeCount).any { directoryType(clip.description.getMimeType(it)) }) {
                     return model.rejectDrop("Drop a file, not a directory.")
                 }
+                // Text, links and folder trees are not files; they stay in the list as null so the
+                // report can name their position.
                 val uris = (0 until clip.itemCount).map { index ->
                     val item = clip.getItemAt(index)
                     val uri = item.uri

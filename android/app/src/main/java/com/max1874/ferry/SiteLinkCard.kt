@@ -31,6 +31,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 
+internal val LocalPreviewViewport = staticCompositionLocalOf<LayoutBoundsHolder?> { null }
+internal val LocalPreviewSurface = staticCompositionLocalOf { PreviewSurface.Timeline }
+
 internal val LocalThumbnailLoader = staticCompositionLocalOf<suspend (YouTubeVideo) -> Bitmap> { YouTubeThumbnail()::load }
 
 /** [text] with its links styled and, when [interactive], tappable; [failed] reports whether the last open found no app. */
@@ -77,7 +80,7 @@ internal fun MessageText(message: FerryMessage.Text, display: DisplayOptions, vi
     val links = remember(message.text) { messageLinks(message.text) }
     var openFailed by remember(message.text) { mutableStateOf(false) }
     val body = linkedBody(message.text, links, interactive) { openFailed = it }
-    val candidates = remember(links, display.serverLinkPreviews, display.linkCards, display.automaticYouTubeThumbnails) {
+    val candidates = remember(links, display.linkCards, display.automaticYouTubeThumbnails) {
         links.filter { it.enabled(display) }.groupBy { it.url }.values.take(3)
     }
     Column(modifier) {

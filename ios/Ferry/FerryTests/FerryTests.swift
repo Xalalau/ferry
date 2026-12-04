@@ -12,167 +12,6 @@ final class FerryTests: XCTestCase {
         XCTAssertThrowsError(try ServerEndpoint("http://example.com/admin"))
     }
 
-    func testConfiguredLocalPasswordCannotBeChangedOrRemovedWithPlaceholder() async throws {
-        let suite = "FerryTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let lock = LocalLock(defaults: defaults)
-        try await lock.configure(current: "", replacement: "first password")
-        let attempts: [String?] = ["replacement", nil]
-        for replacement in attempts {
-            do {
-                try await lock.configure(current: "********", replacement: replacement)
-                XCTFail("The presentation mask is not the current password")
-            } catch { XCTAssertTrue(lock.enabled) }
-        }
-        try await lock.configure(current: "first password", replacement: "replacement")
-        try await lock.configure(current: "replacement", replacement: nil)
-        XCTAssertFalse(lock.enabled)
-    }
-
-    func testLinkCardsKeepExactGenericTokenAndLeaveLocalAddressesInline() {
-        let token = "HTTPS://www.Example.com:443/news/%2f?q=A+B#top"
-        let text = "Read (<\(token)>), http://printer.local/jobs https://www.youtube.com/ https://youtu.be/ABCDEFGHI_j"
-        let linked = LinkedMessageText(text)
-        XCTAssertEqual(String(linked.body.characters), text)
-        XCTAssertEqual(linked.body.runs.compactMap { $0.link }.count, 4)
-        guard linked.cards.count == 3 else { return XCTFail("Expected three cards") }
-        XCTAssertTrue(linked.cards[0].isWebsite)
-        XCTAssertEqual(linked.cards[0].token, token)
-        XCTAssertTrue(linked.cards[1].isWebsite, "The YouTube home page is not a video")
-        guard case .video(let id) = linked.cards[2].kind else { return XCTFail("Expected video card") }
-        XCTAssertEqual(id, "ABCDEFGHI_j")
-    }
-
-    func testPublicHomepagesAreEligibleAndShortsUseVideoPolicy() throws {
-        for token in ["https://xalalau.com/", "https://xalalau.com", "https://youtube.com/"] {
-            let link = try XCTUnwrap(LocalSiteLink.describe(token[...]))
-            XCTAssertEqual(link.card?.isWebsite, true)
-            XCTAssertEqual(link.card?.token, token)
-        }
-        let shorts = LinkedMessageText("https://youtube.com/shorts/ABCDEFGHI_j")
-        guard case .video(let id) = shorts.cards.first?.kind else { return XCTFail("Expected Shorts video card") }
-        XCTAssertEqual(id, "ABCDEFGHI_j")
-    }
-
-    func testPolicyKeepsOriginalProviderTokensSeparateFromTapDestinations() {
-        let repo = "HTTPS://GitHub.com:443/Ferry/Cove/?q=A+B#pier"
-        let video = "https://m.youtube.com/watch?t=20&v=ABCDEFGHI_j#dock"
-        let site = "https://example.com/times"
-        let text = "See (\(repo)), \(video) and \(site)."
-        let linked = LinkedMessageText(text)
-        XCTAssertEqual(String(linked.body.characters), text)
-        XCTAssertEqual(linked.body.runs.compactMap { $0.link?.absoluteString },
-                       ["https://github.com/Ferry/Cove", "https://www.youtube.com/watch?v=ABCDEFGHI_j", site])
-        XCTAssertEqual(linked.cards.map(\.token), [repo, video, site])
-        XCTAssertEqual(LinkedMessageText(text, videos: false).cards.map(\.token), [repo, site])
-        let addressOnly = LinkedMessageText(text, previews: false)
-        XCTAssertTrue(addressOnly.cards.isEmpty)
-        XCTAssertEqual(addressOnly.body, linked.body)
-    }
-
-    func testLinkPreviewUsesMessageEndpointAndOriginalToken() async throws {
-        let client = FerryClient(session: URLSession(configuration: configuration()))
-        let id = String(repeating: "a", count: 32), token = "https://example.com/%2f?q=A+B#top"
-        URLStub.handler = { request in
-            XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/api/v1/messages/\(id)/link-preview")
-            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer device-token")
-            let json: Any
-            if let body = request.httpBody { json = try JSONSerialization.jsonObject(with: body) }
-            else {
-                let stream = try XCTUnwrap(request.httpBodyStream); stream.open(); defer { stream.close() }
-                json = try JSONSerialization.jsonObject(with: stream, options: [])
-            }
-            XCTAssertEqual(json as? [String: String], ["url": token])
-            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
-                    Data(#"{"title":"Ferry times","description":"Next departure","image":null}"#.utf8))
-        }
-        let payload = try await client.linkPreview(endpoint: ServerEndpoint("http://127.0.0.1:8080"), token: "device-token", id: id, url: token)
-        XCTAssertEqual(try payload.content(for: token).title, "Ferry times")
-    }
-
-    func testLinkPreviewRequiresMeaningfulContentAndBoundsEmbeddedImages() throws {
-        let token = "https://example.com/", png = Self.onePixelPNG.base64EncodedString()
-        func imageOnly(_ type: String, _ data: String) throws -> LinkPreviewContent {
-            try LinkPreviewPayload(title: token, description: " ", image: .init(type: type, data: data)).content(for: token)
-        }
-        XCTAssertNotNil(try imageOnly("image/png", png).image)
-        XCTAssertThrowsError(try imageOnly("image/jpeg", png))
-        XCTAssertThrowsError(try imageOnly("image/png", "https://example.com/image.png"))
-        XCTAssertThrowsError(try imageOnly("image/png", (Self.onePixelPNG + Data(count: 256 << 10)).base64EncodedString()))
-        XCTAssertThrowsError(try LinkPreviewPayload(title: "Website", description: token, image: nil).content(for: token))
-    }
-
-    func testWebsiteTextSurvivesBadImageAndAddressOnlyMetadataIsEmpty() throws {
-        let token = "https://www.example.com/harbor"
-        for image in [#"{"type":"image/png","data":false}"#, #"{"type":"image/png","data":"not base64"}"#] {
-            let json = Data("{\"title\":\"Harbor departures\",\"description\":\"example.com\",\"image\":\(image)}".utf8)
-            let content = try JSONDecoder().decode(LinkPreviewPayload.self, from: json).content(for: token)
-            XCTAssertEqual(content.title, "Harbor departures")
-            XCTAssertEqual(content.description, "")
-            XCTAssertNil(content.image)
-        }
-        XCTAssertThrowsError(try LinkPreviewPayload(title: "example.com", description: token, image: nil).content(for: token))
-    }
-
-    func testVideoUsesOnlyPublishedTitleFromMetadata() throws {
-        let id = "ABCDEFGHI_j", token = "https://youtu.be/\(id)"
-        let image = LinkPreviewPayload.EmbeddedImage(type: "image/png", data: Self.onePixelPNG.base64EncodedString())
-        let payload = LinkPreviewPayload(title: "A crossing at dawn", description: "More text", image: image)
-        let content = try payload.content(for: token, videoID: id)
-        XCTAssertEqual(content.title, "A crossing at dawn")
-        XCTAssertEqual(content.description, "")
-        XCTAssertNil(content.image, "Only the separate anonymous thumbnail read supplies a video image")
-        for title in ["YouTube", token, id, ""] {
-            XCTAssertThrowsError(try LinkPreviewPayload(title: title, description: "More text", image: image).content(for: token, videoID: id))
-        }
-    }
-
-    func testPreviewPartsKeepCompletedHitsAndMissesButNotCancellation() async {
-        let parts = PreviewParts<String>()
-        await parts.resolve("missing") { throw URLError(.badServerResponse) }
-        await parts.resolve("missing") { XCTFail("Scroll must not retry a completed miss"); return "retried" }
-        XCTAssertNil(parts["missing"])
-        await parts.resolve("useful") { throw CancellationError() }
-        await parts.resolve("useful") { "Harbor tour" }
-        await parts.resolve("useful") { XCTFail("Scroll must not repeat a completed read"); return "retried" }
-        XCTAssertEqual(parts["useful"], "Harbor tour")
-    }
-
-    func testPreviewReadsWaitForTransportAndSkipCancelledWaiters() async throws {
-        let service = HoldingPreviewService()
-        let model = makeModel(client: service, credentials: MemoryCredentials())
-        await model.connect()
-        defer { model.setActive(false) }
-        let first = "https://example.com/first", next = "https://example.com/next", hidden = "https://example.com/hidden"
-        let message = try decodeMessage(kind: "text", text: "\(first) \(next) \(hidden)", file: "null")
-        let session = model.sessionID
-        let showing = Task { try await model.linkPreview(for: message, url: first, session: session) }
-        await waitUntil { service.holding }
-        XCTAssertTrue(service.holding)
-        var started = 0, hiddenFinished = false
-        let following = Task {
-            started += 1
-            return try await model.linkPreview(for: message, url: next, session: session)
-        }
-        let disappearing = Task {
-            started += 1
-            defer { hiddenFinished = true }
-            return try await model.linkPreview(for: message, url: hidden, session: session)
-        }
-        await waitUntil { started == 2 }
-        disappearing.cancel(); showing.cancel()
-        await waitUntil { hiddenFinished }
-        XCTAssertTrue(hiddenFinished, "A cancelled waiter should leave without waiting for the active transport")
-        XCTAssertEqual(service.tokens, [first], "Cancellation must not free the slot before the active read returns")
-        service.release()
-        _ = try await following.value
-        if case .success = await showing.result { XCTFail("Late response published after cancellation") }
-        if case .success = await disappearing.result { XCTFail("Cancelled waiter reached the transport") }
-        XCTAssertEqual(service.tokens, [first, next])
-    }
-
     func testChangingServerDoesNotSendPreviousServersPassword() async {
         let service = ScriptedService()
         let model = makeModel(client: service, credentials: MemoryCredentials())
@@ -202,11 +41,90 @@ final class FerryTests: XCTestCase {
         model.setActive(false)
     }
 
+    func testCancelServerChangeIgnoresLateJoinAndPreservesTheOldDraftAndQueue() async throws {
+        let service = ChangingServerService(), credentials = MemoryCredentials()
+        let model = makeModel(client: service, credentials: credentials)
+        await model.connect()
+        defer { model.setActive(false) }
+        let original = model.sessionID
+        model.draft = "keep this draft"
+        model.queueTextFile("keep this file")
+        let queued = model.files.map(\.id)
+        model.beginServerChange()
+        model.newServerAddress = "http://next.example"
+        let attempt = Task { await model.confirmServerChange() }
+        await waitUntil { service.pending != nil }
+        XCTAssertNotNil(service.pending)
+        model.cancelServerChange()
+        service.finish()
+        await attempt.value
+        XCTAssertEqual(model.sessionID, original)
+        XCTAssertEqual(model.serverAddress, "http://127.0.0.1:8080")
+        XCTAssertEqual(model.draft, "keep this draft")
+        XCTAssertEqual(model.files.map(\.id), queued)
+        XCTAssertEqual(credentials.token, "token")
+        XCTAssertFalse(model.changingServer)
+    }
+
+    func testFailedServerChangeCanBeCancelledWithoutLosingTheConnectedSession() async {
+        let service = ChangingServerService(), credentials = MemoryCredentials()
+        service.refuse = true
+        let model = makeModel(client: service, credentials: credentials)
+        await model.connect()
+        defer { model.setActive(false) }
+        model.draft = "keep this draft"
+        let original = model.sessionID
+        model.beginServerChange(); model.newServerAddress = "http://next.example"
+        await model.confirmServerChange()
+        XCTAssertNotNil(model.serverChangeError)
+        XCTAssertTrue(model.changingServer)
+        model.cancelServerChange()
+        XCTAssertEqual(model.sessionID, original)
+        XCTAssertEqual(model.phase, .connected)
+        XCTAssertEqual(model.draft, "keep this draft")
+        XCTAssertEqual(credentials.token, "token")
+    }
+
+    func testEditUpdatesTheExistingRowAndAnOlderReadCannotUndoIt() async throws {
+        let service = try EditingService(originalText: "original"), model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let original = try XCTUnwrap(model.messages.first)
+        try await model.editText(original, text: "corrected")
+        XCTAssertEqual(model.messages.count, 1)
+        XCTAssertEqual(model.messages.first?.text, "corrected")
+        // Reauthentication reads an older payload while preserving the loaded timeline.
+        await model.resumeAfterUnlock()
+        XCTAssertEqual(model.messages.count, 1)
+        XCTAssertEqual(model.messages.first?.text, "corrected")
+        XCTAssertEqual(model.messages.first?.senderName, original.senderName)
+    }
+
+    func testDeletionWinsOverAnEditReceiptThatWasAlreadyInFlight() async throws {
+        let service = try EditingService(originalText: "original"), model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let original = try XCTUnwrap(model.messages.first)
+        service.hold = true
+        let edit = Task { try await model.editText(original, text: "corrected") }
+        await waitUntil { service.pending != nil }
+        await model.retract(original)
+        service.finish()
+        do { try await edit.value; XCTFail("A deleted message must stay deleted") } catch {}
+        XCTAssertTrue(model.messages.isEmpty)
+    }
+
     func testMessageDecoderRejectsUnknownAndMismatchedKinds() throws {
         XCTAssertThrowsError(try decodeMessage(kind: "video", text: "hello", file: "null"))
         XCTAssertThrowsError(try decodeMessage(kind: "text", text: "hello", file: fileJSON))
         XCTAssertThrowsError(try decodeMessage(kind: "file", text: "hello", file: fileJSON))
         XCTAssertEqual(try decodeMessage(kind: "text", text: "hello", file: "null").text, "hello")
+        let legacy = Data(#"{"messages":[],"next_cursor":0}"#.utf8)
+        let modern = Data(#"{"messages":[],"next_cursor":0,"edited_messages":[],"next_edit_cursor":0}"#.utf8)
+        XCTAssertFalse(try JSONDecoder().decode(MessagesPage.self, from: legacy).supportsEdits)
+        XCTAssertTrue(try JSONDecoder().decode(MessagesPage.self, from: modern).supportsEdits)
+        let invalid = Data(#"{"messages":[],"next_cursor":0,"next_edit_cursor":-1}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(MessagesPage.self, from: invalid))
     }
 
     func testFavoriteReceiptAllowsOnlyAnUnstarAtSequenceZero() async throws {
@@ -218,7 +136,7 @@ final class FerryTests: XCTestCase {
                 return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, receipt)
             }
             do {
-                let receipt = try await client.favorite(endpoint: endpoint, token: "token", id: id, value: value)
+                let receipt = try await client.setFavorite(endpoint: endpoint, token: "token", id: id, value: value)
                 XCTAssertFalse(value, "A star requires a positive shared version")
                 XCTAssertEqual(receipt.sequence, 0)
                 XCTAssertFalse(receipt.favorite)
@@ -241,16 +159,10 @@ final class FerryTests: XCTestCase {
                 let body = Data(#"{"messages":[],"next_cursor":4}"#.utf8)
                 return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
             }
-            for _ in 0..<2 {
-                let rows: [MessagePayload]
-                if liveOnly {
-                    rows = try await client.messages(endpoint: endpoint, token: "token", after: 0, afterRetraction: 0,
-                                                     afterEdit: 0, afterFavorite: 0, limit: 1).messages
-                } else {
-                    rows = try await client.plainFeed(endpoint: endpoint, token: "token", after: 0, afterRetraction: 0).messages
-                }
-                XCTAssertTrue(rows.isEmpty, "A pending recall hidden by the live snapshot must not be revealed")
-            }
+            _ = try await client.messages(endpoint: endpoint, token: "token", after: 0, afterRetraction: 0,
+                                          afterEdit: 0, afterFavorite: 0, liveOnly: liveOnly)
+            let original = try await client.message(endpoint: endpoint, token: "token", sequence: 4, liveOnly: liveOnly)
+            XCTAssertNil(original, "A pending recall hidden by the live snapshot must not be revealed")
             XCTAssertEqual(marks, [liveOnly ? "1" : nil, liveOnly ? "1" : nil])
         }
     }
@@ -259,7 +171,7 @@ final class FerryTests: XCTestCase {
         let session = URLSession(configuration: configuration())
         let client = FerryClient(session: session)
         URLStub.handler = { request in
-            XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/api/v1/messages?after=7&limit=50&after_retraction=0&live_only=1")
+            XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/api/v1/messages?after=7&limit=200&after_retraction=0&after_edit=0")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer device-token")
             return (HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!, Data())
         }
@@ -306,6 +218,162 @@ final class FerryTests: XCTestCase {
         }
     }
 
+    func testSessionProfileCapabilitiesAreOptionalAndDoNotReplaceDeviceIdentity() async throws {
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        for supported in [false, true] {
+            URLStub.handler = { request in
+                let headers = supported ? ["X-Ferry-Sender-Names": "1", "X-Ferry-Sender-Photos": "1"] : [:]
+                let data = Data(#"{"device":{"id":"0123456789abcdef0123456789abcdef","name":"iPhone","created_at":"2026-08-30T00:00:00Z"},"max_file_bytes":536870912}"#.utf8)
+                return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: headers)!, data)
+            }
+            let result = try await client.sessionInfo(endpoint: ServerEndpoint("http://127.0.0.1:8080"), token: "token")
+            XCTAssertEqual(result.device.name, "iPhone")
+            XCTAssertEqual(result.senderNames, supported)
+            XCTAssertEqual(result.senderPhotos, supported)
+        }
+        let payload: [String: Any] = ["id": "message", "sequence": 1, "kind": "text", "sender_name": "Phone", "created_at": "2026-08-30T00:00:00Z", "text": "hello",
+            "sender_id": "0123456789abcdef0123456789abcdef", "sender_photo": "0123456789abcdef"]
+        let message = try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: payload))
+        XCTAssertEqual(message.senderID, "0123456789abcdef0123456789abcdef")
+        XCTAssertEqual(message.senderPhoto, "0123456789abcdef")
+    }
+
+    func testSharedAccessReadAndExplicitChangesUseTheCurrentSession() async throws {
+        let service = AccessSettingsService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+
+        let before = try await model.sharedAccess(password: nil)
+        let changed = try await model.sharedAccess(password: "new shared password")
+        let removed = try await model.sharedAccess(password: "")
+        XCTAssertTrue(before)
+        XCTAssertTrue(changed)
+        XCTAssertFalse(removed)
+        XCTAssertEqual(service.passwords, [nil, "new shared password", ""])
+        XCTAssertEqual(service.tokens, ["token", "token", "token"])
+        XCTAssertEqual(model.phase, .connected)
+    }
+
+    func testOwnSendRetainsKnownProfileAndTheFeedRefreshesMetadataWithoutAnEdit() async throws {
+        let service = ProfileReceiptService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        model.draft = "mine"
+        await model.send()
+        let receipt = try XCTUnwrap(model.messages.last)
+        XCTAssertEqual(receipt.senderID, service.identity.id)
+        XCTAssertEqual(receipt.senderDisplayName, "Known name")
+        XCTAssertEqual(receipt.senderPhoto, "0123456789abcdef")
+
+        service.rows = [try service.message(sequence: 2, text: "same-version poll must not replace text",
+            name: "Current server name", photo: "fedcba9876543210")]
+        model.setActive(false); model.setActive(true)
+        await waitUntil { model.messages.last?.senderPhoto == "fedcba9876543210" }
+        XCTAssertEqual(model.messages.last?.text, "mine")
+        XCTAssertEqual(model.messages.last?.senderDisplayName, "Current server name")
+        XCTAssertEqual(model.messages.last?.senderPhoto, "fedcba9876543210")
+    }
+
+    func testTextOverTheServerLimitIsKeptWithAWayToSendIt() async throws {
+        let service = ProfileReceiptService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let kept = String(repeating: "界", count: 21_846) // 65,538 UTF-8 bytes
+        model.draft = kept
+        await model.send() // ProfileReceiptService would accept it: the request must not be made.
+        XCTAssertEqual(model.draft, kept)
+        XCTAssertTrue(model.sendError?.contains(".txt file") == true)
+        XCTAssertTrue(model.messages.allSatisfy { $0.text != kept })
+    }
+
+    func testEarlierRowsFollowASendersLatestProfile() async throws {
+        let service = OtherSenderService()
+        service.rows = [try service.message(sequence: 1, name: "Old name", photo: nil)]
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        XCTAssertEqual(model.messages.first?.senderDisplayName, "Old name")
+
+        service.rows.append(try service.message(sequence: 2, name: "New name", photo: "fedcba9876543210"))
+        model.setActive(false); model.setActive(true)
+        await waitUntil { model.messages.count == 2 }
+        XCTAssertEqual(model.messages.map(\.senderDisplayName), ["New name", "New name"])
+        XCTAssertEqual(model.messages.map(\.senderPhoto), ["fedcba9876543210", "fedcba9876543210"])
+    }
+
+    func testStorageBudgetSurvivesForegroundChangesAndOptionalFailureDoesNotDisconnect() async throws {
+        let service = StorageReadingService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let session = try XCTUnwrap(model.storageSession)
+        let deadline = try await model.refreshServerStorageIfDue(session: session)
+        XCTAssertEqual(service.reads, 1)
+        XCTAssertNil(model.serverStorage)
+        XCTAssertEqual(model.phase, .connected)
+        model.setActive(false)
+        XCTAssertNil(model.storageSession)
+        model.setActive(true)
+        let unchanged = try await model.refreshServerStorageIfDue(session: session)
+        XCTAssertEqual(deadline, unchanged)
+        XCTAssertEqual(service.reads, 1)
+
+        model.disconnect()
+        service.fails = false
+        await model.connect()
+        _ = try await model.refreshServerStorageIfDue(session: XCTUnwrap(model.storageSession))
+        XCTAssertEqual(service.reads, 2)
+        XCTAssertEqual(model.serverStorage?.percentUsed, 100) // Zero available bytes is a valid reading.
+    }
+
+    func testReopenedAccessSettingsWaitForTheSubmittedWriteWithoutReplayingIt() async throws {
+        let service = AccessSettingsService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        service.delay = true
+        let write = Task { try await model.sharedAccess(password: "new password") }
+        await waitUntil { service.pending != nil }
+        write.cancel() // Leaving Settings cancels the view's awaiter, not the submitted request.
+        service.delay = false
+        var readStarted = false
+        let read = Task { readStarted = true; return try await model.sharedAccess(password: nil) }
+        await waitUntil { readStarted }
+        XCTAssertEqual(service.passwords, ["new password"])
+        service.finish(revoked: false)
+        do { _ = try await write.value; XCTFail("The retired view must not consume the receipt") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        _ = try await read.value
+        XCTAssertEqual(service.passwords, ["new password", nil])
+    }
+
+    func testAnOldAccessSettingResponseCannotAffectTheNextSession() async throws {
+        for revoked in [false, true] {
+            let service = AccessSettingsService()
+            let model = makeModel(client: service, credentials: MemoryCredentials())
+            await model.connect()
+            let oldSession = model.sessionID
+            service.delay = true
+            let oldRead = Task { try await model.sharedAccess(password: nil) }
+            await waitUntil { service.pending != nil }
+            XCTAssertNotNil(service.pending)
+            model.disconnect()
+            await model.connect()
+            XCTAssertNotEqual(model.sessionID, oldSession)
+            service.finish(revoked: revoked)
+            do {
+                _ = try await oldRead.value
+                XCTFail("An old Settings read must not reach the new session")
+            } catch { XCTAssertTrue(error is CancellationError) }
+            XCTAssertEqual(model.phase, .connected)
+            XCTAssertNotNil(model.currentDevice)
+            model.setActive(false)
+        }
+    }
+
     func testPollingRestartsAfterRevocationAndReconnect() async throws {
         let service = ScriptedService()
         let credentials = MemoryCredentials()
@@ -323,10 +391,26 @@ final class FerryTests: XCTestCase {
 
         model.accessPassword = "2222"
         await model.connect()
-        await waitUntil { service.messageCalls >= 2 }
+        await waitUntil { service.messageCalls >= 4 }
         XCTAssertEqual(model.phase, .connected)
-        XCTAssertGreaterThanOrEqual(service.messageCalls, 2, "A reconnected session must own a fresh polling task")
+        XCTAssertGreaterThanOrEqual(service.messageCalls, 4, "A reconnected session must own a fresh polling task")
         model.setActive(false)
+    }
+
+    func testAReinstallDropsTheOldTokenButAnUpgradeKeepsIt() {
+        for upgrade in [false, true] {
+            let credentials = MemoryCredentials()
+            credentials.token = "left-in-keychain"
+            let suite = "FerryTests.\(UUID().uuidString)"
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            if upgrade { defaults.set("http://old.example", forKey: "ferry.server.origin") }
+            _ = AppModel(client: BaseService(), credentials: credentials, defaults: defaults)
+            XCTAssertEqual(credentials.token, upgrade ? "left-in-keychain" : nil)
+            credentials.token = "after-first-launch"
+            _ = AppModel(client: BaseService(), credentials: credentials, defaults: defaults)
+            XCTAssertEqual(credentials.token, "after-first-launch", "Only the first launch of an install clears tokens")
+        }
     }
 
     func testStaleAuthenticationCannotReplaceNewConnection() async throws {
@@ -403,14 +487,14 @@ final class FerryTests: XCTestCase {
         let fileURL = FileManager.default.temporaryDirectory.appending(path: "oversized-\(UUID().uuidString).bin")
         FileManager.default.createFile(atPath: fileURL.path, contents: nil)
         let handle = try FileHandle(forWritingTo: fileURL)
-        try handle.truncate(atOffset: UInt64(FerryFileLimit.defaultBytes + 1)) // No session yet: the default limit.
+        try handle.truncate(atOffset: UInt64(SelectedFile.maximumBytes + 1))
         try handle.close()
         defer { try? FileManager.default.removeItem(at: fileURL) }
 
         model.selectFile(fileURL)
 
         XCTAssertNil(model.selectedFile)
-        XCTAssertEqual(model.sendError, "“\(fileURL.lastPathComponent)” is too large. The limit on this server is 512 MB per file.")
+        XCTAssertEqual(model.sendError, TransferIO.overLimit(fileURL.lastPathComponent, limit: SelectedFile.maximumBytes).localizedDescription)
     }
 
     func testSendFailureSurvivesAHealthyMessagePoll() async throws {
@@ -495,26 +579,6 @@ final class FerryTests: XCTestCase {
         model.setActive(false)
     }
 
-    func testChangeServerCanBeCancelledWithoutLeavingTheSession() async throws {
-        let credentials = MemoryCredentials()
-        let service = FailedSendService(error: URLError(.cannotConnectToHost))
-        let model = makeModel(client: service, credentials: credentials)
-        await model.connect()
-        model.draft = "keep me"
-        let phase = model.phase
-        model.beginServerChange()
-        XCTAssertTrue(model.changingServer)
-        model.serverAddress = "http://10.0.0.9:8080" // Typing over a live session doesn't end it.
-        XCTAssertEqual(model.phase, phase)
-        await model.cancelServerChange()
-        XCTAssertFalse(model.changingServer)
-        XCTAssertEqual(model.phase, phase)
-        XCTAssertEqual(model.serverAddress, "http://127.0.0.1:8080")
-        XCTAssertEqual(model.draft, "keep me")
-        XCTAssertEqual(credentials.token, "token")
-        model.setActive(false)
-    }
-
     func testOfflineUserCanDisconnectAndReturnToSetup() async throws {
         let credentials = MemoryCredentials()
         let service = FailedSendService(error: URLError(.cannotConnectToHost))
@@ -555,7 +619,7 @@ final class FerryTests: XCTestCase {
         let fileURL = FileManager.default.temporaryDirectory.appending(path: "bypass-\(UUID().uuidString).bin")
         FileManager.default.createFile(atPath: fileURL.path, contents: nil)
         let handle = try FileHandle(forWritingTo: fileURL)
-        try handle.truncate(atOffset: UInt64(FerryFileLimit.maxBytes + 1))
+        try handle.truncate(atOffset: 1)
         try handle.close()
         defer { try? FileManager.default.removeItem(at: fileURL) }
         let client = FerryClient(session: URLSession(configuration: configuration()))
@@ -571,7 +635,7 @@ final class FerryTests: XCTestCase {
             )
             XCTFail("Expected the actual byte count to be rejected")
         } catch {
-            XCTAssertEqual(error.localizedDescription, "Files must be 56 GB or smaller.") // The bound of every server.
+            XCTAssertEqual(error.localizedDescription, "File is larger than declared.")
         }
     }
 
@@ -588,26 +652,307 @@ final class FerryTests: XCTestCase {
         XCTAssertEqual(model.draft, "kept")
 
         let client = FerryClient(session: URLSession(configuration: configuration()))
-        // URLProtocol need not expose an uploadTask(fromFile:) body on the request.
-        // Inspect the same disk envelope that the client gives URLSession instead.
         let selected = try XCTUnwrap(model.selectedFile)
-        let envelope = try await client.multipartBody(selected, boundary: "test-boundary")
+        let multipart = try await client.multipartBody(selected, boundary: "Fixture")
+        let body = try withExtendedLifetime(multipart) { try Data(contentsOf: multipart.url) }
         let header = Data("filename=\"image.png\"\r\nContent-Type: image/png\r\n\r\n".utf8) + Self.onePixelPNG
-        let body = try withExtendedLifetime(envelope) { try Data(contentsOf: envelope.url) }
         XCTAssertNotNil(body.range(of: header))
-        let size = selected.size
         URLStub.handler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertTrue(request.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data;") == true)
+            XCTAssertTrue(request.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
             let response = Data("""
             {"id":"m1","sequence":1,"kind":"file","sender_name":"Phone","created_at":"2026-08-30T00:00:00Z",
-             "file":{"name":"image.png","media_type":"image/png","size":\(size),"download_url":"/api/v1/files/f1"}}
+             "file":{"name":"image.png","media_type":"image/png","size":70,"download_url":"/api/v1/files/f1"}}
             """.utf8)
             return (HTTPURLResponse(url: request.url!, statusCode: 201, httpVersion: nil, headerFields: nil)!, response)
         }
         let message = try await client.sendFile(endpoint: ServerEndpoint("http://127.0.0.1:8080"), token: "token",
                                                 file: try XCTUnwrap(model.selectedFile))
         XCTAssertEqual(message.file?.mediaType, "image/png")
+    }
+
+    func testDiskDownloadChecksActualLengthWithoutContentLength() async throws {
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        let endpoint = try ServerEndpoint("http://127.0.0.1:8080")
+        let file = FileInfo(name: "bytes.bin", mediaType: "application/octet-stream", size: 3, downloadURL: "/api/v1/files/f1")
+        for count in [3, 2, 4] {
+            URLStub.handler = { request in
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer token")
+                return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(repeating: 7, count: count))
+            }
+            do {
+                var result: TransferFile? = try await client.download(endpoint: endpoint, token: "token", file: file)
+                XCTAssertEqual(count, 3, "A short or oversized response must not become an exported file")
+                let url = try XCTUnwrap(result).url
+                XCTAssertEqual(try Data(contentsOf: url), Data(repeating: 7, count: 3))
+                result = nil
+                XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+            } catch { XCTAssertNotEqual(count, 3) }
+        }
+    }
+
+    func testFileLimitSaveIncludesExpectedValueAndPreservesConflict() async throws {
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        URLStub.handler = { request in
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertEqual(request.url?.path, "/api/v1/settings/file-limit")
+            let stream = try XCTUnwrap(request.httpBodyStream)
+            stream.open(); defer { stream.close() }
+            var body = Data(), buffer = [UInt8](repeating: 0, count: 1024)
+            while stream.hasBytesAvailable {
+                let count = stream.read(&buffer, maxLength: buffer.count)
+                if count <= 0 { break }; body.append(buffer, count: count)
+            }
+            let values = try JSONSerialization.jsonObject(with: body) as? [String: Int64]
+            XCTAssertEqual(values, ["max_file_bytes": 1024, "expected_max_file_bytes": 512])
+            let conflict = Data(#"{"error":{"code":"file_limit_changed","message":"changed elsewhere"}}"#.utf8)
+            return (HTTPURLResponse(url: request.url!, statusCode: 409, httpVersion: nil, headerFields: nil)!, conflict)
+        }
+        do {
+            _ = try await client.setFileLimit(endpoint: ServerEndpoint("http://127.0.0.1:8080"), token: "token", bytes: 1024, expected: 512)
+            XCTFail("Expected a conflict")
+        } catch let error as FerryAPIError {
+            XCTAssertEqual(error.status, 409)
+            XCTAssertEqual(error.code, "file_limit_changed")
+        }
+    }
+
+    func testLongPasteQueuesExactUTF8BytesWithoutSendingOrReplacingTheDraft() async throws {
+        let service = QueueSendingService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let pasted = String(repeating: "é\n", count: 22_000)
+        model.draft = "existing draft"
+        model.queueTextFile(pasted)
+        let file = try XCTUnwrap(model.selectedFile)
+        guard case .pasted(let bytes) = file.contents else { return XCTFail("Expected pasted UTF-8 bytes") }
+        XCTAssertEqual(bytes, Data(pasted.utf8))
+        XCTAssertEqual(file.mediaType, "text/plain")
+        XCTAssertTrue(file.name.hasSuffix(".txt"))
+        XCTAssertEqual(model.draft, "existing draft")
+        XCTAssertTrue(service.sent.isEmpty)
+    }
+
+    func testQueuedFilesUploadInOrderAndKeepTheTextDraft() async throws {
+        let service = QueueSendingService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = try queueFixtures(["a.txt", "b.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.draft = "keep this draft"
+        model.selectFiles(urls)
+        model.pasteImage(PastedImage(data: Self.onePixelPNG, mediaType: "image/png", filenameExtension: "png"))
+        XCTAssertEqual(model.files.map(\.name), ["a.txt", "b.txt", "image.png"])
+
+        await model.send()
+
+        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "image.png"])
+        XCTAssertTrue(model.files.isEmpty)
+        XCTAssertEqual(model.messages.compactMap(\.file?.name), ["a.txt", "b.txt", "image.png"])
+        XCTAssertEqual(model.draft, "keep this draft")
+        XCTAssertNil(model.sendError)
+        model.setActive(false)
+    }
+
+    func testAFailedUploadKeepsItAndTheRestQueuedForRetry() async throws {
+        let service = QueueSendingService()
+        service.failOnce = "b.txt"
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = try queueFixtures(["a.txt", "b.txt", "c.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFiles(urls)
+
+        await model.send()
+        XCTAssertEqual(service.sent, ["a.txt", "b.txt"])
+        XCTAssertEqual(model.files.map(\.name), ["b.txt", "c.txt"])
+        XCTAssertEqual(model.sendError, "Could not confirm b.txt: Disk busy")
+
+        await model.send()
+        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "b.txt", "c.txt"])
+        XCTAssertTrue(model.files.isEmpty)
+        XCTAssertEqual(model.messages.compactMap(\.file?.name), ["a.txt", "b.txt", "c.txt"])
+        model.setActive(false)
+    }
+
+    func testTheQueueRefusesASelectionThatDoesNotFitAndKeepsWhatIsQueued() throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        let urls = try queueFixtures((1...AppModel.queueLimit).map { "\($0).txt" })
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFiles(Array(urls.prefix(2)))
+        model.selectFiles(urls)
+        XCTAssertEqual(model.files.count, 2)
+        XCTAssertEqual(model.sendError, "Queue up to \(AppModel.queueLimit) files. No files added.")
+        model.removeFile(model.files[0].id)
+        XCTAssertEqual(model.files.map(\.name), ["2.txt"])
+    }
+
+    func testADroppedFileIsAPrivateCopyDeletedWithItsQueueEntry() async throws {
+        let source = try XCTUnwrap(try queueFixtures(["photo"]).first)
+        defer { try? FileManager.default.removeItem(at: source) }
+        var copy: URL?
+        do {
+            let file = SelectedFile(dropped: try DroppedFile(copying: source, name: "Holiday.jpg"), size: 5)
+            guard case .dropped(let dropped) = file.contents else { return XCTFail("A drop must queue its private copy") }
+            copy = dropped.url
+            XCTAssertEqual(file.name, "Holiday.jpg")
+            XCTAssertEqual(file.mediaType, "image/jpeg")
+            XCTAssertNotEqual(copy, source)
+            XCTAssertEqual(try Data(contentsOf: XCTUnwrap(copy)), try Data(contentsOf: source))
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(copy).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    func testADroppedImageIsQueuedAndDroppedTextIsReported() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let folder = FileManager.default.temporaryDirectory.appending(path: "drop-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let image = folder.appending(path: "shot.png")
+        try Self.onePixelPNG.write(to: image)
+
+        XCTAssertTrue(model.drop([try XCTUnwrap(NSItemProvider(contentsOf: image)), NSItemProvider(object: "just text" as NSString)]))
+        XCTAssertFalse(model.canSend)
+        await waitUntil { !model.preparingFiles }
+
+        let queued = try XCTUnwrap(model.files.first)
+        XCTAssertEqual(model.files.count, 1)
+        XCTAssertTrue(queued.name.hasSuffix(".png"))
+        XCTAssertEqual(queued.mediaType, "image/png")
+        XCTAssertEqual(queued.size, Int64(Self.onePixelPNG.count))
+        guard case .dropped = queued.contents else { return XCTFail("A drop must queue its private copy") }
+        XCTAssertEqual(model.sendError, "Not queued:\nItem 2: Drop files, not text or links.")
+        model.setActive(false)
+    }
+
+    /// The Photos picker delivers items one by one; each takes as long as its
+    /// copy (or its download from iCloud), and the queue keeps the order chosen.
+    func testPickedItemsJoinTheQueueInSelectionOrderHoweverLongEachTakes() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        model.draft = "kept"
+
+        let accepted = model.prepareFiles(count: 3) { index in
+            try await Task.sleep(for: .milliseconds(30 - index * 10))
+            return Self.pickedItem(index)
+        }
+        XCTAssertTrue(accepted)
+        XCTAssertTrue(model.preparingFiles)
+        XCTAssertFalse(model.canSend)
+        XCTAssertFalse(model.canAddFiles)
+        await waitUntil { !model.preparingFiles }
+
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg", "photo-2.jpg", "photo-3.jpg"])
+        XCTAssertNil(model.sendError)
+        XCTAssertEqual(model.draft, "kept")
+        XCTAssertTrue(model.canSend)
+    }
+
+    func testAPickedItemThatCannotBeLoadedIsReportedAndTheRestAreQueued() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+
+        let accepted = model.prepareFiles(count: 3) { index in
+            if index == 1 { throw DropIssue("This photo or video could not be read.") }
+            return Self.pickedItem(index)
+        }
+        XCTAssertTrue(accepted)
+        await waitUntil { !model.preparingFiles }
+
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg", "photo-3.jpg"])
+        XCTAssertEqual(model.sendError, "Not queued:\nItem 2: This photo or video could not be read.")
+    }
+
+    func testAPickedSelectionFitsTheRoomLeftAndALargerOneAddsNothing() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        XCTAssertEqual(model.queueRoom, AppModel.queueLimit)
+        let urls = try queueFixtures(["a.txt", "b.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFiles(urls)
+        let room = AppModel.queueLimit - 2
+        XCTAssertEqual(model.queueRoom, room)
+
+        XCTAssertFalse(model.prepareFiles(count: room + 1) { Self.pickedItem($0) })
+        XCTAssertFalse(model.preparingFiles)
+        XCTAssertEqual(model.files.map(\.name), ["a.txt", "b.txt"])
+        XCTAssertEqual(model.sendError, "Queue up to \(AppModel.queueLimit) files. No files added.")
+
+        XCTAssertTrue(model.prepareFiles(count: room) { Self.pickedItem($0) })
+        await waitUntil { !model.preparingFiles }
+        XCTAssertEqual(model.files.count, AppModel.queueLimit)
+        XCTAssertEqual(Array(model.files.map(\.name).prefix(3)), ["a.txt", "b.txt", "photo-1.jpg"])
+        XCTAssertEqual(model.queueRoom, 0)
+        XCTAssertFalse(model.canAddFiles)
+        XCTAssertNil(model.sendError)
+    }
+
+    func testASelectionMadeWhileAnotherIsBeingPreparedAddsNothing() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        let items = HeldItems()
+        XCTAssertTrue(model.prepareFiles(count: 1) { try await items.load($0) })
+        await waitUntil { items.isWaiting }
+
+        XCTAssertFalse(model.prepareFiles(count: 1) { Self.pickedItem($0) })
+        XCTAssertEqual(model.sendError, "Wait for the files being prepared. No files added.")
+        items.release()
+        await waitUntil { !model.preparingFiles }
+
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg"])
+    }
+
+    func testStopPreparingKeepsWhatIsQueuedAndAddsNothingMore() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let items = HeldItems(from: 1)
+        XCTAssertTrue(model.prepareFiles(count: 3) { try await items.load($0) })
+        await waitUntil { items.isWaiting }
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg"])
+
+        model.stopPreparing()
+        // The copy in flight finished anyway: it must not slip into the queue after Stop.
+        items.release()
+        await waitUntil { !model.preparingFiles }
+
+        XCTAssertFalse(model.preparingFiles)
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg"])
+        XCTAssertEqual(items.loaded, [0, 1])
+        XCTAssertEqual(model.sendError, "Preparation stopped. Files already queued were kept.")
+        XCTAssertTrue(model.canSend)
+    }
+
+    func testAnItemLoadedAfterTheSessionEndedNeverEntersTheNextQueue() async throws {
+        let model = makeModel(client: QueueSendingService(), credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let stale = HeldItems()
+        XCTAssertTrue(model.prepareFiles(count: 2) { try await stale.load($0) })
+        await waitUntil { stale.isWaiting }
+
+        model.disconnect()
+        XCTAssertFalse(model.preparingFiles)
+        await model.connect()
+        let next = HeldItems()
+        XCTAssertTrue(model.prepareFiles(count: 1) { try await next.load($0) })
+        await waitUntil { next.isWaiting }
+        stale.release()
+        await waitUntil { stale.finished }
+        try await Task.sleep(for: .milliseconds(20)) // The old batch runs to its end.
+
+        XCTAssertTrue(model.files.isEmpty, "A copy from the old session must be discarded")
+        XCTAssertTrue(model.preparingFiles, "The old batch must not end the new session's preparation")
+        XCTAssertEqual(stale.loaded, [0], "The old batch must not continue into the new session")
+        next.release()
+        await waitUntil { !model.preparingFiles }
+        XCTAssertEqual(model.files.map(\.name), ["photo-1.jpg"])
+        XCTAssertNil(model.sendError)
+        model.setActive(false)
     }
 
     func testPickedFileUploadsWithTheTypeOfItsExtension() {
@@ -688,7 +1033,7 @@ final class FerryTests: XCTestCase {
         await model.connect()
         let message = try decodeImageMessage()
 
-        let data = await model.fileForSaving(message)
+        let data = await model.fileDownload(for: message)
 
         XCTAssertNil(data)
         XCTAssertEqual(model.sendError, FerryClient.ClientError.invalidResponse.errorDescription)
@@ -701,7 +1046,7 @@ final class FerryTests: XCTestCase {
         await model.connect()
         let message = try decodeImageMessage()
 
-        let save = Task { await model.fileForSaving(message) }
+        let save = Task { await model.fileDownload(for: message) }
         await waitUntil { service.isLoading }
         model.disconnect()
         service.release()
@@ -711,12 +1056,229 @@ final class FerryTests: XCTestCase {
         XCTAssertNil(model.sendError)
     }
 
+    func testJumpArrowWaitsUntilTheNewestRowsAreWellOutOfView() {
+        // A phone-sized viewport: a third of 780 points is above the 120-point floor.
+        XCTAssertFalse(JumpToLatest.isAway(bottomGap: 0, viewportHeight: 780))
+        XCTAssertFalse(JumpToLatest.isAway(bottomGap: 260, viewportHeight: 780))
+        XCTAssertTrue(JumpToLatest.isAway(bottomGap: 261, viewportHeight: 780))
+        // A short viewport keeps the floor, so a few points never show the arrow.
+        XCTAssertFalse(JumpToLatest.isAway(bottomGap: 120, viewportHeight: 240))
+        XCTAssertTrue(JumpToLatest.isAway(bottomGap: 121, viewportHeight: 240))
+    }
+
+    func testAllNewMessagesFollowOnlyFromTheBottom() {
+        XCTAssertTrue(JumpToLatest.follows(previousCount: 0, count: 40, atBottom: false), "first load")
+        XCTAssertTrue(JumpToLatest.follows(previousCount: 40, count: 41, atBottom: true), "reader at the end")
+        XCTAssertFalse(JumpToLatest.follows(previousCount: 40, count: 41, atBottom: false), "own sends and peer arrivals preserve reading position")
+        XCTAssertFalse(JumpToLatest.follows(previousCount: 41, count: 40, atBottom: true), "recall")
+        let near = JumpToLatest.Position(bottomGap: 40, viewportHeight: 780)
+        XCTAssertFalse(near.atBottom, "Following stops before the arrow needs to appear")
+        XCTAssertFalse(near.away)
+        XCTAssertTrue(JumpToLatest.Position(bottomGap: 2, viewportHeight: 780).atBottom)
+    }
+
+    func testRecallSelectionCountsTogglesAndCancelRecallsNothing() async throws {
+        let service = RecallService(messages: try textMessages(3))
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+
+        model.toggleRecallSelection("m1")
+        XCTAssertNil(model.recallSelection, "Rows are not selectable outside selection mode")
+        model.startRecallSelection()
+        model.toggleRecallSelection("m1")
+        model.toggleRecallSelection("m2")
+        model.toggleRecallSelection("m2")
+        model.toggleRecallSelection("missing")
+        model.toggleRecallSelection("m3")
+        XCTAssertEqual(model.recallSelection?.ids, ["m1", "m3"])
+        XCTAssertEqual(model.recallSelection?.ids.count, 2)
+        XCTAssertEqual(model.recallSelection?.attempted, 0)
+
+        model.cancelRecallSelection()
+        await model.recallSelected() // A confirmation that outlived Cancel.
+
+        XCTAssertNil(model.recallSelection)
+        XCTAssertTrue(service.recallCalls.isEmpty)
+        XCTAssertEqual(model.messages.map(\.id), ["m1", "m2", "m3"])
+        model.setActive(false)
+    }
+
+    func testPartialRecallKeepsOnlyTheFailedItemSelectedForRetry() async throws {
+        let service = RecallService(messages: try textMessages(4))
+        service.failures["m2"] = FerryClient.ClientError.rejected("Disk unavailable")
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        model.startRecallSelection()
+        for id in ["m3", "m1", "m2"] { model.toggleRecallSelection(id) }
+
+        await model.recallSelected()
+
+        XCTAssertEqual(service.recallCalls, ["m1", "m2", "m3"], "One request per item, in timeline order")
+        XCTAssertEqual(model.messages.map(\.id), ["m2", "m4"])
+        XCTAssertEqual(model.recallSelection?.ids, ["m2"])
+        XCTAssertEqual(model.recallSelection?.failures, ["m2": "Disk unavailable"])
+        XCTAssertEqual(model.recallSelection?.attempted, 3, "Two of three is reported as partial, not complete")
+        XCTAssertEqual(model.recallSelection?.phase, .selecting)
+
+        service.failures = [:]
+        await model.recallSelected()
+
+        XCTAssertEqual(service.recallCalls, ["m1", "m2", "m3", "m2"], "A retry sends only the failed item")
+        XCTAssertEqual(model.messages.map(\.id), ["m4"])
+        XCTAssertNil(model.recallSelection)
+        model.setActive(false)
+    }
+
+    func testOnlyAFullFeedWithItsOwnAdvancingCursorContinuesImmediately() throws {
+        let rows = try textMessages(MessagesPage.limit)
+        for count in [0, 1, MessagesPage.limit - 1, MessagesPage.limit] {
+            for retractions in [0, 1, MessagesPage.limit - 1, MessagesPage.limit] {
+                for next in [9, 10, 11] as [Int64] {
+                    for nextRetraction in [19, 20, 21] as [Int64] {
+                        let page = MessagesPage(messages: Array(rows.prefix(count)), nextCursor: next,
+                                                retractedIDs: rows.prefix(retractions).map(\.id),
+                                                nextRetractionCursor: nextRetraction)
+                        let backlog = (count == MessagesPage.limit && next == 11) ||
+                            (retractions == MessagesPage.limit && nextRetraction == 21)
+                        XCTAssertEqual(page.hasMore(after: 10, afterRetraction: 20), backlog)
+                    }
+                }
+            }
+        }
+    }
+
+    func testOverlappingPagesKeepEachUnrecalledMessageOnceInSequenceOrder() async throws {
+        let rows = try textMessages(4)
+        for first in 0..<3 {
+            for second in 0..<3 where first != second {
+                let order = [first, second, 3 - first - second]
+                for mask in 0..<8 {
+                    let service = RecallService(messages: [rows[2]])
+                    let model = makeModel(client: service, credentials: MemoryCredentials())
+                    // Connect while active (an inactive app does not connect), then stop the poll so
+                    // the test chooses the next page.
+                    await model.connect()
+                    model.setActive(false)
+                    let recalled = (0..<3).filter { mask & (1 << $0) != 0 }.map { rows[$0].id }
+                    let arrivals = (order + order).map { rows[$0] } + [rows[3]]
+                    service.nextPage = MessagesPage(messages: arrivals, nextCursor: 4, retractedIDs: recalled)
+                    model.setActive(true)
+                    await waitUntil { model.messages.last?.id == rows[3].id }
+                    model.setActive(false)
+                    XCTAssertEqual(model.messages, rows.filter { !recalled.contains($0.id) },
+                                   "Arrival order \(order), recalled \(recalled)")
+                }
+            }
+        }
+    }
+
+    func testAnItemRecalledByAnotherDeviceLeavesTheSelection() async throws {
+        let service = RecallService(messages: try textMessages(3))
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        model.startRecallSelection()
+        model.toggleRecallSelection("m1")
+        model.toggleRecallSelection("m2")
+
+        service.recalledElsewhere = ["m1"]
+        model.setActive(false)
+        model.setActive(true)
+        await waitUntil { model.messages.count == 2 }
+
+        XCTAssertEqual(model.messages.map(\.id), ["m2", "m3"])
+        XCTAssertEqual(model.recallSelection?.ids, ["m2"])
+        await model.recallSelected()
+        XCTAssertEqual(service.recallCalls, ["m2"])
+        XCTAssertEqual(model.messages.map(\.id), ["m3"])
+        XCTAssertNil(model.recallSelection)
+        model.setActive(false)
+    }
+
+    func testStopLetsTheSentRecallFinishAndKeepsTheRestSelected() async throws {
+        let service = RecallService(messages: try textMessages(3))
+        service.held = ["m1"]
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        model.startRecallSelection()
+        for id in ["m1", "m2", "m3"] { model.toggleRecallSelection(id) }
+        let run = Task { await model.recallSelected() }
+        await waitUntil { service.isHolding }
+
+        await model.recallSelected() // A repeated confirmation must not start a second batch.
+        model.toggleRecallSelection("m2") // The confirmed scope cannot change mid-batch.
+        model.cancelRecallSelection()
+        XCTAssertEqual(model.recallSelection?.phase, .stopping)
+        service.release()
+        await run.value
+
+        XCTAssertEqual(service.recallCalls, ["m1"])
+        XCTAssertEqual(model.messages.map(\.id), ["m2", "m3"])
+        XCTAssertEqual(model.recallSelection?.ids, ["m2", "m3"])
+        XCTAssertEqual(model.recallSelection?.failures, [:])
+        XCTAssertEqual(model.recallSelection?.attempted, 3)
+        XCTAssertEqual(model.recallSelection?.phase, .selecting)
+        model.setActive(false)
+    }
+
+    func testANewSessionEndsSelectionAndALateRecallCannotChangeIt() async throws {
+        let service = RecallService(messages: try textMessages(2))
+        service.held = ["m1"]
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        model.startRecallSelection()
+        model.toggleRecallSelection("m1")
+        model.toggleRecallSelection("m2")
+        let run = Task { await model.recallSelected() }
+        await waitUntil { service.isHolding }
+
+        model.disconnect()
+        XCTAssertNil(model.recallSelection)
+        await model.connect()
+        model.startRecallSelection()
+        model.toggleRecallSelection("m2")
+        service.release()
+        await run.value
+
+        XCTAssertEqual(service.recallCalls, ["m1"], "The old batch must not continue into the new session")
+        XCTAssertEqual(model.messages.map(\.id), ["m1", "m2"])
+        XCTAssertEqual(model.recallSelection?.ids, ["m2"])
+        XCTAssertEqual(model.recallSelection?.phase, .selecting)
+        model.setActive(false)
+    }
+
+    func testARevokedDeviceEndsTheBatchInsteadOfOfferingARetry() async throws {
+        let service = RecallService(messages: try textMessages(2))
+        service.failures["m1"] = FerryClient.ClientError.unauthorized
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        model.startRecallSelection()
+        model.toggleRecallSelection("m1")
+        model.toggleRecallSelection("m2")
+
+        await model.recallSelected()
+
+        XCTAssertEqual(service.recallCalls, ["m1"])
+        XCTAssertEqual(model.phase, .setup)
+        XCTAssertNil(model.recallSelection)
+        XCTAssertTrue(model.messages.isEmpty)
+    }
+
+    /// Text rows m1…mN whose sequences match their numbers.
+    private func textMessages(_ count: Int) throws -> [MessagePayload] {
+        try (1...count).map { n in
+            let data = Data("""
+            {"id":"m\(n)","sequence":\(n),"kind":"text","sender_name":"Phone","created_at":"2026-08-30T00:00:00Z","text":"Text \(n)"}
+            """.utf8)
+            return try JSONDecoder().decode(MessagePayload.self, from: data)
+        }
+    }
+
     /// A file message carries no text at all; the decoder rejects a payload
     /// that has both, so this cannot go through `decodeMessage`.
     private func decodeImageMessage() throws -> MessagePayload {
         let data = Data("""
         {"id":"m1","sequence":1,"kind":"file","sender_name":"Phone","created_at":"2026-08-30T00:00:00Z",
-         "file":{"name":"shot.png","media_type":"image/png","size":68,"download_url":"/api/v1/files/f1"}}
+         "file":{"name":"shot.png","media_type":"image/png","size":70,"download_url":"/api/v1/files/f1"}}
         """.utf8)
         return try JSONDecoder().decode(MessagePayload.self, from: data)
     }
@@ -727,52 +1289,29 @@ final class FerryTests: XCTestCase {
     iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
     """)!
 
-    func testUploadProgressCountsTheWholeQueue() {
-        var bar = UploadProgress(file: UUID(), position: 2, count: 3, name: "b.txt", done: 100, size: 100, total: 400)
-        XCTAssertEqual(bar.label, "Sending 2 of 3: b.txt")
-        XCTAssertEqual(bar.percent, 25)
-        bar.record(sent: 60, of: 120) // Multipart header and trailer included: half the body counts as half the file.
-        XCTAssertEqual(bar.percent, 37)
-        XCTAssertFalse(bar.bodySent)
-        bar.record(sent: 30, of: 120) // A count never moves back.
-        XCTAssertEqual(bar.percent, 37)
-        bar.record(sent: 120, of: 120)
-        XCTAssertEqual(bar.percent, 50)
-        XCTAssertTrue(bar.bodySent)
-    }
-
-    func testCancelUploadKeepsTheRestQueuedAndFlagsAFullySentBody() async throws {
-        let service = CancellableUploadService()
-        let model = makeModel(client: service, credentials: MemoryCredentials())
-        model.accessPassword = "4444"
-        await model.connect()
-        let urls = ["one", "two"].map { FileManager.default.temporaryDirectory.appending(path: "\($0)-\(UUID().uuidString).txt") }
-        for url in urls { try Data("body".utf8).write(to: url) }
-        defer { for url in urls { try? FileManager.default.removeItem(at: url) } }
-        model.selectFiles(urls)
-        XCTAssertEqual(model.files.count, 2)
-        let send = Task { await model.send() }
-        await waitUntil { model.upload?.bodySent == true }
-        XCTAssertEqual(model.upload?.label, "Sending 1 of 2: \(urls[0].lastPathComponent)")
-
-        model.cancelUpload()
-        await send.value
-
-        XCTAssertFalse(model.isSending)
-        XCTAssertNil(model.upload)
-        XCTAssertEqual(model.files.count, 2)
-        XCTAssertTrue(model.sendError?.contains("Upload cancelled. 0 of 2 sent; 2 still queued.") == true)
-        XCTAssertTrue(model.sendError?.contains("Check the timeline before sending it again.") == true)
-        model.setActive(false)
-    }
-
-    func configuration() -> URLSessionConfiguration {
+    private func configuration() -> URLSessionConfiguration {
         let value = URLSessionConfiguration.ephemeral
         value.protocolClasses = [URLStub.self]
         return value
     }
 
-    func makeModel(client: any FerryServicing, credentials: MemoryCredentials = MemoryCredentials()) -> AppModel {
+    /// What loading the picked item at `index` yields: a file named by its place in the selection.
+    fileprivate static func pickedItem(_ index: Int) -> SelectedFile {
+        SelectedFile(pasted: Data("photo \(index + 1)".utf8), name: "photo-\(index + 1).jpg", mediaType: "image/jpeg")
+    }
+
+    /// Small files named as given, in a fresh temporary folder each time.
+    private func queueFixtures(_ names: [String]) throws -> [URL] {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "queue-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return try names.map { name in
+            let url = folder.appending(path: name)
+            try Data(name.utf8).write(to: url)
+            return url
+        }
+    }
+
+    private func makeModel(client: any FerryServicing, credentials: MemoryCredentials) -> AppModel {
         let suite = "FerryTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
@@ -793,7 +1332,7 @@ final class FerryTests: XCTestCase {
         "{\"name\":\"note.txt\",\"media_type\":\"text/plain\",\"size\":4,\"download_url\":\"/api/v1/files/f1\"}"
     }
 
-    func waitUntil(timeout: Duration = .seconds(1), condition: @escaping @MainActor () -> Bool) async {
+    private func waitUntil(timeout: Duration = .seconds(1), condition: @escaping @MainActor () -> Bool) async {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         while !condition(), clock.now < deadline { try? await Task.sleep(for: .milliseconds(10)) }
@@ -804,89 +1343,32 @@ final class FerryTests: XCTestCase {
 // default here rather than on the production protocol means a real conformance
 // that forgets it is still a compile error.
 @MainActor
-protocol ScriptedServiceAPI: FerryServicing {
-    func attachment(endpoint: ServerEndpoint, token: String, path: String) async throws -> Data
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage
-    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload
-}
+extension FerryServicing {
+    func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64) async throws -> MessagePayload? {
+        try await messages(endpoint: endpoint, token: token, after: sequence - 1, afterRetraction: 0, afterEdit: 0).messages.first { $0.sequence == sequence }
+    }
 
-extension ScriptedServiceAPI {
-    // A double that checks the wire expiry implements this itself.
-    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?) async throws -> MessagePayload {
-        try await sendText(endpoint: endpoint, token: token, text: text)
-    }
-    // Replies are off unless a double advertises them; a reply send then fails like an older server.
-    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
-        SessionInfo(device: try await currentDevice(endpoint: endpoint, token: token), features: ServerFeatures())
-    }
-    // No byte progress: the upload bar moves only as files are confirmed.
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
-                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
-        try await sendFile(endpoint: endpoint, token: token, file: file)
-    }
-    // No live progress: the managed timeline stops watching, as on a server without the route.
-    func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView {
-        throw FerryAPIError(status: 404, code: "timeline_not_found", message: "Not found")
-    }
-    // Sender photos are off unless a double advertises them.
-    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> DevicePhoto {
-        throw FerryAPIError(status: 404, code: "not_found", message: "Not found")
-    }
-    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws -> String {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func retention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?) async throws -> RetentionPreview {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func setRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?, expected: Int?) async throws -> Int? {
-        throw FerryClient.ClientError.invalidResponse
-    }
     func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage { throw FerryClient.ClientError.invalidResponse }
-    func playbackURL(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> URL { throw FerryClient.ClientError.invalidResponse }
-    func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
-        try JSONDecoder().decode(HistorySnapshot.self, from: Data(#"{"messages":[],"has_more":false,"next_before":0,"favorite_changes":[],"next_cursor":0,"next_edit_cursor":0,"next_favorite_cursor":0,"next_retraction_cursor":0}"#.utf8))
+
+    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice] { throw FerryClient.ClientError.invalidResponse }
+
+    func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws { throw FerryClient.ClientError.invalidResponse }
+    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws { throw FerryClient.ClientError.invalidResponse }
+    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> Data { throw FerryClient.ClientError.invalidResponse }
+
+    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionPayload {
+        SessionPayload(device: try await currentDevice(endpoint: endpoint, token: token))
     }
-    // Only a double that plays a server without paged history answers the plain feed.
-    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload { throw FerryClient.ClientError.invalidResponse }
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults { throw FerryClient.ClientError.invalidResponse }
-    func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage { throw FerryClient.ClientError.invalidResponse }
-    func download(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> TransferFile {
+    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 { throw FerryClient.ClientError.invalidResponse }
+    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 { throw FerryClient.ClientError.invalidResponse }
+    func download(endpoint: ServerEndpoint, token: String, file: FileInfo) async throws -> TransferFile {
         let data = try await attachment(endpoint: endpoint, token: token, path: file.downloadURL)
-        let result = try TransferFile(name: file.name)
-        try data.write(to: result.url); return result
-    }
-    func imagePreview(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> Data {
-        try await attachment(endpoint: endpoint, token: token, path: file.downloadURL)
-    }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?, limit: Int) async throws -> MessagesPage {
-        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction)
-    }
-    func editText(endpoint: ServerEndpoint, token: String, message: MessagePayload, text: String) async throws -> MessagePayload {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange {
-        throw FerryClient.ClientError.invalidResponse
+        let owned = try TransferFile(name: file.name), output = try owned.create()
+        defer { try? output.close() }; try output.write(contentsOf: data)
+        return owned
     }
     func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool { false }
-    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
         throw FerryClient.ClientError.invalidResponse
     }
     func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {
@@ -895,116 +1377,33 @@ extension ScriptedServiceAPI {
     func attachment(endpoint: ServerEndpoint, token: String, path: String) async throws -> Data {
         throw FerryClient.ClientError.invalidResponse
     }
-    // An older server: no catalog, so the app stays on Default. Everything else is unsupported.
-    func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo] {
-        throw FerryAPIError(status: 404, code: "not_found", message: "Not found")
-    }
-    func timelineDetail(endpoint: ServerEndpoint, token: String, id: String) async throws -> TimelineDetail {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func clearTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64 {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String], limit: Int64) async throws -> TransferFile {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
-                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken] {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?) async throws -> IssuedToken {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func revokeIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: Data, id: String) async throws -> AIReceipt {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String) async throws -> AIReceipt {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func createTimeline(endpoint: ServerEndpoint, token: String, name: String) async throws -> TimelineInfo {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func renameTimeline(endpoint: ServerEndpoint, token: String, id: String, name: String, expectedName: String) async throws -> TimelineInfo {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func removeTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64 {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice] {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func revokeDevice(endpoint: ServerEndpoint, token: String, id: String) async throws {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    // Tags. The opt-in reads fall back to the doubles' existing ones; the catalog is absent (an older server).
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?,
-                  afterTag: Int64?, limit: Int) async throws -> MessagesPage {
-        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction,
-                           afterEdit: afterEdit, afterFavorite: afterFavorite, limit: limit)
-    }
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults {
-        guard tag == nil else { throw FerryClient.ClientError.invalidResponse }
-        return try await search(endpoint: endpoint, token: token, term: term, kind: kind, before: before)
-    }
-    // The multi-value filter read falls back to the single-value one the doubles already script.
-    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
-        guard kinds.count <= 1, tags.count <= 1 else { throw FerryClient.ClientError.invalidResponse }
-        return try await search(endpoint: endpoint, token: token, term: term, kind: kinds.first ?? .all, tag: tags.first, before: before)
-    }
-    func tags(endpoint: ServerEndpoint, token: String) async throws -> TagCatalog {
-        throw FerryAPIError(status: 404, code: "not_found", message: "Not found")
-    }
-    func createTag(endpoint: ServerEndpoint, token: String, draft: TagDraft) async throws -> TagInfo {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func updateTag(endpoint: ServerEndpoint, token: String, id: String, update: TagUpdate, expectedRevision: String) async throws -> TagSaved {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func deleteTag(endpoint: ServerEndpoint, token: String, id: String, expectedRevision: String) async throws -> Int64 {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func tagUsage(endpoint: ServerEndpoint, token: String, id: String) async throws -> TagUsage {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func setMessageTags(endpoint: ServerEndpoint, token: String, ids: [String], add: [String], remove: [String]) async throws -> [TagChange] {
-        throw FerryClient.ClientError.invalidResponse
-    }
-    func copyTags(endpoint: ServerEndpoint, token: String, expectedRevision: String, from: String, to: String, ids: [String]) async throws -> TagCopyResult {
-        throw FerryClient.ClientError.invalidResponse
-    }
 }
 
 @MainActor
-private class BaseService: ScriptedServiceAPI {
+private class BaseService: FerryServicing {
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
         AccessClaim(device: device, token: "token")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
-        SessionInfo(device: device, features: ServerFeatures())
-    }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage { throw FerryClient.ClientError.invalidResponse }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         MessagesPage(messages: [], nextCursor: after)
     }
+    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws { throw FerryClient.ClientError.invalidResponse }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { fatalError() }
-    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
+    func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy {
         throw FerryClient.ClientError.invalidResponse
     }
+    func download(endpoint: ServerEndpoint, token: String, file: FileInfo) async throws -> TransferFile {
+        let data = try await attachment(endpoint: endpoint, token: token, path: file.downloadURL)
+        let owned = try TransferFile(name: file.name), output = try owned.create()
+        defer { try? output.close() }; try output.write(contentsOf: data)
+        return owned
+    }
+    func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }
     // Declared here, not inherited from the protocol extension: a member that
     // only exists as an extension default cannot be overridden.
     func attachment(endpoint: ServerEndpoint, token: String, path: String) async throws -> Data {
@@ -1013,23 +1412,111 @@ private class BaseService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class HoldingPreviewService: BaseService {
-    var tokens: [String] = []
-    var previewsEnabled = true
-    override func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
-        var info = try await super.sessionInfo(endpoint: endpoint, token: token)
-        info.linkPreviews = previewsEnabled
-        return info
+private final class EditingService: BaseService {
+    let original: MessagePayload
+    let corrected: MessagePayload
+    var hold = false
+    var pending: CheckedContinuation<MessagePayload, Error>?
+    init(originalText: String) throws {
+        func row(_ text: String, edit: Int64) throws -> MessagePayload {
+            let value: [String: Any] = ["id": "m1", "sequence": 1, "kind": "text", "sender_name": "Original phone",
+                "created_at": "2026-08-30T00:00:00Z", "text": text, "edit_sequence": edit, "edited_by": "Editor phone"]
+            return try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: value))
+        }
+        original = try row(originalText, edit: 0); corrected = try row("corrected", edit: 1)
     }
-    private var waiter: CheckedContinuation<Void, Never>?
-    var holding: Bool { waiter != nil }
-    private var released = false
-    func release() { released = true; waiter?.resume(); waiter = nil }
+    override func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        MessagesPage(messages: [original], nextCursor: 1, supportsEdits: true)
+    }
+    override func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String) async throws -> MessagePayload {
+        if hold { return try await withCheckedThrowingContinuation { pending = $0 } }
+        return corrected
+    }
+    override func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {}
+    func finish() { pending?.resume(returning: corrected); pending = nil }
+}
 
-    override func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
-        tokens.append(url)
-        if tokens.count == 1 && !released { await withCheckedContinuation { waiter = $0 } }
-        return LinkPreviewPayload(title: "Harbor tour", description: "", image: nil)
+@MainActor
+private final class StorageReadingService: BaseService {
+    var reads = 0
+    var fails = true
+    override func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage {
+        reads += 1
+        if fails { throw FerryClient.ClientError.unauthorized }
+        return try JSONDecoder().decode(ServerStorage.self, from: Data(#"{"available_bytes":0,"total_bytes":100}"#.utf8))
+    }
+}
+
+@MainActor
+private final class ProfileReceiptService: BaseService {
+    let identity = Device(id: "0123456789abcdef0123456789abcdef", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
+    lazy var rows = [try! message(sequence: 1, text: "earlier", name: "Known name", photo: "0123456789abcdef")]
+    override func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
+        AccessClaim(device: identity, token: "token")
+    }
+    override func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { identity }
+    override func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        let page = rows.filter { $0.sequence > after }
+        return MessagesPage(messages: page, nextCursor: page.last?.sequence ?? after)
+    }
+    override func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload {
+        try message(sequence: 2, text: text)
+    }
+    func message(sequence: Int64, text: String, name: String? = nil, photo: String? = nil) throws -> MessagePayload {
+        var row: [String: Any] = ["id": "m\(sequence)", "sequence": sequence, "kind": "text", "text": text,
+            "sender_name": identity.name, "created_at": identity.createdAt, "is_current_device": true]
+        if let name { row["sender_id"] = identity.id; row["sender_display_name"] = name; row["sender_photo"] = photo }
+        return try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: row))
+    }
+}
+
+@MainActor
+private final class OtherSenderService: BaseService {
+    var rows: [MessagePayload] = []
+    override func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        let page = rows.filter { $0.sequence > after }
+        return MessagesPage(messages: page, nextCursor: page.last?.sequence ?? after)
+    }
+    func message(sequence: Int64, name: String?, photo: String?) throws -> MessagePayload {
+        var row: [String: Any] = ["id": "m\(sequence)", "sequence": sequence, "kind": "text", "text": "hello",
+            "sender_name": "Pixel", "created_at": "2026-08-30T00:00:00Z", "sender_id": "fedcba9876543210fedcba9876543210"]
+        row["sender_display_name"] = name; row["sender_photo"] = photo
+        return try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: row))
+    }
+}
+
+@MainActor
+private final class ChangingServerService: BaseService {
+    var pending: CheckedContinuation<AccessClaim, Error>?
+    var refuse = false
+    override func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
+        guard endpoint.origin == "http://next.example" else { return try await super.join(endpoint: endpoint, password: password, name: name) }
+        if refuse { throw FerryClient.ClientError.rejected("Wrong password") }
+        return try await withCheckedThrowingContinuation { pending = $0 }
+    }
+    func finish() {
+        pending?.resume(returning: AccessClaim(device: Device(id: "new", name: "New server", createdAt: "2026-08-30T00:00:00Z"), token: "new-token"))
+        pending = nil
+    }
+}
+
+@MainActor
+private final class AccessSettingsService: BaseService {
+    var passwords: [String?] = []
+    var tokens: [String] = []
+    var delay = false
+    var pending: CheckedContinuation<AccessPolicy, Error>?
+
+    override func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy {
+        passwords.append(password); tokens.append(token)
+        if delay { return try await withCheckedThrowingContinuation { pending = $0 } }
+        return AccessPolicy(password_required: password != "")
+    }
+
+    func finish(revoked: Bool) {
+        let current = pending; pending = nil
+        if revoked { current?.resume(throwing: FerryClient.ClientError.unauthorized) }
+        else { current?.resume(returning: AccessPolicy(password_required: true)) }
     }
 }
 
@@ -1069,8 +1556,49 @@ private final class SuspendingAttachmentService: BaseService {
     }
 }
 
-final class URLStub: URLProtocol, @unchecked Sendable {
-    nonisolated(unsafe) static var handler: (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data))?
+/// Serves a fixed timeline and records every recall request. A recall of an ID
+/// in `failures` throws; one in `held` waits for `release()`, so a test can act
+/// while it is in flight. Polls report `recalledElsewhere` as recalled by
+/// another device.
+@MainActor
+private final class RecallService: FerryServicing {
+    var nextPage: MessagesPage?
+    var failures: [String: any Error] = [:]
+    var held: Set<String> = []
+    var recalledElsewhere: [String] = []
+    private(set) var recallCalls: [String] = []
+    private let timeline: [MessagePayload]
+    private var waiter: CheckedContinuation<Void, Never>?
+    private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
+
+    init(messages: [MessagePayload]) { timeline = messages }
+
+    var isHolding: Bool { waiter != nil }
+
+    func release() {
+        waiter?.resume()
+        waiter = nil
+    }
+
+    func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
+        AccessClaim(device: device, token: "token")
+    }
+    func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        nextPage ?? MessagesPage(messages: timeline.filter { $0.sequence > after },
+                                 nextCursor: max(after, timeline.last?.sequence ?? 0), retractedIDs: recalledElsewhere)
+    }
+    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {
+        recallCalls.append(id)
+        if held.contains(id) { await withCheckedContinuation { waiter = $0 } }
+        if let error = failures[id] { throw error }
+    }
+    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { fatalError() }
+}
+
+private final class URLStub: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -1086,7 +1614,7 @@ final class URLStub: URLProtocol, @unchecked Sendable {
 }
 
 @MainActor
-private final class ScriptedService: ScriptedServiceAPI {
+private final class ScriptedService: FerryServicing {
     var messageCalls = 0
     private(set) var joinCount = 0
     private(set) var lastPassword: String?
@@ -1098,9 +1626,9 @@ private final class ScriptedService: ScriptedServiceAPI {
         return AccessClaim(device: device, token: "token-\(joinCount)")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         messageCalls += 1
-        if messageCalls == 1 { throw FerryClient.ClientError.unauthorized }
+        if messageCalls == 2 { throw FerryClient.ClientError.unauthorized }
         return MessagesPage(messages: [], nextCursor: after)
     }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
@@ -1108,7 +1636,7 @@ private final class ScriptedService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class DelayedJoinService: ScriptedServiceAPI {
+private final class DelayedJoinService: FerryServicing {
     var isWaiting = false
     private var continuation: CheckedContinuation<AccessClaim, Never>?
     private let device = Device(id: "old", name: "Old iPhone", createdAt: "2026-08-30T00:00:00Z")
@@ -1125,7 +1653,7 @@ private final class DelayedJoinService: ScriptedServiceAPI {
         continuation = nil
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         MessagesPage(messages: [], nextCursor: after)
     }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
@@ -1133,7 +1661,7 @@ private final class DelayedJoinService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class DelayedAuthenticationService: ScriptedServiceAPI {
+private final class DelayedAuthenticationService: FerryServicing {
     var isWaiting = false
     private var continuation: CheckedContinuation<Device, Never>?
     private let oldDevice = Device(id: "old", name: "Old iPhone", createdAt: "2026-08-30T00:00:00Z")
@@ -1143,7 +1671,9 @@ private final class DelayedAuthenticationService: ScriptedServiceAPI {
         AccessClaim(device: newDevice, token: "new-token")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device {
-        await withCheckedContinuation { continuation in
+        // Only the stored token's check is held; the new connection's own check answers at once.
+        guard token == "old-token" else { return newDevice }
+        return await withCheckedContinuation { continuation in
             self.continuation = continuation
             isWaiting = true
         }
@@ -1152,7 +1682,7 @@ private final class DelayedAuthenticationService: ScriptedServiceAPI {
         continuation?.resume(returning: oldDevice)
         continuation = nil
     }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         MessagesPage(messages: [], nextCursor: after)
     }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
@@ -1160,12 +1690,15 @@ private final class DelayedAuthenticationService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class CancellablePollingService: ScriptedServiceAPI {
+private final class CancellablePollingService: FerryServicing {
     var isPolling = false
+    private var calls = 0
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        calls += 1
+        if calls == 1 { return MessagesPage(messages: [], nextCursor: after) }
         isPolling = true
         defer { isPolling = false }
         try await Task.sleep(for: .seconds(30))
@@ -1176,11 +1709,11 @@ private final class CancellablePollingService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class FileSendingService: ScriptedServiceAPI {
+private final class FileSendingService: FerryServicing {
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload {
         let data = Data("""
@@ -1190,25 +1723,59 @@ private final class FileSendingService: ScriptedServiceAPI {
     }
 }
 
-// The whole body of the first file goes out, then no answer comes until the send is cancelled.
+/// Stands in for items the system is still delivering: from index `from` on,
+/// each load waits for `release()` and ignores cancellation, as a copy already
+/// running inside the system's callback does.
 @MainActor
-private final class CancellableUploadService: ScriptedServiceAPI {
+private final class HeldItems {
+    private(set) var loaded: [Int] = []
+    private(set) var finished = false
+    private let from: Int
+    private var waiter: CheckedContinuation<Void, Never>?
+    var isWaiting: Bool { waiter != nil }
+
+    init(from: Int = 0) { self.from = from }
+
+    func release() {
+        waiter?.resume()
+        waiter = nil
+    }
+
+    func load(_ index: Int) async throws -> SelectedFile {
+        loaded.append(index)
+        if index >= from {
+            await withCheckedContinuation { waiter = $0 }
+            finished = true
+        }
+        return FerryTests.pickedItem(index)
+    }
+}
+
+/// Confirms each file with its own message, in order, and can fail one upload once.
+@MainActor
+private final class QueueSendingService: FerryServicing {
+    var sent: [String] = []
+    var failOnce: String?
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { fatalError() }
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
-                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
-        progress(file.size, file.size)
-        try await Task.sleep(for: .seconds(30))
-        throw URLError(.cannotConnectToHost)
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload {
+        sent.append(file.name)
+        if failOnce == file.name {
+            failOnce = nil
+            throw FerryClient.ClientError.rejected("Disk busy")
+        }
+        let data = Data("""
+        {"id":"file-\(sent.count)","sequence":\(sent.count),"kind":"file","sender_name":"Test iPhone","created_at":"2026-08-30T00:00:00Z","file":{"name":"\(file.name)","media_type":"\(file.mediaType)","size":\(file.size),"download_url":"/api/v1/files/file-\(sent.count)"}}
+        """.utf8)
+        return try JSONDecoder().decode(MessagePayload.self, from: data)
     }
 }
 
 @MainActor
-private final class FailedSendService: ScriptedServiceAPI {
+private final class FailedSendService: FerryServicing {
     var messageCalls = 0
     let error: Error
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
@@ -1217,7 +1784,7 @@ private final class FailedSendService: ScriptedServiceAPI {
         AccessClaim(device: device, token: "token")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         messageCalls += 1
         return MessagesPage(messages: [], nextCursor: after)
     }
@@ -1226,7 +1793,7 @@ private final class FailedSendService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class DelayedSendService: ScriptedServiceAPI {
+private final class DelayedSendService: FerryServicing {
     var isSendingText = false
     var isSendingFile = false
     private var textContinuation: CheckedContinuation<MessagePayload, Never>?
@@ -1238,7 +1805,7 @@ private final class DelayedSendService: ScriptedServiceAPI {
         AccessClaim(device: device, token: "token")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
         MessagesPage(messages: [], nextCursor: after)
     }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload {
@@ -1272,16 +1839,19 @@ private final class DelayedSendService: ScriptedServiceAPI {
 }
 
 @MainActor
-private final class RevokingDuringSendService: ScriptedServiceAPI {
+private final class RevokingDuringSendService: FerryServicing {
     var isPolling = false
     var isSending = false
     var sendWasCancelled = false
+    private var messageCalls = 0
     private var pollContinuation: CheckedContinuation<MessagesPage, Error>?
     private let device = Device(id: "ios", name: "Old iPhone", createdAt: "2026-08-30T00:00:00Z")
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "old-token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage {
+        messageCalls += 1
+        if messageCalls == 1 { return MessagesPage(messages: [], nextCursor: after) }
         return try await withCheckedThrowingContinuation { continuation in
             pollContinuation = continuation
             isPolling = true
@@ -1307,7 +1877,7 @@ private final class RevokingDuringSendService: ScriptedServiceAPI {
 }
 
 @MainActor
-final class MemoryCredentials: CredentialStoring {
+private final class MemoryCredentials: CredentialStoring {
     var token: String?
     var saveError: Error?
     func token(for origin: String) throws -> String? { token }
@@ -1337,7 +1907,7 @@ extension FerryTests {
 
         model.voice.begin(in: model) { true }
         let staleVoice = try XCTUnwrap(microphone.reply)
-        model.enterBackground(); model.setActive(true)
+        model.didBackground(); model.setActive(true)
         model.voice.begin(in: model) { true }
         staleVoice(true)
         XCTAssertEqual(model.voice.phase, .requesting)
@@ -1348,12 +1918,12 @@ extension FerryTests {
         XCTAssertEqual(model.voice.phase, .recording)
         XCTAssertFalse(model.canSend)
         await model.send() // Must not reach the service's sending methods.
-        model.enterBackground(); model.setActive(true)
+        model.didBackground(); model.setActive(true)
         XCTAssertFalse(model.voice.busy)
 
         model.camera.begin(.photo, in: model) { true }
         let staleCamera = try XCTUnwrap(cameraAccess.reply)
-        model.enterBackground(); model.setActive(true)
+        model.didBackground(); model.setActive(true)
         model.camera.begin(.photo, in: model) { true }
         staleCamera(true)
         XCTAssertNil(model.camera.picker)

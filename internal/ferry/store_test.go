@@ -85,13 +85,6 @@ func TestLegacyDatabaseMigratesDeviceKindsAndInfersHistory(t *testing.T) {
 		t.Fatalf("idempotent reopen: %v", err)
 	}
 	t.Cleanup(func() { reopened.Close() })
-	legacy := messages[0]
-	edited, err := reopened.EditText(t.Context(), device.ID, legacy.ID, "corrected legacy text", 0)
-	if err != nil || edited.EditSequence <= 0 || edited.EditedBy != device.Name || edited.Text == nil || *edited.Text != "corrected legacy text" ||
-		edited.ID != legacy.ID || edited.Sequence != legacy.Sequence || edited.CreatedAt != legacy.CreatedAt ||
-		edited.SenderName != legacy.SenderName || edited.SenderKind != legacy.SenderKind || edited.SenderDeviceID != "" {
-		t.Fatalf("edit migrated text = %#v, error = %v", edited, err)
-	}
 	if _, err := reopened.db.Exec("PRAGMA ignore_check_constraints = ON"); err != nil {
 		t.Fatal(err)
 	}
@@ -244,6 +237,28 @@ func TestFileNameCannotSelectBlobPathAndPersists(t *testing.T) {
 	}
 }
 
+func TestFileInsertFailureRemovesInstalledBlob(t *testing.T) {
+	dataDir := t.TempDir()
+	store, err := OpenStore(context.Background(), dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.db.Exec(`CREATE TRIGGER fail_file_insert BEFORE INSERT ON messages BEGIN SELECT RAISE(ABORT, 'injected insert failure'); END`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.CreateFile(context.Background(), "Web", "hello.txt", "text/plain", strings.NewReader("hello")); err == nil {
+		t.Fatal("CreateFile() succeeded despite the failed insert")
+	}
+	entries, err := os.ReadDir(filepath.Join(dataDir, "blobs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Fatalf("orphan blobs after insert failure: %v", entries)
+	}
+}
+
 func TestFileReadFailureRemovesPartialBlob(t *testing.T) {
 	store := openTestStore(t)
 	if _, err := store.CreateFile(context.Background(), "Web", "hello.txt", "text/plain", failingReader{}); err == nil {
@@ -258,11 +273,22 @@ func TestFileReadFailureRemovesPartialBlob(t *testing.T) {
 	}
 }
 
-func TestEmptyFile(t *testing.T) {
+func TestFileSizeBoundaries(t *testing.T) {
 	store := openTestStore(t)
 	ctx := context.Background()
+	const limit = 1024
+	if _, err := store.db.ExecContext(ctx, `INSERT INTO file_limit_settings (singleton, max_file_bytes) VALUES (1, ?)`, limit); err != nil {
+		t.Fatal(err)
+	}
 	if message, err := store.CreateFile(ctx, "Web", "empty.bin", "application/octet-stream", strings.NewReader("")); err != nil || message.File == nil || message.File.Size != 0 {
 		t.Fatalf("empty file message = %#v, error = %v", message, err)
+	}
+	message, err := store.CreateFile(ctx, "Web", "maximum.bin", "application/octet-stream", io.LimitReader(zeroReader{}, limit))
+	if err != nil {
+		t.Fatalf("maximum file error = %v", err)
+	}
+	if message.File == nil || message.File.Size != limit {
+		t.Fatalf("maximum file message = %#v", message)
 	}
 }
 

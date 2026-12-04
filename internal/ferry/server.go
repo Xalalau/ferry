@@ -80,44 +80,44 @@ func newHandler(store *Store, options HandlerOptions, now func() time.Time) http
 
 func (s *server) routes(boundary boundaryPolicy) http.Handler {
 	api := newProtectedAPI()
-	api.HandleFunc("GET /api/v1/session", s.session)
-	api.HandleFunc("GET /api/v1/server/storage", s.serverStorage)
 	s.registerTimelineRoutes(api)
 	s.registerTagRoutes(api)
-	api.HandleFunc("GET /api/v1/settings/local-ai", s.localAISettings)
-	api.HandleFunc("PUT /api/v1/settings/local-ai", s.updateLocalAISettings)
+	api.HandleFunc("GET /api/v1/session", s.session)
+	api.HandleFunc("GET /api/v1/server/storage", s.serverStorage)
+	api.HandleFunc("GET /api/v1/downloads/{ticket}/status", s.downloadStatus)
+	api.HandleFunc("GET /api/v1/devices", s.listDevices)
+	api.HandleFunc("DELETE /api/v1/devices/{device_id}", s.deleteDevice)
+	api.HandleFunc("PUT /api/v1/devices/{device_id}/name", s.putDeviceName)
+	api.HandleFunc("DELETE /api/v1/devices/{device_id}/name", s.deleteDeviceName)
+	api.HandleFunc("PUT /api/v1/devices/{device_id}/photo", s.putDevicePhoto)
+	api.HandleFunc("GET /api/v1/devices/{device_id}/photo", s.getDevicePhoto)
+	api.HandleFunc("DELETE /api/v1/devices/{device_id}/photo", s.deleteDevicePhoto)
+	api.HandleFunc("GET /api/v1/settings/access", s.accessSettings)
+	api.HandleFunc("PUT /api/v1/settings/access", s.updateAccessSettings)
+	api.HandleFunc("GET /api/v1/settings/file-limit", s.fileLimitSettings)
+	api.HandleFunc("PUT /api/v1/settings/file-limit", s.updateFileLimitSettings)
+	api.HandleFunc("GET /api/v1/settings/link-previews", s.linkPreviewSettings)
+	api.HandleFunc("PUT /api/v1/settings/link-previews", s.updateLinkPreviewSettings)
+
 	api.route("POST /api/v1/ai/claim", connectorOnly, s.aiClaim)
 	api.route("POST /api/v1/ai/attachment", connectorOnly, s.aiAttachment)
 	api.route("POST /api/v1/ai/attachment/check", connectorOnly, s.aiAttachmentCheck)
 	api.route("POST /api/v1/ai/result", connectorOnly, s.aiResult)
 	api.route("POST /api/v1/ai/progress", connectorOnly, s.aiProgressPost)
 	api.route("POST /api/v1/ai/menu", connectorOnly, s.aiMenu)
-	api.HandleFunc("GET /api/v1/devices", s.listDevices)
-	api.HandleFunc("DELETE /api/v1/devices/{device_id}", s.deleteDevice)
-	api.route("GET /api/v1/devices/{device_id}/photo", readContent, s.getDevicePhoto)
-	api.HandleFunc("PUT /api/v1/devices/{device_id}/photo", s.putDevicePhoto)
-	api.HandleFunc("DELETE /api/v1/devices/{device_id}/photo", s.deleteDevicePhoto)
-	api.HandleFunc("PUT /api/v1/devices/{device_id}/name", s.putDeviceName)
-	api.HandleFunc("DELETE /api/v1/devices/{device_id}/name", s.deleteDeviceName)
-	api.HandleFunc("GET /api/v1/settings/access", s.accessSettings)
-	api.HandleFunc("PUT /api/v1/settings/access", s.updateAccessSettings)
-	// Integrations that may send files may read the limit they are held to.
-	api.route("GET /api/v1/settings/file-limit", writeContent, s.fileLimitSettings)
-	api.HandleFunc("PUT /api/v1/settings/file-limit", s.updateFileLimitSettings)
-	api.HandleFunc("GET /api/v1/settings/link-previews", s.linkPreviewSettings)
-	api.HandleFunc("PUT /api/v1/settings/link-previews", s.updateLinkPreviewSettings)
+	api.HandleFunc("GET /api/v1/settings/local-ai", s.localAISettings)
+	api.HandleFunc("PUT /api/v1/settings/local-ai", s.updateLocalAISettings)
 	api.HandleFunc("GET /api/v1/settings/integrations", s.listIntegrations)
 	api.HandleFunc("POST /api/v1/settings/integrations", s.createIntegration)
 	api.HandleFunc("POST /api/v1/settings/integrations/{integration_id}/regenerate", s.regenerateIntegration)
 	api.HandleFunc("DELETE /api/v1/settings/integrations/{integration_id}", s.revokeIntegration)
-	api.HandleFunc("GET /api/v1/downloads/{ticket}/status", s.downloadStatus)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /api/v1/access", s.accessStatus)
 	mux.HandleFunc("POST /api/v1/access/join", s.join)
-	mux.Handle("GET /api/v1/export/downloads/{ticket}", noStore(http.HandlerFunc(s.downloadZIP)))
 	mux.HandleFunc("GET /api/v1/downloads/{ticket}", s.downloadByLink)
+	mux.Handle("GET /api/v1/export/downloads/{ticket}", noStore(http.HandlerFunc(s.downloadZIP)))
 	mux.Handle("/api/v1/", noStore(s.requireBearer(api)))
 	mux.Handle("/", webui.Handler())
 	return requestBoundary(securityHeaders(mux), boundary)
@@ -262,7 +262,7 @@ type deviceContextKey struct{}
 
 func (s *server) requireBearer(api *protectedAPI) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		token, ok := requestBearerToken(r)
+		token, ok := requestDeviceToken(r)
 		if !ok {
 			s.unauthorized(w)
 			return
@@ -274,7 +274,7 @@ func (s *server) requireBearer(api *protectedAPI) http.Handler {
 			device, err = s.store.AuthenticateDevice(ctx, hash)
 			if err == nil {
 				// Only the device's own token is its contact; an integration acting for it is not.
-				if seenErr := s.store.markSeen(ctx, device.ID, s.now()); seenErr != nil {
+				if seenErr := s.store.markSeen(ctx, deviceSeen(device.ID), s.now()); seenErr != nil {
 					s.logger.Printf("%v", seenErr)
 				}
 			}
@@ -285,6 +285,11 @@ func (s *server) requireBearer(api *protectedAPI) http.Handler {
 		} else if strings.HasPrefix(token, integrationTokenPrefix) {
 			var credential integrationCredential
 			device, credential, err = s.store.integrationLogin(ctx, token)
+			if err == nil {
+				if seenErr := s.store.markSeen(ctx, integrationSeen(credential.id), s.now()); seenErr != nil {
+					s.logger.Printf("%v", seenErr)
+				}
+			}
 			ctx = context.WithValue(ctx, integrationContextKey{}, credential)
 			if err == nil && !api.allowsIntegration(r, credential.scope) {
 				writeError(w, http.StatusForbidden, "insufficient_scope", "this integration token cannot perform that action")
@@ -307,7 +312,7 @@ func (s *server) requireBearer(api *protectedAPI) http.Handler {
 	})
 }
 
-func requestBearerToken(r *http.Request) (string, bool) {
+func requestDeviceToken(r *http.Request) (string, bool) {
 	authorizationValues := r.Header.Values("Authorization")
 	if len(authorizationValues) != 1 {
 		return "", false
@@ -329,22 +334,19 @@ func (s *server) unauthorized(w http.ResponseWriter) {
 	writeError(w, http.StatusUnauthorized, "unauthorized", "connect this device to Ferry")
 }
 
-func setCapabilityHeaders(w http.ResponseWriter) {
+func (s *server) session(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Ferry-Link-Previews", "1")
 	w.Header().Set("X-Ferry-File-Groups", "1")
 	w.Header().Set("X-Ferry-Export", "1")
-	w.Header().Set("X-Ferry-Search", "1")
-	w.Header().Set("X-Ferry-Favorites", "1")
-	w.Header().Set("X-Ferry-Timelines", "1")
 	w.Header().Set("X-Ferry-History", "1")
 	w.Header().Set("X-Ferry-Local-AI", "1")
 	w.Header().Set("X-Ferry-Replies", "1")
 	w.Header().Set("X-Ferry-Reply-Groups", "1")
-	w.Header().Set("X-Ferry-Sender-Photos", "1")
+	w.Header().Set("X-Ferry-Timelines", "1")
+	w.Header().Set("X-Ferry-Search", "1")
+	w.Header().Set("X-Ferry-Favorites", "1")
 	w.Header().Set("X-Ferry-Sender-Names", "1")
-}
-
-func (s *server) session(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Ferry-Sender-Photos", "1")
 	limit, err := s.store.maxFileBytes(r.Context())
 	if err != nil {
 		s.internalError(w, err)
@@ -355,7 +357,6 @@ func (s *server) session(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
-	setCapabilityHeaders(w)
 	writeJSON(w, http.StatusOK, map[string]any{"device": currentDevice(r), "max_file_bytes": limit, "link_previews": previews})
 }
 
@@ -375,6 +376,17 @@ func (s *server) accessStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) join(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Ferry-File-Groups", "1")
+	w.Header().Set("X-Ferry-Export", "1")
+	w.Header().Set("X-Ferry-History", "1")
+	w.Header().Set("X-Ferry-Local-AI", "1")
+	w.Header().Set("X-Ferry-Replies", "1")
+	w.Header().Set("X-Ferry-Reply-Groups", "1")
+	w.Header().Set("X-Ferry-Timelines", "1")
+	w.Header().Set("X-Ferry-Search", "1")
+	w.Header().Set("X-Ferry-Favorites", "1")
+	w.Header().Set("X-Ferry-Sender-Names", "1")
+	w.Header().Set("X-Ferry-Sender-Photos", "1")
 	if !hasMediaType(r.Header.Get("Content-Type"), "application/json") {
 		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Content-Type must be application/json")
 		return
@@ -416,12 +428,6 @@ func (s *server) join(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid_password", "password is incorrect")
 		return
 	}
-	// Read before the device exists: a failure after it would lose the token.
-	limit, err := s.store.maxFileBytes(r.Context())
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
 	token, tokenHash, err := newDeviceToken()
 	if err != nil {
 		s.internalError(w, err)
@@ -433,8 +439,7 @@ func (s *server) join(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	setCapabilityHeaders(w)
-	writeJSON(w, http.StatusCreated, map[string]any{"device": device, "token": token, "max_file_bytes": limit})
+	writeJSON(w, http.StatusCreated, map[string]any{"device": device, "token": token})
 }
 
 func requestDeviceKind(r *http.Request, deviceName string) (DeviceKind, error) {
@@ -503,7 +508,7 @@ func (s *server) listDevices(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
-	// server_time lets a client measure "last seen" ages on the server's clock, not its own.
+	// Measure last-seen ages on the server's clock, not the viewer's clock.
 	writeJSON(w, http.StatusOK, struct {
 		Devices    []ListedDevice `json:"devices"`
 		ServerTime string         `json:"server_time"`
@@ -535,71 +540,99 @@ func (s *server) deleteDevice(w http.ResponseWriter, r *http.Request) {
 func (s *server) listMessages(w http.ResponseWriter, r *http.Request) {
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_request", "invalid message query")
+		writeError(w, 400, "invalid_request", "invalid message query")
 		return
 	}
 	if query.Has("history") {
 		s.listHistory(w, r, query)
 		return
 	}
-	after, err := parseNonNegativeInt64(query.Get("after"), 0)
+	values, liveOnly := query["live_only"]
+	if liveOnly && (len(values) != 1 || values[0] != "1") {
+		writeError(w, 400, "invalid_request", "live_only must be 1 when supplied")
+		return
+	}
+
+	after, err := parseNonNegativeInt64(r.URL.Query().Get("after"), 0)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_request", "after must be a non-negative integer")
 		return
 	}
-	limit, err := parseBoundedInt(query.Get("limit"), 100, 1, 200)
+	limit, err := parseBoundedInt(r.URL.Query().Get("limit"), 100, 1, 200)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_request", "limit must be an integer from 1 to 200")
 		return
 	}
-	afterRetraction, err := parseNonNegativeInt64(query.Get("after_retraction"), 0)
+	afterRetraction, err := parseNonNegativeInt64(r.URL.Query().Get("after_retraction"), 0)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_request", "after_retraction must be a non-negative integer")
 		return
 	}
-	editCursor, includeEdits := query["after_edit"]
+	// Opt in explicitly: released clients keep the closed 64 MiB projection.
+	editValues, modern := r.URL.Query()["after_edit"]
 	var afterEdit int64
-	if includeEdits {
-		afterEdit, err = strconv.ParseInt(editCursor[0], 10, 64)
-		if len(editCursor) != 1 || err != nil || afterEdit < 0 {
-			writeError(w, http.StatusBadRequest, "invalid_request", "after_edit must be a non-negative integer")
+	if modern {
+		if len(editValues) != 1 || editValues[0] == "" {
+			writeError(w, http.StatusBadRequest, "invalid_request", "after_edit must be one non-negative integer")
+			return
+		}
+		afterEdit, err = parseNonNegativeInt64(editValues[0], 0)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_request", "after_edit must be one non-negative integer")
 			return
 		}
 	}
-	favoriteCursor, includeFavorites := query["after_favorite"]
+	favoriteValues, includeFavorites := r.URL.Query()["after_favorite"]
 	var afterFavorite int64
 	if includeFavorites {
-		afterFavorite, err = strconv.ParseInt(favoriteCursor[0], 10, 64)
-		if len(favoriteCursor) != 1 || err != nil || afterFavorite < 0 {
-			writeError(w, http.StatusBadRequest, "invalid_request", "after_favorite must be a non-negative integer")
+		if len(favoriteValues) != 1 || favoriteValues[0] == "" {
+			writeError(w, http.StatusBadRequest, "invalid_request", "after_favorite must be one non-negative integer")
+			return
+		}
+		afterFavorite, err = parseNonNegativeInt64(favoriteValues[0], 0)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_request", "after_favorite must be one non-negative integer")
 			return
 		}
 	}
 	tagCursor, includeTags := query["after_tag"]
 	var afterTag int64
 	if includeTags {
-		afterTag, err = strconv.ParseInt(tagCursor[0], 10, 64)
-		if len(tagCursor) != 1 || err != nil || afterTag < 0 {
-			writeError(w, http.StatusBadRequest, "invalid_request", "after_tag must be a non-negative integer")
+		if len(tagCursor) != 1 || tagCursor[0] == "" {
+			writeError(w, 400, "invalid_request", "after_tag must be one non-negative integer")
+			return
+		}
+		afterTag, err = parseNonNegativeInt64(tagCursor[0], 0)
+		if err != nil {
+			writeError(w, 400, "invalid_request", "after_tag must be one non-negative integer")
 			return
 		}
 	}
-	values, liveOnly := query["live_only"]
-	if liveOnly && (len(values) != 1 || values[0] != "1") {
-		writeError(w, http.StatusBadRequest, "invalid_request", "live_only must be 1 when supplied")
-		return
+	// Tags before rows: a row is then at least as new as the tag cursor its page carries,
+	// so a client storing the row at that cursor cannot overwrite a newer change.
+	var tagChanges []tagChange
+	var nextTag int64
+	var tagsRevision string
+	if includeTags {
+		if tagsRevision, err = s.store.currentTagsRevision(r.Context()); err == nil {
+			tagChanges, nextTag, err = s.store.tagChanges(r.Context(), afterTag, limit)
+		}
+		if err != nil {
+			s.internalError(w, err)
+			return
+		}
 	}
-	deviceID := currentDevice(r).ID
 	var messages any
 	var nextCursor int64
-	unscopedDevice := r.PathValue("timeline_id") == "" && r.Context().Value(integrationContextKey{}) == nil
-	if unscopedDevice && !liveOnly && !includeEdits && !includeFavorites && !includeTags {
-		messages, nextCursor, err = s.store.listUpstreamMessages(r.Context(), deviceID, after, limit)
+	if modern || includeFavorites || includeTags || liveOnly || r.PathValue("timeline_id") != "" || r.Context().Value(integrationContextKey{}) != nil {
+		var rows []Message
+		rows, nextCursor, err = s.store.listMessagesAfter(r.Context(), after, limit, liveOnly)
+		for i := range rows {
+			rows[i].IsCurrentDevice = rows[i].SenderDeviceID == currentDevice(r).ID
+		}
+		messages = rows
 	} else {
-		var full []Message
-		full, nextCursor, err = s.store.listMessagesAfter(r.Context(), after, limit, liveOnly)
-		markCurrentSender(full, deviceID)
-		messages = full
+		messages, nextCursor, err = s.store.listLegacyMessages(r.Context(), currentDevice(r).ID, after, limit)
 	}
 	if err != nil {
 		s.internalError(w, err)
@@ -610,6 +643,7 @@ func (s *server) listMessages(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	page := map[string]any{
 		"messages":               messages,
 		"next_cursor":            nextCursor,
@@ -622,47 +656,33 @@ func (s *server) listMessages(w http.ResponseWriter, r *http.Request) {
 			s.internalError(w, err)
 			return
 		}
-		page["favorite_changes"] = changes
-		page["next_favorite_cursor"] = next
+		page["favorite_changes"], page["next_favorite_cursor"] = changes, next
 	}
 	if includeTags {
-		revision, err := s.store.currentTagsRevision(r.Context())
-		if err != nil {
-			s.internalError(w, err)
-			return
-		}
-		changes, next, err := s.store.tagChanges(r.Context(), afterTag, limit)
-		if err != nil {
-			s.internalError(w, err)
-			return
-		}
-		page["tag_changes"] = changes
-		page["next_tag_cursor"] = next
-		page["tags_revision"] = revision
+		page["tag_changes"], page["next_tag_cursor"], page["tags_revision"] = tagChanges, nextTag, tagsRevision
 	}
-	if includeEdits {
-		edits, next, err := s.store.ListEdits(r.Context(), afterEdit, limit)
+	if modern {
+		edits, nextEditCursor, err := s.store.ListEdits(r.Context(), afterEdit, limit)
 		if err != nil {
 			s.internalError(w, err)
 			return
 		}
-		markCurrentSender(edits, deviceID)
+		for i := range edits {
+			edits[i].IsCurrentDevice = edits[i].SenderDeviceID == currentDevice(r).ID
+		}
 		page["edited_messages"] = edits
-		page["next_edit_cursor"] = next
+		page["next_edit_cursor"] = nextEditCursor
 	}
-	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, page)
-}
-
-func markCurrentSender(messages []Message, deviceID string) {
-	for i := range messages {
-		messages[i].IsCurrentDevice = messages[i].SenderDeviceID == deviceID
-	}
 }
 
 func (s *server) retractMessage(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("message_id")
 	err := s.store.RetractMessage(r.Context(), currentDevice(r).ID, id)
+	if errors.Is(err, ErrTimelineNotFound) {
+		writeTimelineNotFound(w)
+		return
+	}
 	if errors.Is(err, ErrUnauthorized) {
 		s.unauthorized(w)
 		return
@@ -672,49 +692,11 @@ func (s *server) retractMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		s.domainError(w, err)
+		s.internalError(w, err)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]string{"retracted_id": id})
-}
-
-func (s *server) editText(w http.ResponseWriter, r *http.Request) {
-	if !hasMediaType(r.Header.Get("Content-Type"), "application/json") {
-		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Content-Type must be application/json")
-		return
-	}
-	var text strictString
-	var expected *int64 // JSON null must not silently compare as zero.
-	err := decodeStrictObject(http.MaxBytesReader(w, r.Body, maxJSONBody), map[string]func(*json.Decoder) error{
-		"text":                   func(d *json.Decoder) error { return d.Decode(&text) },
-		"expected_edit_sequence": func(d *json.Decoder) error { return d.Decode(&expected) },
-	})
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		writeError(w, http.StatusRequestEntityTooLarge, "payload_too_large", "request body is too large")
-		return
-	}
-	if err != nil || expected == nil || *expected < 0 {
-		writeError(w, http.StatusBadRequest, "invalid_request", "expected text and a non-negative integer expected_edit_sequence")
-		return
-	}
-	deviceID := currentDevice(r).ID
-	message, err := s.store.EditText(r.Context(), deviceID, r.PathValue("message_id"), string(text), *expected)
-	switch {
-	case errors.Is(err, ErrUnauthorized):
-		s.unauthorized(w)
-	case errors.Is(err, ErrNotFound):
-		writeError(w, http.StatusNotFound, "not_found", "message was not found")
-	case errors.Is(err, ErrEditConflict):
-		writeError(w, http.StatusConflict, "edit_conflict", "message has a newer edit")
-	case err != nil:
-		s.domainError(w, err)
-	default:
-		message.IsCurrentDevice = message.SenderDeviceID == deviceID
-		w.Header().Set("Cache-Control", "no-store")
-		writeJSON(w, http.StatusOK, message)
-	}
 }
 
 func (s *server) createText(w http.ResponseWriter, r *http.Request) {
@@ -756,17 +738,16 @@ func (s *server) createText(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) createFile(w http.ResponseWriter, r *http.Request) {
 	batch := r.Header.Values("X-Ferry-Batch-ID")
-	if len(batch) > 1 || (len(batch) == 1 && !validID(batch[0])) {
-		writeError(w, http.StatusBadRequest, "invalid_request", "X-Ferry-Batch-ID must be one 32-character lowercase hexadecimal value")
+	if len(batch) > 1 || len(batch) == 1 && !validID(batch[0]) {
+		writeError(w, 400, "invalid_request", "X-Ferry-Batch-ID must be one 32-character lowercase hexadecimal value")
 		return
 	}
+
 	expiresIn, err := parseExpiresInHeader(r)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_request", "X-Ferry-Expires-In must be one decimal integer from 60 to 31536000")
+		writeError(w, 400, "invalid_request", "X-Ferry-Expires-In must be one decimal integer from 60 to 31536000")
 		return
 	}
-	// Read the server-wide limit once, so the body cap and the stored file
-	// are checked against the same value even if a device changes it now.
 	limit, err := s.store.maxFileBytes(r.Context())
 	if err != nil {
 		s.internalError(w, err)
@@ -781,7 +762,12 @@ func (s *server) createFile(w http.ResponseWriter, r *http.Request) {
 		s.domainError(w, err)
 		return
 	}
+	// Do not close the multipart Part: Close would drain an oversized file.
 	message, err := s.store.createExpiringBatchFile(r.Context(), currentDevice(r), file.FileName(), file.Header.Get("Content-Type"), r.Header.Get("X-Ferry-Batch-ID"), expiresIn, limit, file)
+	if errors.Is(err, ErrTimelineNotFound) {
+		writeTimelineNotFound(w)
+		return
+	}
 	if errors.Is(err, ErrUnauthorized) {
 		s.unauthorized(w)
 		return
@@ -844,14 +830,6 @@ func (s *server) previewFile(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", time.Time{}, file)
 }
 
-func (s *server) fileError(w http.ResponseWriter, err error) {
-	if errors.Is(err, ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "file message was not found")
-		return
-	}
-	s.internalError(w, err)
-}
-
 // serveFile reports a complete download body, never playback or a HEAD probe.
 func (s *server) serveFile(w http.ResponseWriter, r *http.Request, messageID string, playback bool) bool {
 	message, file, err := s.store.OpenFile(r.Context(), messageID)
@@ -894,6 +872,14 @@ func (s *server) serveFile(w http.ResponseWriter, r *http.Request, messageID str
 		s.logger.Printf("stream file %s: %v", message.ID, err)
 	}
 	return err == nil && n == message.File.Size
+}
+
+func (s *server) fileError(w http.ResponseWriter, err error) {
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "not_found", "file message was not found")
+		return
+	}
+	s.internalError(w, err)
 }
 
 func (s *server) domainError(w http.ResponseWriter, err error) {
@@ -992,8 +978,7 @@ func decodeStrictObject(source io.Reader, fields map[string]func(*json.Decoder) 
 	return decodeStrictObjectOptional(source, fields, nil)
 }
 
-// Every field is required unless listed in optional; unknown and duplicate
-// fields are still rejected.
+// Every field is required unless listed in optional; unknown and duplicate fields are rejected.
 func decodeStrictObjectOptional(source io.Reader, fields map[string]func(*json.Decoder) error, optional map[string]bool) error {
 	decoder := json.NewDecoder(source)
 	opening, err := decoder.Token()

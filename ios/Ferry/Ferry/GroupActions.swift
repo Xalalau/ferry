@@ -51,7 +51,7 @@ nonisolated struct GroupAction: Identifiable, Sendable {
     func start(_ mode: GroupMode, members: [MessagePayload], surface: GroupSurface,
                shown: @escaping @MainActor () -> [MessagePayload], model: AppModel) {
         guard mode != .save, !busy, model.isActive, !model.localLock.locked, model.currentDevice != nil,
-              mode == .delete || model.timelineBefore != nil else { return }
+              mode == .delete || model.supportsFavorites else { return }
         self.shown = shown
         let visible = Set(shown().map(\.id))
         let targets = members.filter { member in
@@ -154,8 +154,8 @@ nonisolated struct GroupAction: Identifiable, Sendable {
         guard !members.isEmpty, members.allSatisfy({ visible.contains($0.id) && !model.isRecalled($0.id) }) else {
             finish("The group changed. Open its actions again."); return
         }
-        guard members.count <= TimelineJSON.maxGroupFiles else {
-            finish("A group ZIP supports up to \(TimelineJSON.maxGroupFiles) files. Nothing was downloaded."); return
+        guard members.count <= 200 else {
+            finish("A group ZIP supports up to \(200) files. Nothing was downloaded."); return
         }
         let targets = members.map { GroupTarget(id: $0.id, name: $0.file?.name ?? "file", sequence: $0.sequence) }
         let running = GroupAction(mode: .save, surface: surface, targets: targets, phase: .running, message: "Saving group ZIP…")
@@ -194,8 +194,6 @@ struct GroupMenuContext {
     let model: AppModel
     let surface: GroupSurface
     let shown: @MainActor () -> [MessagePayload]
-    /// `Manage tags…` where the Tags screen cannot open over this view; nil opens it directly.
-    var manageTags: (@MainActor () -> Void)? = nil
 }
 
 /// Items of a group's own menu, distinct from a member file's menu.
@@ -208,24 +206,19 @@ struct GroupMenuItems: View {
         let model = context.model, groups = model.groups
         let files = members.filter { $0.file != nil }
         let idle = !groups.busy
-        // The chat's group quotes the whole send, as on Web; a member file's own menu still replies to that file.
         if context.surface == .timeline, model.groupReplyTarget(files) != nil {
             Button("Reply", systemImage: "arrowshape.turn.up.left") { model.startGroupReply(files) }
-                .accessibilityIdentifier("reply-group")
         }
         Button("Save group", systemImage: "square.and.arrow.down") {
             groups.save(members: files, surface: context.surface, shown: context.shown, model: model)
         }.disabled(!idle || model.isDownloading || groups.document != nil)
-        if model.timelineBefore != nil && prefs.favorites {
+        if model.supportsFavorites && prefs.favorites {
             let all = files.allSatisfy { model.favorites[$0.id]?.favorite == true }
             Button(all ? "Unfavorite group" : "Favorite group", systemImage: all ? "star.slash" : "star") {
                 groups.start(all ? .unfavorite : .favorite, members: files, surface: context.surface, shown: context.shown, model: model)
             }.disabled(!idle)
         }
-        // The same key as the group block, so its header shows this group's tag feedback.
-        if prefs.tags, let tags = TagMenuContext(model: model, members: files, key: "batch:" + (files.first?.batchID ?? ""), manage: context.manageTags) {
-            TagsSubmenu(context: tags)
-        }
+        if prefs.tags, let context = TagMenuContext(model: model, members: files, key: "batch:" + (files.first?.batchID ?? "")) { TagsSubmenu(context: context) }
         Button("Delete group", systemImage: "trash", role: .destructive) {
             groups.start(.delete, members: files, surface: context.surface, shown: context.shown, model: model)
         }.disabled(!idle || files.contains { model.retracting.contains($0.id) })
@@ -257,7 +250,7 @@ struct GroupActionPresentation: ViewModifier {
         // Buttons change the phase themselves; the binding never cancels a confirmation it did not see.
         let presented = Binding(get: { confirming != nil }, set: { _ in })
         let document = Binding(get: { groups.showing(surface) != nil ? groups.document : nil },
-                               set: { if $0 == nil { Task { groups.finishSave(saved: false) } } })
+                               set: { if $0 == nil { Task { groups.finishSave(saved: false) } } }) // After the picker's own answer, as in ArchiveExport.
         return content
             .alert(confirming?.mode == .delete ? "Delete group files?" : "Remove group favorites?",
                    isPresented: presented, presenting: confirming) { action in

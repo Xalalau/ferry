@@ -577,7 +577,7 @@ function createTags({session, request, lostSession, room, refreshRooms, recalled
     const eligible = () => owner === session() && origin() && confirmationScope(origin()) === scope && !busy && catalog?.byID.get(id)?.scope === tag.scope;
     if (!eligible() || await requestConfirmation({title: 'Delete tag?',
       message: `Delete tag “${tag.name}”? It will be removed from ${messageCount(total)}${tag.scope === 'all' ? ', in all timelines' : ''}. The messages stay.`,
-      action: 'Delete tag', destructive: true, returnFocus: origin()}) !== true || !eligible()) return;
+      action: 'Delete tag', destructive: true, returnFocus: origin(), isCurrent: eligible}) !== true || !eligible()) return;
     await write('Deleting tag…', async signal => {
       const reply = await call(`/api/v1/tags/${id}`, signal, {method: 'DELETE', body: {expected_revision: revision}});
       const removed = Number.isSafeInteger(reply?.removed) ? reply.removed : 0;

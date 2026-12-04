@@ -3,13 +3,11 @@ package ferry
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -193,47 +191,25 @@ func TestHTTPRejectsUnexpectedMultipartField(t *testing.T) {
 	}
 }
 
-func TestHTTPUploadsBeyondFormerFileLimit(t *testing.T) {
-	if testing.Short() {
-		t.Skip("streams a file past the former fixed 512 MiB limit")
-	}
-	// Keep one real large upload to catch a hard-coded legacy limit. Exact
-	// and over-limit rejection are covered with small files in file_limit_test.go.
-	const size = DefaultMaxFileBytes + 1
-	store := openTestStore(t)
-	handler := testHandlerForStore(t, store)
-	assertStatus(t, requestJSON(t, handler, http.MethodPut, fileLimitPath, fmt.Sprintf(`{"max_file_bytes":%d,"expected_max_file_bytes":%d}`, size, DefaultMaxFileBytes)), http.StatusOK)
-	body, contentType := streamingMultipart(t, "large.bin", size)
+func TestHTTPRejectsFileOverMaximumWithoutCreatingMessage(t *testing.T) {
+	handler := newTestHandler(t)
+	assertStatus(t, requestJSON(t, handler, http.MethodPut, fileLimitPath, `{"max_file_bytes":1024,"expected_max_file_bytes":536870912}`), http.StatusOK)
+	body, contentType := streamingMultipart(t, "large.bin", 1025)
 	request := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/file", body)
 	request.Header.Set("Content-Type", contentType)
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	assertStatus(t, response, http.StatusCreated)
-	var message Message
-	decodeResponse(t, response, &message)
-	if message.File == nil || message.File.Size != size {
-		t.Fatalf("created file metadata = %#v", message.File)
+	if response.Code != http.StatusRequestEntityTooLarge || errorCode(t, response) != "payload_too_large" {
+		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
 	}
-	// OpenFile verifies that the committed row and actual blob size agree.
-	stored, file, err := store.OpenFile(t.Context(), message.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	if stored.File.Size != size {
-		t.Fatalf("stored size = %d, want %d", stored.File.Size, size)
-	}
-}
 
-func assertNoUpload(t *testing.T, store *Store) {
-	t.Helper()
-	messages, _, err := store.ListMessages(t.Context(), 0, 10)
-	if err != nil || len(messages) != 0 {
-		t.Fatalf("messages after failed upload = %v, error = %v", messages, err)
+	list := requestJSON(t, handler, http.MethodGet, "/api/v1/messages", "")
+	var payload struct {
+		Messages []Message `json:"messages"`
 	}
-	entries, err := os.ReadDir(store.blobsDir)
-	if err != nil || len(entries) != 0 {
-		t.Fatalf("blobs after failed upload = %v, error = %v", entries, err)
+	decodeResponse(t, list, &payload)
+	if len(payload.Messages) != 0 {
+		t.Fatalf("oversize upload created messages: %#v", payload.Messages)
 	}
 }
 
@@ -312,16 +288,25 @@ func multipartRequest(t *testing.T, handler http.Handler, name string, contents 
 
 func streamingMultipart(t *testing.T, name string, size int64) (io.Reader, string) {
 	t.Helper()
-	var framing bytes.Buffer
-	writer := multipart.NewWriter(&framing)
-	if _, err := writer.CreateFormFile("file", name); err != nil {
-		t.Fatal(err)
-	}
-	headerSize := framing.Len()
-	if err := writer.Close(); err != nil {
-		t.Fatal(err)
-	}
-	return io.MultiReader(bytes.NewReader(framing.Next(headerSize)), io.LimitReader(zeroReader{}, size), &framing), writer.FormDataContentType()
+	reader, writer := io.Pipe()
+	t.Cleanup(func() { reader.Close() })
+	multipartWriter := multipart.NewWriter(writer)
+	go func() {
+		defer writer.Close()
+		part, err := multipartWriter.CreateFormFile("file", name)
+		if err != nil {
+			writer.CloseWithError(err)
+			return
+		}
+		if _, err := io.CopyN(part, zeroReader{}, size); err != nil {
+			writer.CloseWithError(err)
+			return
+		}
+		if err := multipartWriter.Close(); err != nil {
+			writer.CloseWithError(err)
+		}
+	}()
+	return reader, multipartWriter.FormDataContentType()
 }
 
 type zeroReader struct{}

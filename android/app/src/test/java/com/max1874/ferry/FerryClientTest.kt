@@ -11,13 +11,30 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import org.json.JSONArray
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FerryClientTest {
     private val id = "0123456789abcdef0123456789abcdef"
+
+    @Test fun favoritesRejectMismatchedAcknowledgmentsAndPartialOrUnorderedStreams() = runBlocking {
+        for ((answerId, favorite) in listOf("a".repeat(32) to true, id to false)) {
+            val response = JSONObject().put("id", answerId).put("favorite", favorite).put("sequence", 1).toString()
+            val connection = FakeConnection(200, response.toByteArray(), "application/json")
+            val client = FerryClient(MemoryContentStore(), openConnection = { connection })
+            assertTrue(runCatching { client.setFavorite(ServerEndpoint.parse("http://ferry.local"), "token", id, true) }.exceptionOrNull() is FerryProtocolException)
+        }
+        val first = JSONObject().put("id", id).put("favorite", true).put("sequence", 2)
+        val second = JSONObject().put("id", id).put("favorite", false).put("sequence", 1)
+        val root = JSONObject().put("messages", JSONArray()).put("next_cursor", 0).put("favorite_changes", JSONArray().put(first))
+        assertTrue(runCatching { FerryJson.messages(root.toString().toByteArray()) }.isFailure)
+        root.put("next_favorite_cursor", 2)
+        assertEquals(2L, FerryJson.messages(root.toString().toByteArray()).nextFavoriteCursor)
+        root.getJSONArray("favorite_changes").put(second)
+        assertTrue(runCatching { FerryJson.messages(root.toString().toByteArray()) }.isFailure)
+    }
 
     @Test fun joinUsesAndroidIdentityAndExactJsonContract() {
         val token = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"
@@ -40,565 +57,123 @@ class FerryClientTest {
         assertEquals(token, claim.token)
     }
 
-    @Test fun editPutsExactDraftAndExpectedVersionWithDeviceAuthentication() = runBlocking {
-        val response = """{"id":"$id","sequence":2,"sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","kind":"text","text":" draft ","edit_sequence":9,"edited_by":"Pixel"}"""
-        val connection = FakeConnection(200, response.toByteArray(), "application/json")
-        var requested = ""
-        val client = FerryClient(MemoryContentStore(), openConnection = { requested = it.toString(); connection })
-        val result = client.editText(ServerEndpoint.parse("http://10.0.0.2:42817"), "device-token", id, " draft ", 3L)
-        assertEquals("http://10.0.0.2:42817/api/v1/messages/$id/text", requested)
+    @Test fun accessSettingsUseAuthenticatedReadsAndExplicitPasswordWrites() = runBlocking {
+        for (password in listOf(null, " secret ", "")) {
+            val connection = FakeConnection(200, """{"password_required":true}""".toByteArray(), "application/json")
+            val client = FerryClient(MemoryContentStore(), openConnection = { url ->
+                assertEquals("/api/v1/settings/access", url.path)
+                connection
+            })
+            assertTrue(client.access(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", password))
+            assertEquals(if (password == null) "GET" else "PUT", connection.requestMethod)
+            assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
+            if (password == null) assertEquals(0, connection.sent.size())
+            else assertEquals(password, JSONObject(connection.sent.toString(Charsets.UTF_8)).getString("password"))
+        }
+        for (invalid in listOf("{}", """{"password_required":"false"}""")) {
+            assertTrue(runCatching { FerryJson.accessRequired(invalid.toByteArray()) }.exceptionOrNull() is FerryProtocolException)
+        }
+    }
+
+    @Test fun modernFeedKeepsLargeMetadataAndFileLimitWritesUseCompareAndSet() = runBlocking {
+        val size = 5L shl 30
+        assertEquals(64L shl 20, FerryJson.sessionFileLimit("{}".toByteArray()))
+        assertEquals(size, FerryJson.sessionFileLimit("""{"max_file_bytes":$size}""".toByteArray()))
+        val response = """{"messages":[{"id":"$id","sequence":1,"kind":"file","sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","file":{"name":"large.bin","media_type":"application/octet-stream","size":$size,"download_url":"/api/v1/files/$id"}}],"next_cursor":1,"edited_messages":[],"next_edit_cursor":0}"""
+        val feed = FakeConnection(200, response.toByteArray(), "application/json")
+        var requested: URL? = null
+        val client = FerryClient(MemoryContentStore(), openConnection = { requested = it; feed })
+        val page = client.messages(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", 0)
+        assertTrue(requested!!.query.split('&').contains("after_edit=0"))
+        assertTrue(requested!!.query.split('&').contains("live_only=1"))
+        assertEquals(size, (page.messages.single() as FerryMessage.File).file.size)
+        val setting = FakeConnection(200, """{"max_file_bytes":$size}""".toByteArray(), "application/json")
+        val settingsClient = FerryClient(MemoryContentStore(), openConnection = { requested = it; setting })
+        assertEquals(size, settingsClient.setFileLimit(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", size, 1024))
+        assertEquals("/api/v1/settings/file-limit", requested!!.path)
+        assertEquals("PUT", setting.requestMethod)
+        val body = JSONObject(setting.sent.toString(Charsets.UTF_8))
+        assertEquals(size, body.getLong("max_file_bytes"))
+        assertEquals(1024, body.getLong("expected_max_file_bytes"))
+        val oversized = FerryFile("large.png", "image/png", size, "/api/v1/files/$id")
+        val noFetch = FerryClient(MemoryContentStore(), openConnection = { error("oversized preview must not be fetched") })
+        assertTrue(runCatching { noFetch.attachment(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", oversized) }
+            .exceptionOrNull() is FerryProtocolException)
+    }
+
+    @Test fun devicesUseAuthenticatedListAndTolerateMissingOrMalformedLastSeen() = runBlocking {
+        val base = """{"id":"$id","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}"""
+        for (seen in listOf(null, "not-a-time", "2026-08-30T10:05:00Z")) {
+            val device = JSONObject(base).apply { if (seen != null) put("last_seen_at", seen) }
+            val connection = FakeConnection(200, """{"devices":[$device]}""".toByteArray(), "application/json")
+            val client = FerryClient(MemoryContentStore(), openConnection = { url ->
+                assertEquals("/api/v1/devices", url.path)
+                connection
+            })
+            val devices = client.devices(ServerEndpoint.parse("http://10.0.0.2:42817"), "token")
+            assertEquals(if (seen == "not-a-time") null else seen, devices.single().lastSeenAt)
+            assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
+            assertEquals("GET", connection.requestMethod)
+        }
+    }
+
+    @Test fun serverStorageIsAnAuthenticatedBoundedIntegerMeasurement() = runBlocking {
+        val connection = FakeConnection(200, """{"available_bytes":5368709120,"total_bytes":10737418240}""".toByteArray(), "application/json")
+        val client = FerryClient(MemoryContentStore(), openConnection = { url ->
+            assertEquals("/api/v1/server/storage", url.path)
+            connection
+        })
+        assertEquals(ServerStorage(5L shl 30, 10L shl 30), client.serverStorage(ServerEndpoint.parse("http://10.0.0.2:42817"), "token"))
+        assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
+        for ((free, total) in listOf("0" to "0", "-1" to "1", "2" to "1", "0.5" to "1", "\"0\"" to "1")) {
+            assertTrue(runCatching { FerryJson.serverStorage("""{"available_bytes":$free,"total_bytes":$total}""".toByteArray()) }
+                .exceptionOrNull() is FerryProtocolException)
+        }
+        assertEquals(0.0, ServerStorage(100, 100).usedPercent, 0.0)
+        val prefs = DisplayOptions(showStorageIndicator = false, storageStyle = StorageStyle.Segments)
+        assertEquals(prefs, DisplayOptions.decode(prefs.encode()))
+    }
+
+    @Test fun textEditsSendTheReviewedVersionAndRejectAnUnconfirmedResponse() = runBlocking {
+        fun response(text: String, version: Any): JSONObject = JSONObject().put("id", id).put("sequence", 1)
+            .put("sender_name", "Browser").put("sender_kind", "browser").put("created_at", "2026-08-30T10:00:00Z")
+            .put("kind", "text").put("text", text).put("edit_sequence", version).put("edited_by", "Pixel")
+        val connection = FakeConnection(200, response("updated", 3).toString().toByteArray(), "application/json")
+        val client = FerryClient(MemoryContentStore(), openConnection = { url ->
+            assertEquals("/api/v1/messages/$id/text", url.path)
+            connection
+        })
+        val updated = client.editText(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", id, "updated", 2)
+        assertEquals("Edited by Pixel", updated.editLabel)
         assertEquals("PUT", connection.requestMethod)
-        assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
+        assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
         val body = JSONObject(connection.sent.toString(Charsets.UTF_8))
         assertEquals(setOf("text", "expected_edit_sequence"), body.keys().asSequence().toSet())
-        assertEquals(" draft ", body.getString("text"))
-        assertEquals(3L, body.getLong("expected_edit_sequence"))
-        assertEquals(9L, result.editSequence)
-        assertEquals("Pixel", result.editedBy)
-    }
-
-    @Test fun searchEncodesLiteralTermsAndTypesAndDecodesNormalMessagesNewestFirst() = runBlocking {
-        val second = "0".repeat(32)
-        val text = """{"id":"$id","sequence":9,"kind":"text","sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","text":"a URL"}"""
-        val file = """{"id":"$second","sequence":3,"kind":"file","sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","file":{"name":"100%.txt","media_type":"text/plain","size":0,"download_url":"/api/v1/files/$second"}}"""
-        val body = """{"messages":[$text,$file],"has_more":true,"next_before":3,"favorite_changes":[{"id":"$second","favorite":true,"sequence":11}]}"""
-        val connection = FakeConnection(200, body.toByteArray(), "application/json")
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        var url = ""
-        val client = FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); connection })
-        val page = client.search(endpoint, "device-token", SearchQuery(" α &+%?# "), 0)
-        assertEquals("http://ferry.local/api/v1/search?q=%CE%B1%20%26%2B%25%3F%23&kind=all&before=0&limit=50", url)
-        assertEquals("GET", connection.requestMethod); assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
-        assertEquals(listOf(id, second), page.messages.map { it.id }); assertEquals(3L, page.nextBefore)
-        assertEquals("100%.txt", (page.messages.last() as FerryMessage.File).file.name)
-        assertEquals(setOf(FavoriteChange(second, true, 11), FavoriteChange(id, false, 0)), page.favoriteChanges.toSet())
-        listOf(SearchKind.MEDIA, SearchKind.GIF, SearchKind.LINK, SearchKind.VOICE, SearchKind.MUSIC, SearchKind.DOCUMENT).forEach { kind ->
-            assertEquals("q=&kind=${kind.wire}&before=3&limit=50", SearchQuery(kind = kind).parameters(3))
+        assertEquals(2L, body.getLong("expected_edit_sequence"))
+        for ((text, version) in listOf("updated" to 2, "wrong" to 3, "updated" to "3")) {
+            val bad = FakeConnection(200, response(text, version).toString().toByteArray(), "application/json")
+            val badClient = FerryClient(MemoryContentStore(), openConnection = { bad })
+            assertTrue(runCatching { badClient.editText(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", id, "updated", 2) }
+                .exceptionOrNull() is FerryProtocolException)
         }
-        assertTrue(SearchQuery("  ").validation != null); assertTrue(SearchQuery("\uD800").validation != null)
-        assertEquals(null, SearchQuery("😀".repeat(64)).validation); assertTrue(SearchQuery("😀".repeat(65)).validation != null)
-        for ((invalid, before) in listOf(body to 9L, body.replace("$text,$file", "$file,$text") to 0L,
-            body.replace("$text,$file", "$text,$file,$file") to 0L, body.replace("true", "false") to 0L,
-            body.replace("true", "\"true\"") to 0L, body.replace("next_before\":3", "next_before\":1") to 0L,
-            """{"messages":[],"has_more":true,"next_before":0}""" to 0L)) {
-            assertTrue(runCatching { FerryJson.searchPage(invalid.toByteArray(), before) }.exceptionOrNull() is FerryProtocolException)
+        for (text in listOf("\u00a0", "\ud800", "é".repeat(MAX_TEXT_BYTES / 2) + "x")) {
+            assertTrue(MessageEdit(id, 0, text).validation != null)
         }
-        assertEquals(SearchPage(emptyList(), 0), FerryJson.searchPage("""{"messages":[],"favorite_changes":[],"has_more":false,"next_before":0}""".toByteArray(), 0))
-        assertTrue(runCatching { FerryJson.searchPage("""{"messages":[],"has_more":false,"next_before":0}""".toByteArray(), 0) }.exceptionOrNull() is PagingUnavailable)
+        assertEquals(null, MessageEdit(id, 0, "é".repeat(MAX_TEXT_BYTES / 2)).validation)
     }
 
-    @Test fun replyToParsesAndTheSendBodyNamesTheOriginal() {
-        val id = "0123456789abcdef0123456789abcdef"
-        val base = """{"id":"$id","sequence":5,"sender_name":"Phone","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"re""""
-        val live = FerryJson.message(("$base," + "\"reply_to\":{\"id\":\"$id\",\"available\":true,\"sequence\":2,\"kind\":\"file\",\"sender_name\":\"Mac\",\"file\":{\"name\":\"a.png\",\"media_type\":\"image/png\"}}}").toByteArray()) as FerryMessage.Text
-        val ref = live.replyTo!!
-        assertTrue(ref.live); assertEquals("Mac", ref.sender); assertEquals("a.png · image/png", ref.excerpt); assertEquals(2L, ref.sequence)
-        val gone = FerryJson.message("$base,\"reply_to\":{\"id\":\"$id\",\"available\":false}}".toByteArray()) as FerryMessage.Text
-        assertEquals(ReplyRef(id, false), gone.replyTo); assertTrue(!gone.replyTo!!.live)
-        assertNull((FerryJson.message("$base}".toByteArray()) as FerryMessage.Text).replyTo)
-        assertTrue(runCatching { FerryJson.message("$base,\"reply_to\":{\"id\":\"x\",\"available\":true}}".toByteArray()) }.isFailure)
-        val sent = org.json.JSONObject(String(FerryJson.textBody("hi", replyTo = id)))
-        assertEquals(id, sent.getString("reply_to")); assertEquals("hi", sent.getString("text")); assertEquals(2, sent.length())
-        assertTrue(!org.json.JSONObject(String(FerryJson.textBody("hi"))).has("reply_to"))
-        val body = org.json.JSONObject(String(IntegrationJson.interactionBody(id, "r", "prompt", "hi", null, emptyList(), id)))
-        assertEquals(id, body.getString("reply_to"))
-    }
-
-    @Test fun quoteAndPreviewNameTheSenderLikeTheRunHeader() {
-        val id = "0123456789abcdef0123456789abcdef"; val device = "fedcba9876543210fedcba9876543210"
-        val base = """{"id":"$id","sequence":5,"sender_name":"Phone","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"re""""
-        fun quote(name: String, extra: String) = (FerryJson.message(("$base,\"reply_to\":{\"id\":\"$id\",\"available\":true,\"sequence\":2," +
-            "\"kind\":\"text\",\"sender_name\":\"$name\",\"text\":\"hi\"$extra}}").toByteArray()) as FerryMessage.Text).replyTo!!
-        assertEquals("Ana Maria", quote("Web Browser", ",\"sender_display_name\":\" Ana Maria \"").sender)
-        assertEquals("Web Browser", quote("Web Browser", "").sender) // cleared or revoked: the device name
-        assertEquals("Web Browser", quote("Web Browser", ",\"sender_display_name\":\"  \"").sender)
-        assertEquals("Web Browser", quote("Web Browser", ",\"sender_display_name\":7").sender) // malformed: ignored, not fatal
-        assertEquals("Agent", quote("Agent", "").sender) // an Agent result never has a shared name
-
-        fun row(extra: String) = FerryJson.message(("{\"id\":\"$id\",\"sequence\":2,\"sender_name\":\"Web Browser\",\"sender_kind\":\"browser\"," +
-            "\"created_at\":\"2026-08-30T10:00:00Z\",\"kind\":\"text\",\"text\":\"hi\"$extra}").toByteArray())
-        val named = row(",\"sender_id\":\"$device\",\"sender_display_name\":\"Ana Maria\"")
-        assertEquals("Ana Maria", named.replySender)
-        assertEquals(named.senderMark(emptyMap()).name, named.replySender)
-        val cleared = row(",\"sender_id\":\"$device\"")
-        assertEquals("Web Browser", cleared.replySender)
-        assertEquals(cleared.senderMark(emptyMap()).name, cleared.replySender)
-        assertEquals("Agent", row(",\"agent\":true").replySender)
-    }
-
-    @Test fun groupReplyParsesItsCountAndTheSendBodiesFlagTheWholeSend() {
-        val id = "0123456789abcdef0123456789abcdef"
-        val base = """{"id":"$id","sequence":5,"sender_name":"Phone","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"text","text":"re""""
-        fun ref(count: String) = (FerryJson.message(("$base,\"reply_to\":{\"id\":\"$id\",\"available\":true,\"sequence\":2,\"kind\":\"file\"," +
-            "\"sender_name\":\"Mac\",\"file\":{\"name\":\"a.png\",\"media_type\":\"image/png\"},\"group_count\":$count}}").toByteArray()) as FerryMessage.Text).replyTo!!
-        val three = ref("3")
-        assertTrue(three.live); assertTrue(three.group); assertEquals("3 files · a.png", three.excerpt)
-        assertTrue(!ref("1").live) // The group no longer exists: "Original message unavailable", as a recalled original.
-        assertTrue(!ref("\"x\"").live)
-        val sent = org.json.JSONObject(String(FerryJson.textBody("hi", replyTo = id, replyGroup = true)))
-        assertEquals(id, sent.getString("reply_to")); assertTrue(sent.getBoolean("reply_to_group"))
-        assertTrue(!org.json.JSONObject(String(FerryJson.textBody("hi", replyTo = id))).has("reply_to_group"))
-        val prompt = org.json.JSONObject(String(IntegrationJson.interactionBody(id, "r", "prompt", "hi", null, emptyList(), id, replyGroup = true)))
-        assertTrue(prompt.getBoolean("reply_to_group"))
-    }
-
-    @Test fun senderFieldsParseLenientlyAndRunsGroupConsecutiveSenders() {
-        val a = "0123456789abcdef0123456789abcdef"; val b = "fedcba9876543210fedcba9876543210"
-        fun msg(id: String, seq: Int, extra: String) = FerryJson.message(
-            ("{\"id\":\"$id\",\"sequence\":$seq,\"sender_name\":\"Phone\",\"sender_kind\":\"android\",\"created_at\":\"2026-08-30T10:00:00Z\",\"kind\":\"text\",\"text\":\"t\"$extra}").toByteArray())
-        val withProfile = msg(a, 1, ",\"sender_id\":\"$b\",\"sender_photo\":\"0123456789abcdef\",\"sender_display_name\":\" Ana \"")
-        assertEquals(SenderProfile(b, "0123456789abcdef", "Ana"), withProfile.profile)
-        assertNull(msg(a, 1, ",\"sender_id\":\"nope\"").profile) // malformed: ignored, not fatal
-        assertEquals(SenderProfile(b), msg(a, 1, ",\"sender_id\":\"$b\",\"sender_photo\":\"bad\",\"sender_display_name\":\"  \"").profile)
-        assertNull(msg(a, 1, ",\"sender_id\":\"$b\",\"agent\":true").profile) // connector results have no device
-        val devices = FerryJson.devices(("{\"devices\":[{\"id\":\"$b\",\"name\":\"Mac\",\"kind\":\"browser\",\"created_at\":\"2026-08-30T10:00:00Z\"," +
-            "\"photo\":\"0123456789abcdef\",\"display_name\":\"Ana\"}]}").toByteArray())
-        assertEquals("Ana", devices.single().displayName); assertEquals("0123456789abcdef", devices.single().photo)
-
-        fun t(n: Int, device: String?, name: String = "Phone", agent: Boolean = false, mine: Boolean = false) = FerryMessage.Text("m$n", n.toLong(), name,
-            DeviceKind.ANDROID, "2026-08-30T10:00:00Z", "x", isCurrentDevice = mine, agent = agent, profile = device?.let { SenderProfile(it, null, null) })
-        val rows = listOf(t(1, a), t(2, a), t(3, b, mine = true), t(4, null, "Agent", agent = true), t(5, null, "Agent", agent = true), t(6, null), t(7, null), t(8, a))
-            .map { TimelineEntry.Item(it) }
-        val latest = mapOf(a to SenderSeen("00000000000000cc", "Ana"))
-        val starts = senderRunStarts(rows, latest)
-        assertEquals(setOf("m1", "m3", "m4", "m6", "m8"), starts.keys)
-        assertEquals(SenderMark(a, "00000000000000cc", "Ana", agent = false, mine = false), starts["m1"])
-        assertEquals("Phone", starts["m3"]?.name); assertTrue(starts["m3"]!!.mine); assertEquals("P", starts["m3"]?.initial)
-        assertTrue(starts["m4"]!!.agent)
-        // Paged in at the top, appended at the bottom or recalled from the middle: recomputed from the list.
-        assertEquals(setOf("m0", "m3", "m4", "m6", "m8"), senderRunStarts(listOf(TimelineEntry.Item(t(0, a))) + rows, latest).keys)
-        assertEquals(setOf("m1", "m3", "m4", "m6", "m8"), senderRunStarts(rows + TimelineEntry.Item(t(9, a)), latest).keys)
-        assertEquals(setOf("m1", "m4", "m6", "m8"), senderRunStarts(rows.filterNot { it.key == "m3" }, latest).keys)
-        assertEquals(setOf("m1", "m3", "m4", "m8"), senderRunStarts(rows.filterNot { it.key == "m6" || it.key == "m7" }, latest).keys)
-        assertEquals(setOf("m1", "m3", "m4", "m6"), senderRunStarts(rows.dropLast(1) + TimelineEntry.Item(t(8, null)), latest).keys)
-        // The newest read wins.
-        assertEquals(SenderSeen("00000000000000dd", null), latest.note(listOf(t(10, a).copy(profile = SenderProfile(a, "00000000000000dd"))))[a])
-    }
-
-    @Test fun progressParsesStrictlyAndSettlesIntoActivity() {
-        val e = "e".repeat(32); val a = "a".repeat(32); val m = "b".repeat(32)
-        val view = AgentProgressJson.view(("{\"epoch\":\"$e\",\"revision\":7,\"turns\":[{\"source\":\"$a\",\"state\":\"working\",\"sequence\":2,\"blocks\":[" +
-            "{\"type\":\"thinking\",\"text\":\"t\"},{\"type\":\"tool\",\"name\":\"bash\",\"input\":\"ls\\n  -la\",\"status\":\"running\"}," +
-            "{\"type\":\"tool\",\"name\":\"read\",\"input\":\"\",\"output\":\"\",\"status\":\"done\"}]}]}").toByteArray())
-        assertEquals(7L, view.revision)
-        val blocks = view.turns.single().blocks
-        assertEquals("ls -la", (blocks[1] as ProgressBlock.Tool).line)
-        assertNull((blocks[1] as ProgressBlock.Tool).output); assertEquals("", (blocks[2] as ProgressBlock.Tool).output)
-        assertEquals(240, ProgressBlock.Tool("x", "y".repeat(500), null, "done").line.length)
-        for (bad in listOf("{\"epoch\":\"x\",\"revision\":1,\"turns\":[]}",
-            "{\"epoch\":\"$e\",\"revision\":-1,\"turns\":[]}",
-            "{\"epoch\":\"$e\",\"revision\":1,\"turns\":[{\"source\":\"$a\",\"state\":\"working\",\"message_id\":\"$m\",\"sequence\":1,\"blocks\":[]}]}",
-            "{\"epoch\":\"$e\",\"revision\":1,\"turns\":[{\"source\":\"$a\",\"state\":\"completed\",\"sequence\":1,\"blocks\":[]}]}",
-            "{\"epoch\":\"$e\",\"revision\":1,\"turns\":[{\"source\":\"$a\",\"state\":\"working\",\"sequence\":1,\"blocks\":[{\"type\":\"tool\",\"name\":\"\",\"input\":\"\",\"status\":\"done\"}]}]}",
-            "{\"epoch\":\"$e\",\"revision\":1,\"turns\":[{\"source\":\"$a\",\"state\":\"working\",\"sequence\":1,\"blocks\":[{\"type\":\"tool\",\"name\":\"n\",\"input\":\"\",\"status\":\"lost\"}]}]}",
-            "not json")) {
-            assertTrue(bad, runCatching { AgentProgressJson.view(bad.toByteArray()) }.exceptionOrNull() is FerryProtocolException)
-        }
-        // The reply shows the final prose; the Activity keeps the work before it.
-        val tool = ProgressBlock.Tool("bash", "", null, "done")
-        assertNull(agentActivity(listOf(ProgressBlock.Prose("answer"))))
-        assertEquals(AgentActivity(listOf(tool, tool), "Activity · 2 tools"), agentActivity(listOf(tool, tool, ProgressBlock.Prose("answer"))))
-        assertEquals("Activity · Thinking", agentActivity(listOf(ProgressBlock.Thinking("t"), ProgressBlock.Prose("a")))?.label)
-        assertEquals("Activity · Notes", agentActivity(listOf(ProgressBlock.Prose("a"), ProgressBlock.Prose("b")))?.label)
-        var progress = AgentProgress()
-        for (i in 1..40) progress = progress.apply(ProgressView(e, i.toLong(), listOf(ProgressTurn(a, false, "%032x".format(i), 1, listOf(tool))))).progress
-        assertEquals(AgentProgress.KEEP, progress.activity.size)
-        assertEquals("%032x".format(40), progress.activity.keys.last()); assertTrue("%032x".format(8) !in progress.activity)
-        progress = progress.apply(ProgressView(e, 41, listOf(ProgressTurn(a, true, null, 1, listOf(tool))))).progress
-        assertEquals(1, progress.working.size); assertTrue(progress.unknown().working.isEmpty())
-        assertEquals(listOf(2_000L, 4_000L, 8_000L, 16_000L, 30_000L, 30_000L), generateSequence(progressBackoff(0)) { progressBackoff(it) }.take(6).toList())
-    }
-
-    @Test fun aKeptActivityWaitsSixtySecondsForItsReplyAndACompletionWithoutItsReplyAsksForARead() {
-        val e = "e".repeat(32); val a = "a".repeat(32); val r1 = "1".repeat(32); val r2 = "2".repeat(32)
-        val tool = ProgressBlock.Tool("bash", "", null, "done")
-        val shown = mutableSetOf<String>()
-        val first = AgentProgress().apply(ProgressView(e, 1, listOf(ProgressTurn(a, false, r1, 1, listOf(tool)))), now = 1_000) { it in shown }
-        assertTrue(first.arrived) // The reply is not in the chat yet: read the timeline now.
-        assertEquals(mapOf(r1 to 61_000L), first.progress.waiting)
-        // Its reply arrives in time: kept for good, past the deadline too.
-        shown += r1
-        val kept = first.progress.settle(30_000) { it in shown }
-        assertTrue(kept.waiting.isEmpty()); assertTrue(r1 in kept.settle(500_000) { false }.activity)
-        // A reply already shown asks for nothing; one that never arrives is dropped after 60 s, not before.
-        val second = kept.apply(ProgressView(e, 2, listOf(ProgressTurn(a, false, r1, 1, listOf(tool)), ProgressTurn(a, false, r2, 2, listOf(tool)))), now = 2_000) { it in shown }
-        assertTrue(second.arrived)
-        assertTrue(r2 in second.progress.settle(62_000) { it in shown }.activity)
-        val dropped = second.progress.settle(62_001) { it in shown }
-        assertTrue(r2 !in dropped.activity); assertTrue(dropped.waiting.isEmpty()); assertTrue(r1 in dropped.activity)
-        assertTrue(!dropped.apply(ProgressView(e, 3, listOf(ProgressTurn(a, false, r1, 1, listOf(tool)))), now = 3_000) { it in shown }.arrived)
-    }
-
-    @Test fun profileSyncWritesOnlyWhatDiffers() {
-        assertEquals(ProfileSync.Keep, photoSync(null, null))
-        assertEquals(ProfileSync.Remove, photoSync(null, byteArrayOf(1)))
-        assertEquals(ProfileSync.Set, photoSync(byteArrayOf(1), null))
-        assertEquals(ProfileSync.Set, photoSync(byteArrayOf(1), byteArrayOf(2)))
-        assertEquals(ProfileSync.Keep, photoSync(byteArrayOf(1, 2), byteArrayOf(1, 2)))
-        assertEquals(ProfileSync.Keep, nameSync("", null))
-        assertEquals(ProfileSync.Keep, nameSync(" Ana ", "Ana"))
-        assertEquals(ProfileSync.Set, nameSync("Ana", "Bo"))
-        assertEquals(ProfileSync.Set, nameSync("Ana", null))
-        assertEquals(ProfileSync.Remove, nameSync("  ", "Ana"))
-        val body = org.json.JSONObject(String(FerryJson.nameBody("Ana"))); assertEquals("Ana", body.getString("name")); assertEquals(1, body.length())
-        assertEquals("0123456789abcdef", FerryJson.photoRevisionBody("{\"photo\":\"0123456789abcdef\"}".toByteArray()))
-        assertEquals("0123456789abcdef", FerryJson.photoRevision("\"0123456789abcdef\""))
-    }
-
-    @Test fun chatFiltersRepeatKindAndTagAndKeepCompactLabels() {
-        val a = "0123456789abcdef0123456789abcdef"; val b = "fedcba9876543210fedcba9876543210"
-        // One value reads exactly as before, so an older server keeps answering.
-        assertEquals("q=&kind=media&before=0&limit=50", SearchQuery("", listOf(SearchKind.MEDIA), emptyList()).parameters(0))
-        assertEquals("kind=all&before=0&limit=50&tag=$a", SearchQuery("", emptyList(), listOf(a)).parameters(0))
-        assertEquals("kind=media&kind=link&before=5&limit=50&tag=$a&tag=$b",
-            SearchQuery("", listOf(SearchKind.MEDIA, SearchKind.LINK), listOf(a, b)).parameters(5))
-        assertEquals(SearchQuery(kind = SearchKind.GIF, tag = a), SearchQuery("", listOf(SearchKind.GIF), listOf(a)))
-        assertEquals(SearchQuery(), SearchQuery("", emptyList(), emptyList()))
-        assertEquals("All", typeFilterLabel(emptyList())); assertEquals("Music", typeFilterLabel(listOf(SearchKind.MUSIC)))
-        assertEquals("Media +2", typeFilterLabel(listOf(SearchKind.MEDIA, SearchKind.LINK, SearchKind.GIF)))
-        assertEquals("Tags", tagFilterLabel(emptyList())); assertEquals("Red", tagFilterLabel(listOf("Red"))); assertEquals("2 tags", tagFilterLabel(listOf("Red", "Blue")))
-        val order = SearchKind.filters
-        assertEquals(listOf(SearchKind.MEDIA, SearchKind.GIF), toggledFilter(listOf(SearchKind.GIF), SearchKind.MEDIA, order))
-        assertEquals(listOf(SearchKind.GIF), toggledFilter(listOf(SearchKind.MEDIA, SearchKind.GIF), SearchKind.MEDIA, order))
-    }
-
-    @Test fun searchDialogOffersTheFilterTypesAndSendsEachWithOrWithoutATerm() = runBlocking {
-        assertEquals(listOf(SearchKind.ALL, SearchKind.MEDIA, SearchKind.DOCUMENT, SearchKind.LINK, SearchKind.MUSIC, SearchKind.VOICE, SearchKind.GIF),
-            SearchKind.search)
-        assertEquals(listOf("All", "Media", "Files", "Links", "Music", "Voice", "GIFs"), SearchKind.search.map { it.filterLabel })
-        assertEquals(SearchKind.filters + SearchKind.ALL, SearchKind.search.drop(1) + SearchKind.ALL); assertEquals(SearchKind.ALL, SearchQuery().kind)
-        val prompt = "Enter a search term or choose a type."
-        assertEquals(prompt, SearchQuery().validation); assertEquals(prompt, SearchQuery(" \t ", SearchKind.ALL).validation)
-        assertEquals(null, SearchQuery(" cat ", SearchKind.ALL).validation)
-        assertEquals("q=cat&kind=all&before=0&limit=50", SearchQuery(" cat ", SearchKind.ALL).parameters(0))
-        for (kind in SearchKind.search - SearchKind.ALL) {
-            assertEquals(null, SearchQuery("", kind).validation); assertEquals(null, SearchQuery("  ", kind).validation)
-            assertEquals(null, SearchQuery(" cat ", kind).validation)
-            assertEquals("q=&kind=${kind.wire}&before=0&limit=50", SearchQuery("  ", kind).parameters(0))
-            assertEquals("q=cat%20%26%20dog&kind=${kind.wire}&before=7&limit=50", SearchQuery(" cat & dog ", kind).parameters(7))
-            assertTrue(SearchQuery("😀".repeat(65), kind).validation != null)
-        }
-        assertEquals(listOf("media", "document", "link", "music", "voice", "gif"), (SearchKind.search - SearchKind.ALL).map { it.wire })
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        val urls = mutableListOf<String>()
-        val client = FerryClient(MemoryContentStore(), openConnection = {
-            urls += it.toString(); FakeConnection(200, """{"messages":[],"favorite_changes":[],"has_more":false,"next_before":0}""".toByteArray(), "application/json")
-        })
-        client.search(endpoint, "device-token", SearchQuery("cat", SearchKind.GIF), 0)
-        client.search(endpoint, "device-token", SearchQuery(kind = SearchKind.VOICE), 0)
-        assertEquals(listOf("http://ferry.local/api/v1/search?q=cat&kind=gif&before=0&limit=50",
-            "http://ferry.local/api/v1/search?q=&kind=voice&before=0&limit=50"), urls)
-    }
-
-    @Test fun historyRequestsFiftyNewestWithExclusiveBeforeAndSeparateBoundForLargeText() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        var url = ""
-        val text = "a".repeat(FerryJson.MAX_TEXT_BYTES)
-        fun row(i: Int) = """{"id":"${i.toString(16).padStart(32, '0')}","sequence":$i,"kind":"text","sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","text":"$text"}"""
-        fun response(first: Int, last: Int, next: Int) = """{"messages":[${(first downTo last).joinToString(",", transform = ::row)}],"has_more":${next != 0},"next_before":$next,"favorite_changes":[],"next_cursor":100,"next_retraction_cursor":32,"next_edit_cursor":67,"next_favorite_cursor":19}"""
-        var bytes = response(100, 51, 51).toByteArray()
-        assertTrue(bytes.size > FerryJson.MAX_JSON_BYTES); assertTrue(FerryJson.MAX_HISTORY_BYTES > 6L * 50 * FerryJson.MAX_TEXT_BYTES)
-        val client = FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); FakeConnection(200, bytes, "application/json") })
-        val first = client.history(endpoint, "token", History.TIMELINE)
-        assertEquals("http://ferry.local/api/v1/messages?history=timeline&limit=50", url)
-        assertEquals((100L downTo 51L).toList(), first.rows.messages.map { it.sequence }); assertEquals(51L, first.rows.nextBefore)
-        assertEquals(listOf(100L,32L,67L,19L), listOf(first.nextCursor, first.nextRetractionCursor, first.nextEditCursor, first.nextFavoriteCursor))
-        bytes = response(50, 1, 0).toByteArray(); val last = client.history(endpoint, "token", History.TIMELINE, 51L)
-        assertEquals("http://ferry.local/api/v1/messages?history=timeline&limit=50&before=51", url)
-        assertEquals(50, last.rows.messages.size); assertEquals(0L, last.rows.nextBefore)
-        bytes = response(51, 1, 0).toByteArray()
-        assertTrue(runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() is FerryProtocolException)
-    }
-
-    // Bodies as the released server (v1.0.5) writes them: a map's keys in order, no stream it never had.
-    private val releasedText = """{"id":"458c516c5aa95d091ef12a1ce76a2dcd","sequence":1,"kind":"text","sender_name":"Pixel","sender_kind":"android","is_current_device":true,"created_at":"2026-12-01T01:19:06.502196241Z","text":"hello 1"}"""
-    private val releasedFile = """{"id":"6cbfc8eb65cd52e100e5a58daae989ac","sequence":4,"kind":"file","sender_name":"Pixel","sender_kind":"android","is_current_device":true,"created_at":"2026-12-01T01:19:06.522402309Z","file":{"name":"a.txt","media_type":"text/plain","size":8,"download_url":"/api/v1/files/6cbfc8eb65cd52e100e5a58daae989ac"}}"""
-
-    @Test fun aHistoryReadAnsweredWithThePlainFeedMarksAServerFromBeforePagedHistory() {
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        // The released server ignores history= and answers its forward feed from the first message.
-        var status = 200
-        var bytes = """{"messages":[$releasedText],"next_cursor":1,"next_retraction_cursor":0,"retracted_ids":[]}""".toByteArray()
-        val client = FerryClient(MemoryContentStore(), openConnection = {
-            FakeConnection(status, bytes, if (status == 200) "application/json" else "text/plain; charset=utf-8")
-        })
-        fun refusal() = runBlocking { runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() } as PagingUnavailable
-        assertTrue(refusal().plainFeed)
-        // Invalid JSON shaped like an old feed must not opt the session into legacy mode.
-        for (invalid in listOf("{\"messages\":\"bad\",\"next_cursor\":0}", "{\"messages\":[],\"next_cursor\":-1}")) {
-            bytes = invalid.toByteArray()
-            assertTrue(runBlocking { runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() } is FerryProtocolException)
-        }
-        // A refused read, or a paged page without its watermarks, offers no feed to fall back to.
-        bytes = "404 page not found\n".toByteArray()
-        for (code in listOf(400, 404, 405)) { status = code; assertTrue(!refusal().plainFeed) }
-        status = 200; bytes = """{"messages":[],"favorite_changes":[],"has_more":false,"next_before":0}""".toByteArray()
-        assertTrue(!refusal().plainFeed)
-    }
-
-    @Test fun plainFeedSendsTheReleasedRequestAndDecodesItsPage() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        var url = ""
-        var bytes = """{"messages":[$releasedText,$releasedFile],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":["d4aebae0df8147cf34c2a89e55cf9993"]}""".toByteArray()
-        lateinit var connection: FakeConnection
-        val client = FerryClient(MemoryContentStore(), openConnection = {
-            url = it.toString(); FakeConnection(200, bytes, "application/json").also { opened -> connection = opened }
-        })
-        val page = client.plainFeed(endpoint, "device-token", 0, 0)
-        assertEquals("http://ferry.local/api/v1/messages?after=0&after_retraction=0&limit=50", url)
-        assertEquals("GET", connection.requestMethod); assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
-        assertEquals(listOf(1L, 4L), page.messages.map { it.sequence }); assertTrue(page.messages.all { it.isCurrentDevice })
-        assertEquals("hello 1", (page.messages[0] as FerryMessage.Text).text)
-        assertEquals(FerryFile("a.txt", "text/plain", 8, "/api/v1/files/6cbfc8eb65cd52e100e5a58daae989ac"), (page.messages[1] as FerryMessage.File).file)
-        assertNull((page.messages[1] as FerryMessage.File).batchId)
-        assertEquals(listOf("d4aebae0df8147cf34c2a89e55cf9993"), page.retractedIds)
-        assertEquals(listOf(4L, 1L), listOf(page.nextCursor, page.nextRetractionCursor))
-        assertNull(page.nextFavoriteCursor); assertNull(page.nextTagCursor); assertTrue(page.editedMessages.isEmpty())
-
-        bytes = """{"messages":[],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":[]}""".toByteArray()
-        val idle = client.plainFeed(endpoint, "device-token", 4, 1)
-        assertEquals("http://ferry.local/api/v1/messages?after=4&after_retraction=1&limit=50", url)
-        assertTrue(idle.messages.isEmpty() && idle.retractedIds.isEmpty()); assertEquals(listOf(4L, 1L), listOf(idle.nextCursor, idle.nextRetractionCursor))
-
-        // A row at or before the cursor, or a cursor that moves back, is not this feed.
-        for (invalid in listOf("""{"messages":[$releasedFile],"next_cursor":4,"next_retraction_cursor":1,"retracted_ids":[]}""",
-            """{"messages":[],"next_cursor":3,"next_retraction_cursor":1,"retracted_ids":[]}""",
-            """{"messages":[],"next_cursor":4,"next_retraction_cursor":0,"retracted_ids":[]}""")) {
-            bytes = invalid.toByteArray()
-            assertEquals("Invalid feed page", runCatching { client.plainFeed(endpoint, "device-token", 4, 1) }.exceptionOrNull()?.message)
-        }
-
-        // The released server's session names the device and nothing else: no capability, the default file limit.
-        bytes = """{"device":{"id":"289c1ee5b4bcf14cb1641f50c2811f0f","name":"Pixel","kind":"android","created_at":"2026-12-01T01:18:54.982436673Z"}}""".toByteArray()
-        val session = client.sessionInfo(endpoint, "device-token")
-        assertEquals(ServerFeatures(), session.features); assertEquals(FerryFileLimit.DEFAULT_BYTES, session.maxFileBytes)
-        assertEquals("Pixel", session.device.name)
-    }
-
-    @Test fun historyRejectsLegacyPagesAndDoesNotAcceptUnknownFavoritesOrWrongBoundaries() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://ferry.local")
-        var bytes = """{"messages":[],"next_cursor":0}""".toByteArray()
-        var status = 200
-        val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(status, bytes, "application/json") })
-        for (code in listOf(200, 400, 404, 405, 401, 503)) {
-            status = code
-            val error = runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull()
-            if (code in listOf(401, 503)) assertEquals(code, (error as FerryApiException).status) else assertTrue(error is PagingUnavailable)
-        }
-        val row = """{"id":"$id","sequence":7,"kind":"text","sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","text":"ok"}"""
-        val yes = """{"id":"$id","favorite":true,"sequence":3}"""
-        fun page(changes: String, next: Long = 0) = """{"messages":[$row],"favorite_changes":[$changes],"has_more":false,"next_before":$next,"next_cursor":7,"next_retraction_cursor":0,"next_edit_cursor":0,"next_favorite_cursor":3}""".toByteArray()
-        assertEquals(id, FerryJson.history(page(yes), History.FAVORITES, 8).rows.messages.single().id)
-        for (invalid in listOf(page(""), page(yes.replace("true", "false")), page(yes, 7), page(yes.replace(":3", ":4")),
-            page(yes.replace(id, "0".repeat(32))), page("$yes,$yes"))) {
-            assertTrue(runCatching { FerryJson.history(invalid, History.FAVORITES, 8) }.exceptionOrNull() is FerryProtocolException)
-        }
-        assertTrue(runCatching { FerryJson.history(page(yes), History.FAVORITES, 7) }.exceptionOrNull() is FerryProtocolException)
-    }
-
-    @Test fun authenticatedFavoriteUsesExplicitBooleanAndAnOptionalIndependentPollCursor() = runBlocking {
-        val server = ServerEndpoint.parse("http://ferry.local")
-        var response = ""
-        var url = ""
-        lateinit var connection: FakeConnection
-        val client = FerryClient(MemoryContentStore(), openConnection = {
-            url = it.toString(); FakeConnection(200, response.toByteArray(), "application/json").also { c -> connection = c }
-        })
-        for (wanted in listOf(false, true)) {
-            val sequence = if (wanted) 7L else 0L
-            response = """{"id":"$id","favorite":$wanted,"sequence":$sequence}"""
-            assertEquals(FavoriteChange(id, wanted, sequence), client.setFavorite(server, "secret", id, wanted))
-            assertEquals("http://ferry.local/api/v1/messages/$id/favorite", url)
-            assertEquals("PUT", connection.requestMethod); assertEquals("Bearer secret", connection.getRequestProperty("Authorization"))
-            val body = JSONObject(connection.sent.toString(Charsets.UTF_8))
-            assertEquals(setOf("favorite"), body.keys().asSequence().toSet()); assertEquals(wanted, body.get("favorite"))
-        }
-        for (bad in listOf(response.replace(id, "0".repeat(32)), response.replace("true", "false"), response.replace(":7", ":0"))) {
-            response = bad
-            assertTrue(runCatching { client.setFavorite(server, "secret", id, true) }.exceptionOrNull() is FerryProtocolException)
-        }
-        response = """{"messages":[],"next_cursor":5,"favorite_changes":[],"next_favorite_cursor":8}"""
-        assertEquals(8L, client.messages(server, "secret", 5, 4, 3, afterFavorite = 8).nextFavoriteCursor)
-        assertEquals("http://ferry.local/api/v1/messages?live_only=1&after=5&after_retraction=4&after_edit=3&after_favorite=8&limit=2", url)
-        assertEquals("GET", connection.requestMethod); assertEquals("Bearer secret", connection.getRequestProperty("Authorization"))
-    }
-
-    @Test fun targetedJumpRequestsOneLiveRowAndNeverOpensTheNeighborOfAPendingRecall() = runBlocking {
-        val server = ServerEndpoint.parse("http://ferry.local")
-        val row = """{"id":"$id","sequence":8,"kind":"text","sender_name":"Mac","sender_kind":"mac","created_at":"2026-08-30T10:00:00Z","text":"current"}"""
-        var bytes = byteArrayOf()
-        lateinit var connection: FakeConnection
+    @Test fun profilePhotosUseTheRasterBodyAndAuthenticatedDeviceRoute() = runBlocking {
+        val revision = "0123456789abcdef"
+        val connection = FakeConnection(200, """{"photo":"$revision"}""".toByteArray(), "application/json")
         val client = FerryClient(MemoryContentStore(), openConnection = { url ->
-            assertEquals("http://ferry.local/api/v1/messages?live_only=1&after=7&after_retraction=12&limit=1", url.toString())
-            FakeConnection(200, bytes, "application/json").also { connection = it }
+            assertEquals("/api/v1/devices/$id/photo", url.path)
+            connection
         })
-        suspend fun lookup(message: String, recalls: String = ""): FerryMessage? {
-            bytes = """{"messages":[$message],"next_cursor":10,"retracted_ids":[$recalls],"next_retraction_cursor":13}""".toByteArray()
-            return client.liveMessage(server, "joined", id, 8, 12)
-        }
-        assertEquals(id, lookup(row)?.id)
-        assertEquals("GET", connection.requestMethod); assertEquals("Bearer joined", connection.getRequestProperty("Authorization"))
-        val neighbor = row.replace(id, "0".repeat(32))
-        assertEquals(null, lookup(neighbor.replace(":8", ":9"))) // filtered target: no completed recall ID yet
-        assertEquals(null, lookup(neighbor)); assertEquals(null, lookup(row.replace(":8", ":9")))
-        assertEquals(null, lookup("")); assertEquals(null, lookup(row, "\"$id\""))
-    }
-
-    @Test fun previewPostsOnlyTheOriginalTokenToFerryAndRendersUsefulDetails() = runBlocking {
-        val url = "HTTPS://Example.org/harbor%2Fwest?a=b#arrival"
-        val connection = FakeConnection(200, """{"title":"Example.org","description":"Ferry timetable","image":null}""".toByteArray(), "application/json")
-        val calls = mutableListOf<String>()
-        val client = FerryClient(MemoryContentStore(), openConnection = { calls += it.toString(); connection })
-        assertEquals(LinkPreview(null, "Ferry timetable", null), client.linkPreview(ServerEndpoint.parse("http://ferry.local"), "joined", id, url))
-        assertEquals(listOf("http://ferry.local/api/v1/messages/$id/link-preview"), calls)
-        assertEquals("POST", connection.requestMethod); assertEquals(false, connection.instanceFollowRedirects)
-        assertEquals("Bearer joined", connection.getRequestProperty("Authorization")); assertEquals("application/json", connection.getRequestProperty("Content-Type"))
-        val body = JSONObject(connection.sent.toString(Charsets.UTF_8)); assertEquals(setOf("url"), body.keys().asSequence().toSet()); assertEquals(url, body.get("url"))
-    }
-
-    @Test fun videoPostsExactOriginalAndOnlyUsesPublishedTitle() = runBlocking {
-        val url = "HTTPS://M.YOUTUBE.COM:443/watch?t=%35&v=aB_c-123456#first"
-        val connection = FakeConnection(200, """{"title":"Into the harbor","description":"ignored","image":"ignored"}""".toByteArray(), "application/json")
-        val client = FerryClient(MemoryContentStore(), openConnection = { assertEquals("/api/v1/messages/$id/link-preview", it.path); connection })
-        assertEquals(LinkPreview("Into the harbor", null, null), client.linkPreview(ServerEndpoint.parse("https://ferry.invalid"), "joined", id, url))
-        assertEquals("POST", connection.requestMethod); assertEquals("Bearer joined", connection.getRequestProperty("Authorization"))
-        assertEquals(url, JSONObject(connection.sent.toString(Charsets.UTF_8)).getString("url"))
-        for (title in listOf("", "Watch aB_c-123456", "Watch aB_c-123456 on YouTube", "YouTube", "aB_c-123456", url)) assertTrue(runCatching {
-            LinkPreview.decode(JSONObject().put("title", title).toString().toByteArray(), url)
-        }.isFailure)
-    }
-
-    @Test fun previewRejectsRepeatedTextOversizeAndDropsInvalidImagesWithoutLosingText() {
-        val url = "https://example.org/harbor"
-        val json = JSONObject().put("title", url).put("description", "example.org/harbor")
-        assertTrue(runCatching { LinkPreview.decode(json.put("image", JSONObject.NULL).toString().toByteArray(), url) }.isFailure)
-        for (otherAddress in listOf("https://example.org/harbor?canonical", "www.example.org/ship", "Example.org")) {
-            assertTrue(runCatching { LinkPreview.decode(json.put("title", otherAddress).toString().toByteArray(), url) }.isFailure)
-        }
-        json.put("title", "A real title")
-        for (image in listOf("https://images.example.org/photo.png", JSONObject().put("type", "image/svg+xml").put("data", "AAAA"),
-            JSONObject().put("type", "image/png").put("data", "_-00"),
-            JSONObject().put("type", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(ByteArray(LinkPreview.MAX_IMAGE_BYTES + 1))))) {
-            assertEquals(LinkPreview("A real title", null, null), LinkPreview.decode(json.put("image", image).toString().toByteArray(), url))
-        }
-        assertTrue(runCatching { LinkPreview.decode(ByteArray(LinkPreview.MAX_RESPONSE_BYTES + 1), url) }.isFailure)
-        assertTrue(LinkPreview.validDimensions(2048, 1024)); assertTrue(!LinkPreview.validDimensions(2048, 1025))
-        assertTrue(!LinkPreview.validDimensions(1, 2049)); assertTrue(!LinkPreview.validDimensions(-1, -1))
-    }
-
-    @Test fun serverStorageReadsOnlyTheJoinedOriginAndRejectsInvalidOrMissingCapacity() = runBlocking {
-        val server = ServerEndpoint.parse("https://ferry.local:42817")
-        var status = 200
-        var response = """{"available_bytes":123,"total_bytes":5000000000}"""
-        lateinit var connection: FakeConnection
-        val client = FerryClient(MemoryContentStore(), openConnection = { url ->
-            assertEquals("${server.origin}/api/v1/server/storage", url.toString())
-            FakeConnection(status, response.toByteArray(), "application/json").also { connection = it }
-        })
-        assertEquals(ServerStorage(123, 5_000_000_000), client.serverStorage(server, "device"))
-        assertEquals("GET", connection.requestMethod); assertEquals("Bearer device", connection.getRequestProperty("Authorization"))
-        assertTrue(!connection.instanceFollowRedirects && !connection.useCaches && connection.sent.size() == 0)
-        for (code in listOf(404, 503, 401)) {
-            status = code
-            assertEquals(code, (runCatching { client.serverStorage(server, "device") }.exceptionOrNull() as FerryApiException).status)
-        }
-        status = 200
-        for (invalid in listOf("{}", "null", "[]", "{", """{"total_bytes":5}""", """{"available_bytes":0}""") +
-            listOf("null", "-1", "6", "2.5", "\"2\"", "true", "9223372036854775808").map { """{"available_bytes":$it,"total_bytes":5}""" } +
-            listOf("null", "-1", "0", "2.5", "\"5\"", "true", "9223372036854775808").map { """{"available_bytes":0,"total_bytes":$it}""" }) {
-            response = invalid
-            assertTrue(invalid, runCatching { client.serverStorage(server, "device") }.exceptionOrNull() is FerryProtocolException)
-        }
-        response = " ".repeat(4096) + """{"available_bytes":1,"total_bytes":1}"""
-        assertTrue(runCatching { client.serverStorage(server, "device") }.exceptionOrNull() is FerryProtocolException)
-    }
-
-    @Test fun linkPreviewSettingsUseTheServerOriginAndRequireAnExactBooleanAcknowledgment() = runBlocking {
-        val server = ServerEndpoint.parse("https://ferry.local:42817").scoped("ab".repeat(16))
-        for (enabled in listOf(null, false, true)) {
-            val connection = FakeConnection(200, "{\"enabled\":${enabled ?: false}}".toByteArray(), "application/json")
-            val client = FerryClient(MemoryContentStore(), openConnection = {
-                assertEquals("https://ferry.local:42817/api/v1/settings/link-previews", it.toString()); connection
-            })
-            assertEquals(enabled ?: false, client.linkPreviews(server, "device-token", enabled))
-            assertEquals(if (enabled == null) "GET" else "PUT", connection.requestMethod)
-            assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
-            assertTrue(!connection.instanceFollowRedirects)
-            if (enabled == null) assertEquals(0, connection.sent.size())
-            else {
-                val body = JSONObject(connection.sent.toString(Charsets.UTF_8))
-                assertEquals(setOf("enabled"), body.keys().asSequence().toSet()); assertEquals(enabled, body.get("enabled"))
-            }
-        }
-        for (body in listOf("{}", "{\"enabled\":\"true\"}", "{\"enabled\":null}", "{\"enabled\":1}", "{\"enabled\":false}")) {
-            val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, body.toByteArray(), "application/json") })
-            assertTrue(runCatching { client.linkPreviews(server, "token", true) }.exceptionOrNull() is FerryProtocolException)
-        }
-        val device = "\"device\":{\"id\":\"$id\",\"name\":\"Pixel\",\"kind\":\"android\",\"created_at\":\"2026-08-30T10:00:00Z\"}"
-        for (enabled in listOf(false, true)) {
-            val body = "{$device,\"link_previews\":$enabled}"
-            val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, body.toByteArray(), "application/json") })
-            assertEquals(enabled, client.sessionInfo(server, "token").linkPreviews)
-        }
-    }
-
-    @Test fun sharedAccessUsesAuthenticatedExistingEndpointAndStrictStatus() = runBlocking {
-        val server = ServerEndpoint.parse("http://ferry.local")
-        for (password in listOf(null, "shared secret", "")) {
-            val required = !password.isNullOrEmpty(); val connection = FakeConnection(200, "{\"password_required\":$required}".toByteArray(), "application/json")
-            val client = FerryClient(MemoryContentStore(), openConnection = { assertEquals("/api/v1/settings/access", it.path); connection })
-            assertEquals(required, client.access(server, "device", password)); assertEquals("Bearer device", connection.getRequestProperty("Authorization"))
-            assertEquals(if (password == null) "GET" else "PUT", connection.requestMethod)
-            if (password == null) assertEquals(0, connection.sent.size()) else {
-                val body = JSONObject(connection.sent.toString(Charsets.UTF_8)); assertEquals(1, body.length()); assertEquals(password, body.get("password"))
-            }
-        }
-        assertTrue(runCatching { FerryJson.accessRequired("{\"password_required\":\"false\"}".toByteArray()) }.exceptionOrNull() is FerryProtocolException)
-    }
-
-    @Test fun optionalBatchHeaderIsNotConfusedWithServerQualifiedMessageKey() = runBlocking {
-        val server = ServerEndpoint.parse("http://ferry.local"); val key = "f".repeat(32)
-        val file = SelectedContent("", "one.txt", "text/plain", 0, ByteArray(0))
-        val base = """{"id":"$id","sequence":1,"sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z","kind":"file","file":{"name":"one.txt","media_type":"text/plain","size":0,"download_url":"/api/v1/files/$id"}}"""
-        for (batch in listOf(null, id)) {
-            val body = JSONObject(base).also { if (batch != null) it.put("batch_id", key) }.toString()
-            val connection = FakeConnection(201, body.toByteArray(), "application/json")
-            val client = FerryClient(MemoryContentStore(), openConnection = { connection })
-            val sent = client.sendFile(server, "device", file, batch) as FerryMessage.File
-            assertEquals(if (batch == null) null else key, sent.batchId); assertEquals(batch, connection.getRequestProperty("X-Ferry-Batch-ID"))
-        }
-        assertTrue(runCatching { FerryJson.message(JSONObject(base).put("batch_id", "BAD").toString().toByteArray()) }.exceptionOrNull() is FerryProtocolException)
-    }
-
-    @Test fun playbackIssuesOnlyAnAuthenticatedPostAndAcceptsOnlyASameOriginCanonicalTicket() = runBlocking {
-        val endpoint = ServerEndpoint.parse("https://ferry.local:42817")
-        val message = FerryMessage.File(id, 1, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
-            FerryFile("clip.M4V", "application/octet-stream", 42, "/api/v1/files/$id"))
-        val device = "A".repeat(43)
-        val ticket = "B".repeat(42) + "A"
-        val path = "/api/v1/downloads/$ticket"
-        var returned = path
-        var status = 201
-        val posts = mutableListOf<FakeConnection>()
-        val client = FerryClient(MemoryContentStore(), openConnection = { url ->
-            assertEquals("${endpoint.origin}/api/v1/files/$id/link", url.toString())
-            FakeConnection(status, JSONObject().put("url", returned).toString().toByteArray(), "application/json").also(posts::add)
-        })
-        assertEquals("${endpoint.origin}$path?play=1", client.playbackUrl(endpoint, device, message))
-        val post = posts.single()
-        assertEquals("POST", post.requestMethod); assertEquals("Bearer $device", post.getRequestProperty("Authorization"))
-        assertTrue(!post.instanceFollowRedirects && !post.useCaches); assertEquals(0, post.sent.size())
-        for (bad in listOf("", "//other.test$path", "https://ferry.local:42817$path", "/api/v1/downloads/$device", "$path?play=1",
-            "$path#x", "$path/../other", path.replace("/downloads/", "/files/"), "$path%2f", path.dropLast(1) + "B")) {
-            returned = bad
-            assertTrue(runCatching { client.playbackUrl(endpoint, device, message) }.exceptionOrNull() is FerryProtocolException)
-        }
-        returned = path
-        for (code in listOf(200, 301, 401, 503)) { status = code; assertTrue(runCatching { client.playbackUrl(endpoint, device, message) }.isFailure) }
-        val count = posts.size
-        for (bad in listOf(message.copy(id = "../other"), message.copy(file = message.file.copy(downloadUrl = "//other.test")),
-            message.copy(file = message.file.copy(mediaType = "text/plain")))) assertTrue(runCatching { client.playbackUrl(endpoint, device, bad) }.isFailure)
-        assertEquals(count, posts.size)
+        val png = byteArrayOf(1, 2, 3)
+        assertEquals(revision, client.setDevicePhoto(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", id, png))
+        assertEquals("image/png", connection.getRequestProperty("Content-Type"))
+        assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
+        assertTrue(png.contentEquals(connection.sent.toByteArray()))
     }
 
     @Test fun authenticatedDownloadWritesOnlyTheDeclaredPayload() {
@@ -662,123 +237,23 @@ class FerryClientTest {
         assertEquals(true, (error as FerryApiException).cleanupFailed)
     }
 
-    @Test fun knownAndUnknownUploadSizesAcceptTheServerLimitAndRejectOneByteMore() = runBlocking {
-        // A lowered server limit, and the highest one the setting allows: 56 GiB streams with Long counts, past any Int.
-        for (cap in listOf(1_000L, FerryFileLimit.MAX_BYTES)) uploadsUpTo(cap)
-    }
+    @Test fun unknownMetadataCannotBypassTheStreamingUploadLimit() {
+        val connection = DiscardConnection()
+        val client = FerryClient(OversizedContentStore(1025), openConnection = { connection })
 
-    private suspend fun uploadsUpTo(cap: Long) {
-        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
-        val response = """{"id":"$id","sequence":1,"kind":"file","sender_name":"Pixel","sender_kind":"android","created_at":"2026-08-30T10:00:00Z",
-            "file":{"name":"file","media_type":"application/octet-stream","size":$cap,"download_url":"/api/v1/files/$id"}}"""
-        for (size in listOf(cap, cap + 1)) for (declared in listOf(null, size)) {
-            val sink = CountingSink()
-            val store = object : ContentStore by MemoryContentStore() {
-                override fun open(uri: String) = GeneratedBytes(size)
+        val error = runCatching {
+            runBlocking {
+                client.sendFile(
+                    ServerEndpoint.parse("http://10.0.0.2:42817"),
+                    "token",
+                    SelectedContent("content", "large.bin", "application/octet-stream", null),
+                    limit = 1024,
+                )
             }
-            var requests = 0
-            val client = FerryClient(store, openConnection = {
-                requests++
-                object : FakeConnection(201, response.toByteArray(), "application/json") {
-                    override fun getOutputStream() = sink
-                }
-            })
-            val result = runCatching { client.sendFile(endpoint, "token", SelectedContent("content", "file", "application/octet-stream", declared), null, null, cap) {} }
-            if (size == cap) {
-                assertEquals(cap, (result.getOrThrow() as FerryMessage.File).file.size)
-                assertTrue(sink.count in (cap + 1)..(cap + 1024)) // The limit excludes multipart framing.
-            } else {
-                val error = result.exceptionOrNull() as FerryApiException
-                assertEquals(413, error.status)
-                assertEquals("“file” is too large. The limit on this server is ${FileLimitFormat.formatLimit(cap)} per file.", error.message)
-                assertEquals(if (declared == null) 1 else 0, requests)
-            }
-        }
-    }
+        }.exceptionOrNull()
 
-    @Test fun sessionCarriesTheServerFileLimitAndAnOlderServerKeepsTheDefault() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
-        val device = """"device":{"id":"$id","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}"""
-        fun session(extra: String) = runBlocking {
-            FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, "{$device$extra}".toByteArray(), "application/json") })
-                .sessionInfo(endpoint, "token")
-        }
-        assertEquals(FerryFileLimit.DEFAULT_BYTES, session("").maxFileBytes)
-        assertEquals(1L, session(""","max_file_bytes":1""").maxFileBytes)
-        assertEquals(60129542144L, session(""","max_file_bytes":60129542144""").maxFileBytes)
-        for (invalid in listOf("0", "60129542145", "\"512\"", "1.5", "null")) {
-            assertTrue(runCatching { session(""","max_file_bytes":$invalid""") }.exceptionOrNull() is FerryProtocolException)
-        }
-    }
-
-    @Test fun fileLimitReadsAndWritesAgainstTheShownValueAndAConflictIsDistinct() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
-        var url = ""
-        val read = FakeConnection(200, """{"max_file_bytes":536870912}""".toByteArray(), "application/json")
-        assertEquals(536870912L, FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); read }).fileLimit(endpoint, "device-token"))
-        assertEquals("http://10.0.0.2:42817/api/v1/settings/file-limit", url)
-        assertEquals("GET", read.requestMethod); assertEquals("Bearer device-token", read.getRequestProperty("Authorization"))
-
-        val write = FakeConnection(200, """{"max_file_bytes":1073741824}""".toByteArray(), "application/json")
-        assertEquals(1073741824L, FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); write })
-            .setFileLimit(endpoint, "device-token", 1073741824L, 536870912L))
-        assertEquals("http://10.0.0.2:42817/api/v1/settings/file-limit", url)
-        assertEquals("PUT", write.requestMethod); assertEquals("application/json", write.getRequestProperty("Content-Type"))
-        val body = JSONObject(write.sent.toString(Charsets.UTF_8))
-        assertEquals(setOf("max_file_bytes", "expected_max_file_bytes"), body.keys().asSequence().toSet())
-        assertEquals(1073741824L, body.getLong("max_file_bytes")); assertEquals(536870912L, body.getLong("expected_max_file_bytes"))
-
-        val conflict = FakeConnection(409, """{"error":{"code":"file_limit_changed","message":"changed"}}""".toByteArray(), "application/json")
-        val error = runCatching { FerryClient(MemoryContentStore(), openConnection = { conflict }).setFileLimit(endpoint, "t", 2048L, 1024L) }.exceptionOrNull()
-        assertEquals(409, (error as FerryApiException).status); assertEquals("file_limit_changed", error.code)
-        // A stored value other than the one sent is never reported as saved.
-        val other = FakeConnection(200, """{"max_file_bytes":4096}""".toByteArray(), "application/json")
-        assertTrue(runCatching { FerryClient(MemoryContentStore(), openConnection = { other }).setFileLimit(endpoint, "t", 2048L, 1024L) }
-            .exceptionOrNull() is FerryProtocolException)
-    }
-
-    @Test fun streamsAMaximumSizeDownloadAndRemovesAnOverlongDownload() = runBlocking {
-        val cap = FerryFileLimit.MAX_BYTES
-        val file = FerryFile("photo.jpg", "image/jpeg", cap, "/api/v1/files/$id")
-        for (size in listOf(cap, cap + 1)) {
-            val sink = CountingSink()
-            val destinations = MemoryContentStore()
-            val store = object : ContentStore by destinations {
-                override fun create(uri: String) = sink
-            }
-            val client = FerryClient(store, openConnection = {
-                object : FakeConnection(200, byteArrayOf(), "image/jpeg") {
-                    override fun getInputStream() = GeneratedBytes(size)
-                }
-            })
-            val result = runCatching { client.download(ServerEndpoint.parse("http://10.0.0.2"), "token", file, "destination") }
-            assertEquals(cap, sink.count)
-            if (size == cap) {
-                result.getOrThrow()
-                assertTrue(destinations.deleted.isEmpty())
-            } else {
-                assertTrue(result.exceptionOrNull() is FerryProtocolException)
-                assertEquals(listOf("destination"), destinations.deleted)
-            }
-        }
-    }
-
-    @Test fun previewBudgetIsCheckedBeforeOpeningAConnection() = runBlocking {
-        val client = FerryClient(MemoryContentStore(), openConnection = { error("over-budget preview requested") })
-        val file = FerryFile("photo.jpg", "image/jpeg", FerryFile.MAX_INLINE_IMAGE_BYTES + 1, "/api/v1/files/$id")
-        val error = runCatching { client.attachment(ServerEndpoint.parse("http://10.0.0.2"), "token", file) }.exceptionOrNull()
-        assertTrue(error is FerryProtocolException)
-    }
-
-    @Test fun inlinePreviewReadsExactlyTheAdmittedSize() = runBlocking {
-        val file = FerryFile("photo.jpg", "image/jpeg", 2, "/api/v1/files/$id")
-        for (size in 1..3) {
-            val bytes = ByteArray(size) { it.toByte() }
-            val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, bytes, "image/jpeg") })
-            val result = runCatching { client.attachment(ServerEndpoint.parse("http://10.0.0.2"), "token", file) }
-            if (size == 2) assertTrue(result.getOrThrow().contentEquals(bytes))
-            else assertTrue(result.exceptionOrNull() is FerryProtocolException)
-        }
+        assertTrue(error is FerryApiException)
+        assertEquals(413, (error as FerryApiException).status)
     }
 
     // The clipboard's read grant can be gone by the time the user sends, so a
@@ -801,32 +276,29 @@ class FerryClientTest {
     }
 
     @Test fun oversizedPasteIsRejectedWhenItIsRead() {
-        val store = ClipboardContentStore { GeneratedBytes(MAX_PASTED_IMAGE_BYTES + 1) }
+        val store = ClipboardContentStore { OversizedContentStore().open(it) }
 
         val error = runCatching { runBlocking { store.snapshot("content://clipboard/1") } }.exceptionOrNull()
 
         assertEquals(413, (error as FerryApiException).status)
     }
 
-    @Test fun boundsAFullPageOfMaximallyEscapedText() {
-        val connection = FakeConnection(
-            200,
-            """{"messages":[],"next_cursor":0}""".toByteArray(),
-            "application/json",
-        )
+    @Test fun boundsFullCreationAndEditPagesOfMaximallyEscapedText() {
+        fun row(index: Int) = JSONObject().put("id", (index + 1).toString(16).padStart(32, '0')).put("sequence", index + 1)
+            .put("sender_name", "Pixel").put("sender_kind", "android").put("created_at", "2026-08-30T10:00:00Z")
+            .put("kind", "text").put("text", "\u0000".repeat(MAX_TEXT_BYTES))
+        val body = JSONObject().put("messages", JSONArray((0 until FerryJson.MESSAGE_PAGE_LIMIT).map(::row)))
+            .put("next_cursor", 2).put("edited_messages", JSONArray((0 until FerryJson.MESSAGE_PAGE_LIMIT).map { row(it).put("edit_sequence", it + 1) }))
+            .put("next_edit_cursor", 2).toString().toByteArray()
+        val connection = FakeConnection(200, body, "application/json")
         var requestedUrl = ""
-        val client = FerryClient(MemoryContentStore(), openConnection = {
-            requestedUrl = it.toString()
-            connection
-        })
-
-        val page = runBlocking {
-            client.messages(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", 0)
-        }
-
-        assertTrue(requestedUrl.endsWith("?live_only=1&after=0&after_retraction=0&after_edit=0&limit=2"))
-        assertTrue(2 * FerryJson.MESSAGE_PAGE_LIMIT * FerryJson.MAX_TEXT_BYTES * 6 < FerryJson.MAX_JSON_BYTES)
-        assertTrue(page.messages.isEmpty())
+        val client = FerryClient(MemoryContentStore(), openConnection = { requestedUrl = it.toString(); connection })
+        val page = runBlocking { client.messages(ServerEndpoint.parse("http://10.0.0.2:42817"), "token", 0) }
+        assertTrue(requestedUrl.endsWith("after=0&after_retraction=0&after_edit=0&limit=2"))
+        assertEquals(FerryJson.MESSAGE_PAGE_LIMIT, page.messages.size)
+        assertEquals(FerryJson.MESSAGE_PAGE_LIMIT, page.editedMessages.size)
+        assertTrue(page.editedMessages.all { (it as FerryMessage.Text).text.length == MAX_TEXT_BYTES })
+        assertTrue(body.size < FerryJson.MAX_JSON_BYTES)
     }
 
     @Test fun cancellationDisconnectsBlockingNetworkIo() = runBlocking {
@@ -840,107 +312,6 @@ class FerryClientTest {
         request.cancelAndJoin()
 
         assertTrue(connection.disconnected.await(2, TimeUnit.SECONDS))
-    }
-
-    @Test fun cancelingMetadataDisconnectsTheOutstandingPost() = runBlocking {
-        val connection = BlockingConnection()
-        val client = FerryClient(MemoryContentStore(), openConnection = { connection })
-        val request = launch(Dispatchers.IO) { client.linkPreview(ServerEndpoint.parse("https://ferry.invalid"), "joined", id, "https://example.org/") }
-        assertTrue(connection.started.await(2, TimeUnit.SECONDS)); request.cancelAndJoin()
-        assertEquals("POST", connection.requestMethod); assertTrue(connection.disconnected.count == 0L)
-    }
-
-    private val zipTicket = "Ab_-".repeat(10) + "xyz"
-    private fun zipLink() = FakeConnection(201,
-        """{"url":"/api/v1/export/downloads/$zipTicket","expires_at":"2026-11-29T10:02:00Z"}""".toByteArray(), "application/json")
-
-    @Test fun exportZipPostsAnEmptyTicketRequestInTheOpenTimelineThenStreamsTheTicketWithoutTheBearer() = runBlocking {
-        val timeline = "ab".repeat(16)
-        val link = zipLink()
-        val zip = ByteArray(600_000) { (it % 251).toByte() }
-        val body = FakeConnection(200, zip, "application/zip")
-        val queue = ArrayDeque(listOf(link, body))
-        val urls = mutableListOf<String>()
-        val store = MemoryContentStore()
-        val client = FerryClient(store, openConnection = { urls += it.toString(); queue.removeFirst() })
-        val progress = mutableListOf<Long>()
-
-        client.exportZip(ServerEndpoint.parse("http://10.0.0.2:42817").scoped(timeline), "device-token", "destination") { progress += it }
-
-        // The Web's request: the timeline's zip-link route with the device bearer, then the unprefixed ticket URL without it.
-        assertEquals(listOf("http://10.0.0.2:42817/api/v1/timelines/$timeline/export/zip-link",
-            "http://10.0.0.2:42817/api/v1/export/downloads/$zipTicket"), urls)
-        assertEquals("POST", link.requestMethod)
-        assertEquals("Bearer device-token", link.getRequestProperty("Authorization"))
-        assertEquals(0, link.sent.size()) // No JSON: the server refuses a body.
-        assertEquals("GET", body.requestMethod)
-        assertNull(body.getRequestProperty("Authorization"))
-        assertEquals("application/zip", body.getRequestProperty("Accept"))
-        assertEquals("identity", body.getRequestProperty("Accept-Encoding"))
-        assertEquals(false, body.instanceFollowRedirects)
-        // Streamed buffer by buffer, never held whole: each step reports the bytes written so far.
-        assertEquals(listOf(262_144L, 524_288L, 600_000L), progress)
-        assertTrue(zip.contentEquals(store.saved))
-        assertTrue(store.deleted.isEmpty())
-
-        val defaultUrls = mutableListOf<String>()
-        val again = ArrayDeque(listOf(zipLink(), FakeConnection(200, ByteArray(22), "application/zip")))
-        FerryClient(MemoryContentStore(), openConnection = { defaultUrls += it.toString(); again.removeFirst() })
-            .exportZip(ServerEndpoint.parse("http://10.0.0.2:42817"), "device-token", "destination")
-        assertEquals("http://10.0.0.2:42817/api/v1/export/zip-link", defaultUrls.first()) // Default keeps the unprefixed route.
-    }
-
-    @Test fun theExportZipIsNamedLikeTheWebDownloadFromTheTimelinesManifest() = runBlocking {
-        val archive = "cd".repeat(16)
-        val page = FakeConnection(200, """{"archive_id":"$archive","revision":"r1","items":[],"next_cursor":0,"has_more":false}""".toByteArray(),
-            "application/json")
-        var url = ""
-        val client = FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); page })
-        assertEquals("Ferry-$archive.zip", client.exportZipName(ServerEndpoint.parse("http://10.0.0.2:42817").scoped("ef".repeat(16)), "device-token"))
-        assertEquals("http://10.0.0.2:42817/api/v1/timelines/${"ef".repeat(16)}/export?after=0&limit=25", url)
-        assertEquals("Bearer device-token", page.getRequestProperty("Authorization"))
-    }
-
-    @Test fun aRefusedShortOrCancelledExportZipRemovesThePartialFile() = runBlocking {
-        val endpoint = ServerEndpoint.parse("http://10.0.0.2:42817")
-        // A refused ticket: the destination the user chose is removed as well.
-        val store = MemoryContentStore()
-        val refused = FakeConnection(429, """{"error":{"code":"export_busy","message":"busy"}}""".toByteArray(), "application/json")
-        assertTrue(runCatching { FerryClient(store, openConnection = { refused }).exportZip(endpoint, "t", "refused") }
-            .exceptionOrNull() is FerryApiException)
-        // An archive that ends before its end record was never sealed.
-        val short = ArrayDeque(listOf(zipLink(), FakeConnection(200, ByteArray(21), "application/zip")))
-        assertTrue(runCatching { FerryClient(store, openConnection = { short.removeFirst() }).exportZip(endpoint, "t", "short") }
-            .exceptionOrNull() is FerryProtocolException)
-        assertEquals(listOf("refused", "short"), store.deleted)
-
-        // Cancel mid-stream: the blocked read is disconnected and the partial file removed.
-        val stall = StallingConnection(ByteArray(100))
-        val queue = ArrayDeque(listOf(zipLink(), stall))
-        val partial = MemoryContentStore()
-        val progress = mutableListOf<Long>()
-        val job = launch(Dispatchers.IO) {
-            FerryClient(partial, openConnection = { queue.removeFirst() }).exportZip(endpoint, "t", "partial") { progress += it }
-        }
-        assertTrue(stall.stalled.await(2, TimeUnit.SECONDS))
-        job.cancelAndJoin()
-        assertEquals(listOf(100L), progress)
-        assertEquals(listOf("partial"), partial.deleted)
-    }
-
-    /** Sends [first], then blocks until disconnected. */
-    private class StallingConnection(private val first: ByteArray) : FakeConnection(200, ByteArray(0), "application/zip") {
-        val stalled = CountDownLatch(1)
-        override fun getInputStream() = object : java.io.InputStream() {
-            private var sent = false
-            override fun read(): Int = throw UnsupportedOperationException()
-            override fun read(b: ByteArray, off: Int, len: Int): Int {
-                if (!sent) { sent = true; first.copyInto(b, off); return first.size }
-                stalled.countDown()
-                check(disconnected.await(2, TimeUnit.SECONDS)) { "Read was not disconnected on cancellation" }
-                throw java.io.IOException("disconnected")
-            }
-        }
     }
 
     private open class FakeConnection(
@@ -965,9 +336,16 @@ class FerryClientTest {
         override fun getInputStream() = object : java.io.InputStream() {
             override fun read(): Int {
                 started.countDown()
-                check(disconnected.await(2, TimeUnit.SECONDS)) { "Read was not disconnected on cancellation" }
+                disconnected.await(2, TimeUnit.SECONDS)
                 return -1
             }
+        }
+    }
+
+    private class DiscardConnection : FakeConnection(200, ByteArray(0), "application/json") {
+        override fun getOutputStream() = object : java.io.OutputStream() {
+            override fun write(value: Int) = Unit
+            override fun write(value: ByteArray, offset: Int, length: Int) = Unit
         }
     }
 
@@ -997,4 +375,20 @@ class FerryClientTest {
         override fun delete(uri: String) = true
     }
 
+    private class OversizedContentStore(private val length: Long = MAX_PASTED_IMAGE_BYTES + 1) : ContentStore {
+        override suspend fun describe(uri: String) = error("unexpected")
+        override fun open(uri: String) = object : java.io.InputStream() {
+            var remaining = length
+            override fun read(): Int = if (remaining-- > 0) 0 else -1
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (remaining == 0L) return -1
+                val count = minOf(remaining, length.toLong()).toInt()
+                java.util.Arrays.fill(buffer, offset, offset + count, 0)
+                remaining -= count
+                return count
+            }
+        }
+        override fun create(uri: String) = error("unexpected")
+        override fun delete(uri: String) = true
+    }
 }

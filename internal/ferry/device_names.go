@@ -9,35 +9,14 @@ import (
 	"net/http"
 )
 
-// Decided (Victor, 2026-11-28): the profile name is shared with the joined
-// devices like the photo. One optional display name per joined device; the
-// foreign key removes it with the device (revoke or stale-device cleanup).
-// A message's stored sender name never changes; rows read the current name.
+// One optional display name per joined device. Historical messages keep their
+// original connection name and resolve the current shared profile when read.
 const deviceNamesSchema = `
 CREATE TABLE IF NOT EXISTS device_names (
     device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
     name TEXT NOT NULL CHECK(length(name) > 0)
 );
 `
-
-// Read at message-read time so a later name change reaches earlier rows.
-const senderDisplayNameColumn = `, (SELECT n.name FROM device_names n WHERE n.device_id = m.sender_device_id)`
-
-type senderDisplayNameScanner struct{ m *Message }
-
-func (s senderDisplayNameScanner) Scan(src any) error {
-	switch v := src.(type) {
-	case nil:
-		return nil
-	case string:
-		s.m.SenderDisplayName = v
-	case []byte:
-		s.m.SenderDisplayName = string(v)
-	default:
-		return errors.New("stored sender display name is invalid")
-	}
-	return nil
-}
 
 func (s *Store) setDeviceName(ctx context.Context, deviceID, name string) error {
 	result, err := s.db.ExecContext(ctx, `INSERT INTO device_names(device_id, name)

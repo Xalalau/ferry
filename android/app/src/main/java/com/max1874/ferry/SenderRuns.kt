@@ -125,21 +125,3 @@ private fun SenderAvatar(mark: SenderMark, state: FerryUiState, model: FerryView
 /** The Web's AGENT_ICON_PATHS: a small robot drawn like the other stroke icons. */
 internal val robotIconPaths = listOf("M6 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6", "M12 2v2", "M9 12v9", "M15 12v9",
     "M5 16l4-2", "M15 14l4 2", "M9 18h6", "M10 8v.01", "M14 8v.01")
-
-/** Should the server's copy change to match this installation's profile? */
-internal enum class ProfileSync { Keep, Set, Remove }
-
-internal fun photoSync(local: ByteArray?, remote: ByteArray?): ProfileSync = when {
-    local == null -> if (remote == null) ProfileSync.Keep else ProfileSync.Remove
-    remote != null && local.contentEquals(remote) -> ProfileSync.Keep
-    else -> ProfileSync.Set
-}
-
-internal fun nameSync(local: String, remote: String?): ProfileSync {
-    val name = local.trim()
-    return when {
-        name == remote.orEmpty() -> ProfileSync.Keep
-        name.isEmpty() -> ProfileSync.Remove
-        else -> ProfileSync.Set
-    }
-}

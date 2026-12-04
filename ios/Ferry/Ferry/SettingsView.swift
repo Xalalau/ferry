@@ -4,41 +4,48 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     let model: AppModel
     var prefs = LocalPreferences()
-    @Environment(\.dismiss) private var dismiss
+    @State private var aliasDraft = ""
     @State private var pickingPhoto = false
-    @State private var photoError: String?
-    /// A chosen photo in the editor; the stored photo changes only on its Save.
+    @State private var photoSession: UUID?
     @State private var photoDraft: PhotoDraft?
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var photoError: String?
     @State private var previewLimits = false
 
-    // Same task groups, order and scopes as the Web and Android Settings.
     var body: some View {
         Form {
             Section {
                 LocalProfileAvatar(photo: prefs.photo, size: 96)
                     .frame(maxWidth: .infinity).padding(.vertical, 4)
-                TextField("Display name", text: Binding(get: { prefs.alias }, set: { value in
-                    // Bound bytes as well as visible characters (combining marks).
-                    var bytes = value.utf8.prefix(64)
-                    while !bytes.isEmpty, String(bytes: bytes, encoding: .utf8) == nil { bytes = bytes.dropLast() }
-                    prefs.alias = String(decoding: bytes, as: UTF8.self)
-                }))
-                Button("Choose profile photo from Files") { pickingPhoto = true }
-                if !prefs.photo.isEmpty { Button("Remove photo") { prefs.photo = Data() } }
+                TextField("Display name", text: Binding(get: { aliasDraft }, set: { aliasDraft = LocalPreferences.boundedName($0) }))
+                Button("Save display name") { prefs.alias = aliasDraft.trimmingCharacters(in: .whitespacesAndNewlines); model.shareProfile(photo: false) }
+                    .disabled(aliasDraft.trimmingCharacters(in: .whitespacesAndNewlines) == prefs.alias)
+                Button("Choose profile photo from Files") { photoSession = model.sessionID; pickingPhoto = true }
+                if !prefs.photo.isEmpty { Button("Remove photo") { prefs.photo = Data(); model.shareProfile(name: false) } }
                 if let photoError { Text(photoError).foregroundStyle(.red) }
-                if let issue = model.photoShareIssue { Text(issue).foregroundStyle(.red) }
-                if let issue = model.nameShareIssue { Text(issue).foregroundStyle(.red) }
+                if let issue = model.profileShareIssue {
+                    Text(issue).foregroundStyle(.red)
+                    Button("Retry sharing profile") { model.shareProfile() }
+                }
+                if model.currentDevice != nil && (!model.supportsSenderNames || !model.supportsSenderPhotos) {
+                    Text("This server does not support sharing every profile setting yet. Your choices are saved on this device.").font(.footnote)
+                }
             } header: {
                 SettingsGroupHeader(group: "Profile & appearance", scope: "This device", section: "Local profile")
             } footer: {
-                Text("Your display name and photo are shared: other devices on this server see them beside this device’s messages, and Devices shows the name next to the device name. Clearing them removes them from the server. Neither changes your device name or message sender. Choose a PNG or JPEG up to 2 MiB and 4096 pixels per side.")
+                Text("Your display name and photo are shared beside this device’s messages when the server supports them. The original device name stays visible. Choose a PNG or JPEG up to 2 MiB and 4096 pixels per side.")
             }
+            NotificationSettingsSection(model: model)
             Section("Appearance") {
                 Picker("Theme", selection: prefs.$theme) {
-                    Text("System").tag(LocalPreferences.Theme.system); Text("Light").tag(LocalPreferences.Theme.light); Text("Dark").tag(LocalPreferences.Theme.dark)
+                    Text("System").tag(LocalPreferences.Theme.system)
+                    Text("Light").tag(LocalPreferences.Theme.light)
+                    Text("Dark").tag(LocalPreferences.Theme.dark)
                 }
                 Picker("Message text size", selection: prefs.$textSize) {
-                    Text("Small").tag(LocalPreferences.TextSize.small); Text("Standard").tag(LocalPreferences.TextSize.standard); Text("Large").tag(LocalPreferences.TextSize.large)
+                    Text("Small").tag(LocalPreferences.TextSize.small)
+                    Text("Standard").tag(LocalPreferences.TextSize.standard)
+                    Text("Large").tag(LocalPreferences.TextSize.large)
                 }
                 Picker("Timeline spacing", selection: prefs.$compact) { Text("Comfortable").tag(false); Text("Compact").tag(true) }
                 Toggle("Show storage indicator", isOn: prefs.$showStorageIndicator)
@@ -57,40 +64,35 @@ struct SettingsView: View {
                 }.padding(.vertical, 6)
             }
             Section {
-                Toggle("Group files from the same send", isOn: prefs.$groupFiles)
-                Picker("Inline images", selection: prefs.$autoImages) { Text("Preview automatically").tag(true); Text("Tap to preview").tag(false) }
-                Picker("Supported links on this device", selection: prefs.$linkCards) { Text("Automatic previews").tag(true); Text("Address only").tag(false) }
-                    .disabled(!model.linkPreviews)
-                Toggle("Show YouTube video previews", isOn: prefs.$autoYouTubeThumbnails)
-                    .disabled(!model.linkPreviews || !prefs.linkCards)
-                Text("Needs link previews on for this server. Address only hides previews on this device; it cannot change what other devices request.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                Toggle("Group files sent together", isOn: prefs.$groupFiles)
+                Toggle("YouTube video previews", isOn: prefs.$autoYouTubeThumbnails).disabled(!model.linkPreviews)
+                Text("Needs link previews on for this server. YouTube titles come through your Ferry server. Thumbnails load directly from i.ytimg.com, sharing your IP address and the video ID.").font(.footnote)
+                Picker("Inline images", selection: prefs.$autoImages) {
+                    Text("Preview automatically").tag(true); Text("Tap to preview").tag(false)
+                }
                 DisclosureGroup("Preview limits & privacy", isExpanded: $previewLimits) {
-                    Text("Images over 8 MiB remain downloads. When link previews are enabled for this server, it fetches website previews and YouTube video titles for visible links sent from any device. Video thumbnails load directly from i.ytimg.com, sharing this device’s IP address and the video ID. Turn off YouTube video previews to skip both titles and thumbnails here.")
-                        .font(.footnote)
+                    Text("Images over 8 MiB remain downloads. When link previews are on for this server, it fetches previews and video titles. Video thumbnails load from i.ytimg.com, sharing this device’s IP address and video ID.").font(.footnote)
                 }
                 TimelineContentPreview(automaticImages: prefs.autoImages, groupFiles: prefs.groupFiles,
-                                       linkCards: model.linkPreviews && prefs.linkCards, videoPreviews: prefs.autoYouTubeThumbnails)
+                    linkCards: model.linkPreviews, videoPreviews: prefs.autoYouTubeThumbnails)
             } header: {
                 SettingsGroupHeader(group: "Timeline & sending", scope: "This device · All timelines", section: "Timeline content")
-            }
-            // One switch per timeline feature, in the Web's and Android's order. Each applies at once and never
-            // writes to the server.
+            } footer: { Text("Images over 8 MiB remain downloads.") }
             Section {
-                featureToggle("Favorites", isOn: prefs.$favorites,
-                              "Off hides stars and the Favorites screen here. Other devices still see your stars.")
-                featureToggle("Tags", isOn: prefs.$tags,
-                              "Off hides tag pills, Tags menus, the Tags screen and the tag filter here. Tags stay on the server.")
-                featureToggle("Inline audio and video", isOn: prefs.$inlineMedia,
-                              "Off shows audio and video as plain files to save, without a player.")
-                featureToggle("Play bar", isOn: prefs.$playBar,
-                              "Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.")
-                featureToggle("Compact media controls", isOn: prefs.$compactMedia,
-                              "Off puts Play in its own button under the file instead of a circle at the end of its bar.")
-                featureToggle("Expiring messages", isOn: prefs.$expiringMessages,
-                              "Off hides the expiry timer, so new messages don’t expire. Badges stay on expiring messages: the server still deletes them.")
-                featureToggle("Auto-cleanup", isOn: prefs.$autoCleanup,
-                              "Off hides Auto-cleanup in ⋯ and beside the timeline name. Auto-cleanup set on the server keeps running.")
+                Toggle("Favorites", isOn: prefs.$favorites)
+                Text("Off hides stars and the Favorites screen here. Other devices still see your stars.").font(.footnote)
+                Toggle("Tags", isOn: prefs.$tags).onChange(of: prefs.tags) { model.timelineFeaturesChanged() }
+                Text("Off hides tag pills, Tags menus, the Tags screen and the tag filter here. Tags stay on the server.").font(.footnote)
+                Toggle("Inline audio and video", isOn: prefs.$inlineMedia).onChange(of: prefs.inlineMedia) { _, enabled in if !enabled { model.playback.stop() } }
+                Text("Off shows audio and video as plain files to save, without a player.").font(.footnote)
+                Toggle("Play bar", isOn: prefs.$playBar).onChange(of: prefs.playBar) { model.playback.stop() }
+                Text("Playback continues above every screen while you scroll or move around. Off: scrolling its message away or leaving the screen stops it.").font(.footnote)
+                Toggle("Compact media controls", isOn: prefs.$compactMedia)
+                Text("Off puts Play in its own button under the file instead of a circle at the end of its bar.").font(.footnote)
+                Toggle("Expiring messages", isOn: prefs.$expiringMessages)
+                Text("Off hides the expiry timer, so new messages don’t expire. Badges stay on expiring messages: the server still deletes them.").font(.footnote)
+                Toggle("Auto-cleanup", isOn: prefs.$autoCleanup)
+                Text("Off hides Auto-cleanup in ⋯ and beside the timeline name. Auto-cleanup set on the server keeps running.").font(.footnote)
             } header: { Text("Timeline features") } footer: {
                 Text("Off hides a feature on this device only. Nothing changes on the server.")
             }
@@ -98,88 +100,67 @@ struct SettingsView: View {
                 Toggle("Offer .txt for long pasted text", isOn: prefs.$offerTextFile)
                 if prefs.offerTextFile {
                     Picker("Pasted text over 64 KiB", selection: prefs.$askBeforeQueue) {
-                        Text("Ask before queuing a .txt").tag(true); Text("Queue a .txt directly").tag(false)
+                        Text("Ask before queuing a .txt").tag(true)
+                        Text("Queue a .txt directly").tag(false)
                     }
                 }
-            } header: { Text("Writing and sending") } footer: {
-                Text("Pasting never sends. Files are searchable by name only.")
-            }
-            NotificationSettingsSection(model: model)
+            } header: { Text("Writing and sending") }
+            footer: { Text("Pasting never sends. Choosing a file keeps the existing draft.") }
             Section {
                 AuthenticationGroup(title: "Local app lock", purpose: "Ask for this password when opening FerryDrop on this device. This gate does not encrypt data or protect the server.") {
                     LocalLockControls(lock: model.localLock)
+                    Text("Creating, regenerating or revoking API or AI tokens requires this password again. Notification previews will be hidden whenever the lock is enabled.")
+                        .font(.footnote)
+                    Text("On iOS, this lock activates whenever Ferry goes to the background and discards the reply draft.").font(.footnote)
                 }
                 AuthenticationGroup(title: "Shared access password", purpose: "Server setting for new devices, separate from this device’s local lock.") {
                     if model.currentDevice != nil { SharedAccessControls(model: model, session: model.sessionID) }
                     else { Text("Connect to a server to manage access.").font(.footnote) }
-                }
-                AuthenticationGroup(title: "Link previews", purpose: "Applies to every device on this server") {
-                    if model.plainFeed { Text("This server does not support managing link previews.").font(.footnote) }
-                    else if model.currentDevice != nil { LinkPreviewControls(model: model, session: model.sessionID) }
-                    else { Text("Connect to a server to manage link previews.").font(.footnote) }
-                    Text("Off by default. Turning this on allows the server to contact sites linked in messages from any device.")
-                        .font(.footnote)
+                    Text("Changing this password does not disconnect devices already connected.").font(.footnote)
                 }
                 AuthenticationGroup(title: "Maximum file size", purpose: "Applies to every device on this server") {
-                    if model.plainFeed {
-                        // Such a server has no setting to read: its limit is the fixed one the app already applies.
-                        Text("Current limit: \(FileLimitFormat.formatLimit(model.maxFileBytes)) per file. Update your Ferry server to change it.").font(.footnote)
-                    } else if model.currentDevice != nil { FileLimitControls(model: model, session: model.sessionID) }
+                    if model.currentDevice != nil { FileLimitControls(model: model, session: model.sessionID) }
                     else { Text("Connect to a server to manage the maximum file size.").font(.footnote) }
+                    Text("Existing files remain available. Transfers run while Ferry is open.").font(.footnote)
+                }
+                AuthenticationGroup(title: "Link previews", purpose: "Applies to every device on this server") {
+                    if model.currentDevice != nil { LinkPreviewControls(model: model).id(model.sessionID) }
+                    else { Text("Connect to a server to manage link previews.").font(.footnote) }
+                    Text("Off (the default) shows link addresses only. On, your Ferry server contacts the sites that links from any device point to.").font(.footnote)
+                }
+                AuthenticationGroup(title: "Integrations", purpose: "API tokens on this server") {
+                    IntegrationsSettings(model: model)
                 }
             } header: {
                 SettingsGroupHeader(group: "Access & integrations", scope: nil, section: "Authentication")
             }
-            Section("Integrations") {
-                IntegrationsSettings(model: model) { status in
-                    // Leave Settings first; the chat owns the switch and any discard confirmation.
-                    dismiss()
-                    model.openAgent(status)
-                }
-            }
         }
         .id(model.sessionID) // Password drafts and approvals never cross sessions.
-        .onChange(of: prefs.photo) { model.shareProfile(photo: true, name: false) }
-        .onChange(of: prefs.alias) { model.shareProfile(photo: false, name: true) }
         .navigationTitle("Settings")
+        .onAppear { aliasDraft = prefs.alias }
         .fileImporter(isPresented: $pickingPhoto, allowedContentTypes: [.png, .jpeg]) { result in
+            guard photoSession == model.sessionID, !model.localLock.locked else { return }
             do {
-                let image = try ImageSample.profilePhotoSource(result.get())
-                photoDraft = PhotoDraft(image: image); photoError = nil
-            }
-            catch { photoError = "Photo not saved. \(error.localizedDescription)" }
+                photoDraft = PhotoDraft(image: try ImageSample.profilePhotoSource(result.get()))
+                photoError = nil
+            } catch { photoError = "Photo not saved. \(error.localizedDescription)" }
         }
         .sheet(item: $photoDraft) { draft in
-            PhotoEditorView(draft: draft, save: { photo in prefs.photo = photo; photoError = nil; photoDraft = nil },
-                            cancel: { photoDraft = nil })
-                .interactiveDismissDisabled()
+            PhotoEditorView(draft: draft, save: { photo in
+                if photoSession == model.sessionID, !model.localLock.locked {
+                    prefs.photo = photo; photoError = nil; model.shareProfile(name: false)
+                }
+                photoDraft = nil
+            }, cancel: { photoDraft = nil })
+            .interactiveDismissDisabled()
         }
-        // Locking or another session closes the editor unsaved.
-        .onChange(of: model.localLock.locked) { _, locked in if locked { photoDraft = nil } }
-        .onChange(of: model.sessionID) { photoDraft = nil }
-        .sheet(isPresented: Binding(get: { model.integrations.manager != nil }, set: { if !$0 { model.integrations.closeTokens() } })) {
-            TokenManagerSheet(model: model)
-        }
-        .onAppear {
-            guard model.currentDevice != nil else { return }
-            model.integrations.refreshAI(model: model)
-            model.loadTimelines()
-        }
-        .onDisappear { model.integrations.closeTokens() }
-    }
-
-    /// A Timeline features switch with its one-line description under the label.
-    private func featureToggle(_ title: String, isOn: Binding<Bool>, _ note: String) -> some View {
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(note).font(.footnote).foregroundStyle(.secondary)
-            }
-        }
+        .onChange(of: model.sessionID) { photoDraft = nil; photoSession = nil; pickingPhoto = false }
+        .onChange(of: model.localLock.locked) { _, locked in if locked { photoDraft = nil; photoSession = nil; pickingPhoto = false } }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { photoDraft = nil; photoSession = nil; pickingPhoto = false } }
     }
 }
 
-/// A task group's title and who its settings apply to, above its first section.
+/// A task group's title and scope, above the first section it owns.
 private struct SettingsGroupHeader: View {
     let group: LocalizedStringKey
     let scope: LocalizedStringKey?
@@ -213,84 +194,6 @@ private struct AuthenticationGroup<Controls: View>: View {
     }
 }
 
-private struct LocalLockControls: View {
-    let lock: LocalLock
-    private enum Step { case edit, authorizeChange(String), authorizeRemoval }
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var step = Step.edit
-    @State private var entry = ""
-    @State private var feedback = ""
-    @State private var operation: Task<Void, Never>?
-
-    private var needsCurrent: Bool { if case .edit = step { false } else { true } }
-    private var removing: Bool { if case .authorizeRemoval = step { true } else { false } }
-    private var label: String { needsCurrent ? "Current local password" : "New local password" }
-    private var blankReplacement: Bool { entry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
-            HStack {
-                SecureField(label, text: $entry, prompt: lock.enabled ? Text(verbatim: "********") : nil)
-                    .textContentType(needsCurrent ? .password : .newPassword)
-                if lock.enabled {
-                    Button("Remove", role: .destructive, action: remove)
-                        .disabled(removing && entry.isEmpty).accessibilityLabel("Remove local password")
-                }
-            }
-            if !removing {
-                Button(lock.enabled ? "Change local password" : "Set local password", action: change)
-                    .disabled(needsCurrent ? entry.isEmpty : blankReplacement)
-            }
-            if needsCurrent { Button("Cancel", role: .cancel) { reset() } }
-            if !feedback.isEmpty { Text(feedback).font(.footnote) }
-        }
-        .buttonStyle(.borderless).disabled(operation != nil)
-        .onDisappear { reset() }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { reset() } }
-    }
-
-    private func change() {
-        switch step {
-        case .edit:
-            guard !blankReplacement else { return }
-            if lock.enabled { step = .authorizeChange(entry); entry = ""; feedback = "Enter your current password to confirm the change." }
-            else { apply(current: "", replacement: entry) }
-        case .authorizeChange(let replacement):
-            if !entry.isEmpty { apply(current: entry, replacement: replacement) }
-        case .authorizeRemoval: break
-        }
-    }
-
-    private func remove() {
-        guard lock.enabled else { return }
-        if removing {
-            if !entry.isEmpty { apply(current: entry, replacement: nil) }
-        } else { step = .authorizeRemoval; entry = ""; feedback = "Enter your current password to remove the local lock." }
-    }
-
-    private func apply(current: String, replacement: String?) {
-        guard operation == nil else { return }
-        entry = ""; step = .edit; feedback = ""
-        operation = Task {
-            do {
-                try Task.checkCancellation()
-                try await lock.configure(current: current, replacement: replacement)
-                try Task.checkCancellation()
-                feedback = lock.enabled ? "Local lock enabled." : "Local lock disabled."
-            } catch {
-                guard !Task.isCancelled else { return }
-                feedback = error.localizedDescription
-            }
-            operation = nil
-        }
-    }
-
-    private func reset() {
-        operation?.cancel(); operation = nil; step = .edit; entry = ""; feedback = ""
-    }
-}
-
 private struct SharedAccessControls: View {
     let model: AppModel
     let session: UUID
@@ -319,17 +222,19 @@ private struct SharedAccessControls: View {
                 Text(required ? "New devices need a password." : "New devices may join without a password.")
                 HStack {
                     SecureField("New shared access password", text: $password, prompt: required ? Text(verbatim: "********") : nil)
-                        .textContentType(.newPassword)
+                        .textContentType(.newPassword).accessibilityIdentifier("shared-access-password")
                     if required {
                         Button("Remove", role: .destructive) { password = ""; confirmingRemoval = true }
                             .accessibilityLabel("Remove shared access password")
+                            .accessibilityIdentifier("remove-shared-password")
                             .confirmationDialog("Remove the shared access password?", isPresented: $confirmingRemoval, titleVisibility: .visible) {
                                 Button("Remove shared password", role: .destructive) { if self.required == true { request("") } }
                                 Button("Cancel", role: .cancel) {}
-                            } message: { Text("New devices will be able to join without a password. This does not change this device’s local lock.") }
+                            } message: { Text("New devices will be able to join without a password.") }
                     }
                 }
-                Button(required ? "Change" : "Set") { if !blank { request(password) } }.disabled(blank)
+                Button(required ? "Change" : "Set") { if !blank { request(password) } }
+                    .disabled(blank).accessibilityIdentifier("save-shared-password")
             } else if operation != nil { ProgressView("Reading access setting…") }
             else { Button("Read access setting") { request(nil) } }
             if !feedback.isEmpty { Text(feedback).font(.footnote) }
@@ -353,77 +258,48 @@ private struct SharedAccessControls: View {
                 required = confirmed; password = ""; feedback = value == nil ? "" : "Saved on server."
             } catch {
                 guard !Task.isCancelled else { return }
-                required = nil; password = ""; feedback = error.localizedDescription
+                // Leaving the active phase (Control Center, the app switcher) drops the answer, not the request:
+                // the read that follows on return shows the server's state, so there is nothing to report here.
+                required = nil; password = ""; feedback = error is CancellationError ? "" : error.localizedDescription
             }
             operation = nil
         }
     }
 }
 
-/// Reads and writes the shared policy through the session gate. Leaving cancels the operation and any consent.
+/// The server-wide maximum file size. The slider and the field edit one draft; only Save writes, against the value
+/// this device last read from the server, so two devices never silently overwrite each other.
+/// The server-wide switch. Turning it on asks first, since it reaches links that other devices sent.
 private struct LinkPreviewControls: View {
     let model: AppModel
-    let session: UUID
-    @Environment(\.scenePhase) private var scenePhase
     @State private var confirming = false
-    @State private var ready = false
+    @State private var saving = false
     @State private var issue: String?
-    @State private var operation: Task<Void, Never>?
-    @State private var generation = UUID()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle("Link previews", isOn: Binding(get: { model.linkPreviews }, set: { enabled in
-                if enabled { confirming = true } else { request(false) }
-            })).disabled(!ready || operation != nil)
-            if operation != nil { ProgressView("Updating link preview setting…") }
-            else if !ready { Button("Read link preview setting") { request(nil) } }
-            if let issue { Text(issue).font(.footnote).foregroundStyle(.red) }
-        }
+        Toggle("Link previews", isOn: Binding(get: { model.linkPreviews }, set: { enabled in
+            if enabled { confirming = true } else { save(false) }
+        }))
+        .disabled(saving)
         .confirmationDialog("Turn on link previews for this server?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Turn On for Every Device") { if ready { request(true) } }
+            Button("Turn On for Every Device") { save(true) }
             Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("Your Ferry server will contact the sites that visible links point to, for links sent from any device on this server. Those sites receive your server’s IP address and the requested path and query, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request.")
-        }
-        .onAppear { request(nil) }
-        .onDisappear { reset() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { reset() }
-            else if phase == .active && !ready { request(nil) }
-        }
-        .onChange(of: model.sessionID) { reset() }
-        .onChange(of: model.localLock.locked) { _, locked in if locked { reset() } }
+        } message: { Text("Your Ferry server will contact the sites that visible links point to, for links sent from any device on this server. Those sites receive your server’s IP address and the requested path and query, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request.") }
+        .task { try? await model.refreshLinkPreviews() } // Another device may have changed it.
+        if let issue { Text(issue).font(.footnote).foregroundStyle(.red) }
     }
 
-    private func reset() {
-        generation = UUID(); operation?.cancel(); operation = nil
-        confirming = false; ready = false; issue = nil
-    }
-
-    private func request(_ enabled: Bool?) {
-        guard operation == nil, enabled == nil || ready else { return }
-        let ticket = UUID()
-        generation = ticket; issue = nil
-        operation = Task {
-            defer { if generation == ticket { operation = nil } }
-            do {
-                guard session == model.sessionID else { throw CancellationError() }
-                try await model.refreshLinkPreviews(set: enabled)
-                guard generation == ticket, !Task.isCancelled else { return }
-                ready = true
-            } catch {
-                guard generation == ticket, !Task.isCancelled else { return }
-                ready = false
-                issue = enabled == nil ? "Could not read link previews. \(error.localizedDescription)"
-                    : "The change could not be confirmed and may have been applied on the server. Read the setting before trying again. \(error.localizedDescription)"
-            }
+    private func save(_ enabled: Bool) {
+        saving = true; issue = nil
+        Task {
+            defer { saving = false }
+            do { try await model.refreshLinkPreviews(set: enabled) }
+            catch is CancellationError {}
+            catch { issue = "Link previews were not changed. \(error.localizedDescription)" }
         }
     }
 }
 
-/// The server-wide maximum file size. The slider and the field edit one draft; only Save writes, against the value
-/// this device last read from the server, so two devices never silently overwrite each other.
 private struct FileLimitControls: View {
     static let changed = "The maximum file size was changed on another device. Review it and save again."
     let model: AppModel
@@ -520,28 +396,111 @@ private struct FileLimitControls: View {
     }
 }
 
+private struct LocalLockControls: View {
+    let lock: LocalLock
+    private enum Step { case edit, authorizeChange(String), authorizeRemoval }
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var step = Step.edit
+    @State private var entry = ""
+    @State private var feedback = ""
+    @State private var operation: Task<Void, Never>?
+
+    private var needsCurrent: Bool { if case .edit = step { false } else { true } }
+    private var removing: Bool { if case .authorizeRemoval = step { true } else { false } }
+    private var label: String { needsCurrent ? "Current local password" : "New local password" }
+    private var blankReplacement: Bool { entry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                SecureField(label, text: $entry, prompt: lock.enabled ? Text(verbatim: "********") : nil)
+                    .textContentType(needsCurrent ? .password : .newPassword)
+                if lock.enabled {
+                    Button("Remove", role: .destructive, action: remove)
+                        .disabled(removing && entry.isEmpty).accessibilityLabel("Remove local password")
+                }
+            }
+            if !removing {
+                Button(lock.enabled ? "Change local password" : "Set local password", action: change)
+                    .disabled(needsCurrent ? entry.isEmpty : blankReplacement)
+            }
+            if needsCurrent { Button("Cancel", role: .cancel) { reset() } }
+            if !feedback.isEmpty { Text(feedback).font(.footnote) }
+        }
+        .buttonStyle(.borderless).disabled(operation != nil)
+        .onDisappear { reset() }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { reset() } }
+    }
+
+    private func change() {
+        switch step {
+        case .edit:
+            guard !blankReplacement else { return }
+            if lock.enabled { step = .authorizeChange(entry); entry = ""; feedback = "Enter your current password to confirm the change." }
+            else { apply(current: "", replacement: entry) }
+        case .authorizeChange(let replacement):
+            if !entry.isEmpty { apply(current: entry, replacement: replacement) }
+        case .authorizeRemoval: break
+        }
+    }
+
+    private func remove() {
+        guard lock.enabled else { return }
+        if removing {
+            if !entry.isEmpty { apply(current: entry, replacement: nil) }
+        } else { step = .authorizeRemoval; entry = ""; feedback = "Enter your current password to remove the local lock." }
+    }
+
+    private func apply(current: String, replacement: String?) {
+        guard operation == nil else { return }
+        entry = ""; step = .edit; feedback = ""
+        operation = Task {
+            do {
+                try Task.checkCancellation()
+                try await lock.configure(current: current, replacement: replacement)
+                try Task.checkCancellation()
+                feedback = lock.enabled ? "Local lock enabled." : "Local lock disabled."
+            } catch {
+                guard !Task.isCancelled else { return }
+                feedback = error.localizedDescription
+            }
+            operation = nil
+        }
+    }
+
+    private func reset() {
+        operation?.cancel(); operation = nil; step = .edit; entry = ""; feedback = ""
+    }
+}
+
+
 struct UnlockView: View {
     let model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var password = ""
     @State private var errorText = ""
-    @State private var busy = false
+    @State private var operation: Task<Void, Never>?
 
     var body: some View {
         VStack(spacing: 16) {
             Label("FerryDrop is locked", systemImage: "lock.fill").font(.title2.bold())
-            SecureField("Local password", text: $password).textFieldStyle(.roundedBorder).onSubmit { unlock() }
+            SecureField("Local password", text: $password).textFieldStyle(.roundedBorder).onSubmit(unlock)
             if !errorText.isEmpty { Text(errorText).foregroundStyle(.red) }
-            Button("Unlock") { unlock() }.buttonStyle(.glassProminent).disabled(password.isEmpty || busy)
-        }.frame(maxWidth: 360).padding(24)
+            Button("Unlock", action: unlock).buttonStyle(.glassProminent).disabled(password.isEmpty || operation != nil)
+        }
+        .frame(maxWidth: 360).padding(24)
+        .onDisappear { reset() }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { reset() } }
     }
-
+    private func reset() { operation?.cancel(); operation = nil; password = ""; errorText = "" }
     private func unlock() {
-        guard !busy, !password.isEmpty else { return }
-        busy = true
-        Task {
-            defer { busy = false; password = "" }
-            do { try await model.localLock.unlock(password) }
-            catch { errorText = error.localizedDescription }
+        guard operation == nil, !password.isEmpty else { return }
+        let value = password; password = ""; errorText = ""
+        operation = Task {
+            defer { operation = nil }
+            do { try await model.localLock.unlock(value) }
+            catch { if !Task.isCancelled { errorText = error.localizedDescription } }
         }
     }
 }

@@ -54,4 +54,12 @@ struct ServerEndpoint: Equatable, Sendable {
         guard timeline != Self.defaultTimeline else { return url(path: path, queryItems: queryItems) }
         return url(path: "/api/v1/timelines/\(timeline)/" + path.dropFirst("/api/v1/".count), queryItems: queryItems)
     }
+    /// Content follows the selected timeline. Server settings and issued tickets stay server-wide.
+    func route(path: String, queryItems: [URLQueryItem] = []) -> URL {
+        let scoped = path == "/api/v1/search" || path == "/api/v1/export" ||
+            path.hasPrefix("/api/v1/messages") || path.hasPrefix("/api/v1/files/") ||
+            (path.hasPrefix("/api/v1/export/") && !path.hasPrefix("/api/v1/export/downloads/"))
+        return scoped ? content(path: path, queryItems: queryItems) : url(path: path, queryItems: queryItems)
+    }
+
 }

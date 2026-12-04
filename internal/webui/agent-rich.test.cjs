@@ -105,14 +105,14 @@ test('an answer link keeps its card through the rich projection; an address show
   await page.route('**/*', route => { unexpected.push(route.request().url()); return route.abort(); });
   page.on('pageerror', e => unexpected.push(e.message)); t.after(() => assert.deepEqual(unexpected, []));
   await page.setContent('<main><article><div class="message-body"><ferry-agent-text class="message-text"></ferry-agent-text></div></article></main>');
-  for (const file of ['link-preview.js','site-preview.js','agent-rich.js']) await page.addScriptTag({path:path.join(__dirname, 'assets', file)});
+  for (const file of ['preview-bytes.js','link-preview.js','site-preview.js','agent-rich.js']) await page.addScriptTag({path:path.join(__dirname, 'assets', file)});
   const prose = 'https://docs.example.org/guide', code = 'https://code.example.org/inert', cell = 'https://table.example.org/row';
   const raw = [`See ${prose} first.`, '', `\`${code}\` stays code.`, '', '| Site |', '| --- |', `| ${cell} |`].join('\n');
   await page.evaluate(raw => {
     window.editVersion = () => 0; window.asked = [];
     const body = document.querySelector('.message-body');
-    // What app.js does for an Agent reply while the link setting is Automatic previews.
-    renderMessageLinks(body, {id:'m', text:raw}, {links:'card'}, async url => { asked.push(url); return Response.json({title:`Card for ${url}`}); });
+    // What app.js does for an Agent reply while the server-wide link preview setting is enabled.
+    renderMessageLinks(body, {id:'m', text:raw}, {cards:true, videos:false}, async url => { asked.push(url); return Response.json({title:`Card for ${url}`}); });
     body.firstElementChild.formatAnswer(raw);
     FerryLinkPreview.setActiveView(document.querySelector('main'));
   }, raw);

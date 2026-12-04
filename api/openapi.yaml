@@ -1,102 +1,7 @@
 openapi: 3.1.0
 info:
   title: Ferry API
-  version: 0.12.0
-  description: |
-    A timeline is shared history, not an access-control boundary. The catalog,
-    device sessions, Devices and access settings are server-wide. Joined devices
-    can act on any timeline. Existing content paths always mean `default`;
-    older clients and ferry-export use only that timeline.
-
-    Use the explicitly listed /api/v1/timelines/{timeline_id}/… content paths
-    for the chosen timeline. With timeline_id=default they address the same
-    history as the unprefixed content paths, with the same IDs and cursor formats.
-    There is one response difference: a scoped messages GET always returns full
-    rows; an unscoped device GET can return the v1.0.5 projection described below.
-    The interaction routes have no unprefixed counterpart and require the managed
-    timeline. Keep cursors per timeline. A missing
-    timeline returns 404 timeline_not_found, not Default content. Other suffixes
-    are not aliases for global routes. No header or current-session setting selects
-    the timeline. A message ID from another timeline cannot be used to read,
-    edit, star, recall or fetch its source here.
-
-    Message and export download_url fields retain the /api/v1/files/{message_id}
-    shape. Use the corresponding scoped files path for authenticated reads of a
-    named timeline. In contrast, navigate to an issued file or ZIP ticket URL
-    exactly as returned, without a scope prefix or bearer. Its in-memory grant
-    selects the source timeline. Single-file ticket status is also unprefixed
-    but requires the issuing device's bearer.
-
-    API tokens (read or read_write) and the dedicated AI token (ai_bridge) are
-    optional bearers owned by the joined device that issues them. In Settings →
-    Integrations, Manage API tokens is for read-only or read-and-write tools.
-    Their sends and edits are attributed to the issuing device. There is no
-    default token. Existing token values and wire scopes are unchanged.
-    Send `Authorization: Bearer <integration-token>`, never the token in a URL.
-    Both `read` and `read_write` can list timelines, read timeline details and GET messages, search
-    results, export manifests and direct files in Default or named timelines. Both can also read
-    the server-wide tag catalog and tag usage counts.
-    Only `read_write` can also send text/files (including expiring sends), edit text, change
-    shared favorites, add or remove message tags and recall individual messages. Neither scope grants device,
-    session or security settings access, token management, timeline administration (including
-    auto-cleanup), tag catalog changes, ticket issuance/status or link previews. Existing device bearers, access/join
-    (with an optional shared password), health and issued ticket URLs are unchanged.
-
-    Expiring messages and timeline auto-cleanup share one duration range, integer seconds from
-    60 to 31536000 (1 minute to 365 days). The server removes a live message when its expires_at
-    has passed, or when its timeline has auto-cleanup on and the message is at least that old.
-    A server task checks at startup and then every 10 seconds; it recalls due messages through
-    the ordinary recall path (retraction stream, file bytes, favorites and tags, AI sources), so
-    clients learn of them through after_retraction like any other recall. Starred and tagged
-    messages are included. A message is never removed before its time, and normally within
-    about 10 seconds after it.
-
-    Tags are labels in one server-wide catalog. A tag is global (scope all: available in every
-    timeline) or local to one timeline (scope timeline with timeline_id: available only there).
-    In timeline T, the available tags are the global ones and those local to T; only those can be
-    applied there. A message's tags are the IDs in its tags field; resolve names and colors from
-    GET /api/v1/tags. Assignments live only while the message is live and the tag is available in
-    its timeline: a recall, clear, expiry, auto-cleanup or timeline removal removes the message's
-    tags when the recall is recorded, turning a tag's sharing off removes it from messages of
-    every other timeline, and deleting a tag removes all its assignments. Removing a timeline
-    deletes its local tags.
-
-    AI compatibility is off by default. A joined device can
-    check AI compatibility in Settings → Integrations and choose Generate AI token
-    for any connector implementing the [Ferry wire protocol](../docs/ai-connector-protocol.md).
-    Manage AI token is on the issuing device. Use can_operate to
-    check the device’s permission to configure AI, issue the token or submit work;
-    enabled and online are separate states.
-    The managed timeline is shared history: the two ordinary content scopes
-    retain their permissions there, but neither can invoke AI. Only ai_bridge
-    can claim, fetch and recheck explicitly admitted files for its live lease,
-    publish results and update its own menus. The binding uses an immutable timeline ID, never a
-    display name. The token grants no history or general file access, device authority, endpoint registration or
-    commands outside the negotiated controls version. Ordinary text and file writes,
-    edits and history reads never enqueue work, even on the managed timeline.
-
-    The browser submits interactions to Ferry, not to a model endpoint. A trusted
-    external connector polls Ferry; it decides how and where to process claimed
-    input. Owners choose the connector and backend. Standalone pi-ferry is an optional
-    implementation. Ferry does not enforce a connector’s choice of model origin,
-    tools or fallback policy. The /api/v1/settings/local-ai path and X-Ferry-Local-AI header
-    are wire identifiers, not assertions about where inference runs.
-    AI interaction and connector JSON bodies (including the result field of a
-    multipart publication) are strict objects (512 KiB maximum); input, final text and button strings must not contain an
-    integration-token-shaped secret.
-
-    All routes are subject to the Host check (421 invalid_host); browser writes
-    are also subject to the Origin check (403 cross_origin_denied). The Go router
-    accepts HEAD on GET routes with the same access checks and no response body.
-    A server-side failure before streaming can return 500 internal_error.
-    JSON bodies for join, access settings and text sends/edits are limited to
-    512 KiB on the wire, independently of the decoded field limits.
-    On protected routes, missing or invalid credentials return 401. A valid
-    integration bearer on a route outside its permissions returns 403. Only the
-    owning device bearer authorizes token management. If a local password is set,
-    Web asks for fresh local proof before showing a newly issued secret; the
-    server neither receives nor checks this proof. Tokens survive ordinary
-    restarts. Revoking an owner device invalidates all its integration tokens.
+  version: 0.6.0
 servers:
   - url: http://127.0.0.1:8080
 security:
@@ -143,15 +48,17 @@ paths:
               required: [device_name, password]
               properties:
                 device_name: { type: string, minLength: 1, description: At most 64 UTF-8 bytes after trimming; control characters are rejected. }
-                password: { type: string, description: 'Send an empty string if password access is disabled. A valid nonempty password is ignored in that mode; otherwise it must match exactly. At most 256 UTF-8 bytes.' }
+                password: { type: string, description: Empty when password access is disabled; otherwise the exact shared password, at most 256 UTF-8 bytes. }
               additionalProperties: false
       responses:
         "201":
           description: Device connected; token is returned once for origin-scoped client storage.
           headers:
             X-Ferry-Local-AI: { $ref: '#/components/headers/LocalAICapability' }
-            X-Ferry-Timelines: { $ref: '#/components/headers/TimelinesCapability' }
-            X-Ferry-History: { $ref: '#/components/headers/HistoryCapability' }
+            X-Ferry-Replies: { schema: { const: "1" }, description: Text sends and Agent prompts accept reply_to; modern messages resolve its live quote. Hide Reply when absent. }
+            X-Ferry-Reply-Groups: { schema: { const: "1" }, description: Text sends and Agent prompts also accept reply_to_group. Without it offer Reply only on individual messages. }
+            X-Ferry-Sender-Names: { schema: { const: "1" }, description: Shared profile names are supported in the modern feed. }
+            X-Ferry-Sender-Photos: { schema: { const: "1" }, description: Device photos are supported in the modern feed. }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AccessClaim" }
@@ -166,49 +73,46 @@ paths:
         "200":
           description: Current authenticated device.
           headers:
-            X-Ferry-Favorites: { schema: { const: "1" }, description: Shared favorites and independent change cursors. }
-            X-Ferry-File-Groups: { schema: { const: "1" }, description: Explicit upload batches and exact-member ZIP exports. }
-            X-Ferry-Search: { schema: { const: "1" }, description: Full-history search and content categories. }
-            X-Ferry-Export: { schema: { const: "1" }, description: Folder export pages and streamed snapshot ZIPs. }
-            X-Ferry-Link-Previews: { schema: { const: "1" }, description: Preview POST supported behind the shared switch, initially off. }
+            X-Ferry-Favorites: { schema: { const: "1" }, description: Shared favorite state and independent change cursor are supported. }
+            X-Ferry-File-Groups: { schema: { const: "1" }, description: Device-qualified upload batches and exact member ZIP exports are supported. }
+            X-Ferry-Search: { schema: { const: "1" }, description: Full-history search and content categories are supported. }
+            X-Ferry-Timelines: { schema: { const: "1" }, description: Named timelines and explicit scoped content routes are supported. }
+            X-Ferry-History: { schema: { const: "1" }, description: Independent newest-first history snapshots and live polling are supported. }
+            X-Ferry-Export: { schema: { const: "1" }, description: Revision-fenced export pages and streamed ZIP exports are supported. }
+            X-Ferry-Link-Previews: { schema: { const: "1" }, description: Optional public link preview POST is supported, behind the server-wide switch at /api/v1/settings/link-previews (default off). }
             X-Ferry-Local-AI: { $ref: '#/components/headers/LocalAICapability' }
-            X-Ferry-Timelines: { $ref: '#/components/headers/TimelinesCapability' }
-            X-Ferry-History: { $ref: '#/components/headers/HistoryCapability' }
-            X-Ferry-Replies: { $ref: '#/components/headers/RepliesCapability' }
-            X-Ferry-Reply-Groups: { $ref: '#/components/headers/ReplyGroupsCapability' }
-            X-Ferry-Sender-Photos: { $ref: '#/components/headers/SenderPhotosCapability' }
-            X-Ferry-Sender-Names: { $ref: '#/components/headers/SenderNamesCapability' }
+            X-Ferry-Replies: { schema: { const: "1" }, description: Text sends and Agent prompts accept reply_to; modern messages resolve its live quote. Hide Reply when absent. }
+            X-Ferry-Reply-Groups: { schema: { const: "1" }, description: Text sends and Agent prompts also accept reply_to_group. Without it offer Reply only on individual messages. }
+            X-Ferry-Sender-Names: { schema: { const: "1" }, description: Shared profile names are supported in the modern feed. }
+            X-Ferry-Sender-Photos: { schema: { const: "1" }, description: Device photos are supported in the modern feed. }
           content:
             application/json:
               schema:
                 type: object
                 required: [device, max_file_bytes, link_previews]
                 properties:
-                  link_previews: { type: boolean, description: Server-wide preview setting; absent on older servers, which clients treat as off. }
                   device: { $ref: "#/components/schemas/Device" }
-                  max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: "The server's current maximum file size, for validating files before an upload. Older servers omit it; assume FileLimitBytes.default then. The upload route stays authoritative." }
+                  max_file_bytes: { $ref: "#/components/schemas/FileLimitBytes" }
+                  link_previews: { type: boolean, description: The server-wide link preview switch; see /api/v1/settings/link-previews. }
                 additionalProperties: false
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
   /api/v1/server/storage:
     get:
-      summary: Read capacity of the server volume that stores attachments
-      description: Joined devices only. Counts describe the filesystem, not space used by Ferry or by one timeline. Available bytes exclude space unavailable to the server account. No filesystem paths are returned.
+      description: Writable available space and total capacity on the attachment volume, for the server account. No filesystem path is exposed.
       responses:
         "200":
-          description: Current capacity; not cached. Zero available bytes is valid.
+          description: Current attachment-volume capacity; never cached.
           content:
             application/json:
               schema:
                 type: object
                 required: [available_bytes, total_bytes]
                 properties:
-                  available_bytes: { type: integer, format: int64, minimum: 0, description: Cannot exceed total_bytes. }
+                  available_bytes: { type: integer, format: int64, minimum: 0 }
                   total_bytes: { type: integer, format: int64, minimum: 1 }
                 additionalProperties: false
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "503": { $ref: '#/components/responses/Error', description: 'storage_unavailable — no valid capacity reading for this volume or platform.' }
+        "503": { description: Capacity could not be determined (storage_unavailable). }
   /api/v1/settings/access:
     get:
       responses:
@@ -218,7 +122,6 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AccessStatus" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
     put:
       requestBody:
         required: true
@@ -238,50 +141,68 @@ paths:
               schema: { $ref: "#/components/schemas/AccessStatus" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
   /api/v1/settings/file-limit:
     get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      summary: Read the server-wide maximum file size
-      description: Joined devices, and integration tokens that may send files. Applies to every file upload on this server, in every timeline.
       responses:
         "200":
-          description: The current maximum (FileLimitBytes.default when no device has changed it).
+          description: Server-wide maximum file size.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/FileLimitSetting' }
+              schema: { $ref: "#/components/schemas/FileLimitSetting" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
     put:
-      summary: Change the maximum file size for every device on this server
-      description: |
-        Joined devices only; integration tokens get 403. Send expected_max_file_bytes as the value
-        the user saw; never retry automatically on file_limit_changed. Files already stored keep
-        their size; only later uploads are checked against the new value.
+      description: Any connected device can change the maximum. The expected value prevents overwriting a newer setting. Uploads already in progress keep the limit captured when they began.
       requestBody:
         required: true
-        description: Exactly these two integer fields in one JSON object, at most 2048 bytes. No extra or duplicate fields.
         content:
           application/json:
             schema:
               type: object
               required: [max_file_bytes, expected_max_file_bytes]
-              additionalProperties: false
               properties:
-                max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes' }
-                expected_max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: The stored value the user reviewed. }
+                max_file_bytes: { $ref: "#/components/schemas/FileLimitBytes" }
+                expected_max_file_bytes: { $ref: "#/components/schemas/FileLimitBytes" }
+              additionalProperties: false
       responses:
         "200":
-          description: The stored setting.
+          description: Updated maximum file size.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/FileLimitSetting' }
-        "400": { $ref: '#/components/responses/Error', description: 'invalid_request — malformed JSON, a missing, extra, duplicate or non-integer field, or a value outside 1 to FileLimitBytes.maximum.' }
+              schema: { $ref: "#/components/schemas/FileLimitSetting" }
+        "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "409": { $ref: '#/components/responses/Error', description: 'file_limit_changed — expected_max_file_bytes no longer matches the stored value; nothing changed. Review the current setting.' }
+        "409": { description: The current maximum differs from expected_max_file_bytes (file_limit_changed). }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/settings/link-previews:
+    get:
+      responses:
+        "200":
+          description: Server-wide link preview switch. Off until a device turns it on.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      description: |
+        Any connected device can turn link previews on or off for every device. While on,
+        the server fetches visible links sent from any device; clients confirm that with
+        the user before turning it on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+      responses:
+        "200":
+          description: The stored switch.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
   /api/v1/settings/local-ai:
@@ -316,10 +237,10 @@ paths:
         "415": { $ref: '#/components/responses/Error' }
   /api/v1/settings/integrations:
     get:
-      summary: List the authenticated device’s API and AI tokens without their secrets
+      summary: List every API and AI token on the server without its secret
       responses:
         "200":
-          description: Only this device’s tokens; an empty list if none exist.
+          description: All tokens, with issuer identity and last authenticated use when recorded. Any joined device can list and revoke them.
           content:
             application/json:
               schema:
@@ -329,8 +250,7 @@ paths:
                 properties:
                   tokens:
                     type: array
-                    maxItems: 32
-                    items: { $ref: '#/components/schemas/IntegrationMetadata' }
+                    items: { $ref: '#/components/schemas/ListedIntegration' }
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
     post:
@@ -378,8 +298,8 @@ paths:
   /api/v1/settings/integrations/{integration_id}:
     parameters: [{ $ref: '#/components/parameters/IntegrationID' }]
     delete:
-      summary: Revoke an API or AI token on its issuing device
-      description: Send an empty DELETE. The issuing device with AI permission may revoke its AI token even after AI compatibility has been disabled.
+      summary: Revoke any API or AI token as a joined device
+      description: Send an empty DELETE. Any joined device may revoke any token, including an AI token while its binding is disabled. Regeneration remains restricted to the issuing device.
       responses:
         "204": { description: Revoked. New requests cannot use this token. }
         "400": { $ref: '#/components/responses/Error', description: Request body was not empty. }
@@ -388,25 +308,25 @@ paths:
         "404": { $ref: '#/components/responses/IntegrationNotFound' }
   /api/v1/devices:
     get:
+      description: The server checks monthly for devices inactive for more than 183 days. It preserves their messages; retained API token owners and all devices during prolonged server inactivity are exempt. A forgotten device may join again.
       responses:
         "200":
-          description: Connected devices, each with its last contact when recorded.
+          description: Connected devices.
           content:
             application/json:
               schema:
                 type: object
                 required: [devices, server_time]
                 properties:
-                  devices:
-                    type: array
-                    items: { $ref: "#/components/schemas/ListedDevice" }
                   server_time:
                     type: string
                     format: date-time
-                    description: The server's clock when it built this list. Measure last_seen_at ages against it, not the client's clock.
+                    description: Server time in UTC when this list was sampled. Compare last_seen_at with this reference to avoid relying on the client's clock.
+                  devices:
+                    type: array
+                    items: { $ref: "#/components/schemas/ListedDevice" }
                 additionalProperties: false
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
   /api/v1/devices/{device_id}:
     delete:
       parameters:
@@ -415,84 +335,187 @@ paths:
           required: true
           schema: { type: string, pattern: "^[0-9a-f]{32}$" }
       responses:
-        "204": { description: Another device was revoked along with all integration tokens it owned. }
+        "204": { description: Another device was revoked. }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
-        "409": { $ref: "#/components/responses/Error", description: cannot_revoke_device — cannot revoke the current or last device. }
-  /api/v1/devices/{device_id}/photo:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      summary: Read a joined device's shared photo
-      parameters:
-        - name: device_id
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
-      responses:
-        "200":
-          description: >-
-            The stored bytes with their verified type, X-Content-Type-Options nosniff and the revision as ETag. Revoking
-            the device deletes its photo.
-          content:
-            image/jpeg: { schema: { type: string, format: binary } }
-            image/png: { schema: { type: string, format: binary } }
-            image/webp: { schema: { type: string, format: binary } }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: "#/components/responses/Error", description: not_found — no such device or it has no photo. }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/devices/{device_id}/name:
+    parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[0-9a-f]{32}$" }
     put:
-      summary: Set or replace this device's own shared photo
-      description: >-
-        Device token only, and only for the caller's own device_id. The body is the raw image, at most 256 KiB. The bytes
-        must be a complete JPEG or PNG (at most 1024×1024) or a well-formed WebP container, and must match Content-Type.
-      parameters:
-        - name: device_id
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+      description: Sets the current device's shared profile name. Other devices can read it through the device list and modern messages; the connection name is unchanged.
       requestBody:
         required: true
         content:
-          image/jpeg: { schema: { type: string, format: binary } }
-          image/png: { schema: { type: string, format: binary } }
-          image/webp: { schema: { type: string, format: binary } }
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, description: Trimmed, nonempty, valid UTF-8 without control characters; at most 64 UTF-8 bytes. }
+              additionalProperties: false
       responses:
         "200":
-          description: Stored.
+          description: Saved display name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [display_name]
+                properties:
+                  display_name: { type: string }
+                additionalProperties: false
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+    delete:
+      description: Removes only the current device's shared name, restoring the connection-name fallback. Idempotent.
+      responses:
+        "204": { description: Name removed. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/devices/{device_id}/photo:
+    parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+    get:
+      description: Any connected device may read a shared photo. The ETag is its content revision.
+      responses:
+        "200":
+          description: Original validated photo bytes.
+          content:
+            image/jpeg: {}
+            image/png: {}
+            image/webp: {}
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      description: Sets only the current device's photo. Send raw JPEG, PNG or static WebP bytes, at most 256 KiB and 1024 by 1024 pixels; Content-Type must match the bytes.
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {}
+          image/png: {}
+          image/webp: {}
+      responses:
+        "200":
+          description: Content revision used by devices and modern messages.
           content:
             application/json:
               schema:
                 type: object
                 required: [photo]
                 properties:
-                  photo: { $ref: '#/components/schemas/PhotoRevision' }
+                  photo: { type: string, pattern: "^[0-9a-f]{16}$" }
                 additionalProperties: false
+        "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: forbidden — another device's photo; insufficient_scope — not a device token. }
-        "413": { $ref: "#/components/responses/Error", description: payload_too_large — over 256 KiB. }
-        "415": { $ref: "#/components/responses/Error", description: unsupported_media_type — not a valid JPEG, PNG or WebP, or the bytes do not match Content-Type. }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
     delete:
-      summary: Remove this device's own shared photo
+      description: Removes only the current device's photo. Idempotent.
+      responses:
+        "204": { description: Photo removed. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/messages:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: |
+        With history=timeline or history=favorites, return a newest-first HistoryPage
+        using an exclusive before cursor and a default page of 50 (maximum 100).
+        The page and its four forward-sync watermarks share one SQL snapshot.
+        Deleted maxima still bound forward polling; pending deletions are excluded.
+        Without X-Ferry-History: 1 on session, clients use the plain legacy feed.
+        The feed the released apps (Ferry 1.0.5) read. Message, text and file objects
+        keep exactly the fields below. File messages over 64 MiB, the released Android
+        app's limit, are left out before limit applies, so a page never fails to decode
+        and a run of them cannot end a sync early; retractions are not filtered. New
+        message fields and larger files reach newer clients only when after_edit, after_favorite or after_tag is
+        present. That opt-in returns ModernMessagePage with independent message,
+        retraction and edit cursors. Edits include only the latest version of each
+        changed text message; deleted messages and pending deletion intents are
+        excluded before the edit page limit applies. All cursors echo their request
+        value when their page is empty. Continue until all three pages are shorter
+        than limit. after_favorite adds an independent favorite_changes stream and next_favorite_cursor; unstars are retained, replays do not allocate a version.
+        after_tag adds the independent tag_changes stream, next_tag_cursor and tags_revision.
+        Explicit timeline routes and integration tokens always receive modern message rows.
+        History snapshots include the timeline tag watermark and global catalog revision.
       parameters:
-        - name: device_id
+        - name: after_tag
+          in: query
+          description: Opt in to current per-message tag sets after one non-negative exclusive cursor.
+          schema: { type: integer, format: int64, minimum: 0 }
+        - { name: history, in: query, schema: { type: string, enum: [timeline, favorites] }, description: With this mode only before and limit are accepted. }
+        - { name: before, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: live_only, in: query, schema: { const: '1' }, description: Forward polling opt-in to omit pending deletion intents. Cannot accompany history. }
+        - name: after
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: after_retraction
+          in: query
+          description: Independent retraction cursor; continue until both pages are shorter than limit.
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: after_favorite
+          in: query
+          description: Opts into favorite changes and the modern feed. Pass 0 initially; exactly one non-negative integer.
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: after_edit
+          in: query
+          description: Opts in to the modern feed, which includes files above 64 MiB. Pass 0 initially. Must occur exactly once if present.
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        "200":
+          description: Messages ordered by sequence ascending
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/LegacyMessagePage"
+                  - $ref: "#/components/schemas/ModernMessagePage"
+                  - $ref: "#/components/schemas/HistoryPage"
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/messages/{message_id}:
+    delete:
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
+      description: Any authenticated connected device can recall any message, including legacy messages, without a time limit. Removes its server content and file bytes. Existing copies and in-flight downloads cannot be recalled. Retrying by any connected device is idempotent.
+      parameters:
+        - name: message_id
           in: path
           required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
       responses:
-        "204": { description: Removed, or there was none. }
+        "200":
+          description: Message recalled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [retracted_id]
+                properties:
+                  retracted_id: { type: string }
+                additionalProperties: false
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: forbidden — another device's photo; insufficient_scope — not a device token. }
-  /api/v1/devices/{device_id}/name:
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/messages/{message_id}/text:
     put:
-      summary: Set or replace this device's own shared display name
-      description: >-
-        Device token only, and only for the caller's own device_id. The name is trimmed and must be non-empty, at most 64
-        UTF-8 bytes and free of control characters. It is shown to the other joined devices instead of the device name,
-        which stays the connection's name; it never changes a stored message's sender_name. Revoking the device, or the
-        monthly removal of devices not seen for six months, deletes it.
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
+      description: Any connected device may edit a text message. The expected version prevents overwriting another edit. Identity, original sender, creation time and message sequence stay unchanged. An unfinished deletion already makes the message unavailable for editing.
       parameters:
-        - name: device_id
+        - name: message_id
           in: path
           required: true
           schema: { type: string, pattern: "^[0-9a-f]{32}$" }
@@ -502,37 +525,394 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name]
+              required: [text, expected_edit_sequence]
               properties:
-                name: { type: string }
+                text: { type: string, minLength: 1, description: Must contain a non-whitespace character and be at most 65536 UTF-8 bytes. }
+                expected_edit_sequence: { type: integer, format: int64, minimum: 0, description: The currently displayed edit_sequence, or 0 before the first edit. }
               additionalProperties: false
       responses:
         "200":
-          description: Stored.
+          description: Updated text and edit metadata.
           content:
             application/json:
-              schema:
-                type: object
-                required: [display_name]
-                properties:
-                  display_name: { $ref: '#/components/schemas/DisplayName' }
-                additionalProperties: false
-        "400": { $ref: "#/components/responses/Error", description: invalid_request — empty, control characters or a malformed body. }
+              schema: { $ref: "#/components/schemas/ModernTextMessage" }
+        "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: forbidden — another device's name; insufficient_scope — not a device token. }
-        "413": { $ref: "#/components/responses/Error", description: payload_too_large — over 64 UTF-8 bytes. }
-        "415": { $ref: "#/components/responses/Error", description: unsupported_media_type — not application/json. }
-    delete:
-      summary: Remove this device's own shared display name
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: Another edit changed the expected version (edit_conflict). }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/messages/text:
+    post:
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                reply_to: { type: string, pattern: "^[0-9a-f]{32}$", description: "Optional live original in this timeline. A missing, recalled, expired or other-timeline original returns 409 reply_unavailable." }
+                reply_to_group: { type: boolean, description: "Optional; true requires reply_to and quotes the original file's send, which must have at least two live members." }
+                expires_in:
+                  $ref: "#/components/schemas/CleanupSeconds"
+                  description: Optional lifetime; expires_at is creation plus lifetime rounded up to the whole second. Edits never change it. Expired messages are recalled for all devices.
+                text:
+                  type: string
+                  minLength: 1
+                  description: Must contain a non-whitespace character and be at most 65,536 UTF-8 bytes.
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created text message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModernTextMessage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: The original or its requested file group is no longer available (reply_unavailable). }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/messages/file:
+    post:
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
       parameters:
-        - name: device_id
+        - name: X-Ferry-Expires-In
+          in: header
+          description: Optional lifetime from 60 to 31536000 seconds. Send once as a plain decimal integer without sign or leading zeros. Repeated or invalid values fail before the upload is read.
+          schema: { type: string, pattern: "^[1-9][0-9]{1,7}$" }
+        - name: X-Ferry-Batch-ID
+          in: header
+          description: Optional client send identifier, exactly one lowercase 32-hex value. The response returns a device-qualified batch_id.
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/octet-stream
+                  description: At most the current server max_file_bytes (default 536870912, configurable up to 60129542144 bytes). The server streams exactly one complete file part and rejects extra fields or parts.
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created file message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModernFileMessage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+  /api/v1/files/{message_id}:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      parameters:
+        - name: message_id
           in: path
           required: true
           schema: { type: string, pattern: "^[0-9a-f]{32}$" }
       responses:
-        "204": { description: Removed, or there was none. }
+        "200":
+          description: Original file bytes
+          content:
+            "*/*": {}
+        "404": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: forbidden — another device's name; insufficient_scope — not a device token. }
+  /api/v1/files/{message_id}/preview:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: What a browser can display for an image message. A HEIC or HEIF image comes back as a JPEG rendering, made on the first request and kept until the message is recalled; any other image comes back as its original bytes; a file that is not an image has no preview (404). Downloads use `/api/v1/files/{message_id}`.
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+      responses:
+        "200":
+          description: JPEG rendering of a HEIC or HEIF image, otherwise the original image bytes
+          content:
+            "*/*": {}
+        "404": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/files/{message_id}/link:
+    post:
+      description: Issues a URL that downloads this one file without the Bearer header, for browsers that can save a file only by navigating to it. The URL works for five minutes, may be requested more than once in that time, and stops working once the issuing device is revoked or the Server restarts.
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+      responses:
+        "201":
+          description: Download link
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DownloadLink" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/downloads/{ticket}:
+    get:
+      security: []
+      description: |
+        Original file bytes for a short-lived link issued by POST /api/v1/files/{message_id}/link.
+        With play=1, eligible audio/video bytes are streamed using standard Range and HEAD semantics.
+        Playback uses a canonical safe media type, never changes stored bytes, and never marks a
+        download as sent. Matroska/MKV remains download-only. Ordinary downloads retain the original
+        MIME and attachment filename. Every request rechecks admission expiry, message and issuer.
+        Each admitted play=1 request keeps the link for 30 more minutes, up to 12 hours after
+        it was issued, so a player can keep reading ranges; ordinary downloads never extend it.
+        Malformed, unknown, expired, revoked and recalled capabilities return 404.
+      parameters:
+        - name: ticket
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        - name: play
+          in: query
+          schema: { type: string, const: "1" }
+        - name: Range
+          in: header
+          description: Standard byte range; honored only for playback.
+          schema: { type: string }
+      responses:
+        "200":
+          description: Original file bytes; playback never confirms a local save.
+          content:
+            "*/*": {}
+        "206":
+          description: Original byte range for playback.
+          content:
+            "*/*": {}
+        "404": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error", description: File is not eligible for playback. }
+        "416": { description: Playback range is unsatisfiable; response remains no-store. }
+  /api/v1/messages/{message_id}/link-preview:
+    post:
+      description: |
+        Link cards default off. Clients may request a visible link in the active view
+        only while the server-wide switch at /api/v1/settings/link-previews is on;
+        while it is off this returns 403 link_previews_off and fetches nothing.
+        The server verifies the exact original token in the live message before fetching
+        and before returning results. For a recognized literal HTTPS YouTube watch,
+        shorts or youtu.be link, it requests the public oEmbed title, then may read
+        og:description or description metadata from the bounded HTML head prefix
+        at https://www.youtube.com/watch?v=<ID>. Both pinned HTTPS requests use
+        only the recognized video ID, not other query parameters or fragments.
+        No page execution, embed HTML or watch-page images. Other eligible public
+        HTTP(S) pages, including bare homepages, use published HTML metadata and
+        optionally one same-origin JPEG or PNG. No redirects, Ferry credentials or
+        preview cache. Address-only mode makes no requests. Disabling YouTube
+        previews suppresses both video metadata and independent client thumbnail
+        requests. The original link remains usable without preview data.
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              additionalProperties: false
+              properties:
+                url: { type: string, description: 'Exact original HTTP(S) token (up to 4096 UTF-8 bytes) from the stored text, not a normalized href. JSON body limit 32 KiB.' }
+      responses:
+        "200":
+          description: Uncached display data. For a recognized video, image is null; title and description are independently available (empty string if absent). Never render text as HTML.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [title, description, image]
+                additionalProperties: false
+                properties:
+                  title: { type: string, maxLength: 200 }
+                  description: { type: string, maxLength: 400 }
+                  image:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required: [type, data]
+                        additionalProperties: false
+                        properties:
+                          type: { type: string, enum: [image/jpeg, image/png] }
+                          data: { type: string, contentEncoding: base64, maxLength: 349528 }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error", description: No such link in a current text message. }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error", description: No useful preview can be returned. }
+        "429": { $ref: "#/components/responses/Error", description: Preview concurrency limit reached. }
+  /api/v1/messages/{message_id}/favorite:
+    put:
+      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
+      description: Set the shared favorite state. Idempotent requests preserve the sequence. Deleting content deletes its favorite too.
+      parameters:
+        - { name: message_id, in: path, required: true, schema: { type: string, pattern: '^[0-9a-f]{32}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [favorite]
+              properties:
+                favorite: { type: boolean }
+              additionalProperties: false
+      responses:
+        "200":
+          description: The committed shared state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FavoriteChange" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/favorites:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: Live starred messages in descending creation order, including current edit and favorite state. A page excludes pending deletion intents.
+      parameters:
+        - { name: before, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: Requested favorite page and four change-feed watermarks from the same read snapshot, plus an exclusive older-page cursor.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SnapshotMessagePage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/export/group-zip-link:
+    post:
+      description: Bind a two-minute in-memory grant to exactly the displayed original members of one file group. Hidden members are never inferred. No ZIP is stored on the server. Recalling a member before or during the download ends it; other activity on the server does not.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [batch_id, message_ids]
+              properties:
+                batch_id: { type: string, pattern: '^[0-9a-f]{32}$' }
+                message_ids: { type: array, minItems: 1, maxItems: 200, uniqueItems: true, items: { type: string, pattern: '^[0-9a-f]{32}$' } }
+              additionalProperties: false
+      responses:
+        "201":
+          description: A same-origin /api/v1/export/downloads/{ticket} URL and its expiry.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DownloadLink" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/export/downloads/{ticket}:
+    get:
+      security: []
+      description: Stream original selected files in ZIP Store format. Recheck device and revision before sealing the archive; a failed or cancelled stream is incomplete. At most two active streams; no Range support. This URL is a short-lived bearer capability.
+      parameters:
+        - { name: ticket, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Streamed ZIP with collision-safe original filenames. }
+        "404": { $ref: "#/components/responses/Error" }
+        "416": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/search:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: Search every live message's current text or filename using Unicode case folding and literal substring matching. Attachment contents are never indexed. Results descend by creation sequence and exclude deletion intents. A non-all kind can browse without text. Repeat kind or tag to match any selected kind or any selected tag. Those two groups and the text query are intersected. Values must be distinct; kind=all cannot accompany another kind. A tag can browse without text. Media includes images/video except GIF; document is other files; voice recognizes Ferry recorder names and compatible audio types. Classification never contacts URLs or reads attachment bytes.
+      parameters:
+        - name: tag
+          in: query
+          description: One or more distinct tag IDs; an existing tag unavailable in this timeline matches nothing. Unknown tags return 404. Multiple tags are ORed.
+          style: form
+          explode: true
+          schema: { type: array, maxItems: 64, uniqueItems: true, items: { $ref: "#/components/schemas/TagID" } }
+        - { name: q, in: query, schema: { type: string }, description: At most 256 UTF-8 bytes after trimming; optional with a non-all kind or a tag. }
+        - name: kind
+          in: query
+          description: Distinct kinds are ORed; omit the parameter for no type filter. All cannot accompany another kind.
+          style: form
+          explode: true
+          schema:
+            type: array
+            uniqueItems: true
+            maxItems: 9
+            items: { type: string, enum: [all, text, link, image, file, media, document, music, voice, gif] }
+        - { name: before, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: Matching original messages, current shared stars, four snapshot watermarks, and an exclusive next-page cursor.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SnapshotMessagePage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/export:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: Export a revision-fenced manifest of current text and original attachments in chronological order. Each page is a consistent SQL snapshot; pass its revision to every later page and a final empty-page fence. A changed revision returns 409 export_changed. No credentials, database bytes or attachment contents appear in the manifest.
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+        - { name: revision, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Current manifest page, stable archive identity and current revision.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExportPage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/export/zip-link:
+    post:
+      description: >-
+        Request one full-conversation streamed ZIP, including conversation.txt and every live original file (at most 100000). Request body must be empty. Uses the same two-minute grant and stream limits as group ZIP; no server-side archive is retained. The archive holds the messages that existed when the link was issued: later messages never fail it, while an edit, star change or recall of an included message ends the stream before it can complete.
+      responses:
+        "201":
+          description: Same-origin export download URL and expiry.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DownloadLink" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/downloads/{ticket}/status:
+    get:
+      description: Only the issuing device can read a single-file ticket's transport result. sent means a complete response was written and flushed while the source and issuer remained live; it never proves that a browser saved a file. HEAD and Range probes do not count as downloads. Status survives briefly after an admitted transfer finishes beyond URL expiry.
+      parameters:
+        - { name: ticket, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Current transport status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state]
+                properties:
+                  state: { type: string, enum: [pending, streaming, failed, sent] }
+                additionalProperties: false
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/timelines:
     get:
       security: [{ deviceBearer: [] }, { integrationBearer: [] }]
@@ -540,10 +920,8 @@ paths:
       responses:
         "200":
           description: |
-            Default first, followed by named timelines. When AI compatibility is disabled, omit only the
-            managed timeline, identified by its bound ID rather than its name. An ordinary timeline
-            named Agent remains listed. Catalog visibility does not change history access by ID.
-            No message counts in this listing.
+            Default first, followed by named timelines. Names are shared across every joined device.
+            No message counts in this listing. The protected Agent timeline is listed only while AI compatibility is enabled; existing content access by ID is unchanged.
           content:
             application/json:
               schema:
@@ -593,22 +971,20 @@ paths:
       summary: Read the name, live message count and revision before confirming an action
       responses:
         "200":
-          description: Current detail by ID, including for the managed timeline while AI compatibility is disabled. Each text or file counts as one message, including files displayed as a group; pending and completed recalls are excluded.
+          description: Current detail by ID, Each text or file counts as one message, including files displayed as a group; pending and completed recalls are excluded.
           content:
             application/json:
               schema:
                 type: object
                 required: [id, name, revision, message_count]
-                if: { properties: { id: { const: default } } }
-                then: { not: { required: [protected] } }
                 additionalProperties: false
                 properties:
                   id: { $ref: '#/components/schemas/TimelineID' }
                   name: { type: string }
-                  protected: { $ref: '#/components/schemas/TimelineEntry/properties/protected' }
-                  retention_seconds: { $ref: '#/components/schemas/TimelineEntry/properties/retention_seconds' }
+                  retention_seconds: { $ref: "#/components/schemas/CleanupSeconds", description: Shared auto-cleanup age; omitted while off. }
                   revision: { $ref: '#/components/schemas/TimelineRevision' }
                   message_count: { type: integer, format: int64, minimum: 0 }
+                  protected: { type: boolean, const: true, description: Present for the managed Agent identity; it cannot be renamed or removed. }
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
         "404": { $ref: '#/components/responses/TimelineNotFound' }
@@ -641,12 +1017,12 @@ paths:
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
         "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409": { $ref: '#/components/responses/Error', description: 'default_timeline — Default cannot be renamed; timeline_protected — the managed timeline cannot be renamed; timeline_name_taken — another timeline (including Default) uses the name; timeline_changed — expected_name no longer matches. Refresh before retrying.' }
+        "409": { $ref: '#/components/responses/Error', description: 'default_timeline — Default cannot be renamed; timeline_protected — the managed Agent identity cannot be renamed; timeline_name_taken — another timeline (including Default) uses the name; timeline_changed — expected_name no longer matches. Refresh before retrying.' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
     delete:
       summary: Recall all content and remove an ordinary named timeline
-      description: Requires the exact phrase `Delete timeline` and the reviewed revision. Neither Default nor the managed timeline can be removed. Deleting the catalog entry stops new writes there. Does not touch other timelines or copies outside Ferry. The timeline's auto-cleanup setting goes with it, and so do the tags local to it (with their assignments); global tags only lose this timeline's assignments. When local tags are deleted, tags_revision changes.
+      description: Requires the exact phrase `Delete timeline` and the reviewed revision. Default and the protected Agent identity cannot be removed. Deleting the catalog entry stops new writes there. Does not touch other timelines or copies outside Ferry. Local tags and their assignments are deleted with the timeline; global tags lose only those assignments. Deleting local tags advances tags_revision.
       requestBody: { $ref: '#/components/requestBodies/TimelineRemovalConfirmation' }
       responses:
         "200": { $ref: '#/components/responses/TimelineCleared' }
@@ -654,7 +1030,7 @@ paths:
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
         "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409": { $ref: '#/components/responses/Error', description: 'default_timeline — Default cannot be removed; timeline_protected — the managed timeline cannot be removed; timeline_changed — review fresh detail before confirming again.' }
+        "409": { $ref: '#/components/responses/Error', description: 'default_timeline — Default cannot be removed; timeline_changed — review fresh detail before confirming again.' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
         "500": { $ref: '#/components/responses/TimelineCleanupError' }
@@ -662,7 +1038,7 @@ paths:
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
     post:
       summary: Recall the entire confirmed history but keep the timeline
-      description: The same confirmation is required for every timeline, including Default and the managed timeline. Recalls every live message, including unloaded items, removes their stars and deletes stored attachments. Does not affect another timeline or sends committed after the clear. New reads of recalled files fail and ZIPs covering those messages become invalid; bytes already copied outside Ferry, completed exports and backups cannot be recalled. Even an empty clear consumes the confirmed revision.
+      description: The same confirmation is required for every timeline, including Default. Recalls every live message, including unloaded items, removes their stars and deletes stored attachments. Does not affect another timeline or sends committed after the clear. New reads of recalled files fail and ZIPs covering those messages become invalid; bytes already copied outside Ferry, completed exports and backups cannot be recalled. Even an empty clear consumes the confirmed revision.
       requestBody: { $ref: '#/components/requestBodies/TimelineConfirmation' }
       responses:
         "200": { $ref: '#/components/responses/TimelineCleared' }
@@ -674,11 +1050,57 @@ paths:
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
         "500": { $ref: '#/components/responses/TimelineCleanupError' }
+  /api/v1/timelines/{timeline_id}/messages:
+    $ref: '#/paths/~1api~1v1~1messages'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/search:
+    $ref: '#/paths/~1api~1v1~1search'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/favorites:
+    $ref: '#/paths/~1api~1v1~1favorites'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/export:
+    $ref: '#/paths/~1api~1v1~1export'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/export/zip-link:
+    $ref: '#/paths/~1api~1v1~1export~1zip-link'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/export/group-zip-link:
+    $ref: '#/paths/~1api~1v1~1export~1group-zip-link'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/{message_id}:
+    $ref: '#/paths/~1api~1v1~1messages~1{message_id}'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/{message_id}/text:
+    $ref: '#/paths/~1api~1v1~1messages~1{message_id}~1text'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/{message_id}/favorite:
+    $ref: '#/paths/~1api~1v1~1messages~1{message_id}~1favorite'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/{message_id}/link-preview:
+    $ref: '#/paths/~1api~1v1~1messages~1{message_id}~1link-preview'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/text:
+    $ref: '#/paths/~1api~1v1~1messages~1text'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/messages/file:
+    $ref: '#/paths/~1api~1v1~1messages~1file'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/files/{message_id}:
+    $ref: '#/paths/~1api~1v1~1files~1{message_id}'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/files/{message_id}/preview:
+    $ref: '#/paths/~1api~1v1~1files~1{message_id}~1preview'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/timelines/{timeline_id}/files/{message_id}/link:
+    $ref: '#/paths/~1api~1v1~1files~1{message_id}~1link'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+
   /api/v1/timelines/{timeline_id}/retention:
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
     get:
       summary: Read the auto-cleanup age and optionally preview how many messages it would remove now
-      description: Joined devices only; integration tokens get 403. Allowed for Default, named timelines and the managed timeline. Supply only seconds, at most once.
+      description: Joined devices only; integration tokens get 403. Allowed for Default and named timelines. Supply only seconds, at most once.
       parameters:
         - name: seconds
           in: query
@@ -698,10 +1120,9 @@ paths:
     put:
       summary: Turn auto-cleanup on, change it or turn it off for all devices
       description: |
-        Joined devices only; integration tokens get 403. Allowed for Default, named timelines and
-        the managed timeline. Send expected_seconds as the value shown when the user opened the
+        Joined devices only; integration tokens get 403. Allowed for Default and named timelines. Send expected_seconds as the value shown when the user opened the
         dialog (0 when off); never retry automatically on timeline_changed. Turning it on or
-        shortening it removes already-old messages, including starred and tagged ones, on the
+        shortening it removes already-old messages, including starred ones, on the
         cleanup task's next round (within about 10 seconds). Does not change the timeline revision.
       requestBody:
         required: true
@@ -713,8 +1134,8 @@ paths:
               required: [seconds, expected_seconds]
               additionalProperties: false
               properties:
-                seconds: { $ref: '#/components/schemas/RetentionValue', description: New age in seconds, or 0 to turn auto-cleanup off. }
-                expected_seconds: { $ref: '#/components/schemas/RetentionValue', description: The stored value the user reviewed, or 0 if it was off. }
+                seconds: { $ref: '#/components/schemas/RetentionValue', description: "New age in seconds, or 0 to turn auto-cleanup off." }
+                expected_seconds: { $ref: '#/components/schemas/RetentionValue', description: "The stored value the user reviewed, or 0 if it was off." }
       responses:
         "200":
           description: The stored setting.
@@ -728,6 +1149,7 @@ paths:
         "409": { $ref: '#/components/responses/Error', description: 'timeline_changed — expected_seconds no longer matches the stored value; nothing changed. Review the current setting.' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
+
   /api/v1/tags:
     get:
       security: [{ deviceBearer: [] }, { integrationBearer: [] }]
@@ -943,485 +1365,6 @@ paths:
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
         "404": { $ref: '#/components/responses/Error', description: 'not_found — no such tag.' }
-  /api/v1/search:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: Search current message text or original filenames across the full timeline. Matching is a literal Unicode case-insensitive substring; no file contents or recalled items are included. Results use descending creation sequence. Only the five listed parameters are accepted. q, before and limit appear at most once; kind and tag may repeat (explode form, e.g. kind=media&kind=link&tag=A&tag=B) without repeating a value. Repeated values of one parameter are alternatives (any may match); q, the kinds and the tags combine (all must match). A single kind or tag behaves exactly as before. Each page and its change-feed watermarks share one read snapshot; subsequent pages reflect the then-current history.
-      parameters:
-        - name: q
-          in: query
-          description: Trimmed query, at most 256 UTF-8 bytes. Required unless kind is not all or tag is supplied.
-          schema: { type: string }
-        - name: tag
-          in: query
-          description: Only messages carrying this tag, or any of the repeated tags (at most 64). Each tag must exist (404 not_found otherwise); a tag that is not available in this timeline adds no results.
-          style: form
-          explode: true
-          schema: { type: array, maxItems: 64, uniqueItems: true, items: { $ref: '#/components/schemas/TagID' } }
-        - name: kind
-          in: query
-          description: |
-            link matches text containing an HTTP(S) URL. The legacy image and file filters use only
-            stored MIME: image includes all image/* (including GIF); file includes every other attachment.
-
-            media, document, music, voice and gif partition attachments before pagination. The stored
-            MIME type wins: image/gif is gif, other image/* and video/* are media, audio/* is music
-            unless it matches voice, and all remaining files are document. Only application/octet-stream
-            (also used for missing or malformed upload types) and binary/octet-stream use a known,
-            case-insensitive final filename extension as fallback. Classification does not read bytes
-            or determine whether a client can safely preview or play the file.
-
-            voice matches the whole, case-sensitive uploaded basename and corresponding audio container:
-            Web `Voice-YYYY-MM-DDTHH-mm-ss-SSSZ.{m4a,ogg,weba}`, Android `Voice YYYY-MM-DD HH-mm-ss.m4a`,
-            or iOS `voice-<8 lowercase hex digits>.m4a`. Timestamp fields match digit widths, not calendar
-            validity. The container must resolve to audio/mp4 (m4a), audio/ogg (ogg) or audio/webm (weba).
-            This is not a provenance or speech signal. The Web recorder's picker fallback uploads the
-            original name: renamed or picked audio without a matching name is music; an unrelated file
-            with matching metadata is indistinguishable from a Ferry take.
-
-            Repeat kind to match any of several kinds. all stands alone: it cannot be combined with another kind.
-          style: form
-          explode: true
-          schema: { type: array, uniqueItems: true, maxItems: 9, items: { type: string, enum: [all, text, link, image, file, media, document, music, voice, gif] }, default: [all] }
-        - name: before
-          in: query
-          description: Exclusive result sequence; zero starts with the newest.
-          schema: { type: integer, format: int64, minimum: 0, default: 0 }
-        - name: limit
-          in: query
-          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
-      responses:
-        "200":
-          description: Current matches, newest first, with zero next_before on the final page.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ResultPage" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/Error', description: 'timeline_not_found — no such timeline; not_found — the tag does not exist.' }
-  /api/v1/export:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: |
-        A directory export manifest, not a ZIP. Supply only the listed parameters,
-        each once with a nonempty value if present. Start at after=0 and concatenate
-        the decoded entry strings verbatim in page order. Download files with
-        the usual Bearer header and save them at their exact relative paths.
-        File bytes are not pinned: a concurrent recall can make a download fail.
-        Supply the first revision on subsequent requests; on export_changed,
-        discard the partial listing and enumerate again from zero. After the
-        last download, a request with the last cursor and revision can verify
-        that the listing is still current before publishing local output.
-      parameters:
-        - name: after
-          in: query
-          description: Exclusive creation sequence cursor.
-          schema: { type: integer, format: int64, minimum: 0, default: 0 }
-        - name: limit
-          in: query
-          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
-        - name: revision
-          in: query
-          description: Opaque token from an earlier page of the same archive. Omit to read the current revision.
-          schema: { type: string, minLength: 1 }
-      responses:
-        "200":
-          description: One page of the current non-recalled history, ordered by increasing creation sequence.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ExportPage" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409":
-          $ref: "#/components/responses/Error"
-          description: The supplied revision is not current (error code export_changed). No items returned.
-  /api/v1/export/zip-link:
-    post:
-      description: |
-        Send an empty authenticated POST (no JSON). Issues an uncached, in-memory
-        ticket bound to this device, timeline, archive and the last message sequence at issuance. Its two
-        minutes are an admission window, not retention of ZIP bytes: Ferry never
-        builds or stores an archive on disk. Restart invalidates outstanding links.
-      responses:
-        "201": { $ref: "#/components/responses/ZIPLink" }
-        "400": { $ref: "#/components/responses/Error", description: Request body was not empty. }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "429": { $ref: "#/components/responses/Error", description: Outstanding ZIP link limit reached. }
-  /api/v1/export/group-zip-link:
-    post:
-      description: |
-        Save only the original files visible in the user's selected group, never
-        the transcript or other batch members. Send their IDs and the canonical
-        batch_id returned on the file messages (not the client's upload key).
-        The entire selection must still be live in that batch. Request body limit:
-        16384 bytes. Bound to this device, timeline, archive and the exact selected
-        message IDs. Uses the same two-minute admission window and pool of 64
-        outstanding tickets as full ZIP links.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [message_ids, batch_id]
-              properties:
-                batch_id: { type: string, pattern: '^[0-9a-f]{32}$' }
-                message_ids:
-                  type: array
-                  uniqueItems: true
-                  minItems: 1
-                  maxItems: 200
-                  items: { type: string, pattern: '^[0-9a-f]{32}$' }
-      responses:
-        "201": { $ref: "#/components/responses/ZIPLink" }
-        "400": { $ref: "#/components/responses/Error", description: Malformed request or empty or duplicate selection. }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: "#/components/responses/Error", description: Selection or timeline unavailable. No partial grant or per-member details. }
-        "413": { $ref: "#/components/responses/Error", description: Too many selected files or request body too large. }
-        "415": { $ref: "#/components/responses/Error" }
-        "429": { $ref: "#/components/responses/Error", description: Outstanding ZIP link limit reached. }
-  /api/v1/export/downloads/{ticket}:
-    parameters:
-      - name: ticket
-        in: path
-        required: true
-        schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
-    get:
-      security: []
-      description: |
-        Use the unprefixed URL from the grant, including for named timelines.
-        The ticket selects the timeline and issuance snapshot, not a header or bearer. Later messages are excluded and do not invalidate it.
-        A full ZIP streams conversation.txt and each original attachment at its
-        directory export path. A group ZIP streams only the exact selected files
-        in increasing creation sequence, at portable paths prefixed with the file's
-        message ID to prevent collisions. Both use ZIP Store (method 0), with ZIP64
-        as needed. No folder picker, intermediate archive, resume, or completion receipt. A GET
-        admitted before expiry may continue for up to 40 minutes. Only one GET
-        per ticket and two archive readers per server can run concurrently.
-        After output begins, editing, starring or recalling covered content ends a full ZIP; a group ZIP ends when a selected original is recalled. Revoking the issuer, removing the timeline, a missing/short blob or an interrupted transfer aborts either response without sealing the ZIP.
-      responses:
-        "200":
-          description: Uncompressed ZIP attachment named Ferry-<archive_id>.zip.
-          headers:
-            Cache-Control: { schema: { const: 'private, no-store' } }
-            X-Accel-Buffering: { description: Discourages buffering by supporting reverse proxies., schema: { const: 'no' } }
-          content:
-            application/zip: {}
-        "404": { $ref: "#/components/responses/Error", description: 'Invalid, expired, stale or revoked grant, or unavailable source.' }
-        "413": { $ref: "#/components/responses/Error", description: Full ZIP exceeds 100000 live attachments; no archive is returned. }
-        "416": { $ref: "#/components/responses/Error", description: Range requests are unsupported. }
-        "429": { $ref: "#/components/responses/Error", description: Archive reader limit reached. }
-        "500": { $ref: "#/components/responses/Error" }
-    head:
-      security: []
-      description: Validate the grant and return attachment headers only. Checks covered membership and current authorization without opening blobs or starting a reader.
-      responses:
-        "200": { description: Current grant; archive length is not precomputed. }
-        "404": { description: 'Invalid, expired, stale or revoked grant.' }
-        "416": { description: Range requests are unsupported. }
-  /api/v1/messages:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: |
-        On the unscoped /api/v1/messages route, device requests without history,
-        live_only, after_edit, after_favorite or after_tag get the Ferry v1.0.5 Default feed.
-        Each legacy row contains only id, sequence, kind, sender_name, sender_kind,
-        is_current_device, created_at and either text or file (name, media_type, size,
-        download_url); it never carries expires_at, tags, sender_id, sender_photo or sender_display_name. Kinds other than text or file, and files over 64 MiB, are omitted before LIMIT. An empty page echoes
-        the supplied creation cursor; it can still carry recalls, even for omitted files.
-        Use /api/v1/timelines/default/messages for full Default rows.
-        Scoped routes, content tokens and the history, live_only, after_edit,
-        after_favorite or after_tag options retain current message metadata
-        and the full file-size range. Retractions keep their independent cursor.
-        Omit history for the existing ascending forward feed. With history, use only
-        history, limit and (on older pages) before, each once. Results, all four
-        content high-water marks, next_tag_cursor and tags_revision are one consistent snapshot of the selected timeline,
-        even for a Favorites page. Start live polling from the initial snapshot's
-        marks, with live_only=1. Use only next_before to load older items; never advance live
-        polling from an older-page response, a Favorites view refresh or Search.
-        Subsequent history pages reflect current edits, stars and recalls.
-      parameters:
-        - name: history
-          in: query
-          description: Read live messages (or only current shared favorites) by descending creation sequence, not star sequence.
-          schema: { type: string, enum: [timeline, favorites] }
-        - name: before
-          in: query
-          description: History only. Exclusive creation sequence. Omit for newest; stop when next_before is zero.
-          schema: { type: integer, format: int64, minimum: 1 }
-        - name: after
-          in: query
-          schema: { type: integer, minimum: 0, default: 0 }
-        - name: live_only
-          in: query
-          description: Forward feed only. With X-Ferry-History support, send 1 on live polls and targeted lookups to exclude rows with a committed recall intent, even before cleanup completes. Without it the creation stream retains pending rows for legacy retry controls. Retraction IDs still publish only at completion. For a targeted lookup verify the exact ID; the next live sequence may belong to a different item.
-          schema: { type: string, const: '1' }
-        - name: after_retraction
-          in: query
-          description: Independent retraction cursor (zero if omitted). Every forward page includes the retraction stream. The limit applies to each stream separately; an empty stream keeps its supplied cursor.
-          schema: { type: integer, minimum: 0, default: 0 }
-        - name: after_favorite
-          in: query
-          description: Opt in to favorite changes after this independent exclusive cursor. Each message contributes only its last state. Apply by ID and sequence; a recall wins over any favorite change.
-          schema: { type: integer, format: int64, minimum: 0 }
-        - name: after_edit
-          in: query
-          description: Opt in to edits after this exclusive cursor; use 0 to start. Repeated edits to one message coalesce to its latest version. Apply edits by ID and version; recalls take precedence.
-          schema: { type: integer, format: int64, minimum: 0 }
-        - name: after_tag
-          in: query
-          description: Opt in to tag changes after this independent exclusive cursor, like after_favorite. Each message contributes only its current tag set, in ascending change order, up to limit. Replace the message's tags by ID and sequence; a recall wins over any tag change (a recalled message never appears here). The page also carries tags_revision.
-          schema: { type: integer, format: int64, minimum: 0 }
-        - name: limit
-          in: query
-          description: Forward feed defaults to 100 (1–200). History defaults to 50 (1–100).
-          schema: { type: integer, minimum: 1, maximum: 200 }
-      responses:
-        "200":
-          description: Ascending forward feed or a newest-first history page, according to the request.
-          content:
-            application/json:
-              schema:
-                oneOf:
-                  - $ref: '#/components/schemas/ForwardPage'
-                  - $ref: '#/components/schemas/HistoryPage'
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-  /api/v1/messages/{message_id}:
-    delete:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      description: Any authenticated connected device can recall any message, including legacy messages, without a time limit. Removes its server content and file bytes. Existing copies and in-flight downloads cannot be recalled. Retrying by any connected device is idempotent.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
-      responses:
-        "200":
-          description: Message recalled
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [retracted_id]
-                properties:
-                  retracted_id: { type: string }
-                additionalProperties: false
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: "#/components/responses/Error" }
-  /api/v1/messages/{message_id}/link-preview:
-    post:
-      description: |
-        Clients may request a visible link in the active view only when the server-wide
-        link preview switch and this client's link-card preference are both enabled.
-        The server switch starts off; a local preference cannot enable it.
-        The server verifies the exact original token in the live message before fetching
-        and before returning results. For a recognized literal HTTPS YouTube watch,
-        shorts or youtu.be link, it requests the public oEmbed title, then may read
-        og:description or description metadata from the bounded HTML head prefix
-        at https://www.youtube.com/watch?v=<ID>. Both pinned HTTPS requests use
-        only the recognized video ID, not other query parameters or fragments.
-        No page execution, embed HTML or watch-page images. Other eligible public
-        HTTP(S) pages, including bare homepages, use published HTML metadata and
-        optionally one same-origin JPEG or PNG. No redirects, Ferry credentials or
-        preview cache. Address-only mode makes no requests. Disabling YouTube
-        previews suppresses both video metadata and independent client thumbnail
-        requests. The original link remains usable without preview data. The managed
-        AI timeline is no exception: its links are previewed like any other
-        timeline's, whether AI is on or off.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [url]
-              additionalProperties: false
-              properties:
-                url: { type: string, description: 'Exact original HTTP(S) token (up to 4096 UTF-8 bytes) from the stored text, not a normalized href. JSON body limit 32 KiB.' }
-      responses:
-        "200":
-          description: Uncached display data. For a recognized video, image is null; title and description are independently available (empty string if absent). Never render text as HTML.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [title, description, image]
-                additionalProperties: false
-                properties:
-                  title: { type: string, maxLength: 200 }
-                  description: { type: string, maxLength: 400 }
-                  image:
-                    oneOf:
-                      - type: 'null'
-                      - type: object
-                        required: [type, data]
-                        additionalProperties: false
-                        properties:
-                          type: { type: string, enum: [image/jpeg, image/png] }
-                          data: { type: string, contentEncoding: base64, maxLength: 349528 }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: "link_previews_off — the server-wide switch is off; integration bearers are also denied." }
-        "404": { $ref: "#/components/responses/Error", description: No such timeline or no such link in a live text message here. }
-        "413": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error" }
-        "422": { $ref: "#/components/responses/Error", description: No useful preview can be returned. }
-        "429": { $ref: "#/components/responses/Error", description: Preview concurrency limit reached. }
-  /api/v1/messages/{message_id}/favorite:
-    put:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      description: Set the shared favorite state on any current message. The last committed state wins. Repeating the same value does not allocate a new version. Removing a favorite never recalls or edits the message.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [favorite]
-              additionalProperties: false
-              description: Strict JSON object, at most 1024 bytes.
-              properties:
-                favorite: { type: boolean }
-      responses:
-        "200":
-          description: Acknowledged shared state. Do not use a write acknowledgement to advance the independent polling cursor.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/FavoriteChange" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: "#/components/responses/Error" }
-        "413": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error" }
-  /api/v1/messages/{message_id}/text:
-    put:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      description: Any connected device can edit any published text, including legacy text. Replaces the current text without retaining an edit history. Does not change message identity, sender, creation time or timeline position.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [text, expected_edit_sequence]
-              properties:
-                text: { type: string, minLength: 1, description: Non-blank text of at most 65536 UTF-8 bytes. }
-                expected_edit_sequence: { type: integer, format: int64, minimum: 0, description: Last known version of this message; zero if never edited. }
-              additionalProperties: false
-      responses:
-        "200":
-          description: Updated message, with the new edit_sequence and latest editor's name.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TextMessage" }
-        "400":
-          $ref: "#/components/responses/Error"
-          description: Invalid request or the target is a file.
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404":
-          $ref: "#/components/responses/Error"
-          description: Timeline or message unavailable (including a message recalled or belonging to a different timeline).
-        "409":
-          $ref: "#/components/responses/Error"
-          description: The version no longer matches (error code edit_conflict); no change was made.
-        "413": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error" }
-  /api/v1/messages/text:
-    post:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [text]
-              properties:
-                text:
-                  type: string
-                  minLength: 1
-                  description: Must contain a non-whitespace character and be at most 65,536 UTF-8 bytes.
-                expires_in: { $ref: '#/components/schemas/CleanupSeconds', description: 'Optional lifetime. The message gets expires_at = created_at + expires_in, rounded up to the whole second, and is recalled for all devices once it passes. Any other value is 400 invalid_request; edits never change it.' }
-                reply_to: { type: string, pattern: '^[0-9a-f]{32}$', description: 'Optional. ID of a live message in the same timeline that this text replies to. A malformed value is 400; a missing, recalled, expired or other-timeline original is 409 reply_unavailable.' }
-                reply_to_group: { type: boolean, description: 'Optional, needs reply_to. True quotes the whole send (batch) of the reply_to file, which must still have at least two live files; otherwise 409 reply_unavailable.' }
-              additionalProperties: false
-      responses:
-        "201":
-          description: Created text message
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TextMessage" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409": { $ref: "#/components/responses/Error" }
-        "413": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error" }
-  /api/v1/messages/file:
-    post:
-      security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
-      parameters:
-        - name: X-Ferry-Batch-ID
-          in: header
-          description: Optional random identifier shared only by files from one explicit multi-file Send, including retries of its remaining members. The server namespaces it by sending device. It is visual grouping metadata, not an idempotency key.
-          schema: { type: string, pattern: '^[0-9a-f]{32}$' }
-        - name: X-Ferry-Expires-In
-          in: header
-          description: Optional lifetime in seconds, sent once as a plain decimal integer (no sign, spaces or leading zeros), from 60 to 31536000. Send the same value on every file of one Send. Any other value or a repeated header is 400 invalid_request before the upload is read. The message gets expires_at as for text.
-          schema: { type: string, pattern: '^[1-9][0-9]{1,7}$' }
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  contentMediaType: application/octet-stream
-                  description: Exactly one part named file with a filename (stored basename at most 255 UTF-8 bytes). The server's current maximum file size (GET /api/v1/settings/file-limit) bounds the file itself; the entire request including framing may be at most that value plus 1 MiB.
-              additionalProperties: false
-      responses:
-        "201":
-          description: Created file message
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/FileMessage" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "413": { $ref: "#/components/responses/Error", description: "payload_too_large — the file exceeds the server's current maximum file size; the message states that limit." }
   /api/v1/messages/tags:
     post:
       security: [{ deviceBearer: [] }, { integrationBearer: [read_write] }]
@@ -1471,145 +1414,10 @@ paths:
         "409": { $ref: '#/components/responses/Error', description: 'tag_not_allowed — an added tag does not exist or is local to another timeline.' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
-  /api/v1/files/{message_id}:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
-      responses:
-        "200":
-          description: Original bytes with the stored media type and attachment disposition. This authenticated path does not implement playback or byte ranges.
-          content:
-            "*/*": {}
-        "404": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-  /api/v1/files/{message_id}/preview:
-    get: &filePreview
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: What a browser can display for an image message. A HEIC or HEIF image comes back as a JPEG rendering, made on the first request and kept until the message is recalled; any other image comes back as its original bytes; a file that is not an image has no preview (404). Downloads use `/api/v1/files/{message_id}`.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
-      responses:
-        "200":
-          description: JPEG rendering of a HEIC or HEIF image, otherwise the original image bytes
-          content:
-            "*/*": {}
-        "404": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-  /api/v1/files/{message_id}/link:
-    post:
-      description: Issues a URL that downloads this one file without the Bearer header, for browsers that can save a file only by navigating to it. The URL works for five minutes, may be requested more than once in that time, and stops working once the issuing device is revoked or the Server restarts.
-      parameters:
-        - name: message_id
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
-      responses:
-        "201":
-          description: Download link
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/DownloadLink" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: "#/components/responses/Error" }
-  /api/v1/downloads/{ticket}/status:
-    get:
-      description: |
-        Only the device that issued the ticket can read its in-memory status.
-        All responses are no-store. Playback requests (even full GETs), HEAD and
-        Range probes do not change state. While any full download GET is active
-        the state is streaming, including retries.
-        Once all finish, sent means at least one complete full GET was written,
-        flushed and confirmed against a still-live source and issuer. It does not
-        mean that the browser saved it. Failed means none succeeded; the
-        byte URL can still be retried within its original five minutes.
-        Use this unprefixed path for all timelines; the ticket identifies the
-        source timeline. The status normally expires with the byte URL. A GET already in progress
-        can report through the file transfer timeout and, if it finishes after
-        URL expiry, for one more minute. This never admits a new byte request.
-      parameters:
-        - name: ticket
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
-      responses:
-        "200":
-          description: Current server-side transfer state for this ticket only.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [state]
-                additionalProperties: false
-                properties:
-                  state: { type: string, enum: [pending, streaming, sent, failed] }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404":
-          $ref: "#/components/responses/Error"
-          description: Invalid, unknown, expired or another device's ticket, or removed timeline. While the timeline exists a failed transfer may still have status after recall.
-    head:
-      description: Same issuer-only check as GET; returns no status body.
-      parameters: [{ $ref: '#/components/parameters/Ticket' }]
-      responses:
-        "200": { description: Status available to this device. }
-        "401": { description: Missing or invalid bearer. }
-        "403": { description: Integration tokens cannot check ticket status. }
-        "404": { description: Status unavailable to this device. }
-  /api/v1/downloads/{ticket}:
-    parameters:
-      - name: play
-        in: query
-        schema: { type: string, enum: ['1'] }
-        description: |
-          Request seekable original audio or video bytes with a canonical playback MIME type.
-          Supported video types are video/mp4 (including video/x-m4v), video/webm,
-          video/ogg, video/quicktime and video/x-matroska (also accepts video/matroska).
-          These are server response types, not a client playback guarantee: the bundled Web, Android
-          and iOS clients offer MKV as a download, not an inline player. Only application/octet-stream
-          uses the filename extension to determine the type. Playback keeps the same
-          grant checks, expiry, no-store, nosniff and attachment disposition and does
-          not change download status.
-      - name: Range
-        in: header
-        schema: { type: string }
-        description: Optional HTTP byte range for playback with play=1. A non-playback GET ignores Range and returns the whole file, but does not count that request toward transfer status.
-    get:
-      security: []
-      description: Original file bytes for a link issued by either the default or the scoped file-link POST. The grant selects one source file and timeline. A malformed, unknown or expired ticket, or one whose issuing device was revoked, gets the same 404.
-      parameters:
-        - name: ticket
-          in: path
-          required: true
-          schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
-      responses:
-        "200":
-          description: Original file bytes, sent as an attachment
-          content:
-            "*/*": {}
-        "206": { description: Requested media byte range when play=1. }
-        "404": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error", description: Attachment type is not supported for playback. }
-        "416": { description: Unsatisfiable playback range. }
-    head:
-      security: []
-      description: Probe the same grant and file without starting a full transfer or changing its status.
-      parameters: [{ $ref: '#/components/parameters/Ticket' }]
-      responses:
-        "200": { description: Current file headers only. }
-        "206": { description: Headers for the requested media range when play=1. }
-        "404": { description: 'Invalid or expired grant, revoked issuer, removed timeline or unavailable file.' }
-        "415": { description: Attachment type is not supported for playback. }
-        "416": { description: Unsatisfiable playback range. }
+  /api/v1/timelines/{timeline_id}/messages/tags:
+    $ref: '#/paths/~1api~1v1~1messages~1tags'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+
   /api/v1/timelines/{timeline_id}/interactions:
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
     post:
@@ -1674,40 +1482,6 @@ paths:
         "401": { $ref: '#/components/responses/Error' }
         "403": { $ref: '#/components/responses/Error' }
         "404": { $ref: '#/components/responses/Error' }
-  /api/v1/timelines/{timeline_id}/ai/progress:
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-    get:
-      security: [{ deviceBearer: [ai_operator] }]
-      summary: Watch live connector progress in the managed timeline (long-poll)
-      description: |
-        Device bearer only: integration tokens are refused. Requires current operator permission and the
-        enabled managed timeline. Without a cursor, answers at once. With epoch and after from the previous
-        answer, waits up to 25 seconds for a change (or until the request ends), then answers with the
-        current state, possibly unchanged; a different epoch or revision answers at once. A working turn is
-        listed only while its job is still claimed by a live connector; one that leaves claimed without a
-        publication disappears. A published turn stays completed with its reply message_id for 120 seconds.
-        Progress lives only in server memory and is lost on restart (a new epoch). The response never
-        contains job IDs, leases, client IDs or owner devices.
-      parameters:
-        - name: epoch
-          in: query
-          schema: { $ref: '#/components/schemas/AIID' }
-          description: The previous response's epoch. Supply together with after, or neither.
-        - name: after
-          in: query
-          schema: { type: integer, minimum: 0 }
-          description: The previous response's revision, in decimal without sign or leading zeros.
-      responses:
-        "200":
-          description: Current progress of this timeline's turns, in display order.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AIProgressView' }
-        "400": { $ref: '#/components/responses/Error', description: 'invalid_request — malformed or unpaired epoch/after, or another query parameter.' }
-        "401": { $ref: '#/components/responses/Error' }
-        "403": { $ref: '#/components/responses/Error', description: 'ai_forbidden — not a current AI operator; insufficient_scope — an integration token.' }
-        "404": { $ref: '#/components/responses/TimelineNotFound', description: 'timeline_not_found — the timeline does not exist or is not the managed timeline.' }
-        "409": { $ref: '#/components/responses/Error', description: 'ai_disabled — AI compatibility is off.' }
   /api/v1/ai/claim:
     post:
       security: [{ aiBridgeBearer: [] }]
@@ -1768,6 +1542,108 @@ paths:
         "409": { $ref: '#/components/responses/Error' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
+  /api/v1/ai/result:
+    post:
+      security: [{ aiBridgeBearer: [] }]
+      summary: Publish final text, a negotiated file result, or a known failure for a leased job
+      description: |
+        Use JSON when there are no files, including error=true with safe text and no buttons on a known
+        failure. For negotiated media v1, multipart sends the result field FIRST, followed by 1–16 file
+        parts all named file in display order. Use raw bytes (no Content-Transfer-Encoding), a safe
+        basename (at most 255 UTF-8 bytes) and a concrete, non-wildcard content type per part. Limits:
+        50 MiB per file and 64 MiB combined, exclusive of framing. The entire request may be
+        at most 64 MiB plus 512 KiB for metadata and 1 MiB for framing. Only a leased prompt may publish
+        files, with or without input attachments. An action or any command (including /continue)
+        has no artifact grant: use JSON for its result. Validate the grant and lease before
+        file intake and again with the generation and sources at commit. Publish all or none with agent
+        attribution. Only the representative output may carry the optional menu. No error field in
+        multipart metadata, even false. A lost ACK is not permission to replay a stream or rerun a turn.
+        The same accepted JSON publication can be acknowledged again without creating another reply. Never rerun
+        work to retry publication. Stale leases or job sources cannot publish. If a waiting item offered
+        by a queue snapshot is no longer valid at publication, Ferry withholds the submitted text and
+        keyboard, records a queue-changed failure and still acknowledges the lease. On snapshot results,
+        /next and /queue clear command buttons are stripped; request those operations separately.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AIResult' }
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [result, file]
+              properties:
+                result:
+                  type: string
+                  contentMediaType: application/json
+                  contentSchema: { $ref: '#/components/schemas/AIArtifactResult' }
+                  description: First form field (no filename), containing the UTF-8 JSON result object, not a second file part.
+                file:
+                  type: array
+                  minItems: 1
+                  maxItems: 16
+                  items: { type: string, format: binary }
+                  description: One actual file part per element, not a JSON array or base64. Total byte limit is per result.
+      responses:
+        "200": { $ref: '#/components/responses/AIPublished' }
+        "400": { $ref: '#/components/responses/Error' }
+        "401": { $ref: '#/components/responses/Error' }
+        "403": { $ref: '#/components/responses/Error' }
+        "404": { $ref: '#/components/responses/TimelineNotFound' }
+        "409": { $ref: '#/components/responses/Error' }
+        "413": { $ref: '#/components/responses/Error' }
+        "415": { $ref: '#/components/responses/Error' }
+        "429": { $ref: '#/components/responses/Error' }
+  /api/v1/ai/menu:
+    post:
+      security: [{ aiBridgeBearer: [] }]
+      summary: Replace the connector’s own live reply menu at the expected edit version
+      description: The original job determines whether command buttons are allowed. Replacement cannot issue or rearm queue item/page grants or add /next or /queue clear command buttons to a snapshot reply. A claimed session boundary also prevents attaching a new menu to an earlier reply, even one that had no buttons.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_id, generation, message_id, expected_edit_sequence, inline_keyboard]
+              additionalProperties: false
+              properties:
+                client_id: { $ref: '#/components/schemas/AIID' }
+                generation: { $ref: '#/components/schemas/AIGeneration' }
+                message_id: { $ref: '#/components/schemas/AIID' }
+                expected_edit_sequence: { type: integer, format: int64, minimum: 0 }
+                inline_keyboard:
+                  $ref: '#/components/schemas/AIPrivateKeyboard'
+                  description: An empty array removes the menu. Queue item and page controls cannot be minted by replacement.
+                  items:
+                    items:
+                      properties:
+                        command: { not: { $ref: '#/components/schemas/AIQueueButtonCommand' } }
+      responses:
+        "200":
+          description: The existing connector reply and its new menu edit sequence.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message_id, edit_sequence]
+                additionalProperties: false
+                properties:
+                  message_id: { $ref: '#/components/schemas/AIID' }
+                  edit_sequence: { type: integer, format: int64, minimum: 1 }
+        "400": { $ref: '#/components/responses/Error' }
+        "401": { $ref: '#/components/responses/Error' }
+        "403": { $ref: '#/components/responses/Error' }
+        "404": { $ref: '#/components/responses/TimelineNotFound' }
+        "409": { $ref: '#/components/responses/Error' }
+        "413": { $ref: '#/components/responses/Error' }
+        "415": { $ref: '#/components/responses/Error' }
+        "429": { $ref: '#/components/responses/Error' }
+        "500": { $ref: '#/components/responses/Error', description: 'A rejected queue-grant replacement can surface as internal_error; the menu edit rolls back.' }
+  # Share the legacy content operations without duplicating their bodies or
+  # operation parameters. The referenced items deliberately have no path-level
+  # parameters field; these scoped variants add it for timeline_id.
   /api/v1/ai/attachment:
     post:
       security: [{ aiBridgeBearer: [] }]
@@ -1843,59 +1719,43 @@ paths:
         "409": { $ref: '#/components/responses/Error' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
-  /api/v1/ai/result:
-    post:
-      security: [{ aiBridgeBearer: [] }]
-      summary: Publish final text, a negotiated file result, or a known failure for a leased job
+  /api/v1/timelines/{timeline_id}/ai/progress:
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+    get:
+      security: [{ deviceBearer: [ai_operator] }]
+      summary: Watch live connector progress in the managed timeline (long-poll)
       description: |
-        Use JSON when there are no files, including error=true with safe text and no buttons on a known
-        failure. For negotiated media v1, multipart sends the result field FIRST, followed by 1–16 file
-        parts all named file in display order. Use raw bytes (no Content-Transfer-Encoding), a safe
-        basename (at most 255 UTF-8 bytes) and a concrete, non-wildcard content type per part. Limits:
-        50 MiB per file and 64 MiB combined, exclusive of framing. The entire request may be
-        at most 64 MiB plus 512 KiB for metadata and 1 MiB for framing. Only a leased prompt may publish
-        files, with or without input attachments. An action or any command (including /continue)
-        has no artifact grant: use JSON for its result. Validate the grant and lease before
-        file intake and again with the generation and sources at commit. Publish all or none with agent
-        attribution. Only the representative output may carry the optional menu. No error field in
-        multipart metadata, even false. A lost ACK is not permission to replay a stream or rerun a turn.
-        The same accepted JSON publication can be acknowledged again without creating another reply. Never rerun
-        work to retry publication. Stale leases or job sources cannot publish. If a waiting item offered
-        by a queue snapshot is no longer valid at publication, Ferry withholds the submitted text and
-        keyboard, records a queue-changed failure and still acknowledges the lease. On snapshot results,
-        /next and /queue clear command buttons are stripped; request those operations separately.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/AIResult' }
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [result, file]
-              properties:
-                result:
-                  type: string
-                  contentMediaType: application/json
-                  contentSchema: { $ref: '#/components/schemas/AIArtifactResult' }
-                  description: First form field (no filename), containing the UTF-8 JSON result object, not a second file part.
-                file:
-                  type: array
-                  minItems: 1
-                  maxItems: 16
-                  items: { type: string, format: binary }
-                  description: One actual file part per element, not a JSON array or base64. Total byte limit is per result.
+        Device bearer only: integration tokens are refused. Requires current operator permission and the
+        enabled managed timeline. Without a cursor, answers at once. With epoch and after from the previous
+        answer, waits up to 25 seconds for a change (or until the request ends), then answers with the
+        current state, possibly unchanged; a different epoch or revision answers at once. A working turn is
+        listed only while its job is still claimed by a live connector; one that leaves claimed without a
+        publication disappears. A published turn can stay completed with its reply message_id for up to
+        120 seconds; bounded memory may evict it sooner, and expiration is applied on subsequent
+        reads and writes. Server snapshots live only in memory and are lost on restart (a new epoch).
+        Clients may keep bounded view-local Activity summaries until view reset or eviction; these
+        summaries are not saved with messages. The response never
+        contains job IDs, leases, client IDs or owner devices.
+      parameters:
+        - name: epoch
+          in: query
+          schema: { $ref: '#/components/schemas/AIID' }
+          description: The previous response's epoch. Supply together with after, or neither.
+        - name: after
+          in: query
+          schema: { type: integer, minimum: 0 }
+          description: The previous response's revision, in decimal without sign or leading zeros.
       responses:
-        "200": { $ref: '#/components/responses/AIPublished' }
-        "400": { $ref: '#/components/responses/Error' }
+        "200":
+          description: Current progress of this timeline's turns, in display order.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AIProgressView' }
+        "400": { $ref: '#/components/responses/Error', description: 'invalid_request — malformed or unpaired epoch/after, or another query parameter.' }
         "401": { $ref: '#/components/responses/Error' }
-        "403": { $ref: '#/components/responses/Error' }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409": { $ref: '#/components/responses/Error' }
-        "413": { $ref: '#/components/responses/Error' }
-        "415": { $ref: '#/components/responses/Error' }
-        "429": { $ref: '#/components/responses/Error' }
+        "403": { $ref: '#/components/responses/Error', description: 'ai_forbidden — not a current AI operator; insufficient_scope — an integration token.' }
+        "404": { $ref: '#/components/responses/TimelineNotFound', description: 'timeline_not_found — the timeline does not exist or is not the managed timeline.' }
+        "409": { $ref: '#/components/responses/Error', description: 'ai_disabled — AI compatibility is off.' }
   /api/v1/ai/progress:
     post:
       security: [{ aiBridgeBearer: [] }]
@@ -1933,206 +1793,12 @@ paths:
         "409": { $ref: '#/components/responses/Error', description: 'ai_stale — the generation, client, lease, job state, lane or source is no longer current; ai_disabled — AI compatibility is off.' }
         "413": { $ref: '#/components/responses/Error' }
         "415": { $ref: '#/components/responses/Error' }
-  /api/v1/ai/menu:
-    post:
-      security: [{ aiBridgeBearer: [] }]
-      summary: Replace the connector’s own live reply menu at the expected edit version
-      description: The original job determines whether command buttons are allowed. Replacement cannot issue or rearm queue item/page grants or add /next or /queue clear command buttons to a snapshot reply. A claimed session boundary also prevents attaching a new menu to an earlier reply, even one that had no buttons.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [client_id, generation, message_id, expected_edit_sequence, inline_keyboard]
-              additionalProperties: false
-              properties:
-                client_id: { $ref: '#/components/schemas/AIID' }
-                generation: { $ref: '#/components/schemas/AIGeneration' }
-                message_id: { $ref: '#/components/schemas/AIID' }
-                expected_edit_sequence: { type: integer, format: int64, minimum: 0 }
-                inline_keyboard:
-                  $ref: '#/components/schemas/AIPrivateKeyboard'
-                  description: An empty array removes the menu. Queue item and page controls cannot be minted by replacement.
-                  items:
-                    items:
-                      properties:
-                        command: { not: { $ref: '#/components/schemas/AIQueueButtonCommand' } }
-      responses:
-        "200":
-          description: The existing connector reply and its new menu edit sequence.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [message_id, edit_sequence]
-                additionalProperties: false
-                properties:
-                  message_id: { $ref: '#/components/schemas/AIID' }
-                  edit_sequence: { type: integer, format: int64, minimum: 1 }
-        "400": { $ref: '#/components/responses/Error' }
-        "401": { $ref: '#/components/responses/Error' }
-        "403": { $ref: '#/components/responses/Error' }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-        "409": { $ref: '#/components/responses/Error' }
-        "413": { $ref: '#/components/responses/Error' }
-        "415": { $ref: '#/components/responses/Error' }
-        "429": { $ref: '#/components/responses/Error' }
-        "500": { $ref: '#/components/responses/Error', description: 'A rejected queue-grant replacement can surface as internal_error; the menu edit rolls back.' }
-  # Share the legacy content operations without duplicating their bodies or
-  # operation parameters. The referenced items deliberately have no path-level
-  # parameters field; these scoped variants add it for timeline_id.
-  /api/v1/timelines/{timeline_id}/messages:
-    $ref: '#/paths/~1api~1v1~1messages'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/text:
-    $ref: '#/paths/~1api~1v1~1messages~1text'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/file:
-    $ref: '#/paths/~1api~1v1~1messages~1file'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/{message_id}:
-    $ref: '#/paths/~1api~1v1~1messages~1%7Bmessage_id%7D'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/{message_id}/text:
-    $ref: '#/paths/~1api~1v1~1messages~1%7Bmessage_id%7D~1text'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/{message_id}/link-preview:
-    $ref: '#/paths/~1api~1v1~1messages~1%7Bmessage_id%7D~1link-preview'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/{message_id}/favorite:
-    $ref: '#/paths/~1api~1v1~1messages~1%7Bmessage_id%7D~1favorite'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/messages/tags:
-    $ref: '#/paths/~1api~1v1~1messages~1tags'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/files/{message_id}:
-    $ref: '#/paths/~1api~1v1~1files~1%7Bmessage_id%7D'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/files/{message_id}/preview:
-    parameters: [ { $ref: '#/components/parameters/TimelineID' } ]
-    get: *filePreview
-  /api/v1/timelines/{timeline_id}/files/{message_id}/link:
-    $ref: '#/paths/~1api~1v1~1files~1%7Bmessage_id%7D~1link'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/search:
-    $ref: '#/paths/~1api~1v1~1search'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/export:
-    $ref: '#/paths/~1api~1v1~1export'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/export/zip-link:
-    $ref: '#/paths/~1api~1v1~1export~1zip-link'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/timelines/{timeline_id}/export/group-zip-link:
-    $ref: '#/paths/~1api~1v1~1export~1group-zip-link'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-  /api/v1/settings/link-previews:
-    get:
-      responses:
-        "200":
-          description: Server-wide link preview switch. Off until a device turns it on.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: Integration tokens cannot access server settings. }
-    put:
-      description: |
-        Any connected device can turn link previews on or off for every device. While on,
-        the server fetches visible links sent from any device; clients confirm that with
-        the user before turning it on.
-      requestBody:
-        required: true
-        description: One JSON object, at most 1024 bytes. No extra or duplicate fields.
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
-      responses:
-        "200":
-          description: The stored switch.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error", description: Integration tokens cannot access server settings. }
-        "413": { $ref: "#/components/responses/Error" }
-        "415": { $ref: "#/components/responses/Error" }
-  /api/v1/favorites:
-    get:
-      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: Live starred messages in descending creation order, including current edit and favorite state. A page excludes pending deletion intents. Only before and limit are accepted, each at most once with a nonempty value.
-      parameters:
-        - { name: before, in: query, description: Exclusive creation sequence; zero starts with the newest., schema: { type: integer, format: int64, minimum: 0, default: 0 } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
-      responses:
-        "200":
-          description: Requested favorite page and four content change-feed watermarks and timeline tag marks from the same read snapshot, plus an exclusive older-page cursor.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SnapshotMessagePage" }
-        "400": { $ref: "#/components/responses/Error" }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "404": { $ref: '#/components/responses/TimelineNotFound' }
-
-  /api/v1/timelines/{timeline_id}/favorites:
-    $ref: '#/paths/~1api~1v1~1favorites'
-    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
-
 components:
   headers:
     LocalAICapability:
       required: false
       description: Value 1 advertises the AI compatibility settings endpoint, not enablement, operator authority or connector availability. Do not infer this capability from timeline names.
       schema: { type: string, const: '1' }
-    SenderPhotosCapability:
-      required: false
-      description: Value 1 means devices can set a shared photo and messages may carry sender_id and sender_photo.
-      schema: { type: string, const: '1' }
-    SenderNamesCapability:
-      required: false
-      description: Value 1 means devices can set a shared display name and messages and their reply_to objects may carry sender_display_name.
-      schema: { type: string, const: '1' }
-    RepliesCapability:
-      required: false
-      description: Value 1 means text sends and AI prompts accept reply_to, and messages may carry a reply_to object. Without it, hide any Reply action.
-      schema: { type: string, const: '1' }
-    ReplyGroupsCapability:
-      required: false
-      description: Value 1 means text sends and AI prompts also accept reply_to_group, and a reply_to object may carry group_count. Without it, offer Reply on single messages only.
-      schema: { type: string, const: '1' }
-    HistoryCapability:
-      required: false
-      description: Present with value 1 when newest-first history, live_only forward reads and page-local search star states are supported. When absent use the legacy forward feed; older servers can ignore unknown query parameters.
-      schema: { type: string, const: '1' }
-    TimelinesCapability:
-      required: false
-      description: Present with value 1 when timeline selection is supported. Older servers omit the header and support only legacy Default content routes. If a named timeline was requested, report it as unsupported rather than sending to Default. Not a JSON field.
-      schema: { type: string, const: '1' }
-  parameters:
-    IntegrationID:
-      name: integration_id
-      in: path
-      required: true
-      description: The ID from the owning device’s token list, not the secret.
-      schema: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
-    Ticket:
-      name: ticket
-      in: path
-      required: true
-      schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
-    TimelineID:
-      name: timeline_id
-      in: path
-      required: true
-      schema: { $ref: '#/components/schemas/TimelineID' }
-    TagID:
-      name: tag_id
-      in: path
-      required: true
-      schema: { $ref: '#/components/schemas/TagID' }
   requestBodies:
     TimelineRemovalConfirmation:
       required: true
@@ -2158,43 +1824,94 @@ components:
             properties:
               confirmation: { type: string, const: 'Delete all', description: 'Exact case and spacing. No trimming or translation.' }
               revision: { $ref: '#/components/schemas/TimelineRevision' }
+  parameters:
+    TagID:
+      name: tag_id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/TagID' }
+    TimelineID:
+      name: timeline_id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/TimelineID' }
+    IntegrationID:
+      name: integration_id
+      in: path
+      required: true
+      description: The ID from the server-wide token list, not the secret.
+      schema: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
   securitySchemes:
-    deviceBearer:
-      type: http
-      scheme: bearer
-      description: Device token issued at join. Required to manage the device’s own API or AI tokens. Every joined device holds the ai_operator role with its own device token; an integration token never does.
-    integrationBearer:
-      type: http
-      scheme: bearer
-      description: API token only. read and read_write satisfy an empty role list; a read_write requirement excludes read tokens. ai_bridge satisfies neither.
     aiBridgeBearer:
       type: http
       scheme: bearer
       description: Dedicated AI token for a compatible connector (scope ai_bridge), bound to the immutable ID of the managed timeline. Only claim, attachment, attachment/check, result, progress and menu operations accept this token; no device or API token qualifies for them.
+    integrationBearer:
+      type: http
+      scheme: bearer
+      description: API token only. read and read_write satisfy an empty role list; a read_write requirement excludes read tokens. ai_bridge satisfies neither.
+    deviceBearer:
+      type: http
+      scheme: bearer
+      description: A joined device using its own session token. AI operator actions never inherit authority from an integration token.
   schemas:
-    LinkPreviewSetting:
-      type: object
-      required: [enabled]
-      properties:
-        enabled: { type: boolean }
-      additionalProperties: false
-    SnapshotMessagePage:
-      description: Original messages and current stars with timeline content and tag watermarks from the same read snapshot.
-      allOf:
-        - $ref: '#/components/schemas/HistoryPage'
-    AIID:
+    AIProgressSequence:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+    AIProgressString:
       type: string
-      minLength: 32
-      maxLength: 32
-      pattern: '^[0-9a-f]{32}$'
-    AINonblankText:
-      type: string
-      description: Must contain a character other than Unicode White_Space and fit in 65536 UTF-8 bytes. JSON Schema string lengths count characters, not bytes.
-      pattern: '[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]'
+      description: At most 32768 UTF-8 bytes; may be empty. All strings of one snapshot together are at most 262144 UTF-8 bytes. JSON Schema string lengths count characters, not bytes.
       not: { pattern: 'ferry_int_[A-Za-z0-9_-]{43}' }
-    AIGeneration:
-      $ref: '#/components/schemas/AIID'
-      description: Opaque binding revision, not a timeline history revision, edit sequence or polling cursor.
+    AIProgressBlock:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, text]
+          properties:
+            type: { type: string, enum: [thinking, text], description: 'thinking is reasoning shown collapsed; text is answer prose.' }
+            text: { $ref: '#/components/schemas/AIProgressString' }
+        - type: object
+          additionalProperties: false
+          required: [type, name, input, status]
+          properties:
+            type: { type: string, const: tool }
+            name: { type: string, minLength: 1, description: '1–128 UTF-8 bytes without control characters.', not: { pattern: '[\u0000-\u001f\u007f-\u009f]|ferry_int_[A-Za-z0-9_-]{43}' } }
+            input: { $ref: '#/components/schemas/AIProgressString' }
+            output: { $ref: '#/components/schemas/AIProgressString', description: Omitted while there is no output; an empty string is an empty output. }
+            status: { type: string, enum: [running, done, error] }
+    AIProgressUpdate:
+      type: object
+      additionalProperties: false
+      required: [client_id, generation, id, lease, sequence, blocks]
+      properties:
+        client_id: { $ref: '#/components/schemas/AIID' }
+        generation: { $ref: '#/components/schemas/AIGeneration' }
+        id: { $ref: '#/components/schemas/AIID', description: Leased turn job ID. }
+        lease: { $ref: '#/components/schemas/AIID' }
+        sequence: { $ref: '#/components/schemas/AIProgressSequence', description: Increase it for every snapshot of this job; an older or equal one is ignored. }
+        blocks: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressBlock' }, description: The whole current snapshot in display order. }
+    AIProgressTurn:
+      type: object
+      additionalProperties: false
+      required: [source, state, sequence, blocks]
+      properties:
+        source: { $ref: '#/components/schemas/AIID', description: 'Message ID of the turn''s source (the submitted prompt or recorded choice), not the job ID.' }
+        state: { type: string, enum: [working, completed] }
+        message_id: { $ref: '#/components/schemas/AIID', description: The published reply message; present only when completed. }
+        sequence: { $ref: '#/components/schemas/AIProgressSequence' }
+        blocks: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressBlock' } }
+      if: { properties: { state: { const: completed } } }
+      then: { required: [message_id] }
+      else: { not: { required: [message_id] } }
+    AIProgressView:
+      type: object
+      additionalProperties: false
+      required: [epoch, revision, turns]
+      properties:
+        epoch: { $ref: '#/components/schemas/AIID', description: Random per server process. A new epoch means the server restarted and earlier progress is gone. }
+        revision: { type: integer, minimum: 0, description: 'Increases on every progress change for this timeline within an epoch. Pass it back as after; do not compare across epochs.' }
+        turns: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressTurn' } }
     AIMediaVersion:
       type: integer
       const: 1
@@ -2207,33 +1924,18 @@ components:
         name: { type: string, description: Display name only; do not resolve as a path. }
         media_type: { type: string, description: 'File metadata, not proof of the actual format.' }
         size: { type: integer, minimum: 0, maximum: 52428800, description: Original bytes; at most 67108864 bytes summed over this turn. }
-    LocalAISettings:
-      type: object
-      allOf:
-        - if: { properties: { enabled: { const: false } } }
-          then: { properties: { online: { const: false }, commands: { maxItems: 0 } } }
-      if: { required: [media_version] }
-      then: { properties: { enabled: { const: true }, online: { const: true } } }
-      required: [enabled, timeline_id, timeline_name, revision, can_operate, online, commands]
-      additionalProperties: false
+    AIArtifactResult:
+      $ref: '#/components/schemas/AIResultFields'
+      not: { required: [error] }
       properties:
-        enabled: { type: boolean }
-        timeline_id: { type: string, pattern: '^([0-9a-f]{32})?$' }
-        timeline_name: { type: string, description: 'Empty if not yet bound; otherwise the current display name of the bound ID, not necessarily Agent.' }
-        revision: { $ref: '#/components/schemas/AIGeneration' }
-        can_operate: { type: boolean, description: Whether this credential may operate AI. True for a joined device using its own device token. }
-        online: { type: boolean, description: Presence of a fresh connector heartbeat for the active binding; not proof of model success. }
-        media_version: { $ref: '#/components/schemas/AIMediaVersion', description: Omitted unless the current live V2 connector negotiated media v1. Online alone is not sufficient. }
-        commands:
-          type: array
-          description: Empty while disabled. When enabled, V1 or no fresh heartbeat lists only help, status, queue, abort and stop (all bare). Only a fresh V2 heartbeat lists all 16 base names. Offline listings do not authorize admission.
-          items:
-            type: object
-            required: [command, description]
-            additionalProperties: false
-            properties:
-              command: { type: string, enum: [start, help, sessions, new, disconnect, status, model, thinking, settings, queue, name, compact, continue, next, abort, stop], description: 'Name without the slash, e.g. status. Submit /status as command text.' }
-              description: { type: string }
+        text: { anyOf: [{ const: '' }, { $ref: '#/components/schemas/AINonblankText' }] }
+        inline_keyboard: { items: { items: { required: [prompt] } } }
+      description: Successful leased prompt only. Do not include the error field or command buttons. The text field is required but may be empty with real file parts.
+    AINonblankText:
+      type: string
+      description: Must contain a character other than Unicode White_Space and fit in 65536 UTF-8 bytes. JSON Schema string lengths count characters, not bytes.
+      pattern: '[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]'
+      not: { pattern: 'ferry_int_[A-Za-z0-9_-]{43}' }
     AICommandText:
       type: string
       description: Exact single-line V2 form; no trimming or case folding. A name is limited to 80 UTF-8 bytes. Model membership, supported thinking levels, session selection and confirmation are checked by the worker, not inferred from the catalogue.
@@ -2269,6 +1971,10 @@ components:
           description: 'Optional, needs reply_to. True quotes the whole send of the reply_to file in the timeline (at least two live files, otherwise 409 reply_unavailable). The connector job text is unchanged: it quotes that file, as a reply to it would.'
         callback_data: { $ref: '#/components/schemas/AIID' }
       allOf:
+        - if: { required: [reply_to] }
+          then: { properties: { kind: { const: prompt } }, not: { required: [file_ids] } }
+        - if: { required: [reply_to_group], properties: { reply_to_group: { const: true } } }
+          then: { required: [reply_to] }
         - if: { required: [file_ids] }
           then: { properties: { kind: { const: prompt }, text: { anyOf: [{ const: '' }, { $ref: '#/components/schemas/AINonblankText' }] } } }
           else: { properties: { text: { $ref: '#/components/schemas/AINonblankText' } } }
@@ -2397,13 +2103,6 @@ components:
     AIResult:
       $ref: '#/components/schemas/AIResultFields'
       properties: { text: { $ref: '#/components/schemas/AINonblankText' } }
-    AIArtifactResult:
-      $ref: '#/components/schemas/AIResultFields'
-      not: { required: [error] }
-      properties:
-        text: { anyOf: [{ const: '' }, { $ref: '#/components/schemas/AINonblankText' }] }
-        inline_keyboard: { items: { items: { required: [prompt] } } }
-      description: Successful leased prompt only. Do not include the error field or command buttons. The text field is required but may be empty with real file parts.
     AIResultFields:
       type: object
       required: [client_id, generation, id, lease, text]
@@ -2418,145 +2117,46 @@ components:
         inline_keyboard: { $ref: '#/components/schemas/AIPrivateKeyboard' }
       if: { required: [error], properties: { error: { const: true } } }
       then: { properties: { inline_keyboard: { maxItems: 0 } } }
-    AIProgressSequence:
-      type: integer
-      minimum: 1
-      maximum: 9007199254740991
-    AIProgressString:
+    AIID:
       type: string
-      description: At most 32768 UTF-8 bytes; may be empty. All strings of one snapshot together are at most 262144 UTF-8 bytes. JSON Schema string lengths count characters, not bytes.
-      not: { pattern: 'ferry_int_[A-Za-z0-9_-]{43}' }
-    AIProgressBlock:
-      oneOf:
-        - type: object
-          additionalProperties: false
-          required: [type, text]
-          properties:
-            type: { type: string, enum: [thinking, text], description: 'thinking is reasoning shown collapsed; text is answer prose.' }
-            text: { $ref: '#/components/schemas/AIProgressString' }
-        - type: object
-          additionalProperties: false
-          required: [type, name, input, status]
-          properties:
-            type: { type: string, const: tool }
-            name: { type: string, minLength: 1, description: '1–128 UTF-8 bytes without control characters.', not: { pattern: '[\u0000-\u001f\u007f-\u009f]|ferry_int_[A-Za-z0-9_-]{43}' } }
-            input: { $ref: '#/components/schemas/AIProgressString' }
-            output: { $ref: '#/components/schemas/AIProgressString', description: Omitted while there is no output; an empty string is an empty output. }
-            status: { type: string, enum: [running, done, error] }
-    AIProgressUpdate:
+      minLength: 32
+      maxLength: 32
+      pattern: '^[0-9a-f]{32}$'
+    AIGeneration:
+      $ref: '#/components/schemas/AIID'
+      description: Opaque binding revision, not a timeline history revision, edit sequence or polling cursor.
+    LocalAISettings:
       type: object
+      allOf:
+        - if: { properties: { enabled: { const: false } } }
+          then: { properties: { online: { const: false }, commands: { maxItems: 0 } } }
+      if: { required: [media_version] }
+      then: { properties: { enabled: { const: true }, online: { const: true } } }
+      required: [enabled, timeline_id, timeline_name, revision, can_operate, online, commands]
       additionalProperties: false
-      required: [client_id, generation, id, lease, sequence, blocks]
       properties:
-        client_id: { $ref: '#/components/schemas/AIID' }
-        generation: { $ref: '#/components/schemas/AIGeneration' }
-        id: { $ref: '#/components/schemas/AIID', description: Leased turn job ID. }
-        lease: { $ref: '#/components/schemas/AIID' }
-        sequence: { $ref: '#/components/schemas/AIProgressSequence', description: Increase it for every snapshot of this job; an older or equal one is ignored. }
-        blocks: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressBlock' }, description: The whole current snapshot in display order. }
-    AIProgressTurn:
-      type: object
-      additionalProperties: false
-      required: [source, state, sequence, blocks]
-      properties:
-        source: { $ref: '#/components/schemas/AIID', description: 'Message ID of the turn''s source (the submitted prompt or recorded choice), not the job ID.' }
-        state: { type: string, enum: [working, completed] }
-        message_id: { $ref: '#/components/schemas/AIID', description: The published reply message; present only when completed. }
-        sequence: { $ref: '#/components/schemas/AIProgressSequence' }
-        blocks: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressBlock' } }
-      if: { properties: { state: { const: completed } } }
-      then: { required: [message_id] }
-      else: { not: { required: [message_id] } }
-    AIProgressView:
-      type: object
-      additionalProperties: false
-      required: [epoch, revision, turns]
-      properties:
-        epoch: { $ref: '#/components/schemas/AIID', description: Random per server process. A new epoch means the server restarted and earlier progress is gone. }
-        revision: { type: integer, minimum: 0, description: 'Increases on every progress change for this timeline within an epoch. Pass it back as after; do not compare across epochs.' }
-        turns: { type: array, maxItems: 64, items: { $ref: '#/components/schemas/AIProgressTurn' } }
+        enabled: { type: boolean }
+        timeline_id: { type: string, pattern: '^([0-9a-f]{32})?$' }
+        timeline_name: { type: string, description: 'Empty if not yet bound; otherwise the current display name of the bound ID, not necessarily Agent.' }
+        revision: { $ref: '#/components/schemas/AIGeneration' }
+        can_operate: { type: boolean, description: Whether this credential may operate AI. True for a joined device using its own device token. }
+        online: { type: boolean, description: Presence of a fresh connector heartbeat for the active binding; not proof of model success. }
+        media_version: { $ref: '#/components/schemas/AIMediaVersion', description: Omitted unless the current live V2 connector negotiated media v1. Online alone is not sufficient. }
+        commands:
+          type: array
+          description: Empty while disabled. When enabled, V1 or no fresh heartbeat lists only help, status, queue, abort and stop (all bare). Only a fresh V2 heartbeat lists all 16 base names. Offline listings do not authorize admission.
+          items:
+            type: object
+            required: [command, description]
+            additionalProperties: false
+            properties:
+              command: { type: string, enum: [start, help, sessions, new, disconnect, status, model, thinking, settings, queue, name, compact, continue, next, abort, stop], description: 'Name without the slash, e.g. status. Submit /status as command text.' }
+              description: { type: string }
     BridgeScopeBinding:
       description: Only an AI token (ai_bridge) has an immutable bound timeline_id; API tokens (read or read_write) never do.
       if: { required: [scope], properties: { scope: { const: ai_bridge } } }
       then: { required: [timeline_id] }
       else: { not: { required: [timeline_id] } }
-    IntegrationScope:
-      type: string
-      enum: [read, read_write, ai_bridge]
-    IntegrationMetadata:
-      type: object
-      required: [id, name, scope, last4]
-      allOf: [{ $ref: '#/components/schemas/BridgeScopeBinding' }]
-      additionalProperties: false
-      properties:
-        timeline_id: { $ref: '#/components/schemas/AIID' }
-        id: { type: string, pattern: '^[0-9a-f]{32}$' }
-        name: { type: string, minLength: 1, maxLength: 64 }
-        scope: { $ref: '#/components/schemas/IntegrationScope' }
-        last4: { type: string, pattern: '^[A-Za-z0-9_-]{4}$', description: Last four characters of the secret. }
-    IssuedIntegration:
-      type: object
-      required: [id, name, scope, last4, token]
-      allOf: [{ $ref: '#/components/schemas/BridgeScopeBinding' }]
-      additionalProperties: false
-      properties:
-        timeline_id: { $ref: '#/components/schemas/AIID' }
-        id: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
-        name: { $ref: '#/components/schemas/IntegrationMetadata/properties/name' }
-        scope: { $ref: '#/components/schemas/IntegrationScope' }
-        last4: { $ref: '#/components/schemas/IntegrationMetadata/properties/last4' }
-        token: { type: string, pattern: '^ferry_int_[A-Za-z0-9_-]{43}$' }
-    TimelineID:
-      type: string
-      pattern: '^(default|[0-9a-f]{32})$'
-      description: Use the ID from the catalog, not the display name. The built-in timeline has ID default and name Default.
-    TimelineEntry:
-      type: object
-      required: [id, name]
-      if: { properties: { id: { const: default } } }
-      then: { not: { required: [protected] } }
-      additionalProperties: false
-      properties:
-        id: { $ref: '#/components/schemas/TimelineID' }
-        name: { type: string }
-        protected:
-          type: boolean
-          const: true
-          description: Present only for the managed AI timeline. Protection follows the immutable bound ID even if it was allocated as Agent (2) or renamed in an earlier version. Omitted for ordinary timelines and for Default, which clients recognize by ID default.
-        retention_seconds: { $ref: '#/components/schemas/CleanupSeconds', description: 'Auto-cleanup age shared by all devices. Present only while auto-cleanup is on; any timeline, including Default and the managed timeline, can have it.' }
-    CleanupSeconds:
-      type: integer
-      minimum: 60
-      maximum: 31536000
-      description: Whole seconds from 1 minute to 365 days, shared by message expiry and timeline auto-cleanup.
-    RetentionValue:
-      type: integer
-      description: 0 for off, otherwise CleanupSeconds.
-      anyOf: [{ const: 0 }, { $ref: '#/components/schemas/CleanupSeconds' }]
-    FileLimitSetting:
-      type: object
-      required: [max_file_bytes]
-      additionalProperties: false
-      properties:
-        max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes' }
-    RetentionSetting:
-      type: object
-      required: [retention_seconds]
-      additionalProperties: false
-      properties:
-        retention_seconds: { $ref: '#/components/schemas/RetentionValue' }
-    RetentionPreview:
-      type: object
-      required: [retention_seconds]
-      additionalProperties: false
-      properties:
-        retention_seconds: { $ref: '#/components/schemas/RetentionValue' }
-        affected: { type: integer, format: int64, minimum: 0, description: Present only when seconds was supplied. }
-    ExpiresAt:
-      type: string
-      format: date-time
-      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
-      description: UTC with whole seconds. Present only on expiring messages; omitted otherwise and never in the v1.0.5 projection. The message is recalled for all devices at or shortly after this time; do not hide it locally first.
     TagID:
       type: string
       pattern: '^[0-9a-f]{32}$'
@@ -2610,10 +2210,95 @@ components:
         id: { type: string, pattern: '^[0-9a-f]{32}$' }
         tags: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/TagID' }, description: The message's complete current tag set in ascending order; empty when none remain. }
         sequence: { type: integer, format: int64, minimum: 0, description: Zero only in an assignment acknowledgement for a message that was never tagged. }
+    CleanupSeconds:
+      type: integer
+      minimum: 60
+      maximum: 31536000
+      description: Whole seconds from 1 minute to 365 days, shared by message expiry and timeline auto-cleanup.
+    RetentionValue:
+      type: integer
+      description: 0 for off, otherwise CleanupSeconds.
+      anyOf: [{ const: 0 }, { $ref: '#/components/schemas/CleanupSeconds' }]
+    RetentionSetting:
+      type: object
+      required: [retention_seconds]
+      additionalProperties: false
+      properties:
+        retention_seconds: { $ref: '#/components/schemas/RetentionValue' }
+    RetentionPreview:
+      type: object
+      required: [retention_seconds]
+      additionalProperties: false
+      properties:
+        retention_seconds: { $ref: '#/components/schemas/RetentionValue' }
+        affected: { type: integer, format: int64, minimum: 0, description: Present only when seconds was supplied. }
+    ExpiresAt:
+      type: string
+      format: date-time
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      description: UTC with whole seconds. Present only on expiring messages; omitted otherwise and never in the v1.0.5 projection. The message is recalled for all devices at or shortly after this time; do not hide it locally first.
     TimelineRevision:
       type: string
       pattern: '^[0-9a-f]{32}$'
       description: Opaque revision of this timeline from GET detail, not a message count or a polling cursor.
+    TimelineID:
+      type: string
+      pattern: '^(default|[0-9a-f]{32})$'
+      description: Use the ID from the catalog, not the display name. The built-in timeline has ID default and name Default.
+    TimelineEntry:
+      type: object
+      required: [id, name]
+      if: { properties: { id: { const: default } } }
+      then: { not: { required: [protected] } }
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/TimelineID' }
+        name: { type: string }
+        protected:
+          type: boolean
+          const: true
+          description: Present only for the managed AI timeline. Protection follows the immutable bound ID even if it was allocated as Agent (2) or renamed in an earlier version. Omitted for ordinary timelines and for Default, which clients recognize by ID default.
+        retention_seconds: { $ref: '#/components/schemas/CleanupSeconds', description: 'Auto-cleanup age shared by all devices. Present only while auto-cleanup is on; any timeline, including Default and the managed timeline, can have it.' }
+    IntegrationScope:
+      type: string
+      enum: [read, read_write, ai_bridge]
+    IntegrationMetadata:
+      type: object
+      required: [id, name, scope, last4]
+      allOf: [{ $ref: '#/components/schemas/BridgeScopeBinding' }]
+      additionalProperties: false
+      properties:
+        timeline_id: { $ref: '#/components/schemas/AIID' }
+        id: { type: string, pattern: '^[0-9a-f]{32}$' }
+        name: { type: string, minLength: 1, maxLength: 64 }
+        scope: { $ref: '#/components/schemas/IntegrationScope' }
+        last4: { type: string, pattern: '^[A-Za-z0-9_-]{4}$', description: Last four characters of the secret. }
+    ListedIntegration:
+      type: object
+      required: [id, name, scope, last4, device_id, device_name]
+      allOf: [{ $ref: '#/components/schemas/BridgeScopeBinding' }]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
+        name: { $ref: '#/components/schemas/IntegrationMetadata/properties/name' }
+        scope: { $ref: '#/components/schemas/IntegrationScope' }
+        last4: { $ref: '#/components/schemas/IntegrationMetadata/properties/last4' }
+        timeline_id: { $ref: '#/components/schemas/AIID' }
+        device_id: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
+        device_name: { type: string, description: "Issuer's current shared name, or connection name if unset." }
+        last_used_at: { type: string, format: date-time, description: Last authenticated use of this secret when recorded. Omitted before first use and after regeneration. }
+    IssuedIntegration:
+      type: object
+      required: [id, name, scope, last4, token]
+      allOf: [{ $ref: '#/components/schemas/BridgeScopeBinding' }]
+      additionalProperties: false
+      properties:
+        timeline_id: { $ref: '#/components/schemas/AIID' }
+        id: { $ref: '#/components/schemas/IntegrationMetadata/properties/id' }
+        name: { $ref: '#/components/schemas/IntegrationMetadata/properties/name' }
+        scope: { $ref: '#/components/schemas/IntegrationScope' }
+        last4: { $ref: '#/components/schemas/IntegrationMetadata/properties/last4' }
+        token: { type: string, pattern: '^ferry_int_[A-Za-z0-9_-]{43}$' }
     Device:
       type: object
       required: [id, name, kind, created_at]
@@ -2623,25 +2308,6 @@ components:
         kind: { $ref: "#/components/schemas/DeviceKind" }
         created_at: { type: string, format: date-time }
       additionalProperties: false
-    SenderID:
-      type: string
-      pattern: '^[0-9a-f]{32}$'
-      description: >-
-        The joined device that sent this message, also after it was revoked. Absent for connector results and messages
-        older than device identities. Not in the legacy unscoped device projection.
-    PhotoRevision:
-      type: string
-      pattern: '^[0-9a-f]{16}$'
-      description: >-
-        Revision of the sender device's current shared photo, read when the message is read, so a changed or removed
-        photo reaches earlier messages. Absent when the device has no photo or was revoked. Cache photo bytes by it.
-    DisplayName:
-      type: string
-      minLength: 1
-      description: >-
-        The device's current shared display name (the user's profile name), read when the message or list is read, so a
-        changed or removed name reaches earlier messages. Absent when not set or the device was revoked. Distinct from
-        sender_name, which is stored with the message and never changes.
     ListedDevice:
       type: object
       required: [id, name, kind, created_at]
@@ -2650,15 +2316,9 @@ components:
         name: { type: string }
         kind: { $ref: "#/components/schemas/DeviceKind" }
         created_at: { type: string, format: date-time }
-        last_seen_at:
-          type: string
-          format: date-time
-          description: >-
-            The last time this device authenticated with its own device token (joining counts). Requests made with an
-            integration or AI connector token it owns do not count. The server writes it at most once a minute, so after
-            a restart it can be up to a minute early. Absent for a device not seen since the server started recording it.
-        photo: { $ref: '#/components/schemas/PhotoRevision' }
-        display_name: { $ref: '#/components/schemas/DisplayName' }
+        display_name: { type: string, description: Optional shared profile name; at most 64 UTF-8 bytes. }
+        last_seen_at: { type: string, format: date-time, description: Last successful device-token authentication in UTC. Absent when unrecorded; persistence may lag by at most one minute. }
+        photo: { type: string, pattern: "^[0-9a-f]{16}$", description: Content revision for the device photo. }
       additionalProperties: false
     DeviceKind:
       type: string
@@ -2669,7 +2329,6 @@ components:
       properties:
         device: { $ref: "#/components/schemas/Device" }
         token: { type: string, description: Canonical base64url encoding of 32 random bytes; returned only at join time. }
-        max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: "The server's current maximum file size, as in GET /api/v1/session. Older servers omit it." }
       additionalProperties: false
     AccessStatus:
       type: object
@@ -2677,138 +2336,11 @@ components:
       properties:
         password_required: { type: boolean }
       additionalProperties: false
-    FavoriteChange:
-      type: object
-      required: [id, favorite, sequence]
-      additionalProperties: false
-      properties:
-        id: { type: string, pattern: '^[0-9a-f]{32}$' }
-        favorite: { type: boolean }
-        sequence: { type: integer, format: int64, minimum: 0, description: Zero only in an acknowledgement for an item that was never starred. }
-    ForwardPage:
-      type: object
-      dependentRequired:
-        edited_messages: [next_edit_cursor]
-        next_edit_cursor: [edited_messages]
-        favorite_changes: [next_favorite_cursor]
-        next_favorite_cursor: [favorite_changes]
-        tag_changes: [next_tag_cursor, tags_revision]
-        next_tag_cursor: [tag_changes]
-        tags_revision: [tag_changes]
-      required: [messages, next_cursor, retracted_ids, next_retraction_cursor]
-      additionalProperties: false
-      properties:
-        messages:
-          type: array
-          items: { $ref: '#/components/schemas/Message' }
-        next_cursor: { type: integer, minimum: 0 }
-        retracted_ids:
-          type: array
-          items: { type: string, pattern: '^[0-9a-f]{32}$' }
-        next_retraction_cursor: { type: integer, minimum: 0 }
-        favorite_changes:
-          description: Present only with after_favorite. Changes are in ascending version order and include removals (favorite = false).
-          type: array
-          items: { $ref: '#/components/schemas/FavoriteChange' }
-        next_favorite_cursor:
-          description: Present only with after_favorite. Last returned version, or the supplied cursor if empty.
-          type: integer
-          format: int64
-          minimum: 0
-        edited_messages:
-          description: Present only with after_edit. Current messages ordered by edit_sequence ascending, up to limit. Includes a representative agent file if its reply menu changed; users still cannot edit file contents. Empty when caught up.
-          type: array
-          items: { $ref: '#/components/schemas/Message' }
-        next_edit_cursor:
-          description: Present only with after_edit. Last returned edit sequence, or the supplied cursor if empty.
-          type: integer
-          format: int64
-          minimum: 0
-        tag_changes:
-          description: Present only with after_tag. Ascending tag sequence, one entry per message with its current tags, up to limit.
-          type: array
-          items: { $ref: '#/components/schemas/TagChange' }
-        next_tag_cursor:
-          description: Present only with after_tag. Last returned tag sequence, or the supplied cursor if empty.
-          type: integer
-          format: int64
-          minimum: 0
-        tags_revision: { $ref: '#/components/schemas/TagsRevision', description: Present only with after_tag. Refresh the catalog when it differs from the cached revision. }
-    HistoryPage:
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/BackwardPageFields'
-      unevaluatedProperties: false
-      required: [favorite_changes, next_cursor, next_retraction_cursor, next_edit_cursor, next_favorite_cursor, next_tag_cursor, tags_revision]
-      properties:
-        next_cursor: { type: integer, format: int64, minimum: 0 }
-        next_retraction_cursor: { type: integer, format: int64, minimum: 0 }
-        next_edit_cursor: { type: integer, format: int64, minimum: 0 }
-        next_favorite_cursor: { type: integer, format: int64, minimum: 0 }
-        next_tag_cursor: { type: integer, format: int64, minimum: 0, description: Timeline-wide tag high-water mark of this snapshot; start after_tag polling from it. Older servers omit it. }
-        tags_revision: { $ref: '#/components/schemas/TagsRevision', description: Catalog revision of this snapshot. Older servers omit it. }
-    ResultPage:
-      description: Search originals omit reply menus and include page-local star state plus content and tag watermarks from one read snapshot. Older servers may omit these watermarks.
-      allOf:
-        - $ref: '#/components/schemas/HistoryPage'
-    BackwardPageFields:
-      type: object
-      required: [messages, has_more, next_before]
-      properties:
-        messages:
-          type: array
-          items: { $ref: "#/components/schemas/Message" }
-        has_more: { type: boolean }
-        next_before: { type: integer, format: int64, minimum: 0, description: Oldest returned creation sequence if more results exist; otherwise zero. }
-        favorite_changes:
-          description: Last explicit star state for IDs on this page only, including unstars. Never-starred IDs have no entry. Apply by ID and version, not as a delta feed.
-          type: array
-          items: { $ref: '#/components/schemas/FavoriteChange' }
-    ExportPage:
-      type: object
-      required: [archive_id, revision, items, next_cursor, has_more]
-      properties:
-        archive_id: { type: string, pattern: '^[0-9a-f]{32}$', description: Persistent identity of this timeline's export archive. Default retains its previous export archive ID if one exists; otherwise it receives a new ID. }
-        revision: { type: string, pattern: '^[A-Za-z0-9_-]+$', description: Opaque URL-safe token for this archive's visible chat state. }
-        items:
-          type: array
-          items: { $ref: "#/components/schemas/ExportItem" }
-        next_cursor: { type: integer, format: int64, minimum: 0, description: Last returned creation sequence or the supplied cursor on an empty page. }
-        has_more: { type: boolean, description: True if another visible item follows this page in the same revision. }
-      additionalProperties: false
-    ExportItem:
-      type: object
-      required: [id, sequence, entry]
-      properties:
-        id: { type: string, pattern: '^[0-9a-f]{32}$' }
-        sequence: { type: integer, format: int64, minimum: 1 }
-        entry:
-          type: string
-          description: Complete UTF-8 transcript record including trailing separator, original UTC timestamp and sender, [★] if marked as a shared favorite, latest editor if edited, and the full current text or original filename and exact relative path.
-        file: { $ref: "#/components/schemas/ExportFile" }
-        expires_at: { $ref: '#/components/schemas/ExpiresAt', description: 'Present only for an expiring message. Not part of entry, so the transcript format is unchanged; older servers omit it.' }
-      additionalProperties: false
-    FileSizeBytes: { type: integer, minimum: 0, maximum: 60129542144 }
-    # The server-wide maximum file size (1 byte to 56 GiB; 512 MiB until a device changes it).
-    # Its maximum is the FileSizeBytes bound. scripts/sync-file-limit.py generates both client constants.
-    FileLimitBytes: { type: integer, minimum: 1, maximum: 60129542144, default: 536870912 }
-    ExportFile:
-      type: object
-      required: [name, path, size, download_url]
-      properties:
-        name: { type: string, description: Original stored filename for display only. }
-        path:
-          type: string
-          pattern: '^files/[0-9a-f]{32}-[A-Za-z0-9._-]{1,120}$'
-          description: Relative to the export directory. One ASCII filename prefixed by the item's ID, at most 153 bytes and never ending in a dot.
-        size: { $ref: '#/components/schemas/FileSizeBytes' }
-        download_url: { $ref: '#/components/schemas/AuthenticatedFilePath' }
-      additionalProperties: false
     TextMessage:
       type: object
-      required: [id, sequence, kind, sender_name, sender_kind, is_current_device, created_at, text]
-      dependentRequired: { reply_markup: [agent] }
+      required: [id, sequence, kind, sender_name, sender_kind, created_at, text]
       properties:
+        expires_at: { $ref: "#/components/schemas/ExpiresAt" }
         id: { type: string, pattern: "^[0-9a-f]{32}$" }
         sequence: { type: integer, minimum: 1 }
         kind: { const: text }
@@ -2817,15 +2349,143 @@ components:
         created_at: { type: string, format: date-time }
         is_current_device: { type: boolean, description: True when the requesting device sent this message. }
         text: { type: string }
-        edit_sequence: { type: integer, format: int64, minimum: 0, description: Global sequence of this message's latest edit. Absent or zero if never edited. }
-        edited_by: { type: string, description: Latest editor name; a connector menu change can also advance the edit sequence. }
-        edited_by_display_name: { type: string, description: "Current shared display name of the last editor, resolved when read; omitted for older edits." }
-        expires_at: { $ref: '#/components/schemas/ExpiresAt' }
-        tags: { $ref: '#/components/schemas/MessageTags' }
-        sender_id: { $ref: '#/components/schemas/SenderID' }
-        sender_photo: { $ref: '#/components/schemas/PhotoRevision' }
-        sender_display_name: { $ref: '#/components/schemas/DisplayName' }
-        reply_to: { $ref: '#/components/schemas/ReplyRef' }
+      additionalProperties: false
+    FileInfo:
+      type: object
+      required: [name, media_type, size, download_url]
+      properties:
+        name: { type: string }
+        media_type: { type: string }
+        size: { type: integer, minimum: 0, maximum: 67108864 }
+        download_url: { type: string }
+      additionalProperties: false
+    DownloadLink:
+      type: object
+      required: [url, expires_at]
+      properties:
+        url: { type: string, description: "Same-origin path /api/v1/downloads/{ticket} for one file or /api/v1/export/downloads/{ticket} for a ZIP." }
+        expires_at: { type: string, format: date-time }
+      additionalProperties: false
+    FileMessage:
+      type: object
+      required: [id, sequence, kind, sender_name, sender_kind, created_at, file]
+      properties:
+        expires_at: { $ref: "#/components/schemas/ExpiresAt" }
+        id: { type: string, pattern: "^[0-9a-f]{32}$" }
+        sequence: { type: integer, minimum: 1 }
+        kind: { const: file }
+        sender_name: { type: string }
+        sender_kind: { $ref: "#/components/schemas/DeviceKind" }
+        created_at: { type: string, format: date-time }
+        is_current_device: { type: boolean, description: True when the requesting device sent this message. }
+        file: { $ref: "#/components/schemas/FileInfo" }
+      additionalProperties: false
+    Message:
+      oneOf:
+        - $ref: "#/components/schemas/TextMessage"
+        - $ref: "#/components/schemas/FileMessage"
+      discriminator:
+        propertyName: kind
+    FileLimitBytes:
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 60129542144
+      default: 536870912
+    FileLimitSetting:
+      type: object
+      required: [max_file_bytes]
+      properties:
+        max_file_bytes: { $ref: "#/components/schemas/FileLimitBytes" }
+      additionalProperties: false
+    LinkPreviewSetting:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+      additionalProperties: false
+    LegacyMessagePage:
+      type: object
+      required: [messages, next_cursor, retracted_ids, next_retraction_cursor]
+      properties:
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        next_cursor: { type: integer, minimum: 0 }
+        retracted_ids:
+          type: array
+          items: { type: string, pattern: '^[0-9a-f]{32}$' }
+        next_retraction_cursor: { type: integer, minimum: 0 }
+      additionalProperties: false
+    ModernMessagePage:
+      type: object
+      required: [messages, next_cursor, retracted_ids, next_retraction_cursor]
+      dependentRequired:
+        tag_changes: [next_tag_cursor, tags_revision]
+        next_tag_cursor: [tag_changes]
+        tags_revision: [tag_changes]
+      properties:
+        tag_changes:
+          description: Present only with after_tag; ascending changes replace each message's complete tag set. Recall wins.
+          type: array
+          items: { $ref: "#/components/schemas/TagChange" }
+        next_tag_cursor: { type: integer, format: int64, minimum: 0, description: Last returned tag sequence or the supplied cursor if empty. }
+        tags_revision: { $ref: "#/components/schemas/TagsRevision" }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/ModernMessage" }
+        next_cursor: { type: integer, minimum: 0 }
+        retracted_ids:
+          type: array
+          items: { type: string, pattern: '^[0-9a-f]{32}$' }
+        next_retraction_cursor: { type: integer, minimum: 0 }
+        edited_messages:
+          type: array
+          items: { $ref: "#/components/schemas/ModernMessage" }
+        next_edit_cursor: { type: integer, format: int64, minimum: 0 }
+        favorite_changes:
+          type: array
+          items: { $ref: "#/components/schemas/FavoriteChange" }
+        next_favorite_cursor: { type: integer, format: int64, minimum: 0 }
+      additionalProperties: false
+    ModernFileInfo:
+      type: object
+      required: [name, media_type, size, download_url]
+      properties:
+        name: { type: string }
+        media_type: { type: string }
+        size: { type: integer, minimum: 0, maximum: 60129542144 }
+        download_url: { type: string }
+      additionalProperties: false
+    ModernFileMessage:
+      type: object
+      required: [id, sequence, kind, sender_name, sender_kind, created_at, file]
+      dependentRequired: { reply_markup: [agent], edit_sequence: [agent], edited_by: [agent] }
+      properties:
+        agent: { const: true, description: Server-recorded connector output artifact. A name or visual batch is not provenance. }
+        reply_markup: { $ref: '#/components/schemas/ModernTextMessage/properties/reply_markup', description: Optional one-shot menu on the representative of a file-only result. }
+        edit_sequence: { $ref: '#/components/schemas/ModernTextMessage/properties/edit_sequence', description: 'Menu edit version, not a change to the original file bytes.' }
+        edited_by: { $ref: '#/components/schemas/ModernTextMessage/properties/edited_by' }
+        tags: { $ref: "#/components/schemas/MessageTags" }
+        expires_at: { $ref: "#/components/schemas/ExpiresAt" }
+        id: { type: string, pattern: "^[0-9a-f]{32}$" }
+        sequence: { type: integer, minimum: 1 }
+        kind: { const: file }
+        sender_name: { type: string }
+        sender_kind: { $ref: "#/components/schemas/DeviceKind" }
+        created_at: { type: string, format: date-time }
+        is_current_device: { type: boolean, description: True when the requesting device sent this message. }
+        sender_id: { type: string, pattern: "^[0-9a-f]{32}$", description: Sending device identity when known. }
+        sender_display_name: { type: string, description: Current shared profile name; sender_name stays the original connection name. }
+        sender_photo: { type: string, pattern: "^[0-9a-f]{16}$", description: Current device photo revision. }
+        batch_id: { type: string, pattern: "^[0-9a-f]{32}$", description: Canonical device-qualified explicit send group. Omitted for single legacy uploads. }
+        file: { $ref: "#/components/schemas/ModernFileInfo" }
+      additionalProperties: false
+    ModernTextMessage:
+      type: object
+      required: [id, sequence, kind, sender_name, sender_kind, created_at, text]
+      dependentRequired: { reply_markup: [agent] }
+      properties:
         agent: { const: true, description: 'Ferry recorded a result from a connector; this does not identify its backend or the author of later edits. Text results have legacy sender_name Agent and sender_kind browser, not a joined device. A name or text alone cannot establish attribution.' }
         reply_markup:
           type: object
@@ -2843,6 +2503,23 @@ components:
                   properties:
                     text: { type: string }
                     callback_data: { $ref: '#/components/schemas/AIID', description: 'Opaque one-shot choice; not its prompt, command or a URL.' }
+        reply_to: { $ref: "#/components/schemas/ReplyRef" }
+        tags: { $ref: "#/components/schemas/MessageTags" }
+        expires_at: { $ref: "#/components/schemas/ExpiresAt" }
+        id: { type: string, pattern: "^[0-9a-f]{32}$" }
+        sequence: { type: integer, minimum: 1 }
+        kind: { const: text }
+        sender_name: { type: string }
+        sender_kind: { $ref: "#/components/schemas/DeviceKind" }
+        created_at: { type: string, format: date-time }
+        is_current_device: { type: boolean, description: True when the requesting device sent this message. }
+        sender_id: { type: string, pattern: "^[0-9a-f]{32}$", description: Sending device identity when known. }
+        sender_display_name: { type: string, description: Current shared profile name; sender_name stays the original connection name. }
+        sender_photo: { type: string, pattern: "^[0-9a-f]{16}$", description: Current device photo revision. }
+        edit_sequence: { type: integer, format: int64, minimum: 1, description: Global sequence of the latest edit; omitted before the first edit. }
+        edited_by: { type: string, description: Connection name of the latest editor, or Agent for a connector menu change. }
+        edited_by_display_name: { type: string, description: "Current shared display name of the device that made the latest edit, resolved when the row is read; omitted without one or for edits stored before this field existed." }
+        text: { type: string }
       additionalProperties: false
     ReplyRef:
       type: object
@@ -2856,8 +2533,8 @@ components:
         kind: { type: string, enum: [text, file] }
         sender_name: { type: string }
         sender_display_name:
-          $ref: '#/components/schemas/DisplayName'
-          description: 'The original sender device''s current shared display name, read like the message''s sender_display_name; absent when not set, the device was revoked, or the original is an Agent result. Show it, else sender_name, as the quote''s sender.'
+          type: string
+          description: 'The original sender device''s current shared display name, read like the message''s sender_display_name; absent when not set or the device was revoked. Show it, else sender_name, as the quote''s sender.'
         text: { type: string, description: 'Text originals: the first 300 characters of the current version.' }
         file:
           type: object
@@ -2867,57 +2544,87 @@ components:
             name: { type: string }
             media_type: { type: string }
         group_count: { type: integer, minimum: 1, description: 'Present on a reply to a whole send (reply_to_group) while the quoted file is live: the live files of its send now. Below 2 the group no longer exists.' }
-    FileInfo:
-      type: object
-      required: [name, media_type, size, download_url]
-      properties:
-        name: { type: string }
-        media_type: { type: string }
-        size: { $ref: '#/components/schemas/FileSizeBytes' }
-        download_url: { $ref: '#/components/schemas/AuthenticatedFilePath' }
-      additionalProperties: false
-    AuthenticatedFilePath:
-      type: string
-      pattern: '^/api/v1/files/[0-9a-f]{32}$'
-      description: Canonical file path. For authenticated reads from a named timeline insert /timelines/{timeline_id} after /api/v1. This is not a bearerless ticket URL.
-    DownloadLink:
-      type: object
-      required: [url, expires_at]
-      properties:
-        url: { type: string, description: "Same-origin path of the form /api/v1/downloads/{ticket}." }
-        expires_at: { type: string, format: date-time, description: Initial admission deadline. Playback requests may renew it to 30 minutes idle, capped at 12 hours from issuance; ordinary downloads never renew it. }
-      additionalProperties: false
-    FileMessage:
-      type: object
-      required: [id, sequence, kind, sender_name, sender_kind, is_current_device, created_at, file]
-      dependentRequired: { reply_markup: [agent], edit_sequence: [agent], edited_by: [agent] }
-      properties:
-        id: { type: string, pattern: "^[0-9a-f]{32}$" }
-        sequence: { type: integer, minimum: 1 }
-        kind: { const: file }
-        agent: { const: true, description: Server-recorded connector output artifact. A name or visual batch is not provenance. }
-        reply_markup: { $ref: '#/components/schemas/TextMessage/properties/reply_markup', description: Optional one-shot menu on the representative of a file-only result. }
-        edit_sequence: { $ref: '#/components/schemas/TextMessage/properties/edit_sequence', description: 'Menu edit version, not a change to the original file bytes.' }
-        edited_by: { $ref: '#/components/schemas/TextMessage/properties/edited_by' }
-        edited_by_display_name: { type: string, description: "Current shared display name of the last editor, resolved when read; omitted for older edits." }
-        batch_id: { type: string, pattern: '^[0-9a-f]{32}$', description: Opaque server-qualified visual group. Absent for single sends and legacy files. Identical filenames or close timestamps are not a group. }
-        sender_name: { type: string }
-        sender_kind: { $ref: "#/components/schemas/DeviceKind" }
-        created_at: { type: string, format: date-time }
-        is_current_device: { type: boolean, description: True when the requesting device sent this message. }
-        file: { $ref: "#/components/schemas/FileInfo" }
-        expires_at: { $ref: '#/components/schemas/ExpiresAt' }
-        tags: { $ref: '#/components/schemas/MessageTags' }
-        sender_id: { $ref: '#/components/schemas/SenderID' }
-        sender_photo: { $ref: '#/components/schemas/PhotoRevision' }
-        sender_display_name: { $ref: '#/components/schemas/DisplayName' }
-      additionalProperties: false
-    Message:
+    ModernMessage:
       oneOf:
-        - $ref: "#/components/schemas/TextMessage"
-        - $ref: "#/components/schemas/FileMessage"
+        - $ref: "#/components/schemas/ModernTextMessage"
+        - $ref: "#/components/schemas/ModernFileMessage"
       discriminator:
         propertyName: kind
+    FavoriteChange:
+      type: object
+      required: [id, favorite, sequence]
+      properties:
+        id: { type: string, pattern: '^[0-9a-f]{32}$' }
+        favorite: { type: boolean }
+        sequence: { type: integer, format: int64, minimum: 0 }
+      additionalProperties: false
+    SnapshotMessagePage:
+      type: object
+      required: [messages, favorite_changes, has_more, next_before, next_cursor, next_retraction_cursor, next_edit_cursor, next_favorite_cursor, next_tag_cursor, tags_revision]
+      properties:
+        next_tag_cursor: { type: integer, format: int64, minimum: 0, description: Whole-timeline tag watermark of this snapshot. }
+        tags_revision: { $ref: "#/components/schemas/TagsRevision" }
+        messages: { type: array, items: { $ref: "#/components/schemas/ModernMessage" } }
+        favorite_changes: { type: array, items: { $ref: "#/components/schemas/FavoriteChange" } }
+        has_more: { type: boolean }
+        next_before: { type: integer, format: int64, minimum: 0 }
+        next_cursor: { type: integer, format: int64, minimum: 0 }
+        next_retraction_cursor: { type: integer, format: int64, minimum: 0 }
+        next_edit_cursor: { type: integer, format: int64, minimum: 0 }
+        next_favorite_cursor: { type: integer, format: int64, minimum: 0 }
+      additionalProperties: false
+    MessageResultPage:
+      type: object
+      required: [messages, favorite_changes, has_more, next_before]
+      properties:
+        messages: { type: array, items: { $ref: "#/components/schemas/ModernMessage" } }
+        favorite_changes: { type: array, items: { $ref: "#/components/schemas/FavoriteChange" } }
+        has_more: { type: boolean }
+        next_before: { type: integer, format: int64, minimum: 0 }
+      additionalProperties: false
+    HistoryPage:
+      type: object
+      required: [messages, favorite_changes, has_more, next_before, next_cursor, next_retraction_cursor, next_edit_cursor, next_favorite_cursor, next_tag_cursor, tags_revision]
+      properties:
+        next_tag_cursor: { type: integer, format: int64, minimum: 0, description: Whole-timeline tag watermark of this snapshot. }
+        tags_revision: { $ref: "#/components/schemas/TagsRevision" }
+        messages: { type: array, items: { $ref: "#/components/schemas/ModernMessage" } }
+        favorite_changes: { type: array, items: { $ref: "#/components/schemas/FavoriteChange" } }
+        has_more: { type: boolean }
+        next_before: { type: integer, format: int64, minimum: 0 }
+        next_cursor: { type: integer, format: int64, minimum: 0 }
+        next_retraction_cursor: { type: integer, format: int64, minimum: 0 }
+        next_edit_cursor: { type: integer, format: int64, minimum: 0 }
+        next_favorite_cursor: { type: integer, format: int64, minimum: 0 }
+      additionalProperties: false
+    ExportPage:
+      type: object
+      required: [archive_id, revision, items, next_cursor, has_more]
+      properties:
+        archive_id: { type: string, pattern: '^[0-9a-f]{32}$' }
+        revision: { type: string }
+        next_cursor: { type: integer, format: int64, minimum: 0 }
+        has_more: { type: boolean }
+        items: { type: array, items: { $ref: "#/components/schemas/ExportItem" } }
+      additionalProperties: false
+    ExportItem:
+      type: object
+      required: [id, sequence, entry]
+      properties:
+        expires_at: { $ref: "#/components/schemas/ExpiresAt" }
+        id: { type: string, pattern: '^[0-9a-f]{32}$' }
+        sequence: { type: integer, format: int64, minimum: 1 }
+        entry: { type: string, description: English transcript entry with timestamp, source connection name, current text or original filename and relative file path. }
+        file:
+          type: object
+          required: [name, path, size, download_url]
+          properties:
+            name: { type: string }
+            path: { type: string, description: Collision-safe files/ID-sanitized-basename path. }
+            size: { type: integer, minimum: 0, maximum: 60129542144 }
+            download_url: { type: string }
+          additionalProperties: false
+      additionalProperties: false
     Error:
       type: object
       required: [error]
@@ -2931,11 +2638,6 @@ components:
           additionalProperties: false
       additionalProperties: false
   responses:
-    LocalAISettings:
-      description: Confirmed binding and availability for this joined device. Disabling retains history and the managed ID.
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/LocalAISettings' }
     AIReceipt:
       description: Interaction receipt for the initiating device, not the connector reply.
       content:
@@ -2951,14 +2653,11 @@ components:
             additionalProperties: false
             properties:
               message_id: { $ref: '#/components/schemas/AIID' }
-    IntegrationIssued:
-      description: Newly issued secret, returned only on creation or regeneration. The server stores its hash and last4, not the full token.
+    LocalAISettings:
+      description: Confirmed binding and availability for this joined device. Disabling retains history and the managed ID.
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/IssuedIntegration' }
-    IntegrationNotFound:
-      $ref: '#/components/responses/Error'
-      description: No such integration owned by the authenticated device; another device’s ID gives the same 404.
+          schema: { $ref: '#/components/schemas/LocalAISettings' }
     TimelineCleared:
       description: Recall cleanup completed. The count is the number of live messages at confirmation, not the number of files or displayed groups.
       content:
@@ -2980,17 +2679,14 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-    ZIPLink:
-      description: Same-origin ZIP byte URL, not a device credential.
+    IntegrationIssued:
+      description: Newly issued secret, returned only on creation or regeneration. The server stores its hash and last4, not the full token.
       content:
         application/json:
-          schema:
-            type: object
-            additionalProperties: false
-            required: [url, expires_at]
-            properties:
-              url: { type: string, pattern: '^/api/v1/export/downloads/[A-Za-z0-9_-]{43}$' }
-              expires_at: { type: string, format: date-time }
+          schema: { $ref: '#/components/schemas/IssuedIntegration' }
+    IntegrationNotFound:
+      $ref: '#/components/responses/Error'
+      description: No such integration token. A regeneration request also returns 404 when the token belongs to another device.
     Error:
       description: Request failed
       content:

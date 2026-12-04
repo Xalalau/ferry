@@ -82,10 +82,8 @@ private class PasteEditor(context: Context, val model: FerryViewModel) : EditTex
         val items = (0 until clip.itemCount).map { clip.getItemAt(it) }
         if (items.isEmpty() || items.any { it.uri != null || it.intent != null || it.text == null }) return false
         val text = items.singleOrNull()?.text?.toString() ?: items.joinToString("\n") { it.text.toString() }
-        if (!model.longPaste(text)) {
-            val start = selectionStart.coerceIn(0, length()); val end = selectionEnd.coerceIn(0, length())
-            editableText.replace(minOf(start, end), maxOf(start, end), text)
-        }
+        val start = minOf(selectionStart, selectionEnd).coerceIn(0, length()); val end = maxOf(selectionStart, selectionEnd).coerceIn(0, length())
+        if (!model.longPaste(text, start, end)) editableText.replace(start, end, text)
         return true
     }
     override fun onTextContextMenuItem(id: Int): Boolean {
@@ -112,10 +110,8 @@ internal fun MessageInput(state: FerryUiState, model: FerryViewModel, modifier: 
     val colors = MaterialTheme.colorScheme
     val focus by rememberUpdatedState(onFocus)
     AndroidView(modifier = modifier, factory = { PasteEditor(it, model).apply { setOnFocusChangeListener { _, has -> focus(has) } } }, update = {
-        // In the managed timeline the field is the prompt, or the optional caption of a file turn.
-        it.isEnabled = state.files.isEmpty() || (state.timelineProtected && state.agent.pending == null)
-        it.hint = if (!state.timelineProtected) "Send to other devices" else if (state.files.isNotEmpty() || state.agent.media != null) "Optional caption"
-            else "Message the AI connector"
+        it.isEnabled = !state.locked && state.files.isEmpty()
+        it.hint = if (state.reply != null) "Write your reply" else if (state.timelineProtected) { if (state.files.isNotEmpty() || state.agent.media != null) "Optional caption" else "Message the AI connector" } else "Send to other devices"
         it.setTextColor(colors.onSurface.toArgb()); it.setHintTextColor(colors.onSurfaceVariant.toArgb())
         // Native editing updates the model synchronously. Only programmatic draft resets write back.
         val current = model.state.value.draft

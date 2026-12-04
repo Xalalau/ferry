@@ -229,7 +229,7 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
       }
       previous = c.sequence;
     }
-    supported = true; messagesElement.classList.add('supports-favorites');
+    supported = true; paged = true; messagesElement.classList.add('supports-favorites');
     for (const c of changes) merge(c, null, true);
     cursor = next;
     const full = changes.length === limit;
@@ -269,7 +269,7 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
       if (!scope || await requestConfirmation({title: 'Remove from favorites?',
         message: 'The star will be removed for all devices. The message will stay in the timeline.',
         action: 'Remove favorite', destructive: true, returnFocus: rows.get(id) === row ? row.article : button,
-        isCurrent: () => current() && !button.disabled && versions.get(id) === before}) !== true ||
+        isCurrent: () => current() && !button.disabled && versions.get(id) === before && actionScope(row.article) === scope}) !== true ||
         actionScope(row.article) !== scope) return;
     }
     if (!current() || button.disabled || versions.get(id) !== before) return;

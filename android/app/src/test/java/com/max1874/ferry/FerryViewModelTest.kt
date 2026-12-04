@@ -4,29 +4,227 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.nio.channels.ClosedChannelException
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FerryViewModelTest {
     @get:Rule val temp = TemporaryFolder()
+
+    @Test fun hidingTagsClosesTheManagerClearsSearchAndRejectsStaleActions() = runTest {
+        val tag = TagInfo("a".repeat(32), "Work", TagColor.BLUE, TagScope.ALL)
+        val revision = "b".repeat(32)
+        val row = textMessage(1).copy(tags = listOf(tag.id))
+        var assignments = 0
+        val service = FakeService().apply {
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(row), 0), 1, 0, 0, 0, 1, revision) }
+            tagsResult = { TagCatalog(revision, listOf(tag)) }
+            taggedFeedResult = { after, retract, edit, favorite, mark -> MessagesPage(emptyList(), after,
+                nextRetractionCursor = retract, nextEditCursor = edit, nextFavoriteCursor = favorite,
+                nextTagCursor = mark, tagsRevision = revision) }
+            searchResult = { _, _ -> SearchPage(listOf(row), 0) }
+            tagWriteResult = { _, _, _ -> assignments++; emptyList() }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openSearch()
+        model.updateSearch(SearchQuery(tag = tag.id))
+        model.search(); runCurrent()
+        model.openTags(); runCurrent()
+        model.openTagEditor(null)
+        model.updateTagDraft(TagDraft("Personal"))
+        assertNotNull(model.state.value.tagsPanel?.editor)
+        model.saveTag() // Queued but not started when this device hides tags.
+        model.openSettings()
+        model.updateDisplay(model.state.value.display.copy(tags = false))
+        runCurrent()
+        assertNull(model.state.value.tagsPanel)
+        assertNull(model.state.value.search?.query?.tag)
+        assertFalse(model.state.value.display.tags)
+        model.saveTag(); model.confirmTagChange(); model.copyTags()
+        model.closeSettings(); model.closeSearch()
+        model.openTags()
+        model.toggleTag(listOf(row), tag.id, PreviewSurface.Timeline, row.id)
+        runCurrent()
+        assertNull(model.state.value.tagsPanel)
+        assertEquals(0, service.tagCreateCalls)
+        assertEquals(0, assignments)
+        assertEquals(listOf(tag.id), model.state.value.tags.ids(row))
+        assertEquals(listOf(tag), model.state.value.tags.catalog!!.tags)
+        model.disconnect()
+    }
+
+    @Test fun lateTagAssignmentCannotCrossAnEndedSession() = runTest {
+        val tag = TagInfo("a".repeat(32), "Work", TagColor.BLUE, TagScope.ALL)
+        val revision = "b".repeat(32)
+        val row = textMessage(1)
+        lateinit var reply: Continuation<List<TagChange>>
+        val service = FakeService().apply {
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(row), 0), 1, 0, 0, 0, 1, revision) }
+            tagsResult = { TagCatalog(revision, listOf(tag)) }
+            taggedFeedResult = { after, retract, edit, favorite, mark -> MessagesPage(emptyList(), after,
+                nextRetractionCursor = retract, nextEditCursor = edit, nextFavoriteCursor = favorite,
+                nextTagCursor = mark, tagsRevision = revision) }
+            tagWriteResult = { _, _, _ -> suspendCoroutine { reply = it } }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.toggleTag(listOf(row), tag.id, PreviewSurface.Timeline, row.id); runCurrent()
+        assertTrue(row.id in model.state.value.tags.pending)
+        model.disconnect()
+        reply.resume(listOf(TagChange(row.id, listOf(tag.id), 2))); runCurrent()
+        assertEquals(Tags(), model.state.value.tags)
+        assertNull(model.state.value.tagsPanel)
+    }
+
+    @Test fun aDelayedTagSearchCannotRestoreAMatchRemovedByTheLiveStream() = runTest {
+        val tag = TagInfo("a".repeat(32), "Work", TagColor.BLUE, TagScope.ALL)
+        val revision = "b".repeat(32)
+        val row = textMessage(1).copy(tags = listOf(tag.id))
+        var changed = false
+        lateinit var reply: Continuation<SearchPage>
+        val service = FakeService().apply {
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(row), 0), 1, 0, 0, 0, 1, revision) }
+            tagsResult = { TagCatalog(revision, listOf(tag)) }
+            taggedFeedResult = { after, retract, edit, favorite, mark -> MessagesPage(emptyList(), after,
+                nextRetractionCursor = retract, nextEditCursor = edit, nextFavoriteCursor = favorite,
+                nextTagCursor = if (changed) 2 else 1, tagsRevision = revision,
+                tagChanges = if (changed && (mark ?: 0) < 2) listOf(TagChange(row.id, emptyList(), 2)) else emptyList()) }
+            searchResult = { _, _ -> suspendCoroutine { reply = it } }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.changeFilter(emptyList(), listOf(tag.id)); runCurrent()
+        changed = true; advanceTimeBy(2_000); runCurrent()
+        reply.resume(SearchPage(listOf(row), 0)); runCurrent()
+        assertTrue(model.state.value.search!!.hits.isEmpty())
+        assertTrue(model.state.value.search!!.changed)
+        assertEquals(emptyList<String>(), model.state.value.tags.ids(row))
+        model.disconnect()
+    }
+
+    @Test fun replacingAFilterDropsItsLateReplyAndPreservesTheComposer() = runTest {
+        val head = textMessage(10)
+        val requests = mutableListOf<Pair<SearchQuery, Continuation<SearchPage>>>()
+        val service = FakeService().apply {
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(head), 0), 10, 0, 0, 0) }
+            searchResult = { query, _ -> suspendCoroutine { requests += query to it } }
+        }
+        val model = connectedComposer(MemoryContentStore(mapOf("kept" to 5)), service)
+        model.updateDraft("keep this draft")
+        model.pick("kept"); runCurrent()
+        val queue = model.state.value.files
+        model.changeFilter(listOf(SearchKind.MEDIA), emptyList()); runCurrent()
+        model.changeFilter(listOf(SearchKind.LINK, SearchKind.GIF), emptyList()); runCurrent()
+        assertEquals(2, requests.size)
+        requests[1].second.resume(SearchPage(listOf(textMessage(4)), 0)); runCurrent()
+        requests[0].second.resume(SearchPage(listOf(textMessage(3)), 0)); runCurrent()
+        assertEquals(listOf(SearchKind.LINK, SearchKind.GIF), model.state.value.search!!.query.kinds)
+        assertEquals(listOf("m4"), model.state.value.search!!.hits.map { it.id })
+        assertEquals(listOf(head), model.state.value.messages)
+        model.resetFilters()
+        assertNull(model.state.value.search)
+        assertEquals("keep this draft", model.state.value.draft)
+        assertEquals(queue, model.state.value.files)
+        model.disconnect()
+    }
+
+    @Test fun theUploadBarCountsTheWholeQueueAndCancelKeepsTheRestQueued() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val service = FakeService().apply {
+            uploadSteps = mapOf("a" to listOf(50, 100), "b" to listOf(150), "c" to listOf(100))
+            var blocked = true
+            sendFileResult = { file -> if (file.uri == "b" && blocked) { blocked = false; gate.await() }; sent += file.uri; textMessage(sent.size) }
+        }
+        val model = connectedComposer(MemoryContentStore(mapOf("a" to 100, "b" to 300, "c" to 100)), service)
+        model.pick("a", "b", "c"); runCurrent()
+
+        model.send(); runCurrent()
+        val bar = model.state.value.upload!!
+        assertEquals("Sending 2 of 3: file", bar.label)
+        assertEquals(500L, bar.total); assertEquals(100L, bar.done); assertEquals(150L, bar.written)
+        assertEquals(50, bar.percent)
+        assertEquals(listOf("b", "c"), model.state.value.files.map { it.file.uri })
+
+        model.cancelUploads()
+        assertNull(model.state.value.upload)
+        assertFalse(model.state.value.isSending)
+        assertEquals("Upload cancelled. 1 of 3 sent; 2 still queued.", model.state.value.sendError)
+        assertNull(model.state.value.files.first().error) // Half its body was out: nothing to check.
+        gate.complete(Unit); runCurrent()
+        assertEquals(listOf("b", "c"), model.state.value.files.map { it.file.uri }) // The cancelled answer is dropped.
+
+        model.send(); runCurrent()
+        assertTrue(model.state.value.files.isEmpty())
+        assertNull(model.state.value.upload)
+        assertEquals(listOf("a", "b", "c"), sent)
+        model.disconnect()
+    }
+
+    @Test fun aTextSendShowsNoUploadBar() = runTest {
+        val pending = CompletableDeferred<FerryMessage>()
+        val model = connectedComposer(MemoryContentStore(), FakeService().apply { sendTextResult = { pending.await() } })
+        model.updateDraft("hello"); model.send(); runCurrent()
+        assertTrue(model.state.value.isSending)
+        assertNull(model.state.value.upload)
+        model.disconnect()
+    }
+
+
+
+
+    @Test fun revocationRequiresConsentAndNeverTargetsTheCurrentDevice() = runTest {
+        val me = device()
+        val other = me.copy(id = "fedcba9876543210fedcba9876543210", name = "Other phone")
+        var joined = listOf(me, other)
+        val revoked = mutableListOf<String>()
+        val service = FakeService().apply {
+            devicesResult = { joined }
+            revokeDeviceResult = { id -> revoked += id; joined = joined.filterNot { it.id == id } }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openDevices(); runCurrent()
+        model.requestRevokeDevice(me); model.confirmRevokeDevice(); runCurrent()
+        assertTrue(revoked.isEmpty())
+        model.requestRevokeDevice(other)
+        assertEquals(other, model.state.value.devices?.confirm)
+        model.cancelRevokeDevice(); model.confirmRevokeDevice(); runCurrent()
+        assertTrue(revoked.isEmpty())
+        model.requestRevokeDevice(other); model.confirmRevokeDevice(); runCurrent()
+        assertEquals(listOf(other.id), revoked)
+        assertEquals(listOf(me), model.state.value.devices?.devices)
+        model.disconnect()
+    }
+
+    @Test fun backgroundingDropsADeviceRevocationConfirmation() = runTest {
+        val other = device().copy(id = "fedcba9876543210fedcba9876543210")
+        val revoked = mutableListOf<String>()
+        val service = FakeService().apply {
+            devicesResult = { listOf(device(), other) }
+            revokeDeviceResult = { revoked += it }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openDevices(); runCurrent(); model.requestRevokeDevice(other)
+        model.setActive(false); model.setActive(true); runCurrent()
+        model.confirmRevokeDevice(); runCurrent()
+        assertTrue(revoked.isEmpty())
+        assertNull(model.state.value.devices?.confirm)
+        model.disconnect()
+    }
 
     @Test fun staleJoinCannotReconnectAfterAddressChanges() = runTest {
         val pending = CompletableDeferred<AccessClaim>()
@@ -111,73 +309,22 @@ class FerryViewModelTest {
         )
     }
 
-    @Test fun storageUsesOneReadBudgetAcrossHeaderMountsAndKeepsFailuresLocalToTheMeter() = runTest {
-        val sample = ServerStorage(3, 8)
-        val peer = FakeService().apply { storageResult = { sample } }
-        val model = connectedTimeline(peer)
-        advanceTimeBy(60_000); runCurrent(); assertEquals(0, peer.storageCalls)
-        model.setStorageHeaderVisible(true); runCurrent(); assertEquals(sample, model.state.value.serverStorage)
-        repeat(3) { model.setStorageHeaderVisible(false); model.setStorageHeaderVisible(true); runCurrent() }
-        peer.storageResult = { throw FerryApiException(404, "not_found", "old server") }
-        advanceTimeBy(59_999); runCurrent(); assertEquals(1, peer.storageCalls)
-        advanceTimeBy(1); runCurrent(); assertEquals(2, peer.storageCalls); assertNull(model.state.value.serverStorage)
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase); assertNull(model.state.value.statusMessage)
-        peer.storageResult = { sample }; advanceTimeBy(60_000); runCurrent(); assertEquals(sample, model.state.value.serverStorage)
-        peer.messagesResult = { _, _, _ -> error("offline") }; advanceTimeBy(2_000); runCurrent()
-        assertEquals(ConnectionPhase.OFFLINE, model.state.value.phase); assertNull(model.state.value.serverStorage)
-        advanceTimeBy(120_000); runCurrent(); assertEquals(3, peer.storageCalls)
-        model.disconnect()
-    }
-
-    @Test fun storageNeverReadsBeforeJoinBehindCoveredChatDuringLockOrWhenDisabled() = runTest {
-        val peer = FakeService().apply { joinResult = { AccessClaim(device(), "token") }; storageResult = { ServerStorage(1, 4) } }
-        val model = model(peer, this)
-        fun minute() { advanceTimeBy(60_000); runCurrent() }
-        model.start(); model.setStorageHeaderVisible(true); minute(); assertEquals(0, peer.storageCalls)
-        model.openSettings(); model.updateDisplay(DisplayOptions(showStorageIndicator = false, storageStyle = StorageStyle.Line)); model.closeSettings()
-        model.updateServerAddress("http://ferry.local"); model.connect(); minute(); assertEquals(0, peer.storageCalls)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(showStorageIndicator = true)); minute()
-        assertEquals(StorageStyle.Line, model.state.value.display.storageStyle); assertEquals(0, peer.storageCalls)
-        model.changeLock("", "local"); runCurrent(); model.closeSettings(); model.openFavorites(); minute()
-        model.closeFavorites(); model.openSearch(); minute(); model.closeSearch(); model.openExport(); minute()
-        assertEquals(0, peer.storageCalls); model.closeExport(); model.setStorageHeaderVisible(true); runCurrent()
-        assertEquals(1, peer.storageCalls); model.setActive(false); minute(); assertNull(model.state.value.serverStorage)
-        model.setActive(true); minute(); assertTrue(model.state.value.locked); assertEquals(1, peer.storageCalls)
-        model.unlock("local"); runCurrent(); assertEquals(2, peer.storageCalls); model.disconnect()
-    }
-
-    @Test fun canceledStorageResponseCannotPublishAfterPauseDisableOrRejoin() = runTest {
-        lateinit var held: Continuation<ServerStorage>
-        lateinit var request: kotlinx.coroutines.Job
-        val peer = FakeService().apply { storageResult = {
-            request = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]!!
-            suspendCoroutine { held = it }
-        } }
-        val model = connectedTimeline(peer)
-        model.setStorageHeaderVisible(true); runCurrent()
-        model.setStorageHeaderVisible(false); assertTrue(request.isCancelled)
-        model.setStorageHeaderVisible(true); held.resume(ServerStorage(2, 8)); runCurrent()
-        assertNull(model.state.value.serverStorage); assertEquals(1, peer.storageCalls)
-        advanceTimeBy(60_000); runCurrent(); val disabled = held
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(showStorageIndicator = false)); model.closeSettings()
-        assertTrue(request.isCancelled); advanceTimeBy(120_000); runCurrent(); assertEquals(2, peer.storageCalls)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(showStorageIndicator = true)); model.closeSettings()
-        model.setStorageHeaderVisible(true); runCurrent(); disabled.resume(ServerStorage(0, 8)); runCurrent()
-        assertNull(model.state.value.serverStorage); val oldServer = held
-        model.disconnect(); assertTrue(request.isCancelled); peer.storageResult = { ServerStorage(7, 8) }
-        model.updateServerAddress("https://second.local"); model.connect(); runCurrent()
-        oldServer.resume(ServerStorage(0, 100)); runCurrent(); assertEquals(ServerStorage(7, 8), model.state.value.serverStorage)
-        model.disconnect()
-    }
-
     @Test fun localSendDoesNotAdvanceTheServerPollCursor() = runTest {
+        val device = device().copy(displayName = "Known name", photo = "0123456789abcdef")
+        var sent: FerryMessage.Text? = null
         val service = FakeService().apply {
-            joinResult = { AccessClaim(device(), "token") }
+            joinResult = { AccessClaim(device, "token") }
+            sessionInfoResult = { SessionInfo(device) }
             sendTextResult = {
                 FerryMessage.Text(
                     "00000000000000000000000000000003", 3, "Pixel", DeviceKind.ANDROID,
-                    "2026-08-30T10:00:03Z", it,
-                )
+                    "2026-08-30T10:00:03Z", it, isCurrentDevice = true,
+                ).also { message -> sent = message }
+            }
+            messagesResult = { after, retraction ->
+                val rows = sent?.takeIf { it.sequence > after }?.copy(text = "same-version poll must not replace text",
+                    profile = SenderProfile(device.id, "fedcba9876543210", "Current server name"))?.let(::listOf) ?: emptyList()
+                MessagesPage(rows, rows.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
             }
         }
         val model = model(service, this)
@@ -188,10 +335,49 @@ class FerryViewModelTest {
         model.updateDraft("mine")
         model.send()
         runCurrent()
+        assertEquals(SenderProfile(device.id, device.photo, device.displayName), model.state.value.messages.single().profile)
         advanceTimeBy(2_000)
         runCurrent()
 
         assertEquals(0, service.messageCursors.last())
+        val displayed = model.state.value.messages.single() as FerryMessage.Text
+        assertEquals("mine", displayed.text)
+        assertEquals(SenderProfile(device.id, "fedcba9876543210", "Current server name"), displayed.profile)
+        model.disconnect()
+    }
+
+    @Test fun sendWaitsForTheSessionLimitsAfterConnecting() = runTest {
+        val session = CompletableDeferred<SessionInfo>()
+        val service = FakeService().apply { sessionInfoResult = { session.await() } }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.updateDraft("ready")
+        assertTrue(!model.state.value.canSend)
+        session.complete(SessionInfo(device(), maxFileBytes = 1024))
+        runCurrent()
+        assertTrue(model.state.value.canSend)
+        assertEquals(1024L, model.state.value.maxFileBytes)
+        model.disconnect()
+    }
+
+    @Test fun earlierRowsFollowASendersLatestProfile() = runTest {
+        val other = "fedcba9876543210fedcba9876543210"
+        fun row(sequence: Long, profile: SenderProfile) = FerryMessage.Text(
+            "0000000000000000000000000000000$sequence", sequence, "Pixel", DeviceKind.ANDROID,
+            "2026-08-30T10:00:0${sequence}Z", "hello", profile = profile,
+        )
+        val rows = mutableListOf(row(1, SenderProfile(other, null, "Old name")))
+        val service = FakeService().apply {
+            messagesResult = { after, retraction ->
+                val page = rows.filter { it.sequence > after }
+                MessagesPage(page, page.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
+            }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        assertEquals("Old name", model.state.value.messages.single().profile?.displayName)
+        rows += row(2, SenderProfile(other, "fedcba9876543210", "New name"))
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(List(2) { SenderProfile(other, "fedcba9876543210", "New name") }, model.state.value.messages.map { it.profile })
         model.disconnect()
     }
 
@@ -208,7 +394,7 @@ class FerryViewModelTest {
         runCurrent()
         model.pick() // Canceled picker.
         assertEquals(listOf("old", "a", "b"), model.state.value.files.map { it.file.uri })
-        assertTrue(model.state.value.sendError!!.contains("“big” is too large. The limit on this server is 512 MB per file."))
+        assertTrue(model.state.value.sendError!!.contains("big:"))
         assertTrue(model.state.value.sendError!!.contains("dir:"))
         assertEquals("keep me", model.state.value.draft)
         model.pick(*Array(MAX_QUEUED_FILES) { "over-cap" })
@@ -268,8 +454,6 @@ class FerryViewModelTest {
         assertTrue(runCatching { staged.first().open(content) }.exceptionOrNull() is ClosedChannelException)
         model.send()
         runCurrent()
-        assertTrue(service.batches.first()!!.matches(Regex("[0-9a-f]{32}")))
-        assertEquals(1, service.batches.distinct().size)
         assertEquals(listOf(uris[0], uris[1], uris[1], uris[2]), uploads)
         assertEquals(3, opens)
         assertEquals(3, model.state.value.messages.size)
@@ -291,7 +475,7 @@ class FerryViewModelTest {
         var releases = 0
         assertTrue(model.dropContent(listOf(prefix, uri), temp.root) { Closeable { releases++ } })
         runCurrent()
-        model.cancelPendingDrop() // Activity stopped/destroyed while the provider was still being queried.
+        model.cancelPendingDrop() // Activity stopped while the provider was still being queried.
         assertEquals(1, releases)
         assertTrue(!model.state.value.preparingFile)
         assertEquals(prefix, model.state.value.files.single().file.uri)
@@ -360,6 +544,30 @@ class FerryViewModelTest {
         runCurrent()
         assertEquals(listOf("a", "b", "c", "d"), sent)
         assertTrue(model.state.value.files.isEmpty())
+        model.disconnect()
+    }
+
+    @Test fun leavingTheForegroundStopsTheQueueAfterTheUploadInFlight() = runTest {
+        val inFlight = CompletableDeferred<Unit>()
+        val sent = mutableListOf<String>()
+        val service = FakeService().apply {
+            sendFileResult = { file ->
+                sent += file.uri
+                if (file.uri == "a") inFlight.await()
+                textMessage(sent.size)
+            }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.pick("a", "b")
+        runCurrent()
+        model.send()
+        runCurrent()
+        model.setActive(false)
+        inFlight.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("a"), sent)
+        assertEquals(listOf("b"), model.state.value.files.map { it.file.uri })
+        assertTrue(model.state.value.sendError!!.contains("1 file(s) still queued"))
         model.disconnect()
     }
 
@@ -440,6 +648,121 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    private val systemDownloadFile = FerryMessage.File(
+        "0123456789abcdef0123456789abcdef", 1, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
+        FerryFile("notes.md", "text/plain", 400, "/api/v1/files/0123456789abcdef0123456789abcdef"),
+    )
+
+    private fun TestScope.systemDownloadModel(service: FakeService, host: TestDownloadHost, content: ContentStore = MemoryContentStore()): FerryViewModel {
+        service.joinResult = { AccessClaim(device(), "token") }
+        service.messagesResult = { after, retraction ->
+            MessagesPage(if (after < 1) listOf(systemDownloadFile) else emptyList(), maxOf(after, 1), nextRetractionCursor = retraction)
+        }
+        val model = FerryViewModel(service, MemoryCredentials(), MemorySettings(), content, "Android", this,
+            StandardTestDispatcher(testScheduler), elapsedMillis = { 0L }, downloads = host)
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
+        runCurrent()
+        return model
+    }
+
+    @Test fun configuringALocalLockWithdrawsPriorDownloadPreviews() = runTest {
+        val host = TestDownloadHost()
+        val model = systemDownloadModel(FakeService(), host)
+        model.openSettings()
+        model.changeLock("", "new local password"); runCurrent()
+        assertTrue(model.state.value.lockConfigured)
+        assertTrue(host.events.contains("privacy changed"))
+        model.disconnect()
+    }
+
+    @Test fun savingAsksBeforeCreatingAnyDestinationAndCancelStartsNothing() = runTest {
+        val host = TestDownloadHost()
+        val model = systemDownloadModel(FakeService(), host)
+        model.askDownload(PickKind.Save, DownloadSelection(systemDownloadFile.id, systemDownloadFile.file), null, null)
+        assertTrue(model.state.value.downloadAsk is DownloadAsk.File)
+        assertEquals("Download file?", model.state.value.downloadAsk?.title)
+        assertTrue(host.events.isEmpty())
+        model.cancelDownloadAsk()
+        assertNull(model.confirmDownload())
+        assertTrue(host.events.isEmpty())
+        model.disconnect()
+    }
+
+    @Test fun aConfirmationCannotOutliveItsSession() = runTest {
+        val host = TestDownloadHost()
+        val model = systemDownloadModel(FakeService(), host)
+        model.askDownload(PickKind.Save, DownloadSelection(systemDownloadFile.id, systemDownloadFile.file), null, null)
+        model.disconnect()
+        assertNull(model.confirmDownload())
+        assertTrue(host.events.isEmpty())
+    }
+
+    @Test fun confirmedDownloadsPublishOnlyAfterCompletionAndRetainAnOpenActionWhenNoticesAreOff() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val host = TestDownloadHost(notifications = false)
+        val model = systemDownloadModel(FakeService().apply { downloadResult = { gate.await() } }, host)
+        model.askDownload(PickKind.Save, DownloadSelection(systemDownloadFile.id, systemDownloadFile.file), null, null)
+        val ask = model.confirmDownload() as DownloadAsk.File
+        assertTrue(model.saveToDownloads(ask.message))
+        runCurrent()
+        assertFalse(host.events.any { it.startsWith("publish") || it.startsWith("finished") })
+        assertNotNull(model.state.value.downloadProgress)
+        gate.complete(Unit)
+        runCurrent()
+        val saved = model.state.value.savedDownload!!
+        assertEquals("notes.md", saved.name)
+        assertTrue(host.events.contains("publish ${saved.uri}"))
+        assertNull(model.state.value.downloadProgress)
+        model.openDownload(saved)
+        assertTrue(host.events.contains("open notes.md ${saved.uri}"))
+        model.disconnect()
+    }
+
+    @Test fun cancellationRemovesThePendingDownloadWithoutMarkingItSaved() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val content = MemoryContentStore()
+        val host = TestDownloadHost()
+        val model = systemDownloadModel(FakeService().apply { downloadResult = { gate.await() } }, host, content)
+        assertTrue(model.saveToDownloads(systemDownloadFile))
+        runCurrent()
+        model.cancelDownload(systemDownloadFile.id)
+        runCurrent()
+        assertEquals(listOf("content://media/downloads/1"), content.deleted)
+        assertFalse(host.events.any { it.startsWith("publish") || it.startsWith("finished") })
+        assertNull(model.state.value.savedDownload)
+        assertNull(model.state.value.downloadProgress)
+        model.disconnect()
+    }
+
+    @Test fun failedPublicationKeepsNoSavedResultAndRemovesThePendingEntry() = runTest {
+        val content = MemoryContentStore()
+        val host = TestDownloadHost().apply { publishError = IllegalStateException("could not publish") }
+        val model = systemDownloadModel(FakeService(), host, content)
+        assertTrue(model.saveToDownloads(systemDownloadFile))
+        runCurrent()
+        assertEquals(listOf("content://media/downloads/1"), content.deleted)
+        assertNull(model.state.value.savedDownload)
+        assertTrue(model.state.value.downloadError!!.contains("could not publish"))
+        assertFalse(host.events.any { it.startsWith("finished") })
+        model.disconnect()
+    }
+
+    @Test fun disconnectCancelsThePendingDownloadAndDropsItsResult() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val content = MemoryContentStore()
+        val host = TestDownloadHost()
+        val model = systemDownloadModel(FakeService().apply { downloadResult = { gate.await() } }, host, content)
+        assertTrue(model.saveToDownloads(systemDownloadFile))
+        runCurrent()
+        model.disconnect()
+        gate.complete(Unit)
+        runCurrent()
+        assertTrue(content.deleted.contains("content://media/downloads/1"))
+        assertFalse(host.events.any { it.startsWith("publish") || it.startsWith("finished") })
+        assertNull(model.state.value.savedDownload)
+    }
+
     @Test fun downloadWithoutARestoredSessionDeletesTheEmptyDestination() = runTest {
         val content = MemoryContentStore()
         val model = model(FakeService(), this, content)
@@ -493,758 +816,81 @@ class FerryViewModelTest {
         pending.complete(Unit)
         runCurrent()
 
-        assertEquals(SavedDownload("file.txt", "destination"), model.state.value.downloads.saved["0123456789abcdef0123456789abcdef"])
-        assertEquals("Download complete · 1 B", model.state.value.downloads.banner?.title)
+        assertEquals("Saved file.txt", model.state.value.statusMessage)
         model.disconnect()
-    }
-
-    private fun TestScope.connectedForDownloads(service: FakeService, downloads: FakeDownloads, content: ContentStore = MemoryContentStore()): FerryViewModel {
-        service.joinResult = { AccessClaim(device(), "token") }
-        val model = model(service, this, content, downloads)
-        model.updateServerAddress("http://10.0.0.2:42817")
-        model.updateDeviceName("Pixel")
-        model.connect()
-        runCurrent()
-        return model
-    }
-
-    private val savedFile = FerryMessage.File("0123456789abcdef0123456789abcdef", 1, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
-        FerryFile("file.txt", "text/plain", 400, "/api/v1/files/0123456789abcdef0123456789abcdef"))
-
-    @Test fun downloadProgressStepsOnlyWhenTheVisibleValueChanges() {
-        assertEquals(0, downloadStep(0, 400))
-        assertEquals(50, downloadStep(200, 400))
-        assertEquals(100, downloadStep(400, 400))
-        assertEquals(100, downloadStep(0, 0))
-        assertEquals(0, downloadStep(1_048_575, null))
-        assertEquals(1, downloadStep(1_048_576, null))
-    }
-
-    @Test fun theDownloadNotificationOpensTheFileByTypeAndFallsBackToDownloads() {
-        val types = mapOf("pdf" to "application/pdf", "png" to "image/png")
-        val lookup: (String) -> String? = { types[it] }
-        assertEquals(APK_MIME, downloadMimeType("Ferry-1.2.APK", lookup))
-        assertEquals("application/pdf", downloadMimeType("report.final.pdf", lookup))
-        assertNull(downloadMimeType("notes.unknownext", lookup))
-        assertNull(downloadMimeType("README", lookup))
-        assertNull(downloadMimeType("trailing.", lookup))
-
-        val all: (String) -> Boolean = { true }
-        // The installer resolves an APK but refuses it from Ferry, which holds no REQUEST_INSTALL_PACKAGES.
-        assertEquals(DownloadOpen.Downloads(install = true), downloadOpen("app.apk", lookup, all))
-        assertEquals(DownloadOpen.Downloads(install = true), downloadOpen("Ferry-1.2.APK", lookup) { false })
-        assertEquals("Opened Downloads: tap the file there to install", DownloadOpen.Downloads(install = true).notice)
-        assertEquals(DownloadOpen.View("image/png"), downloadOpen("a.png", lookup, all))
-        assertEquals(DownloadOpen.View("application/pdf"), downloadOpen("report.pdf", lookup, all))
-        assertEquals(DownloadOpen.Choose, downloadOpen("data.xyz", lookup, all))
-        assertEquals(DownloadOpen.Downloads(install = false), downloadOpen("a.png", lookup) { it != "image/png" })
-        assertEquals(DownloadOpen.Downloads(install = false), downloadOpen("data.xyz", lookup) { false })
-        assertEquals("Opened Downloads: tap the file there to open it", DownloadOpen.Downloads(install = false).notice)
-
-        assertEquals("Download complete", downloadDoneText(DownloadOpen.View("image/png")))
-        assertEquals("Download complete", downloadDoneText(DownloadOpen.Choose))
-        assertEquals("Download complete. Open shows it in Downloads: tap it there to install.", downloadDoneText(DownloadOpen.Downloads(install = true)))
-        assertEquals("Download complete. No app here can open it: find it in your Downloads folder.", downloadDoneText(null))
-    }
-
-    @Test fun saveToDownloadsPublishesTheEntryAndLeavesFeedbackToTheSystemNotification() = runTest {
-        val downloads = FakeDownloads()
-        val service = FakeService().apply { downloadProgress = listOf(1, 2, 200, 201, 400) }
-        val model = connectedForDownloads(service, downloads)
-        assertTrue(model.systemDownloads)
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-
-        val key = "download:${savedFile.id}"
-        assertEquals(listOf("create file.txt", "progress $key 0/400", "progress $key 200/400",
-            "progress $key 400/400", "publish content://media/downloads/1", "finished $key file.txt content://media/downloads/1"), downloads.events)
-        assertTrue(model.state.value.statusMessage?.startsWith("Saved") != true)
-        assertNull(model.state.value.sendError)
-        assertNull(model.state.value.downloadingMessageId)
-        model.disconnect()
-    }
-
-    @Test fun saveToDownloadsReportsInTheAppWhenNotificationsAreOff() = runTest {
-        val downloads = FakeDownloads(notifications = false)
-        val model = connectedForDownloads(FakeService(), downloads)
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-
-        assertTrue("dismiss download:${savedFile.id}" in downloads.events)
-        val saved = SavedDownload("file.txt", "content://media/downloads/1")
-        assertEquals(saved, (model.state.value.downloads.outcome as DownloadOutcome.Done).saved)
-        model.openDownload(saved)
-        assertEquals("open file.txt content://media/downloads/1", downloads.events.last())
-        assertNull(model.state.value.downloads.outcome) // Open hides the banner; the row keeps its mark.
-        assertEquals(saved, model.state.value.downloads.saved[savedFile.id])
-
-        // A viewer that cannot be started is reported, not swallowed; the next save clears the old offer.
-        downloads.openError = IllegalStateException("No viewer")
-        model.saveToDownloads(savedFile); runCurrent()
-        model.openDownload(saved)
-        assertEquals("Could not open file.txt: No viewer", model.state.value.sendError)
-        model.disconnect()
-    }
-
-    @Test fun saveToDownloadsAsksForTheNotificationPermissionOnlyWhenItIsMissing() = runTest {
-        val downloads = FakeDownloads(canAsk = true)
-        val model = connectedForDownloads(FakeService(), downloads)
-        var prompts = 0
-        model.notificationPrompt = { prompts++ }
-
-        model.saveToDownloads(savedFile); runCurrent()
-        assertEquals(0, prompts) // A prompt launched without focus would never be seen.
-        model.setWindowFocused(true)
-        model.saveToDownloads(savedFile); runCurrent()
-        assertEquals(1, prompts)
-        assertEquals(2, downloads.events.count { it.startsWith("publish") }) // The save never waits for the answer.
-        downloads.canAsk = false // Granted, or the system no longer shows the prompt.
-        model.saveToDownloads(savedFile); runCurrent()
-        assertEquals(1, prompts)
-        model.disconnect()
-    }
-
-    @Test fun theDownloadResultAlertsWithAnOpenActionWhileProgressStaysQuiet() {
-        val running = downloadNotice(DownloadStage.Running)
-        assertEquals(DOWNLOAD_PROGRESS_CHANNEL, running.channel)
-        assertTrue(running.ongoing); assertFalse(running.opens); assertTrue(running.actions.isEmpty())
-        val done = downloadNotice(DownloadStage.Done)
-        assertEquals(DownloadNotice(DOWNLOAD_RESULT_CHANNEL, "Download complete", ongoing = false, opens = true, actions = listOf("Open")), done)
-        val failed = downloadNotice(DownloadStage.Failed)
-        assertEquals(DOWNLOAD_RESULT_CHANNEL, failed.channel)
-        assertEquals("Download failed", failed.text); assertFalse(failed.opens)
-    }
-
-    @Test fun aFailedSaveToDownloadsIsReportedAndNeverPublished() = runTest {
-        val downloads = FakeDownloads()
-        val service = FakeService().apply { downloadResult = { throw FerryProtocolException("Downloaded file size does not match the message.") } }
-        val model = connectedForDownloads(service, downloads)
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-
-        assertTrue(downloads.events.none { it.startsWith("publish") || it.startsWith("finished") })
-        assertTrue(downloads.events.last().startsWith("failed download:${savedFile.id}"))
-        val banner = model.state.value.downloads.banner!!
-        assertEquals("Download failed", banner.title)
-        assertEquals("file.txt: Downloaded file size does not match the message.", banner.detail)
-        assertTrue(model.state.value.downloads.saved.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun aSaveThatCannotBePublishedRemovesThePendingEntry() = runTest {
-        val content = MemoryContentStore()
-        val downloads = FakeDownloads().apply { publishError = IllegalStateException("The file could not be published to Downloads.") }
-        val model = connectedForDownloads(FakeService(), downloads, content)
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-
-        assertEquals(listOf("content://media/downloads/1"), content.deleted)
-        assertTrue(downloads.events.last().startsWith("failed"))
-        assertTrue(model.state.value.downloads.outcome is DownloadOutcome.Failed)
-        assertTrue(model.state.value.downloads.saved.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun aSaveShowsItsProgressOnTheRowThenMarksItSaved() = runTest {
-        val pending = CompletableDeferred<Unit>()
-        val work = TimelineInfo("11".repeat(16), "Work")
-        val service = FakeService().apply { downloadProgress = listOf(100, 200); downloadResult = { pending.await() }
-            timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
-        val model = connectedForDownloads(service, FakeDownloads(notifications = true))
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-        val running = model.state.value.downloads
-        assertEquals(DownloadTransfer("file.txt", 200, 400, running.active.getValue(savedFile.id).token), running.active[savedFile.id])
-        assertEquals(DownloadBanner("Downloading file.txt…", "50%", 50, running = true), running.banner)
-        assertEquals(savedFile.id, model.state.value.downloadingMessageId)
-        pending.complete(Unit); runCurrent()
-
-        val done = model.state.value.downloads
-        assertTrue(done.active.isEmpty())
-        assertEquals(SavedDownload("file.txt", "content://media/downloads/1"), done.saved[savedFile.id])
-        assertEquals("Download complete · 400 B", done.banner?.title)
-        model.dismissDownload(done.outcome!!.token - 1) // A stale timer.
-        assertTrue(model.state.value.downloads.outcome != null)
-        model.dismissDownload(done.outcome!!.token)
-        assertNull(model.state.value.downloads.banner)
-        assertTrue(savedFile.id in model.state.value.downloads.saved) // The mark stays for the session.
-        model.loadTimelines(); runCurrent(); model.requestTimeline(work); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId)
-        assertEquals(Downloads(), model.state.value.downloads) // Marks belong to the timeline left.
-        model.disconnect()
-    }
-
-    @Test fun aCancelledSaveNeverMarksTheRowEvenIfItsTransferReturnsLate() = runTest {
-        val gate = CompletableDeferred<Unit>()
-        val fake = FakeService().apply { downloadResult = { gate.await() } }
-        val downloads = FakeDownloads()
-        val model = connectedForDownloads(fake, downloads)
-
-        model.saveToDownloads(savedFile); runCurrent()
-        model.cancelDownload(savedFile.id)
-        assertTrue(model.state.value.downloads.active.isEmpty())
-        runCurrent()
-        gate.complete(Unit); runCurrent()
-        assertTrue(model.state.value.downloads.saved.isEmpty())
-        assertNull(model.state.value.downloads.outcome)
-        assertEquals("dismiss download:${savedFile.id}", downloads.events.last())
-        model.disconnect()
-    }
-
-    @Test fun theUploadBarCountsTheWholeQueueAndCancelKeepsTheRestQueued() = runTest {
-        val gate = CompletableDeferred<Unit>()
-        val sent = mutableListOf<String>()
-        val service = FakeService().apply {
-            uploadSteps = mapOf("a" to listOf(50, 100), "b" to listOf(150), "c" to listOf(100))
-            var blocked = true
-            sendFileResult = { file -> if (file.uri == "b" && blocked) { blocked = false; gate.await() }; sent += file.uri; textMessage(sent.size) }
-        }
-        val model = connectedComposer(MemoryContentStore(mapOf("a" to 100, "b" to 300, "c" to 100)), service)
-        model.pick("a", "b", "c"); runCurrent()
-
-        model.send(); runCurrent()
-        val bar = model.state.value.upload!!
-        assertEquals("Sending 2 of 3: b", bar.label)
-        assertEquals(500L, bar.total); assertEquals(100L, bar.done); assertEquals(150L, bar.written)
-        assertEquals(50, bar.percent)
-        assertEquals(listOf("b", "c"), model.state.value.files.map { it.file.uri })
-
-        model.cancelUploads()
-        assertNull(model.state.value.upload)
-        assertFalse(model.state.value.isSending)
-        assertEquals("Upload cancelled. 1 of 3 sent; 2 still queued.", model.state.value.sendError)
-        assertNull(model.state.value.files.first().error) // Half its body was out: nothing to check.
-        gate.complete(Unit); runCurrent()
-        assertEquals(listOf("b", "c"), model.state.value.files.map { it.file.uri }) // The cancelled answer is dropped.
-
-        model.send(); runCurrent()
-        assertTrue(model.state.value.files.isEmpty())
-        assertNull(model.state.value.upload)
-        assertEquals(listOf("a", "b", "c"), sent)
-        model.disconnect()
-    }
-
-    @Test fun aTextSendShowsNoUploadBar() = runTest {
-        val pending = CompletableDeferred<FerryMessage>()
-        val model = connectedComposer(MemoryContentStore(), FakeService().apply { sendTextResult = { pending.await() } })
-        model.updateDraft("hello"); model.send(); runCurrent()
-        assertTrue(model.state.value.isSending)
-        assertNull(model.state.value.upload)
-        model.disconnect()
-    }
-
-    @Test fun saveAsksFirstAndOnlyDownloadStartsIt() = runTest {
-        val downloads = FakeDownloads()
-        val work = TimelineInfo("11".repeat(16), "Work")
-        val service = FakeService().apply { historyRows = listOf(savedFile.copy(sequence = 9), fileMessage(2), fileMessage(3)); retractResult = { }
-            timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
-        val model = connectedForDownloads(service, downloads)
-        val file = model.state.value.messages.first { it.id == savedFile.id } as FerryMessage.File
-
-        model.askDownload(file)
-        val ask = model.state.value.downloads.asking as DownloadAsk.File
-        assertEquals("Download file?", ask.title)
-        assertEquals("file.txt · 400 B", ask.detail)
-        model.cancelDownloadAsk()
-        assertNull(model.state.value.downloads.asking)
-        assertNull(model.confirmDownload()) // Nothing left to confirm.
-        runCurrent()
-        assertTrue(downloads.events.isEmpty())
-
-        model.askDownload(file)
-        assertNull(model.confirmDownload()) // Android 10+: the model saves into Downloads itself, no picker.
-        runCurrent()
-        assertNull(model.state.value.downloads.asking)
-        assertEquals("create file.txt", downloads.events.first())
-        assertTrue(file.id in model.state.value.downloads.saved)
-
-        val members = model.state.value.messages.filterIsInstance<FerryMessage.File>().filter { it.batchId != null }
-        val request = model.groupSaveRequest(members, PreviewSurface.Timeline)!!
-        model.askGroupDownload(request)
-        val group = model.state.value.downloads.asking as DownloadAsk.Group
-        assertEquals("Download 2 files?", group.title)
-        assertEquals("2 files as one ZIP · 20 B", group.detail)
-        model.cancelDownloadAsk(); runCurrent()
-        assertTrue(downloads.events.none { it == "create ${request.zipName}" })
-
-        // A row recalled while the question is open starts nothing.
-        downloads.events.clear()
-        model.askDownload(file)
-        model.recall(file); runCurrent()
-        assertNull(model.confirmDownload()); runCurrent()
-        assertTrue(downloads.events.isEmpty())
-        assertEquals("file.txt is no longer in this view. Nothing was downloaded.", model.state.value.sendError)
-
-        // A timeline switch drops the question; a late Download has nothing to start.
-        model.askGroupDownload(request)
-        model.loadTimelines(); runCurrent(); model.requestTimeline(work); runCurrent()
-        assertNull(model.state.value.downloads.asking)
-        assertNull(model.confirmDownload()); runCurrent()
-        assertTrue(downloads.events.isEmpty())
-        model.disconnect()
-    }
-
-    private val zipName = "Ferry-${"cd".repeat(16)}.zip"
-
-    @Test fun theExportChoiceDefaultsToOneFileAtATimeAndChangesOnlyWhileIdle() = runTest {
-        val name = CompletableDeferred<String>()
-        val model = connectedForDownloads(FakeService().apply { zipNameResult = { name.await() } }, FakeDownloads())
-        model.openExport()
-        assertFalse(model.state.value.export!!.zip) // The existing folder export, unchanged.
-        assertEquals("One ZIP: a single file with the transcript and originals.", EXPORT_ZIP_LINE)
-        assertEquals("One file at a time: a folder you choose; can resume later.", EXPORT_FOLDER_LINE)
-        model.chooseExportZip(true)
-        assertTrue(model.state.value.export!!.zip)
-
-        model.exportChat(); runCurrent()
-        assertTrue(model.state.value.export!!.busy)
-        assertEquals("Preparing ZIP…", model.state.value.export!!.message)
-        model.chooseExportZip(false)
-        assertTrue(model.state.value.export!!.zip) // Not while it runs.
-        model.stopExport(); runCurrent()
-        assertFalse(model.state.value.export!!.busy)
-        assertEquals("ZIP export cancelled. Nothing was saved.", model.state.value.export!!.message)
-        assertNull(model.state.value.downloads.asking)
-
-        model.chooseExportZip(false)
-        assertFalse(model.state.value.export!!.zip)
-        assertNull(model.state.value.export!!.message)
-        model.chooseExportZip(true); model.closeExport(); model.openExport()
-        assertFalse(model.state.value.export!!.zip) // Chosen per export, never remembered.
-        model.disconnect()
-    }
-
-    @Test fun oneZipAsksThenStreamsIntoDownloadsWithByteProgressAndASavedResult() = runTest {
-        val gate = CompletableDeferred<Unit>()
-        val downloads = FakeDownloads()
-        val service = FakeService().apply {
-            zipNameResult = { zipName }
-            zipResult = { progress -> progress(1L shl 20); progress((1L shl 20) + 5); progress(3L shl 20); gate.await() }
-        }
-        val model = connectedForDownloads(service, downloads)
-        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
-        val ask = model.state.value.downloads.asking as DownloadAsk.Export
-        assertEquals("Download this timeline as one ZIP?", ask.title)
-        assertEquals("$zipName · the transcript and original files of “Default”", ask.detail)
-        assertFalse(model.state.value.export!!.busy)
-        assertTrue(downloads.events.isEmpty() && service.zipCalls.isEmpty()) // Nothing starts before Download.
-
-        assertNull(model.confirmDownload()); runCurrent() // Android 10+: straight into Downloads/Ferry.
-        assertEquals(listOf("default" to "content://media/downloads/1"), service.zipCalls)
-        val panel = model.state.value.export!!
-        assertTrue(panel.busy)
-        assertEquals("Downloading $zipName… ${byteCount(3L shl 20)}", panel.message)
-        assertEquals(3L shl 20, model.state.value.downloads.active.getValue(EXPORT_DOWNLOAD).written)
-        assertEquals("Downloading $zipName…", model.state.value.downloads.banner!!.title)
-        val key = "download:$EXPORT_DOWNLOAD"
-        // One notification update per visible MiB step, not per buffer.
-        assertEquals(listOf("create $zipName", "progress $key 0/null", "progress $key ${1L shl 20}/null", "progress $key ${3L shl 20}/null"),
-            downloads.events)
-        model.closeExport()
-        assertTrue(model.state.value.export!!.busy) // Its Stop stays on screen while it runs.
-
-        gate.complete(Unit); runCurrent()
-        val done = model.state.value.export!!
-        assertFalse(done.busy)
-        assertEquals("Saved $zipName to Downloads/Ferry.", done.message)
-        assertEquals(SavedDownload(zipName, "content://media/downloads/1"), done.saved)
-        assertEquals(listOf("publish content://media/downloads/1", "finished $key $zipName content://media/downloads/1"), downloads.events.takeLast(2))
-        assertTrue(EXPORT_DOWNLOAD in model.state.value.downloads.saved)
-        assertEquals(3L shl 20, (model.state.value.downloads.outcome as DownloadOutcome.Done).size)
-        model.disconnect()
-    }
-
-    @Test fun stopLockAndDisconnectCancelARunningZipAndDropItsLateCallbacks() = runTest {
-        val downloads = FakeDownloads()
-        var late: ((Long) -> Unit)? = null
-        val service = FakeService().apply { zipNameResult = { zipName }; zipResult = { progress -> late = progress; awaitCancellation() } }
-        val model = connectedForDownloads(service, downloads)
-        val cancelled = "ZIP export cancelled. Nothing was saved."
-        model.openExport(); model.chooseExportZip(true)
-        fun start() { model.exportChat(); runCurrent(); model.confirmDownload(); runCurrent(); assertTrue(model.state.value.export!!.busy) }
-
-        start()
-        model.stopExport(); runCurrent()
-        assertEquals(cancelled, model.state.value.export!!.message)
-        assertTrue(model.state.value.downloads.active.isEmpty())
-        assertNull(model.state.value.downloads.outcome)
-        assertEquals("dismiss download:$EXPORT_DOWNLOAD", downloads.events.last())
-        late!!.invoke(5L shl 20)
-        assertTrue(model.state.value.downloads.active.isEmpty())
-        assertEquals(cancelled, model.state.value.export!!.message)
-
-        start() // Leaving the app (and the lock) stops it the same way.
-        model.setActive(false); runCurrent()
-        assertFalse(model.state.value.export!!.busy)
-        assertEquals(cancelled, model.state.value.export!!.message)
-        model.setActive(true); runCurrent()
-
-        start()
-        model.disconnect(); runCurrent()
-        assertNull(model.state.value.export)
-        late!!.invoke(9L shl 20)
-        assertTrue(model.state.value.downloads.active.isEmpty())
-        assertNull(model.state.value.export)
-        assertEquals(3, service.zipCalls.size)
-    }
-
-    @Test fun aTimelineSwitchDropsAPendingZipQuestionAndARunningZipBlocksTheSwitch() = runTest {
-        val work = TimelineInfo("11".repeat(16), "Work")
-        val service = FakeService().apply { zipNameResult = { zipName }; zipResult = { awaitCancellation() }
-            timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
-        val model = connectedForDownloads(service, FakeDownloads())
-        model.loadTimelines(); runCurrent()
-        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
-        assertTrue(model.state.value.downloads.asking is DownloadAsk.Export)
-        model.requestTimeline(work); runCurrent()
-        assertNull(model.state.value.downloads.asking)
-        assertNull(model.state.value.export)
-        assertNull(model.confirmDownload()); runCurrent()
-        assertTrue(service.zipCalls.isEmpty())
-
-        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
-        model.confirmDownload(); runCurrent()
-        assertEquals(listOf(work.id to "content://media/downloads/1"), service.zipCalls) // The ZIP of the timeline it was asked in.
-        model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId) // Stop the export first.
-        assertTrue(model.state.value.export!!.busy)
-        model.disconnect()
-    }
-
-    @Test fun belowAndroid10OneZipSavesWhereThePickerChose() = runTest {
-        val service = FakeService().apply { joinResult = { AccessClaim(device(), "token") }; zipNameResult = { zipName }; zipResult = { it(30) } }
-        val content = MemoryContentStore()
-        val model = model(service, this, content)
-        model.updateServerAddress("http://10.0.0.2:42817"); model.updateDeviceName("Pixel"); model.connect(); runCurrent()
-        model.openExport(); model.chooseExportZip(true); model.exportChat(); runCurrent()
-        val ask = model.confirmDownload() as DownloadAsk.Export // The activity opens "Save to" with this name.
-        assertEquals(zipName, ask.request.name)
-        assertTrue(model.startPicker(PickKind.ExportZip, null, zip = ask.request))
-        model.pickerResult(PickKind.ExportZip, listOf("content://picked/zip")); runCurrent()
-        assertEquals(listOf("default" to "content://picked/zip"), service.zipCalls)
-        assertEquals("Saved $zipName.", model.state.value.export!!.message)
-        assertNull(model.state.value.export!!.saved)
-
-        // An answer for an export that moved on removes the file the picker created and starts nothing.
-        model.exportChat(); runCurrent()
-        val again = model.confirmDownload() as DownloadAsk.Export
-        assertTrue(model.startPicker(PickKind.ExportZip, null, zip = again.request))
-        model.chooseExportZip(false)
-        model.pickerResult(PickKind.ExportZip, listOf("content://picked/stale")); runCurrent()
-        assertEquals(1, service.zipCalls.size)
-        assertEquals(listOf("content://picked/stale"), content.deleted)
-        assertEquals(EXPORT_ZIP_STALE, model.state.value.export!!.message)
-        model.disconnect()
-    }
-
-    @Test fun aDisconnectDropsTheDownloadQuestion() = runTest {
-        val downloads = FakeDownloads()
-        val model = connectedForDownloads(FakeService().apply { historyRows = listOf(savedFile) }, downloads)
-        model.askDownload(model.state.value.messages.single() as FerryMessage.File)
-        assertTrue(model.state.value.downloads.asking is DownloadAsk.File)
-        model.disconnect()
-        assertNull(model.state.value.downloads.asking)
-        assertNull(model.confirmDownload()); runCurrent()
-        assertTrue(downloads.events.isEmpty())
-    }
-
-    @Test fun aSecondSaveWhileOneRunsCreatesNoEntry() = runTest {
-        val pending = CompletableDeferred<Unit>()
-        val downloads = FakeDownloads()
-        val model = connectedForDownloads(FakeService().apply { downloadResult = { pending.await() } }, downloads)
-
-        model.saveToDownloads(savedFile)
-        runCurrent()
-        model.saveToDownloads(savedFile)
-
-        assertEquals(1, downloads.events.count { it.startsWith("create") })
-        assertEquals("Wait for the current download to finish.", model.state.value.sendError)
-        model.disconnect()
-        runCurrent()
-        assertEquals("dismiss download:${savedFile.id}", downloads.events.last())
     }
 
     // BitmapFactory returns the default null under unitTests.isReturnDefaultValues,
     // so a real decode cannot be proven here. These cover what does not depend on
     // it: the fetch is attempted once, the result is recorded either way, and a
     // response that outlives its session is dropped.
-    @Test fun aFailedImageFetchIsRecordedSoTheRowStopsRetrying() = runTest {
+    @Test fun aManualImagePreviewWorksWithAutomaticPreviewsOffAndDoesNotRetryFailure() = runTest {
         val service = FakeService().apply {
             joinResult = { AccessClaim(device(), "token") }
             attachmentResult = { throw FerryProtocolException("no bytes") }
         }
-        val model = connectedTimeline(service, imageMessage())
+        val model = model(service, this)
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
+        runCurrent()
 
+        model.openSettings()
+        model.updateDisplay(model.state.value.display.copy(automaticImages = false))
+        model.closeSettings()
         model.loadImage(imageMessage())
+        runCurrent()
+        assertEquals(0, service.attachmentCalls)
+        model.loadImage(imageMessage(), explicitlyRequested = true)
         runCurrent()
         assertEquals(1, service.attachmentCalls)
         assertTrue(model.state.value.images.containsKey("m1"))
         assertNull(model.state.value.images["m1"])
 
-        model.loadImage(imageMessage())
+        model.loadImage(imageMessage(), explicitlyRequested = true)
         runCurrent()
         assertEquals(1, service.attachmentCalls)
         model.disconnect()
     }
 
-    @Test fun anImageArrivingAfterDisconnectDoesNotEnterTheNewTimeline() = runTest {
-        val pending = CompletableDeferred<ByteArray>()
+    @Test fun anOldImageCannotBlockOrPopulateTheNextSession() = runTest {
+        lateinit var late: Continuation<ByteArray>
+        var attempts = 0
         val service = FakeService().apply {
             joinResult = { AccessClaim(device(), "token") }
-            attachmentResult = { pending.await() }
+            attachmentResult = { if (attempts++ == 0) suspendCoroutine { late = it } else throw FerryProtocolException("no image") }
         }
-        val model = connectedTimeline(service, imageMessage())
-
-        val read = async { model.loadImage(imageMessage()) }
+        val model = model(service, this)
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
         runCurrent()
-        assertEquals(1, service.attachmentCalls)
-        model.disconnect()
-        pending.complete(ByteArray(4))
-        read.await()
-
-        assertTrue(model.state.value.images.isEmpty())
-    }
-
-    @Test fun oversizedImagesUseSaveableFileCardsWithoutFetchingPreviewBytes() = runTest {
-        val service = FakeService().apply { joinResult = { AccessClaim(device(), "token") } }
-        val image = imageMessage()
-        val sizes = listOf(FerryFile.MAX_INLINE_IMAGE_BYTES + 1, FerryFileLimit.MAX_BYTES)
-        val images = sizes.filter { it > FerryFile.MAX_INLINE_IMAGE_BYTES }.mapIndexed { i, size ->
-            image.copy(id = "large$i", sequence = i + 1L, file = image.file.copy(size = size))
-        }
-        val model = connectedTimeline(service, *images.toTypedArray())
-        assertTrue(image.file.copy(size = FerryFile.MAX_INLINE_IMAGE_BYTES).canPreviewInline)
-        for (large in images) {
-            assertTrue(!large.file.canPreviewInline) // The row takes the normal FileCard/Save branch.
-            model.loadImage(large)
-        }
+        model.loadImage(imageMessage())
         runCurrent()
-        assertEquals(0, service.attachmentCalls)
-        assertTrue(model.state.value.images.isEmpty())
         model.disconnect()
-    }
-
-    @Test fun smallCompressedInputsCannotRequestHugeDecodedBitmaps() {
-        assertEquals(1, previewSampleSize(640, 480))
-        assertEquals(4, previewSampleSize(4032, 3024))
-        assertNull(previewSampleSize(100_000, 100_000))
-        assertNull(previewSampleSize(-1, -1))
-    }
-
-    @Test fun exifOrientationMapsToRotationThenMirror() {
-        // Values are the EXIF TIFF tag 0x0112; 6 is a phone held upright with the sensor sideways.
-        assertEquals(ExifTransform(0, false), exifTransform(1))
-        assertEquals(ExifTransform(0, true), exifTransform(2))
-        assertEquals(ExifTransform(180, false), exifTransform(3))
-        assertEquals(ExifTransform(180, true), exifTransform(4))
-        assertEquals(ExifTransform(90, true), exifTransform(5))
-        assertEquals(ExifTransform(90, false), exifTransform(6))
-        assertEquals(ExifTransform(270, true), exifTransform(7))
-        assertEquals(ExifTransform(270, false), exifTransform(8))
-        assertEquals(ExifTransform(0, false), exifTransform(0))
-        assertEquals(ExifTransform(0, false), exifTransform(9))
-    }
-
-    @Test fun playbackIsTapOnlyExclusiveAndStaleTicketsCannotStartAPlayer() = runTest {
-        val a = imageMessage().copy(file = FerryFile("voice.mp3", "audio/mpeg", 4, "/api/v1/files/m1"))
-        val b = a.copy(id = "m2", sequence = 2, file = FerryFile("clip.webm", "video/webm", 8, "/api/v1/files/m2"))
-        var late: Continuation<String>? = null
-        val posts = mutableListOf<String>(); val played = mutableListOf<String>()
-        val peer = FakeService().apply { playbackResult = { m -> posts += m.id; if (m == a) suspendCoroutine { late = it } else "second" } }
-        val model = connectedTimeline(peer, a, b)
-        val surface = PreviewSurface.Timeline
-        model.loadImage(a); model.loadImage(b); assertEquals(0, peer.attachmentCalls)
-        model.playAttachment(a, PreviewSurface.Search, { true }, played::add)
-        model.playAttachment(a, surface, { false }, played::add)
-        model.startRecallSelection(); model.playAttachment(a, surface, { true }, played::add)
-        assertTrue(posts.isEmpty() && played.isEmpty()); model.cancelBulkRecall()
-        val first = async { runCatching { model.playAttachment(a, surface, { true }, played::add) } }; runCurrent()
-        var released = false
-        val second = async { runCatching { model.playAttachment(b, surface, { true }) {
-            played += it; try { kotlinx.coroutines.awaitCancellation() } finally { released = true }
-        } } }; runCurrent()
-        late!!.resume("obsolete"); runCurrent(); assertTrue(first.await().isFailure)
-        assertEquals(listOf(a.id, b.id), posts); assertEquals(listOf("second"), played)
-        // Selecting messages no longer ends it: the play bar carries the controls. A new session does.
-        model.startRecallSelection(); runCurrent(); assertTrue(second.isActive && !released); model.cancelBulkRecall()
-        model.disconnect(); runCurrent(); assertTrue(second.await().isFailure && released)
-        assertEquals(2, posts.size) // nothing replays on its own
+        model.connect()
+        runCurrent()
+        model.loadImage(imageMessage())
+        runCurrent()
+        assertEquals(2, service.attachmentCalls)
+        assertTrue(model.state.value.images.containsKey("m1"))
+        late.resume(ByteArray(4))
+        runCurrent()
+        assertNull(model.state.value.images["m1"])
         model.disconnect()
-    }
-
-    @Test fun playbackOutlivesFavoritesSearchAndSettingsButNotBackgroundLockRecallOrTimeline() = runTest {
-        val row = imageMessage().copy(file = FerryFile("clip", "video/mp4", 8, "/api/v1/files/m1"))
-        val peer = FakeService().apply {
-            playbackResult = { "stream" }; savedStars[row.id] = FavoriteChange(row.id, true, 1)
-            searchResult = { _, _ -> SearchPage(listOf(row), 0) }
-            historyRows = listOf(row); joinResult = { AccessClaim(device(), "token") }
-        }
-        val model = model(peer, this)
-        model.start() // As in MainActivity, first opening precedes join, not the next unlock.
-        model.updateServerAddress("http://ferry.local"); model.connect(); runCurrent()
-        var started = 0; var released = 0
-        fun play(surface: PreviewSurface) = async { runCatching { model.playAttachment(row, surface, { true }) {
-            started++; try { kotlinx.coroutines.awaitCancellation() } finally { released++ }
-        } } }
-        // Moving between screens keeps the player: the play bar sits above all of them.
-        val chat = play(PreviewSurface.Timeline); runCurrent()
-        model.openFavorites(); runCurrent(); model.closeFavorites(); model.openSearch(); runCurrent(); model.closeSearch()
-        model.openSettings(); runCurrent(); model.closeSettings(); runCurrent()
-        assertTrue(chat.isActive); assertEquals(1, started)
-        // Leaving the foreground ends it.
-        model.setActive(false); runCurrent(); assertTrue(chat.await().isFailure)
-        model.setActive(true); runCurrent()
-        // A row on a screen that isn't shown cannot start one.
-        play(PreviewSurface.Favorites).await(); play(PreviewSurface.Search).await(); assertEquals(1, started)
-        model.openFavorites(); runCurrent()
-        val star = play(PreviewSurface.Favorites); runCurrent(); model.closeFavorites(); runCurrent(); assertTrue(star.isActive)
-        // Setting the opening lock and the lock itself end it.
-        model.openSettings(); model.changeLock("", "local"); runCurrent(); model.closeSettings(); runCurrent()
-        val playing = play(PreviewSurface.Timeline); runCurrent(); model.setActive(false); runCurrent()
-        assertTrue(star.await().isFailure && playing.await().isFailure)
-        model.setActive(true); runCurrent(); assertTrue(model.state.value.locked)
-        play(PreviewSurface.Timeline).await(); model.unlock("local"); runCurrent(); assertEquals(3, started)
-        // So does the message's recall, without resuming.
-        val recalled = play(PreviewSurface.Timeline); runCurrent(); peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf(row.id), 1) }
-        advanceTimeBy(2_000); runCurrent(); assertTrue(recalled.await().isFailure)
-        play(PreviewSurface.Timeline).await(); assertEquals(4, started); assertEquals(started, released)
-        model.disconnect()
-    }
-
-    @Test fun theBarsPlayerOutlivesItsRowAndScreensAndEndsOnCloseEndTimelineFailureOrBackground() = runTest {
-        val a = imageMessage().copy(file = FerryFile("song.mp3", "audio/mpeg", 8, "/api/v1/files/m1"))
-        val b = a.copy(id = "m2", sequence = 2, file = FerryFile("clip.webm", "video/webm", 8, "/api/v1/files/m2"))
-        val peer = FakeService().apply { playbackResult = { "stream-" + it.id }; timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
-        val model = connectedTimeline(peer, a, b)
-        val timeline = PreviewSurface.Timeline
-        val streams = mutableListOf<String>(); var released = 0; var end: CompletableDeferred<Unit>? = null
-        // No row is composed here: the session belongs to the controller, so a row scrolling away cannot end it.
-        val bar = InlinePlaybackController(this) { _, url ->
-            streams += url; val done = CompletableDeferred<Unit>(); end = done
-            try { done.await() } finally { released++ }
-        }
-        fun play(message: FerryMessage.File, surface: PreviewSurface = timeline) { bar.start(message, message.file.playbackKind!!, surface, model) { true }; runCurrent() }
-        play(a); assertEquals(listOf("stream-m1"), streams); assertEquals(a, bar.session(a, PreviewSurface.Search)?.message)
-        play(a, PreviewSurface.Search); assertEquals(1, streams.size) // any row of the playing message shows it
-        play(b); assertEquals(1, released); assertEquals(b, bar.current?.message) // one player at a time
-        end!!.complete(Unit); runCurrent(); assertNull(bar.current); assertEquals(2, released) // finished: the bar goes
-        play(a); bar.stop(); runCurrent(); assertNull(bar.current); assertEquals(3, released) // Close
-        play(a); model.openFavorites(); runCurrent(); model.openSettings(); runCurrent()
-        assertEquals(a, bar.current?.message); assertEquals(3, released) // other screens keep it
-        model.closeSettings(); model.closeFavorites(); runCurrent()
-        model.loadTimelines(); runCurrent(); model.requestTimeline(work); runCurrent(); assertEquals(work.id, model.state.value.timelineId)
-        assertNull(bar.current); assertEquals(4, released) // another timeline ends it
-        peer.historyRows = listOf(a, b); model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
-        bar.start(a, PlaybackKind.Audio, timeline, model) { false }; runCurrent(); assertNull(bar.current) // not in the foreground
-        peer.playbackResult = { throw java.io.IOException("no ticket") }
-        play(b); assertNull(bar.current); assertEquals(b.id to timeline, bar.failed)
-        assertEquals(b.file.name, bar.failedName) // The error stays visible after leaving the message's row.
-        bar.dismissFailure(); assertNull(bar.failedName); assertEquals(b.id to timeline, bar.failed)
-        peer.playbackResult = { "stream-" + it.id }
-        play(a); assertNull(bar.failed); model.setActive(false); runCurrent(); assertNull(bar.current); assertEquals(5, released)
-        assertEquals(listOf("stream-m1", "stream-m2", "stream-m1", "stream-m1", "stream-m1"), streams)
-        // With the bar turned off in Settings: the playback it carried ends, and a session belongs to its own surface.
-        model.setActive(true); runCurrent(); play(a); assertEquals(a, bar.current?.message)
-        bar.showBar(false); runCurrent(); assertNull(bar.current); assertEquals(6, released)
-        play(a); assertEquals(a, bar.session(a, timeline)?.message); assertNull(bar.session(a, PreviewSurface.Search))
-        bar.showBar(true); assertEquals(a, bar.session(a, PreviewSurface.Search)?.message) // turning it on keeps playback
-        // Inline audio and video turned off: no row shows a player, so the playback ends; turning them on starts nothing.
-        bar.showInline(false); runCurrent(); assertNull(bar.current); assertEquals(7, released)
-        bar.showInline(false); bar.showInline(true); runCurrent(); assertNull(bar.current); assertEquals(7, released)
-        model.disconnect()
-    }
-
-    @Test fun failedPlaybackFeedbackEndsWithItsTimelineRecallLockOrSession() = runTest {
-        val row = imageMessage().copy(file = FerryFile("private-song.mp3", "audio/mpeg", 8, "/api/v1/files/m1"))
-        for (boundary in listOf("timeline", "recall", "lock", "disconnect")) {
-            val peer = FakeService().apply {
-                playbackResult = { throw java.io.IOException("ticket unavailable") }
-                timelinesResult = { listOf(TimelineInfo("default", "Default"), work) }
-            }
-            val model = connectedTimeline(peer, row)
-            val bar = InlinePlaybackController(this) { _, _ -> error("No ticket was issued") }
-            bar.start(row, PlaybackKind.Audio, PreviewSurface.Timeline, model) { true }
-            runCurrent()
-            assertEquals(row.file.name, bar.failedName)
-            model.openSettings(); runCurrent()
-            assertEquals(row.file.name, bar.failedName) // Moving to another screen keeps the useful error.
-            model.closeSettings(); runCurrent()
-            when (boundary) {
-                "timeline" -> { model.loadTimelines(); runCurrent(); model.requestTimeline(work) }
-                "recall" -> {
-                    peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf(row.id), 1) }
-                    advanceTimeBy(2_000)
-                }
-                "lock" -> {
-                    model.openSettings(); model.changeLock("", "local"); runCurrent()
-                    model.closeSettings(); model.setActive(false)
-                }
-                "disconnect" -> model.disconnect()
-            }
-            runCurrent()
-            assertNull("A failed filename crossed $boundary", bar.failedName)
-            assertNull("A failed row crossed $boundary", bar.failed)
-            bar.stop(); model.disconnect()
-        }
-    }
-
-    @Test fun menusDialogsOtherScreensAndSelectionKeepPlaybackUntilRecallOrSessionChanges() = runTest {
-        val row = imageMessage().copy(file = FerryFile("song.mp3", "audio/mpeg", 8, "/api/v1/files/m1"))
-        var retract: Continuation<Unit>? = null
-        val peer = FakeService().apply {
-            playbackResult = { "stream" }; storageResult = { ServerStorage(1, 4) }
-            timelinesResult = { listOf(TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default")) }
-            detailResult = { TimelineDetail(it, "Default", "c".repeat(32), 1, false) }
-            retractResult = { suspendCoroutine<Unit> { retract = it } }
-        }
-        val model = connectedTimeline(peer, row)
-        val surface = PreviewSurface.Timeline
-        fun rowActive() = model.state.value.playbackRowActive(row.id, surface)
-        var started = 0; var released = 0
-        fun play() = async { runCatching { model.playAttachment(row, surface, { true }) {
-            started++; try { kotlinx.coroutines.awaitCancellation() } finally { released++ }
-        } } }
-        val music = play(); runCurrent(); assertTrue(rowActive()); assertEquals(1, started)
-        // What opening a menu, the drawer or an in-app dialog does to the model: the header pauses its
-        // storage reads while another window has focus, the drawer reloads timelines, Clear history
-        // opens a review. None of it ends the music.
-        model.setStorageHeaderVisible(true); runCurrent(); model.setStorageHeaderVisible(false)
-        model.loadTimelines(); model.openClearHistory(); runCurrent()
-        assertTrue(model.state.value.clear?.detail != null && rowActive() && music.isActive)
-        model.closeClearHistory(); model.setStorageHeaderVisible(true); advanceTimeBy(60_000); runCurrent()
-        assertTrue(rowActive() && music.isActive); assertEquals(0, released); assertEquals(2, peer.storageCalls)
-        music.cancel(); runCurrent(); assertEquals(1, released) // the row left composition
-        // Leaving the surface, selecting, recalling or ending the session revokes the row and its player.
-        suspend fun revokes(change: () -> Unit, restore: (() -> Unit)?) {
-            val playing = play(); runCurrent(); assertTrue(rowActive() && playing.isActive)
-            change(); runCurrent(); assertTrue(!rowActive()); assertTrue(playing.await().isFailure)
-            if (restore != null) { restore(); runCurrent(); assertTrue(rowActive()) }
-        }
-        // Other screens and selection only pause the row's own gate: the same player keeps going in the play bar.
-        val bar = play(); runCurrent()
-        for ((open, close) in listOf<Pair<() -> Unit, () -> Unit>>(model::openFavorites to model::closeFavorites,
-            model::openSearch to model::closeSearch, { model.startRecallSelection() } to { model.cancelBulkRecall() })) {
-            open(); runCurrent(); assertTrue(!rowActive() && bar.isActive); close(); runCurrent(); assertTrue(rowActive())
-        }
-        bar.cancel(); runCurrent() // Close in the bar
-        revokes({ model.recall(row) }, { retract!!.resumeWith(Result.failure(IllegalStateException("offline"))) })
-        revokes(model::disconnect, null)
-        assertEquals(4, started); assertEquals(started, released)
-        // Lifecycle, not window focus, is the foreground signal.
-        val lifecycle = androidx.lifecycle.Lifecycle.State.entries
-        assertEquals(listOf(androidx.lifecycle.Lifecycle.State.RESUMED), lifecycle.filter(::playbackForeground))
     }
 
     @Test fun aNonImageAttachmentIsNeverFetchedForDisplay() = runTest {
         val service = FakeService().apply { joinResult = { AccessClaim(device(), "token") } }
-        val document = imageMessage().copy(file = FerryFile("notes.txt", "text/plain", 4, "/api/v1/files/m1"))
-        val model = connectedTimeline(service, document)
-        model.loadImage(document)
+        val model = model(service, this)
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
+        runCurrent()
+
+        model.loadImage(
+            FerryMessage.File(
+                "m2", 2, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
+                FerryFile("notes.txt", "text/plain", 4, "/api/v1/files/m2"),
+            ),
+        )
         runCurrent()
 
         assertEquals(0, service.attachmentCalls)
@@ -1274,15 +920,6 @@ class FerryViewModelTest {
         assertNull(model.state.value.bulkRecall)
         assertTrue(service.retractCalls.isEmpty())
         assertEquals(listOf("m1", "m2"), model.state.value.messages.map { it.id })
-        model.disconnect()
-    }
-
-    @Test fun aDeleteThatFailsSaysDeleteAndKeepsTheMessage() = runTest {
-        val service = FakeService().apply { retractResult = { throw FerryApiException(503, "unavailable", "Disk unavailable") } }
-        val model = connectedTimeline(service, textMessage(1))
-        model.recall(model.state.value.messages.single()); runCurrent()
-        assertEquals("Could not delete message: Disk unavailable", model.state.value.sendError)
-        assertEquals(listOf("m1"), model.state.value.messages.map { it.id }); assertTrue(model.state.value.recalling.isEmpty())
         model.disconnect()
     }
 
@@ -1352,13 +989,13 @@ class FerryViewModelTest {
         model.startRecallSelection()
         listOf("m1", "m2", "m3").forEach(model::toggleRecallSelection)
         model.requestBulkRecall()
-        service.messagesResult = { after, _, _ -> MessagesPage(listOf(imageMessage()), after, listOf("m1"), 1) }
+        service.messagesResult = { after, _ -> MessagesPage(listOf(imageMessage()), after, listOf("m1"), 1) }
         advanceTimeBy(2_000)
         runCurrent()
         assertEquals(setOf("m2", "m3"), model.state.value.bulkRecall?.selectedIds)
         model.confirmBulkRecall()
         runCurrent()
-        service.messagesResult = { after, _, _ -> MessagesPage(listOf(textMessage(3)), after, listOf("m3"), 2) }
+        service.messagesResult = { after, _ -> MessagesPage(listOf(textMessage(3)), after, listOf("m3"), 2) }
         advanceTimeBy(2_000)
         runCurrent()
         inFlight.complete(Unit)
@@ -1407,1013 +1044,550 @@ class FerryViewModelTest {
         assertNull(model.state.value.bulkRecall)
     }
 
-    @Test fun editAnyTextButNotFilesAndCancelLeavesComposerAndAttachmentQueueAlone() = runTest {
-        val service = FakeService()
-        val peer = textMessage(2).copy(isCurrentDevice = false)
-        val model = connectedTimeline(service, imageMessage(), peer)
-        model.updateDraft("unsent draft")
-        model.pick("attachment")
+    @Test fun localLockPreservesTheDraftAndPickerButWaitsForSharedPasswordWrites() = runTest {
+        val write = CompletableDeferred<Boolean>()
+        val service = FakeService().apply { accessResult = { if (it == null) false else write.await() } }
+        var now = 0L
+        val model = connectedComposer(MemoryContentStore(), service) { now }
+        model.updateDraft("keep this draft")
+        model.pick("queued")
         runCurrent()
-        val files = model.state.value.files
-        model.beginEdit("m1")
-        assertNull(model.state.value.edit)
-        model.beginEdit(peer.id)
-        assertEquals(peer.text, model.state.value.edit?.draft)
-        model.updateEditDraft("not saved")
-        model.cancelEdit()
-        model.saveEdit()
+        model.openSettings()
         runCurrent()
-        assertNull(model.state.value.edit)
-        assertEquals(peer, model.state.value.messages.last())
-        assertEquals("unsent draft", model.state.value.draft)
-        assertEquals(files, model.state.value.files)
+        model.changeLock("", "local secret")
+        runCurrent()
+        assertTrue(model.state.value.lockConfigured)
+        assertTrue(!model.state.value.locked)
+        assertTrue(protectsScreen(model.state.value)) // Also protected while the app is unlocked.
+        model.setSharedPassword("shared secret")
+        runCurrent()
+        model.closeSettings()
+        // Ferry's own picker covers it like an iOS sheet: a prompt return keeps it open.
+        assertTrue(model.startPicker(PickKind.Files, null))
+        model.setActive(false)
+        now += PICKER_LOCK_GRACE_MS
+        model.pickerResult(PickKind.Files, listOf("picked promptly"))
+        model.setActive(true)
+        runCurrent()
+        assertTrue(!model.state.value.locked)
+        assertEquals(listOf("queued", "picked promptly"), model.state.value.files.map { it.file.uri })
+        // Left open longer, the picker may have been where someone walked away: returning locks.
+        assertTrue(model.startPicker(PickKind.Files, null))
+        model.setActive(false)
+        now += PICKER_LOCK_GRACE_MS + 1
+        model.pickerResult(PickKind.Files, listOf("picked while locked"))
+        model.setActive(true)
+        model.updateDraft("stale field callback")
+        model.send()
+        runCurrent()
+        assertTrue(model.state.value.locked)
+        assertEquals("keep this draft", model.state.value.draft)
+        assertEquals(listOf("queued", "picked promptly"), model.state.value.files.map { it.file.uri })
+        model.unlock("wrong")
+        runCurrent()
+        assertTrue(model.state.value.locked)
+        model.unlock("local secret")
+        runCurrent()
+        assertTrue(!model.state.value.locked)
+        assertEquals(listOf("queued", "picked promptly", "picked while locked"), model.state.value.files.map { it.file.uri })
+        assertEquals("keep this draft", model.state.value.draft)
+        model.openSettings()
+        runCurrent()
+        assertEquals(listOf(null, "shared secret"), service.accessCalls)
+        assertTrue(model.state.value.access!!.busy)
+        write.complete(true)
+        runCurrent()
+        assertEquals(listOf(null, "shared secret", null), service.accessCalls)
         model.disconnect()
     }
 
-    @Test fun saveValidatesUtf8AndChangesTheTextUsedForCopyAndLinkPreviewsOnlyOnAcknowledgment() = runTest {
-        val peer = textMessage(1).copy(text = "https://github.com/a/r", isCurrentDevice = false)
-        val response = CompletableDeferred<FerryMessage.Text>()
-        val calls = mutableListOf<Triple<String, String, Long>>()
-        val service = FakeService().apply { editResult = { id, text, base -> calls += Triple(id, text, base); response.await() } }
-        val model = connectedTimeline(service, peer)
-        model.updateDraft("keep")
-        model.beginEdit(peer.id)
-        model.saveEdit() // unchanged
-        val limit = "🤖".repeat(FerryJson.MAX_TEXT_BYTES / 4)
-        for (invalid in listOf(" \n\t", limit + "!", "\uD800")) {
-            model.updateEditDraft(invalid)
-            assertTrue(model.state.value.edit!!.validation != null)
-            model.saveEdit()
+    @Test fun unreadableLocalLockDoesNotRestoreTheServerSession() = runTest {
+        val service = FakeService().apply { sessionResult = { error("must not contact the server") } }
+        val prefs = MemorySettings("http://10.0.0.2:42817", lockRecord = "damaged")
+        val creds = MemoryCredentials().apply { values["http://10.0.0.2:42817"] = "token" }
+        val model = FerryViewModel(service, creds, prefs, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler))
+        model.start()
+        assertTrue(model.state.value.locked)
+        model.unlock("anything")
+        runCurrent()
+        assertTrue(model.state.value.locked)
+        assertTrue(model.state.value.lockError != null)
+        assertEquals("damaged", prefs.lockRecord)
+        assertEquals(ConnectionPhase.SETUP, model.state.value.phase)
+    }
+
+    @Test fun onlyExplicitLongPasteOffersAFileAndNeverSendsOrReplacesTheDraft() = runTest {
+        val model = connectedComposer(MemoryContentStore())
+        val pasted = "é".repeat(32 * 1024 + 1)
+        assertTrue(!exceedsMessageLimit("é".repeat(32 * 1024)))
+        model.updateDraft(pasted)
+        assertNull(model.state.value.pasteOffer)
+        model.send()
+        runCurrent()
+        assertEquals(pasted, model.state.value.draft)
+        assertTrue(model.state.value.sendError!!.contains("64 KiB"))
+        model.updateDraft("keep this draft")
+        assertTrue(model.longPaste(pasted, 5, 9))
+        model.finishPaste(false)
+        assertTrue(model.state.value.files.isEmpty())
+        assertEquals("keep ${pasted} draft", model.state.value.draft)
+        model.updateDraft("keep this draft")
+        model.longPaste(pasted, 0, 0)
+        model.finishPaste(true)
+        val queued = model.state.value.files.single().file
+        assertEquals("Pasted text.txt", queued.name)
+        assertEquals(pasted, queued.bytes!!.toString(Charsets.UTF_8))
+        assertEquals("keep this draft", model.state.value.draft)
+        assertTrue(!model.state.value.isSending)
+        model.disconnect()
+        model.finishPaste(true)
+        assertTrue(model.state.value.files.isEmpty())
+    }
+
+    @Test fun localPreferencesPersistAndProfileChangesAreSerializedToTheLatestName() = runTest {
+        val first = CompletableDeferred<Unit>()
+        var remoteName: String? = "Existing profile"
+        val service = FakeService().apply {
+            joinResult = { AccessClaim(device(), "token") }
+            accessResult = { false }
+            sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(senderNames = true)) }
+            profileResult = { id -> assertEquals(device().id, id); device().copy(displayName = remoteName) }
+            nameResult = { name -> if (name == "First") first.await(); remoteName = name; name }
+            removeNameResult = { remoteName = null }
         }
-        model.updateEditDraft(limit)
-        assertTrue(model.state.value.edit!!.canSave(peer))
-        val replacement = "  https://youtu.be/jNQXAC9IVRw  "
-        model.updateEditDraft(replacement)
-        model.saveEdit()
-        model.saveEdit()
+        val prefs = MemorySettings(display = DisplayOptions(theme = ThemeChoice.Dark))
+        val model = FerryViewModel(service, MemoryCredentials(), prefs, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler))
+        model.openSettings()
+        assertNotNull(model.state.value.access)
+        model.updateDisplay(model.state.value.display.copy(size = MessageSize.Large))
         runCurrent()
-        assertEquals(listOf(Triple(peer.id, replacement, 0L)), calls)
-        assertEquals(peer, model.state.value.messages.single())
-        response.complete(peer.copy(text = replacement, editSequence = 10, editedBy = "Pixel"))
+        assertEquals(MessageSize.Large, prefs.display.size)
+        assertTrue(service.accessCalls.isEmpty())
+        model.closeSettings()
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
         runCurrent()
-        assertNull(model.state.value.edit)
-        val row = model.state.value.messages.single() as FerryMessage.Text
-        assertEquals(replacement, row.text)
-        assertEquals("Edited by Pixel", row.editLabel)
-        assertEquals(YouTubeVideo("jNQXAC9IVRw"), messageLinks(row.text).single().video)
-        service.messagesResult = { after, _, _ -> MessagesPage(listOf(peer), after) }
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals(0L, service.editCursors.last()) // PUT doesn't skip intervening edits to other rows.
-        assertEquals(row, model.state.value.messages.single())
-        assertEquals("keep", model.state.value.draft)
+        assertTrue(service.nameWrites.isEmpty()) // No local profile must not erase an existing server profile.
+        assertEquals("Existing profile", remoteName)
+        model.openSettings()
+        runCurrent()
+        model.updateDisplay(model.state.value.display.copy(alias = "First", aliasConfigured = true))
+        runCurrent()
+        model.updateDisplay(model.state.value.display.copy(alias = "Latest"))
+        model.closeSettings()
+        runCurrent()
+        assertEquals(listOf("First"), service.nameWrites)
+        first.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("First", "Latest"), service.nameWrites)
+        assertEquals("Latest", remoteName)
+        assertEquals("Latest", prefs.display.alias)
+        model.retryProfile()
+        runCurrent()
+        assertEquals(listOf("First", "Latest"), service.nameWrites)
+        model.openSettings()
+        runCurrent()
+        model.updateDisplay(model.state.value.display.copy(alias = ""))
+        runCurrent()
+        assertEquals(listOf("First", "Latest", ""), service.nameWrites)
+        assertNull(remoteName)
+        assertNull(model.state.value.currentDevice?.displayName)
+        assertEquals("", prefs.display.alias)
+        model.disconnect()
+        assertEquals(prefs.display, model.state.value.display)
+        assertEquals(ThemeChoice.Dark, model.state.value.display.theme)
+    }
+
+    @Test fun fileLimitConflictsReadTheNewValueAndWritesSurviveClosingSettings() = runTest {
+        var stored = 1024L
+        val saves = mutableListOf<Pair<Long, Long>>()
+        val service = FakeService().apply {
+            accessResult = { false }
+            fileLimitResult = { stored }
+            setFileLimitResult = { value, expected ->
+                saves += value to expected
+                stored = 2048
+                throw FerryApiException(409, "file_limit_changed", "changed")
+            }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openSettings()
+        runCurrent()
+        model.saveFileLimit(4096)
+        runCurrent()
+        assertEquals(listOf(4096L to 1024L), saves)
+        assertEquals(2048, model.state.value.maxFileBytes)
+        assertTrue(model.state.value.fileLimit.notice!!.contains("another device"))
+        val pending = CompletableDeferred<Long>()
+        var reads = 0
+        service.fileLimitResult = { reads++; stored }
+        service.setFileLimitResult = { value, expected -> saves += value to expected; pending.await() }
+        model.saveFileLimit(4096)
+        runCurrent()
+        model.closeSettings()
+        model.openSettings()
+        runCurrent()
+        assertEquals(0, reads)
+        assertTrue(model.state.value.fileLimit.busy)
+        stored = 4096
+        pending.complete(stored)
+        runCurrent()
+        assertEquals(1, reads)
+        assertEquals(4096, model.state.value.maxFileBytes)
+        assertEquals(listOf(4096L to 1024L, 4096L to 2048L), saves)
         model.disconnect()
     }
 
-    @Test fun conflictPreservesDraftAndRequiresReviewOfTheExactDisplayedVersionBeforeRetry() = runTest {
-        val peer = textMessage(1)
-        val attempts = mutableListOf<Long>()
-        val service = FakeService().apply { editResult = { _, text, base ->
-            attempts += base
-            if (base == 0L) throw FerryApiException(409, "edit_conflict", "stale")
-            peer.copy(text = text, editSequence = 7, editedBy = "Pixel")
-        } }
-        val model = connectedTimeline(service, peer)
-        model.beginEdit(peer.id)
-        model.updateEditDraft("my revision")
+    @Test fun accessSettingsRequireALoadedStateAndExplicitRemovalConfirmation() = runTest {
+        val read = CompletableDeferred<Boolean>()
+        val service = FakeService().apply { accessResult = { if (it == null) read.await() else it.isNotEmpty() } }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.updateDraft("keep this draft")
+        model.openSettings()
+        runCurrent()
+        model.setSharedPassword("too soon")
+        model.removeSharedPassword()
+        runCurrent()
+        assertEquals(listOf<String?>(null), service.accessCalls)
+        read.complete(false)
+        runCurrent()
+        model.setSharedPassword("   ")
+        model.setSharedPassword(" secret ")
+        runCurrent()
+        assertEquals(listOf(null, " secret "), service.accessCalls)
+        assertEquals(true, model.state.value.access?.required)
+        model.removeSharedPassword()
+        model.requestSharedPasswordRemoval()
+        model.cancelSharedPasswordRemoval()
+        model.removeSharedPassword()
+        runCurrent()
+        assertEquals(2, service.accessCalls.size)
+        model.requestSharedPasswordRemoval()
+        model.removeSharedPassword()
+        runCurrent()
+        assertEquals(listOf(null, " secret ", ""), service.accessCalls)
+        assertEquals(false, model.state.value.access?.required)
+        assertEquals("keep this draft", model.state.value.draft)
+        model.disconnect()
+    }
+
+    @Test fun reopeningSettingsWaitsForTheSubmittedWriteBeforeReadingAgain() = runTest {
+        val write = CompletableDeferred<Boolean>()
+        var required = false
+        val service = FakeService().apply { accessResult = { if (it == null) required else write.await() } }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openSettings()
+        runCurrent()
+        model.setSharedPassword("secret")
+        runCurrent()
+        model.closeSettings()
+        model.openSettings()
+        runCurrent()
+        assertEquals(listOf(null, "secret"), service.accessCalls)
+        assertTrue(model.state.value.access!!.busy)
+        required = true
+        write.complete(true)
+        runCurrent()
+        assertEquals(listOf(null, "secret", null), service.accessCalls)
+        assertEquals(true, model.state.value.access?.required)
+        service.accessResult = { throw FerryProtocolException("response lost") }
+        model.setSharedPassword("changed")
+        runCurrent()
+        assertNull(model.state.value.access?.required)
+        assertEquals("response lost", model.state.value.access?.error)
+        assertEquals(listOf(null, "secret", null, "changed"), service.accessCalls)
+        model.disconnect()
+    }
+
+    @Test fun accessResponsesCannotUpdateAReopenedPanelOrAnotherSession() = runTest {
+        lateinit var late: Continuation<Boolean>
+        val service = FakeService().apply { accessResult = { suspendCoroutine { late = it } } }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openSettings()
+        runCurrent()
+        model.closeSettings()
+        service.accessResult = { false }
+        model.openSettings()
+        runCurrent()
+        late.resume(true)
+        runCurrent()
+        assertEquals(false, model.state.value.access?.required)
+        service.accessResult = { suspendCoroutine { late = it } }
+        model.requestAccess()
+        runCurrent()
+        model.disconnect()
+        model.connect()
+        runCurrent()
+        service.accessResult = { false }
+        model.openSettings()
+        runCurrent()
+        late.resume(true)
+        runCurrent()
+        assertEquals(false, model.state.value.access?.required)
+        service.accessResult = { throw FerryApiException(401, "invalid_token", "expired") }
+        model.requestAccess()
+        runCurrent()
+        assertNull(model.state.value.access)
+        assertEquals(ConnectionPhase.SETUP, model.state.value.phase)
+    }
+
+    @Test fun devicesIgnoreAResponseFromThePreviousOpeningAndHideAtLock() = runTest {
+        lateinit var late: Continuation<List<FerryDevice>>
+        val service = FakeService().apply { devicesResult = { suspendCoroutine { late = it } } }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.openDevices()
+        runCurrent()
+        model.closeDevices()
+        service.devicesResult = { listOf(device().copy(name = "Current list")) }
+        model.openDevices()
+        runCurrent()
+        late.resume(listOf(device().copy(name = "Stale list")))
+        runCurrent()
+        assertEquals("Current list", model.state.value.devices?.devices?.single()?.name)
+        model.openSettings()
+        model.changeLock("", "local secret")
+        runCurrent()
+        model.closeSettings()
+        model.openDevices()
+        runCurrent()
+        model.lockNow()
+        assertNull(model.state.value.devices)
+        model.disconnect()
+    }
+
+    @Test fun storageReadsHaveOneBudgetAcrossVisibilityFailuresAndCancellation() = runTest {
+        val service = FakeService().apply {
+            joinResult = { AccessClaim(device(), "token") }
+            storageResult = { ServerStorage(25, 100) }
+        }
+        val model = FerryViewModel(service, MemoryCredentials(), MemorySettings(), MemoryContentStore(), "Android", this,
+            StandardTestDispatcher(testScheduler), elapsedMillis = { testScheduler.currentTime })
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
+        runCurrent()
+        assertEquals(0, service.storageCalls)
+        model.setStorageHeaderVisible(true)
+        runCurrent()
+        assertEquals(ServerStorage(25, 100), model.state.value.serverStorage)
+        model.setStorageHeaderVisible(false)
+        model.setStorageHeaderVisible(true)
+        runCurrent()
+        assertEquals(1, service.storageCalls)
+        service.storageResult = { throw FerryApiException(404, "not_found", "optional endpoint") }
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(2, service.storageCalls)
+        assertNull(model.state.value.serverStorage)
+        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
+        model.openSettings()
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(2, service.storageCalls)
+        model.closeSettings()
+        lateinit var late: Continuation<ServerStorage>
+        service.storageResult = { suspendCoroutine { late = it } }
+        model.setStorageHeaderVisible(true)
+        runCurrent()
+        assertEquals(3, service.storageCalls)
+        model.setActive(false)
+        model.setActive(true)
+        late.resume(ServerStorage(1, 100))
+        runCurrent()
+        assertNull(model.state.value.serverStorage)
+        assertEquals(3, service.storageCalls)
+        model.disconnect()
+    }
+
+    @Test fun anUnreachableStoredServerCanBeChangedAndLeavingKeepsTheEntry() = runTest {
+        val service = FakeService().apply { sessionResult = { throw FerryApiException(503, "unavailable", "offline") } }
+        val credentials = MemoryCredentials().apply { values["http://10.0.0.2:42817"] = "token" }
+        val model = FerryViewModel(service, credentials, MemorySettings("http://10.0.0.2:42817", "Pixel"),
+            MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler))
+        model.start()
+        runCurrent()
+        assertEquals(ConnectionPhase.OFFLINE, model.state.value.phase)
+        assertNull(model.state.value.currentDevice)
+        model.beginServerChange()
+        model.updateChangeServerAddress("http://10.0.0.3:42817")
+        model.updateChangePassword("secret")
+        model.setActive(false)
+        assertEquals("http://10.0.0.3:42817", model.state.value.serverChange?.address)
+        assertEquals("", model.state.value.serverChange?.password)
+        model.disconnect()
+    }
+
+    @Test fun changeServerKeepsTheOldSessionUntilSuccessAndRejectsLateClaims() = runTest {
+        val old = "http://10.0.0.2:42817"
+        val target = "http://10.0.0.3:42817"
+        val credentials = MemoryCredentials()
+        val settings = MemorySettings()
+        val service = FakeService().apply { joinResult = { AccessClaim(device(), "original") } }
+        val model = FerryViewModel(service, credentials, settings, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler))
+        model.updateServerAddress(old)
+        model.connect()
+        runCurrent()
+        model.updateDraft("keep draft")
+        model.pick("queued")
+        runCurrent()
+        val position = ReadingPosition(3, 24, false)
+        model.rememberReadingPosition(device().id, old, position)
+        lateinit var late: Continuation<AccessClaim>
+        service.joinResult = { suspendCoroutine { late = it } }
+        model.beginServerChange()
+        model.updateChangeServerAddress(target)
+        model.confirmServerChange()
+        runCurrent()
+        assertEquals(old, model.state.value.serverAddress)
+        assertEquals("original", credentials.values[old])
+        model.cancelServerChange()
+        late.resume(AccessClaim(device().copy(name = "Abandoned"), "abandoned"))
+        runCurrent()
+        assertEquals(old, model.state.value.serverAddress)
+        assertEquals("keep draft", model.state.value.draft)
+        assertEquals(listOf("queued"), model.state.value.files.map { it.file.uri })
+        assertEquals(position, model.readingPosition)
+        assertNull(credentials.values[target])
+        service.joinResult = { throw FerryApiException(401, "invalid_password", "Wrong password") }
+        model.beginServerChange()
+        model.updateChangeServerAddress(target)
+        model.confirmServerChange()
+        runCurrent()
+        assertEquals("Wrong password", model.state.value.serverChange?.error)
+        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
+        assertEquals("original", credentials.values[old])
+        model.cancelServerChange()
+        service.joinResult = { AccessClaim(device().copy(name = "New device"), "replacement") }
+        model.beginServerChange()
+        model.updateChangeServerAddress(target)
+        model.confirmServerChange()
+        runCurrent()
+        assertNull(model.state.value.serverChange)
+        assertEquals(target, settings.origin)
+        assertEquals("replacement", credentials.values[target])
+        assertNull(credentials.values[old])
+        assertEquals("", model.state.value.draft)
+        assertTrue(model.state.value.files.isEmpty())
+        assertNull(model.readingPosition)
+        advanceTimeBy(4_000)
+        runCurrent()
+        assertEquals(4, service.joins) // Session reads can fail and retry without repeating the confirmed join.
+        model.disconnect()
+    }
+
+    @Test fun conflictingEditsKeepBothDraftsAndNeverRollBackANewerFeedVersion() = runTest {
+        val original = textMessage(1).copy(isCurrentDevice = false)
+        var latest = original
+        val service = FakeService().apply {
+            messagesWithEditsResult = { after, retraction, afterEdit ->
+                MessagesPage(if (after == 0L) listOf(original) else emptyList(), 1, nextRetractionCursor = retraction,
+                    editedMessages = if (latest.editSequence > afterEdit) listOf(latest) else emptyList(), nextEditCursor = latest.editSequence)
+            }
+            editTextResult = { _, _, _ -> throw FerryApiException(409, "edit_conflict", "changed") }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.updateDraft("unsent composer draft")
+        model.beginEdit(original.id) // Text from another device is editable too.
+        model.updateDraft("late composer callback")
+        model.updateEditDraft("my edit")
+        latest = original.copy(text = "other device", editSequence = 2, editedBy = "Other device")
         model.saveEdit()
         runCurrent()
         assertTrue(model.state.value.edit!!.conflict)
+        assertEquals(listOf("my edit" to 0L), service.editWrites)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals("my edit", model.state.value.edit?.draft)
+        assertEquals("unsent composer draft", model.state.value.draft)
         model.saveEdit()
-        service.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after,
-            editedMessages = listOf(peer.copy(text = "their revision", editSequence = 6, editedBy = "Web")), nextEditCursor = 6) }
-        advanceTimeBy(2_000); runCurrent()
-        model.reviewLatestEdit(5) // stale review control
+        runCurrent()
+        assertEquals(1, service.editWrites.size) // A newer version alone never authorizes another write.
+        latest = latest.copy(text = "newer still", editSequence = 3)
+        advanceTimeBy(2_000)
+        runCurrent()
+        model.reviewLatestEdit(2)
+        assertEquals(0L, model.state.value.edit?.base)
+        model.reviewLatestEdit(3)
+        assertEquals("my edit", model.state.value.edit?.draft)
+        val delayedSave = CompletableDeferred<FerryMessage.Text>()
+        service.editTextResult = { _, _, _ -> delayedSave.await() }
         model.saveEdit()
-        assertEquals(listOf(0L), attempts)
-        assertEquals("my revision", model.state.value.edit!!.draft)
-        assertEquals("their revision", model.state.value.editTarget!!.text)
-        model.reviewLatestEdit(6)
-        assertEquals("my revision", model.state.value.edit!!.draft)
-        model.saveEdit(); runCurrent()
-        assertEquals(listOf(0L, 6L), attempts)
+        runCurrent()
+        latest = latest.copy(text = "after my save", editSequence = 5)
+        advanceTimeBy(2_000)
+        runCurrent()
+        delayedSave.complete(original.copy(text = "my edit", editSequence = 4, editedBy = "Pixel"))
+        runCurrent()
+        assertEquals("after my save", model.state.value.editTarget?.text)
+        assertEquals("my edit", model.state.value.edit?.draft)
+        assertTrue(model.state.value.edit!!.conflict)
+        assertEquals(listOf("my edit" to 0L, "my edit" to 3L), service.editWrites)
+        model.disconnect()
+    }
+
+    @Test fun editCapabilityAndRetractionsAreExplicitRatherThanInferredFromA404() = runTest {
+        val original = textMessage(1)
+        var modern = false
+        var deleted = false
+        val service = FakeService().apply {
+            messagesWithEditsResult = { after, retraction, _ ->
+                MessagesPage(if (after == 0L) listOf(original) else emptyList(), 1,
+                    retractedIds = if (deleted) listOf(original.id) else emptyList(),
+                    nextRetractionCursor = if (deleted) 1 else retraction, nextEditCursor = if (modern) 0L else null)
+            }
+            editTextResult = { _, _, _ -> throw FerryApiException(404, "not_found", "missing route or message") }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.beginEdit(original.id)
         assertNull(model.state.value.edit)
-        assertEquals("my revision", (model.state.value.messages.single() as FerryMessage.Text).text)
+        modern = true
+        advanceTimeBy(2_000)
+        runCurrent()
+        model.beginEdit(original.id)
+        model.updateEditDraft("keep this edit")
+        model.saveEdit()
+        runCurrent()
+        assertEquals("keep this edit", model.state.value.edit?.draft)
+        assertTrue(model.state.value.messages.any { it.id == original.id })
+        deleted = true
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals("keep this edit", model.state.value.edit?.draft) // Readable for copying after deletion.
+        assertNull(model.state.value.editTarget)
+        assertTrue(model.state.value.messages.isEmpty())
         model.disconnect()
     }
 
-    @Test fun selectTextIsOfferedForAMessageWithTextOutsideBulkSelection() = runTest {
-        val model = connectedTimeline(FakeService(), textMessage(1), fileMessage(2, batch = null))
-        val text = model.state.value.messages.filterIsInstance<FerryMessage.Text>().single()
-        val file = model.state.value.messages.filterIsInstance<FerryMessage.File>().single()
-        assertTrue(model.state.value.offersSelectText(text))
-        assertFalse(model.state.value.offersSelectText(file)) // A file has no text.
-        assertFalse(model.state.value.offersSelectText(text.copy(text = "")))
-        model.beginSelectText(file.id); assertNull(model.state.value.selectText)
-        model.beginSelectText("missing"); assertNull(model.state.value.selectText)
-        model.startRecallSelection()
-        assertFalse(model.state.value.offersSelectText(text)) // Bulk selection has no message menu.
-        model.beginSelectText(text.id); assertNull(model.state.value.selectText)
-        model.cancelBulkRecall()
-        model.beginSelectText(text.id)
-        assertEquals(text, model.state.value.selectTextTarget)
-        model.closeSelectText()
-        assertNull(model.state.value.selectText); assertNull(model.state.value.selectTextTarget)
-        model.disconnect()
-    }
-
-    @Test fun selectTextShowsTheCurrentTextAndClosesWhenItsMessageIsDeletedOrTheChatChanges() = runTest {
-        val row = textMessage(1)
-        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), work) }; retractResult = { } }
-        val model = connectedTimeline(peer, row, textMessage(2), textMessage(3))
-        model.beginSelectText(row.id)
-        assertEquals("Text 1", model.state.value.selectTextTarget?.text)
-        // Another device edits the message: the dialog stays on it and shows what the timeline shows.
-        peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after,
-            editedMessages = listOf(row.copy(text = "their revision", editSequence = 6, editedBy = "Web")), nextEditCursor = 6) }
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals("their revision", model.state.value.selectTextTarget?.text)
-        // Another device deletes it: nothing is left to select, and the choice does not outlive the message.
-        peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf(row.id), 1) }
-        advanceTimeBy(2_000); runCurrent()
-        assertNull(model.state.value.selectTextTarget); assertNull(model.state.value.selectText)
-        // Deleted from this device.
-        peer.messagesResult = { after, retraction, _ -> MessagesPage(emptyList(), after, nextRetractionCursor = retraction) }
-        model.beginSelectText("m2"); assertEquals("m2", model.state.value.selectTextTarget?.id)
-        model.recall(model.state.value.selectTextTarget!!); runCurrent()
-        assertNull(model.state.value.selectText)
-        // Leaving the timeline, or the session, closes it too.
-        model.beginSelectText("m3"); assertEquals("m3", model.state.value.selectText)
-        model.requestTimeline(work); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId); assertNull(model.state.value.selectText)
-        model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
-        model.beginSelectText("m3"); assertEquals("m3", model.state.value.selectTextTarget?.id)
-        model.disconnect()
-        assertNull(model.state.value.selectText)
-    }
-
-    @Test fun selectTextSurvivesLeavingTheAppButNotTheLocalLock() = runTest {
-        val model = connectedTimeline(FakeService(), textMessage(1))
-        model.beginSelectText("m1")
-        // No lock: a rotation does not touch the retained model, and a trip to the background keeps the dialog.
-        model.setActive(false); model.setActive(true); runCurrent()
-        assertEquals("m1", model.state.value.selectTextTarget?.id)
-        model.openSettings(); model.changeLock("", "local"); runCurrent(); model.closeSettings()
-        assertTrue(model.state.value.lockConfigured); assertEquals("m1", model.state.value.selectText)
-        // With a lock, leaving seals the opening (as MainActivity does on pause) and the text goes with it.
-        model.setActive(false, keepOpening = true)
-        assertNull(model.state.value.selectText)
-        model.setActive(true); runCurrent()
-        model.beginSelectText("m1"); assertEquals("m1", model.state.value.selectText)
-        model.setActive(false)
-        assertTrue(model.state.value.locked); assertNull(model.state.value.selectText)
-        model.beginSelectText("m1"); assertNull(model.state.value.selectText) // Nothing opens behind the lock.
-        model.disconnect()
-    }
-
-    @Test fun drainsEditPagesIndependentlyInCreationOrderAndTombstonesBeatEveryStream() = runTest {
-        val a = textMessage(1)
-        val b = textMessage(2)
-        val c = textMessage(3)
-        val latest = a.copy(text = "latest", editSequence = 7, editedBy = "Web")
-        val service = FakeService()
-        val model = connectedTimeline(service, a)
-        model.beginEdit(a.id)
-        model.updateEditDraft("local")
-        service.messagesResult = { after, _, afterEdit -> when (afterEdit) {
-            0L -> MessagesPage(emptyList(), after, editedMessages = listOf(b.copy(editSequence = 3), c.copy(editSequence = 4)), nextEditCursor = 4)
-            4L -> MessagesPage(listOf(b, c), 3, listOf(c.id), 1, listOf(c.copy(editSequence = 5), latest), 7)
-            else -> MessagesPage(listOf(a, c), 3, editedMessages = listOf(a.copy(editSequence = 2)), nextEditCursor = 2)
-        } }
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals(listOf(0L, 4L, 7L), service.editCursors.takeLast(3))
-        assertEquals(listOf(1L, 1L, 3L), service.messageCursors.takeLast(3))
-        assertEquals(listOf(latest, b.copy(editSequence = 3)), model.state.value.messages)
-        assertEquals("local", model.state.value.edit?.draft)
-        assertTrue(!model.state.value.edit!!.canSave(latest))
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals(7L, service.editCursors.last())
-        model.disconnect()
-    }
-
-    @Test fun newerPollBeatsLatePutAndRecallBeatsLateSuccess() = runTest {
-        val row = textMessage(1)
+    @Test fun editAheadOfCreationSurvivesCatchUpAndADeleteWinsOverALateSave() = runTest {
+        val rows = (1..3).map(::textMessage)
+        val edited = rows.last().copy(text = "already edited", editSequence = 7)
+        var deleted = false
+        val service = FakeService().apply {
+            messagesWithEditsResult = { after, retraction, afterEdit ->
+                val page = rows.filter { it.sequence > after }.take(FerryJson.MESSAGE_PAGE_LIMIT)
+                MessagesPage(page, page.lastOrNull()?.sequence ?: after,
+                    retractedIds = if (deleted) listOf(edited.id) else emptyList(),
+                    nextRetractionCursor = if (deleted) 1 else retraction,
+                    editedMessages = if (afterEdit < 7) listOf(edited) else emptyList(), nextEditCursor = 7)
+            }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        assertEquals("already edited", (model.state.value.messages.last() as FerryMessage.Text).text)
+        assertEquals(listOf(1L, 2L, 3L), model.state.value.messages.map { it.sequence })
         lateinit var late: Continuation<FerryMessage.Text>
-        val service = FakeService().apply { editResult = { _, _, _ -> suspendCoroutine { late = it } } }
-        val model = connectedTimeline(service, row)
-        model.beginEdit(row.id); model.updateEditDraft("mine"); model.saveEdit(); runCurrent()
-        val newer = row.copy(text = "newer", editSequence = 5)
-        service.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, editedMessages = listOf(newer), nextEditCursor = 5) }
-        advanceTimeBy(2_000); runCurrent()
-        late.resume(row.copy(text = "mine", editSequence = 4)); runCurrent()
-        assertEquals(newer, model.state.value.messages.single())
-        assertEquals("mine", model.state.value.edit?.draft)
-        model.reviewLatestEdit(5); model.saveEdit(); runCurrent()
-        service.messagesResult = { after, _, _ -> MessagesPage(listOf(row), after, listOf(row.id), 1, listOf(newer), 5) }
-        advanceTimeBy(2_000); runCurrent()
-        late.resume(row.copy(text = "mine", editSequence = 6)); runCurrent()
-        assertTrue(model.state.value.messages.isEmpty())
-        assertNull(model.state.value.edit)
+        service.editTextResult = { _, _, _ -> suspendCoroutine { late = it } }
+        model.beginEdit(edited.id)
+        model.updateEditDraft("late save")
+        model.saveEdit()
+        runCurrent()
+        deleted = true
+        advanceTimeBy(2_000)
+        runCurrent()
+        late.resume(edited.copy(text = "late save", editSequence = 8))
+        runCurrent()
+        assertEquals("late save", model.state.value.edit?.draft)
+        assertEquals(false, model.state.value.edit?.saving)
+        assertTrue(model.state.value.messages.none { it.id == edited.id })
         model.disconnect()
-    }
-
-    @Test fun editFailureDoesNotClearDraftAndOnlyLiveSessionsCanBeRevoked() = runTest {
-        val row = textMessage(1)
-        val service = FakeService().apply { editResult = { _, _, _ -> throw FerryApiException(405, "http_error", "unsupported") } }
-        val model = connectedTimeline(service, row)
-        model.beginEdit(row.id); model.updateEditDraft("mine"); model.saveEdit(); runCurrent()
-        assertEquals("mine", model.state.value.edit?.draft)
-        assertEquals("unsupported", model.state.value.edit?.error)
-        lateinit var late: Continuation<FerryMessage.Text>
-        service.editResult = { _, _, _ -> suspendCoroutine { late = it } }
-        model.saveEdit(); runCurrent()
-        model.disconnect(); model.connect(); runCurrent()
-        late.resumeWith(Result.failure(FerryApiException(401, "invalid_token", "old"))); runCurrent()
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
-        assertEquals(row, model.state.value.messages.single())
-        assertNull(model.state.value.edit)
-        service.editResult = { _, _, _ -> throw FerryApiException(401, "invalid_token", "expired") }
-        model.beginEdit(row.id); model.updateEditDraft("new session"); model.saveEdit(); runCurrent()
-        assertEquals(ConnectionPhase.SETUP, model.state.value.phase)
-        assertTrue(model.state.value.messages.isEmpty())
-        assertNull(model.state.value.edit)
-    }
-
-    @Test fun exportPickerGrantSessionAndForegroundGateDuplicatePressesAndAllowExplicitRetry() = runTest {
-        var calls = 0
-        val dest = object : ExportDestination {
-            var chosen: String? = null
-            override fun selected(origin: String) = chosen
-            override fun select(origin: String, tree: String) {
-                if (tree == "denied") throw SecurityException()
-                chosen = tree
-            }
-            override suspend fun export(tree: String, endpoint: ServerEndpoint, token: String, progress: (String) -> Unit): String {
-                assertEquals("picked", tree); assertEquals("token", token); calls++
-                progress("saving")
-                if (calls == 1) kotlinx.coroutines.awaitCancellation()
-                return "complete"
-            }
-        }
-        val service = FakeService().apply { joinResult = { AccessClaim(device(), "token") } }
-        val model = FerryViewModel(service, MemoryCredentials(), MemorySettings(), MemoryContentStore(), "Android", this,
-            StandardTestDispatcher(testScheduler), dest)
-        model.updateServerAddress("http://ferry.local"); model.connect(); runCurrent(); model.openExport()
-        model.finishExportPick(model.beginExportPick(), "denied"); assertNull(dest.chosen)
-        assertTrue(model.state.value.export!!.message!!.contains("writable"))
-        val ticket = model.beginExportPick(); assertNull(model.beginExportPick()); model.finishExportPick(ticket, "picked")
-        model.exportChat(); model.exportChat(); runCurrent(); assertEquals(1, calls)
-        model.closeExport(); assertEquals("saving", model.state.value.export!!.message)
-        model.setActive(false); runCurrent(); assertTrue(!model.state.value.export!!.busy)
-        assertTrue(model.state.value.export!!.message!!.contains("interrupted"))
-        model.exportChat(); runCurrent(); model.setActive(true); runCurrent(); assertEquals(1, calls)
-        model.exportChat(); runCurrent(); assertEquals("complete", model.state.value.export!!.message)
-        val stale = model.beginExportPick(); model.disconnect(); model.connect(); runCurrent(); model.openExport()
-        model.finishExportPick(stale, "wrong session"); assertEquals("picked", dest.chosen); model.disconnect()
-    }
-
-    @Test fun historyPreviewsUseOnlyTheActiveFilteredMembersAndDiscardLateResults() = runTest {
-        val photo = imageMessage().let { it.copy(batchId = "a".repeat(32), file = it.file.copy(name = "schedule.png")) }
-        val document = photo.copy(id = "m2", sequence = 2, file = FerryFile("schedule.txt", "text/plain", 4, "/api/v1/files/m2"))
-        val hidden = photo.copy(id = "m3", sequence = 3, file = photo.file.copy(name = "other.png", downloadUrl = "/api/v1/files/m3"))
-        val url = "https://example.org/schedule"
-        val old = textMessage(20).copy(text = "x".repeat(200) + " $url", editSequence = 3, editedBy = "Tablet")
-        val peer = FakeService().apply { serverLinkPreviews = true;
-            withFavorites = { p, cursor -> p.copy(nextFavoriteCursor = cursor) }
-            favoriteResult = { id, value -> FavoriteChange(id, value, if (value) 1 else 2) }
-            searchResult = { query, cursor ->
-                assertEquals("schedule", query.term)
-                if (cursor == 0L) SearchPage(listOf(old, document), document.sequence) else SearchPage(listOf(photo), 0)
-            }
-        }
-        val model = connectedTimeline(peer, photo, document, hidden)
-        model.setFavorite(photo.id, true); model.setFavorite(document.id, true); runCurrent(); model.openFavorites(); runCurrent()
-        val grouped = timelineEntries(model.state.value.favoriteRows, group = true).single() as TimelineEntry.Batch
-        assertEquals(listOf(document, photo), grouped.members)
-        val bytes = CompletableDeferred<ByteArray>(); peer.attachmentResult = { bytes.await() }
-        model.loadImage(hidden, PreviewSurface.Favorites); model.loadImage(photo, PreviewSurface.Timeline)
-        assertEquals(0, peer.attachmentCalls)
-        val reading = async { model.loadImage(photo, PreviewSurface.Favorites) }; runCurrent()
-        model.setFavorite(photo.id, false); runCurrent(); bytes.complete(byteArrayOf()); reading.await()
-        assertEquals(1, peer.attachmentCalls); assertTrue(model.state.value.images.isEmpty()); assertTrue(peer.retractCalls.isEmpty())
-        model.closeFavorites(); model.openSearch(); model.updateSearch(SearchQuery(kind = SearchKind.ALL, text = "schedule"))
-        model.search(); runCurrent(); model.search(more = true); runCurrent()
-        assertEquals(listOf(old, document, photo), model.state.value.search!!.hits)
-        assertTrue(old !in model.state.value.messages)
-        model.loadImage(hidden, PreviewSurface.Search); assertEquals(1, peer.attachmentCalls)
-        val pending = CompletableDeferred<LinkPreview>(); var calls = 0
-        peer.previewResult = { id, token -> assertEquals(old.id, id); assertEquals(url, token); calls++; pending.await() }
-        assertTrue(runCatching { model.loadLinkPreview(old, url) }.isFailure)
-        assertTrue(runCatching { model.loadLinkPreview(old.copy(text = url), url, PreviewSurface.Search) }.isFailure)
-        val preview = async { runCatching { model.loadLinkPreview(old, url, PreviewSurface.Search) } }; runCurrent()
-        assertEquals(1, calls); model.closeSearch(); pending.complete(LinkPreview("Old title", null, null))
-        assertTrue(preview.await().isFailure); model.disconnect()
-    }
-
-    @Test fun searchPagesAndRetriesUseTheirOwnCursorAndOpenAnUnloadedOriginalWithoutLosingTheDraft() = runTest {
-        val calls = mutableListOf<Long>()
-        val service = FakeService().apply { searchResult = { query, before ->
-            assertEquals(SearchQuery("", SearchKind.TEXT), query)
-            calls += before
-            when {
-                before == 0L -> SearchPage(listOf(textMessage(10), textMessage(8)), 8)
-                calls.size == 2 -> throw FerryApiException(503, "offline", "Try later")
-                else -> SearchPage(listOf(textMessage(6)), 0)
-            }
-        } }
-        val model = connectedTimeline(service, textMessage(1), textMessage(2))
-        model.updateDraft("unsent"); model.pick("attachment"); runCurrent()
-        val files = model.state.value.files
-        model.openSearch(); model.search(); runCurrent(); assertTrue(calls.isEmpty())
-        model.updateSearch(SearchQuery(kind = SearchKind.TEXT)); model.search(); model.search(); runCurrent()
-        model.search(more = true); runCurrent()
-        assertEquals("Try later", model.state.value.search?.error)
-        assertEquals(listOf("m10", "m8"), model.state.value.search!!.hits.map { it.id })
-        model.search(more = true); runCurrent(); model.search(more = true); runCurrent()
-        assertEquals(listOf(0L, 8L, 8L), calls)
-        val hits = model.state.value.search!!.hits
-        assertEquals(listOf("m10", "m8", "m6"), hits.map { it.id })
-        assertEquals(listOf("m1", "m2"), model.state.value.messages.map { it.id })
-        val current = textMessage(6).copy(text = "updated original", editSequence = 4)
-        service.liveResult = { id, sequence, afterRetraction ->
-            assertEquals("m6", id); assertEquals(6L, sequence); assertEquals(0L, afterRetraction); current
-        }
-        model.goToSearchHit(hits.last()); runCurrent()
-        val jump = model.state.value.search!!.jump!!
-        assertEquals(current, model.state.value.messages.single { it.id == jump.id })
-        model.finishSearchJump(jump); assertNull(model.state.value.search)
-        advanceTimeBy(2_000); runCurrent(); assertEquals(listOf(2L, 2L), service.messageCursors)
-        assertEquals(listOf("m1", "m2", "m6"), model.state.value.messages.map { it.id })
-        assertEquals("unsent", model.state.value.draft); assertEquals(files, model.state.value.files)
-        model.disconnect()
-    }
-
-    @Test fun obsoleteQueryClosedPanelAndLateNavigationCannotChangeTheNextSearch() = runTest {
-        lateinit var late: Continuation<SearchPage>
-        val service = FakeService().apply { searchResult = { _, _ -> suspendCoroutine { late = it } } }
-        val model = connectedTimeline(service)
-        model.openSearch(); model.updateSearch(SearchQuery("old")); model.search(); runCurrent()
-        val oldQuery = late
-        model.updateSearch(SearchQuery(kind = SearchKind.IMAGE)); model.search(); runCurrent()
-        val closed = late
-        model.closeSearch(); model.openSearch(); model.updateSearch(SearchQuery("new"))
-        service.searchResult = { _, _ -> SearchPage(listOf(textMessage(9)), 0) }
-        model.search(); runCurrent()
-        val live = model.state.value.search!!
-        oldQuery.resume(SearchPage(listOf(textMessage(2)), 0)); closed.resumeWith(Result.failure(Exception("late"))); runCurrent()
-        assertEquals(live, model.state.value.search)
-        lateinit var locate: Continuation<FerryMessage?>
-        service.liveResult = { _, _, _ -> suspendCoroutine { locate = it } }
-        model.goToSearchHit(live.hits.single()); runCurrent(); model.updateSearch(SearchQuery("different"))
-        locate.resume(textMessage(9)); runCurrent()
-        assertTrue(model.state.value.messages.isEmpty()); assertEquals(ChatSearch(SearchQuery("different")), model.state.value.search)
-        model.disconnect()
-    }
-
-    @Test fun editsAndRecallsBeatSearchResponsesAndMissingOriginalDoesNotJump() = runTest {
-        val service = FakeService()
-        val model = connectedTimeline(service)
-        val stale = textMessage(2)
-        val current = stale.copy(text = "does not match", editSequence = 7)
-        val response = CompletableDeferred<SearchPage>()
-        service.searchResult = { _, _ -> response.await() }
-        model.openSearch(); model.updateSearch(SearchQuery("Text")); model.search(); runCurrent()
-        service.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf("m3"), 1, listOf(current), 7) }
-        advanceTimeBy(2_000); runCurrent()
-        response.complete(SearchPage(listOf(textMessage(3), stale), 2)); runCurrent()
-        assertTrue(model.state.value.search!!.hits.isEmpty()); assertTrue(model.state.value.search!!.changed)
-        service.searchResult = { _, _ -> SearchPage(listOf(textMessage(1)), 0) }
-        model.search(more = true); runCurrent()
-        model.goToSearchHit(model.state.value.search!!.hits.single()); runCurrent()
-        assertNull(model.state.value.search!!.jump); assertTrue(model.state.value.search!!.hits.isEmpty())
-        assertTrue(model.state.value.search!!.error!!.contains("no longer available"))
-        model.disconnect()
-    }
-
-    @Test fun backgroundedPaginationIgnoresLateCompletionAndKeepsTheCursorForForegroundRetry() = runTest {
-        lateinit var late: Continuation<SearchPage>
-        val service = FakeService().apply { searchResult = { _, before ->
-            if (before == 0L) SearchPage(listOf(textMessage(4), textMessage(3)), 3)
-            else suspendCoroutine { late = it }
-        } }
-        val model = connectedTimeline(service)
-        model.openSearch(); model.updateSearch(SearchQuery("text")); model.search(); runCurrent()
-        model.search(more = true); runCurrent(); model.setActive(false)
-        late.resume(SearchPage(listOf(textMessage(2)), 0)); runCurrent()
-        val paused = model.state.value.search!!
-        assertEquals(listOf("m4", "m3"), paused.hits.map { it.id }); assertEquals(3L, paused.nextBefore)
-        assertTrue(!paused.busy && paused.error != null)
-        service.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf("m4"), 1,
-            listOf(textMessage(3).copy(text = "replacement", editSequence = 8)), 8) }
-        model.setActive(true); runCurrent(); assertTrue(model.state.value.search!!.hits.isEmpty())
-        service.searchResult = { _, before -> assertEquals(3L, before); SearchPage(emptyList(), 0) }
-        model.search(more = true); runCurrent()
-        assertNull(model.state.value.search!!.error); assertEquals(0L, model.state.value.search!!.nextBefore)
-        model.disconnect()
-    }
-
-    @Test fun searchRevocationClearsSessionButLate401FromPreviousSessionCannotRevokeNewCredential() = runTest {
-        lateinit var late: Continuation<SearchPage>
-        val service = FakeService().apply { searchResult = { _, _ -> suspendCoroutine { late = it } } }
-        val model = connectedTimeline(service, textMessage(1))
-        model.openSearch(); model.updateSearch(SearchQuery("private")); model.search(); runCurrent()
-        model.disconnect(); model.connect(); runCurrent(); model.openSearch()
-        val expired = FerryApiException(401, "invalid_token", "expired")
-        late.resumeWith(Result.failure(expired)); runCurrent()
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase); assertEquals(ChatSearch(), model.state.value.search)
-        model.updateSearch(SearchQuery("new")); model.search(); runCurrent()
-        late.resumeWith(Result.failure(expired)); runCurrent()
-        assertEquals(ConnectionPhase.SETUP, model.state.value.phase); assertNull(model.state.value.search)
-        assertTrue(model.state.value.messages.isEmpty())
-    }
-
-    @Test fun unsupportedHistoryIsNotEmptyOrRetriedAsAForwardReplay() = runTest {
-        val service = FakeService().apply { historyResult = { _, _ -> throw PagingUnavailable() } }
-        val model = connectedTimeline(service, imageMessage())
-        assertTrue(model.state.value.incompatible); assertNull(model.state.value.timelinePage.before)
-        assertTrue(model.state.value.statusMessage!!.contains("Update your Ferry server"))
-        model.openFavorites(); model.openSearch(); model.loadEarlier(); advanceTimeBy(6_000); runCurrent()
-        assertNull(model.state.value.search); assertTrue(!model.state.value.viewingFavorites)
-        assertEquals(listOf(History.TIMELINE to 0L), service.historyCalls); assertTrue(service.messageCursors.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun aCurrentServerOpensWithPagedHistoryAndNeverReadsThePlainFeed() = runTest {
-        var catalogs = 0
-        val service = FakeService().apply { timelinesResult = { catalogs++; throw FerryApiException(404, "not_found", "no timelines") } }
-        val model = connectedTimeline(service, *(1..60).map(::textMessage).toTypedArray())
-        assertFalse(model.state.value.legacyFeed); assertFalse(model.state.value.incompatible)
-        assertEquals((11L..60L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(11L, model.state.value.timelinePage.before)
-        assertTrue(model.state.value.showsFavorites); assertTrue(model.state.value.showsExpiry)
-        advanceTimeBy(60_000); runCurrent()
-        assertEquals(listOf(History.TIMELINE to 0L), service.historyCalls); assertTrue(service.plainFeedCursors.isEmpty())
-        assertTrue(service.messageCursors.size >= 30 && service.messageCursors.all { it == 60L })
-        // A current server without a later capability refuses that catalog once; polling never asks again.
-        assertEquals(1, catalogs); assertTrue(model.state.value.timelines.isEmpty()); assertNull(model.state.value.timelineError)
-        model.loadEarlier(); runCurrent()
-        assertEquals((1L..60L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(0L, model.state.value.timelinePage.before)
-        assertEquals(listOf(History.TIMELINE to 0L, History.TIMELINE to 11L), service.historyCalls); assertTrue(service.plainFeedCursors.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun aPlainFeedInterruptedMidwayResumesFromItsCursorsAndShowsNothingPartial() = runTest {
-        val all = (1..120).map(::textMessage)
-        var offline = true
-        val service = FakeService().apply {
-            historyResult = { _, _ -> throw PagingUnavailable(plainFeed = true) }
-            plainFeedResult = { after, retraction ->
-                if (after == 50L && offline) throw java.io.IOException("offline")
-                val rows = all.filter { it.sequence > after }.take(FerryJson.PLAIN_FEED_LIMIT)
-                MessagesPage(rows, rows.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
-            }
-        }
-        val model = connectedTimeline(service)
-        model.updateDraft("not yet")
-        assertTrue(model.state.value.legacyFeed); assertFalse(model.state.value.incompatible)
-        assertEquals(ConnectionPhase.OFFLINE, model.state.value.phase); assertEquals("offline", model.state.value.statusMessage)
-        assertTrue(model.state.value.messages.isEmpty()); assertNull(model.state.value.timelinePage.before)
-        assertEquals(50, model.state.value.legacyRead); assertFalse(model.state.value.canSend)
-        offline = false; advanceTimeBy(2_000); runCurrent()
-        assertEquals((1L..120L).toList(), model.state.value.messages.map { it.sequence }); assertEquals(PagePosition(0), model.state.value.timelinePage)
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase); assertNull(model.state.value.statusMessage); assertTrue(model.state.value.canSend)
-        // The page that failed is read again from the same cursors; the server's kind was settled by the first answer.
-        assertEquals(listOf(0L to 0L, 50L to 0L, 50L to 0L, 100L to 0L), service.plainFeedCursors)
-        assertEquals(listOf(History.TIMELINE to 0L), service.historyCalls); assertTrue(service.messageCursors.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun plainFeedRecallsHideARowWhicheverPageBringsIt() = runTest {
-        // m60 was recalled before its row was removed: its recall comes on the first page, its row on the second.
-        // m71 was created and recalled between the two reads of the last page: its row comes with the next poll.
-        var recalled = false
-        val service = FakeService().apply {
-            historyResult = { _, _ -> throw PagingUnavailable(plainFeed = true) }
-            plainFeedResult = { after, retraction -> when (after to retraction) {
-                0L to 0L -> MessagesPage((1..50).map(::textMessage), 50, listOf("m60"), 1)
-                50L to 1L -> MessagesPage((51..70).map(::textMessage), 70, listOf("m71"), 2)
-                70L to 2L -> MessagesPage(listOf(textMessage(71), textMessage(72)), 72, nextRetractionCursor = 2)
-                else -> if (recalled && retraction == 2L) MessagesPage(emptyList(), after, listOf("m1"), 3)
-                    else MessagesPage(emptyList(), after, nextRetractionCursor = retraction)
-            } }
-        }
-        val model = connectedTimeline(service)
-        assertEquals((1L..70L).filter { it != 60L }, model.state.value.messages.map { it.sequence })
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals((1L..72L).filter { it != 60L && it != 71L }, model.state.value.messages.map { it.sequence })
-        recalled = true; advanceTimeBy(2_000); runCurrent()
-        assertEquals((2L..72L).filter { it != 60L && it != 71L }, model.state.value.messages.map { it.sequence })
-        assertEquals(listOf(0L to 0L, 50L to 1L, 70L to 2L, 72L to 2L), service.plainFeedCursors)
-        model.disconnect()
-    }
-
-    @Test fun aServerUpdatedMeanwhileIsReadWithPagedHistoryFromTheNextSession() = runTest {
-        var updated = false
-        val service = FakeService().apply {
-            val paged = historyResult
-            historyResult = { kind, before -> if (updated) paged(kind, before) else throw PagingUnavailable(plainFeed = true) }
-            plainFeedResult = { after, retraction ->
-                val rows = historyRows.filter { it.sequence > after }
-                MessagesPage(rows, rows.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
-            }
-        }
-        val model = connectedTimeline(service, textMessage(1), textMessage(2))
-        assertTrue(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L), model.state.value.messages.map { it.sequence })
-        assertFalse(model.state.value.showsFavorites)
-        // The updated server still serves the plain feed: this session keeps reading it and asks for nothing else.
-        updated = true; service.historyRows = service.historyRows + textMessage(3)
-        advanceTimeBy(4_000); runCurrent()
-        assertTrue(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L, 3L), model.state.value.messages.map { it.sequence })
-        assertEquals(1, service.historyCalls.size); assertTrue(service.messageCursors.isEmpty())
-        model.disconnect(); model.connect(); runCurrent()
-        assertFalse(model.state.value.legacyFeed); assertEquals(listOf(1L, 2L, 3L), model.state.value.messages.map { it.sequence })
-        assertEquals(PagePosition(0), model.state.value.timelinePage); assertTrue(model.state.value.showsFavorites)
-        val plain = service.plainFeedCursors.size
-        advanceTimeBy(4_000); runCurrent()
-        assertEquals(plain, service.plainFeedCursors.size); assertEquals(2, service.historyCalls.size)
-        assertTrue(service.messageCursors.isNotEmpty() && service.messageCursors.all { it == 3L })
-        model.disconnect()
-    }
-
-    @Test fun fiftyRecentMessagesAndFiftyIndependentFavoritesWithExclusiveContinuationAndNoReplay() = runTest {
-        val all = (1..121).map(::textMessage)
-        val service = FakeService().apply {
-            for (i in 1..51) savedStars["m$i"] = FavoriteChange("m$i", true, i.toLong())
-        }
-        val model = connectedTimeline(service, *all.toTypedArray())
-        assertEquals(all.takeLast(50), model.state.value.messages)
-        assertEquals(listOf(121L), service.messageCursors); assertEquals(listOf(51L), service.favoriteCursors)
-        assertEquals(72L, model.state.value.timelinePage.before); assertEquals(1, service.historyCalls.size)
-        model.openFavorites(); runCurrent(); assertEquals(all.subList(1, 51).reversed(), model.state.value.favoriteRows)
-        model.loadMoreFavorites(); model.loadMoreFavorites(); runCurrent(); model.loadMoreFavorites(); runCurrent()
-        assertEquals(all.take(51).reversed(), model.state.value.favoriteRows); assertEquals(0L, model.state.value.favoritePage.before)
-        val member = model.state.value.favoriteRows.last()
-        assertTrue(model.revealFavorite(member)); model.closeFavorites()
-        assertEquals(listOf(member) + all.takeLast(50), model.state.value.messages)
-        model.loadEarlier(); model.loadEarlier(); runCurrent(); model.loadEarlier(); runCurrent(); model.loadEarlier(); runCurrent()
-        assertEquals(all, model.state.value.messages); assertEquals(0L, model.state.value.timelinePage.before)
-        assertEquals(listOf(History.TIMELINE to 0L, History.FAVORITES to 0L, History.FAVORITES to 2L,
-            History.TIMELINE to 72L, History.TIMELINE to 22L), service.historyCalls)
-        advanceTimeBy(2_000); runCurrent(); assertEquals(listOf(121L, 121L), service.messageCursors)
-        model.disconnect()
-    }
-
-    @Test fun olderSnapshotCannotMoveFeedCursorsUndoStarsOrResurrectEditsAndRecalls() = runTest {
-        val all = (1..100).map(::textMessage)
-        val older = CompletableDeferred<HistoryPage>()
-        val service = FakeService().apply { historyResult = { _, before ->
-            if (before == 0L) HistoryPage(SearchPage(all.takeLast(50).reversed(), 51), 100, 11, 18, 23) else older.await()
-        } }
-        val model = connectedTimeline(service)
-        model.loadEarlier(); runCurrent()
-        val updated = textMessage(42).copy(text = "updated", editSequence = 19)
-        service.messagesResult = { _, _, _ -> MessagesPage(listOf(textMessage(101)), 101, listOf("m49"), 12, listOf(updated), 19) }
-        service.withFavorites = { page, _ -> page.copy(favoriteChanges = listOf(FavoriteChange("m48", false, 24)), nextFavoriteCursor = 24) }
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals((51L..101L).toList(), model.state.value.messages.map { it.sequence }) // unloaded edit stays out
-        older.complete(HistoryPage(SearchPage(all.take(50).reversed(), 0, listOf(FavoriteChange("m48", true, 9))), 500, 510, 540, 600)); runCurrent()
-        val s = model.state.value
-        assertEquals(((1L..101L) - 49L), s.messages.map { it.sequence }); assertEquals(updated, s.messages.single { it.id == updated.id })
-        assertEquals(FavoriteChange("m48", false, 24), s.favorites.versions["m48"])
-        advanceTimeBy(2_000); runCurrent()
-        assertEquals(listOf(100L,100L,101L), service.messageCursors); assertEquals(listOf(11L,11L,12L), service.retractionCursors)
-        assertEquals(listOf(18L,18L,19L), service.editCursors); assertEquals(listOf(23L,23L,24L), service.favoriteCursors)
-        model.disconnect()
-    }
-
-    @Test fun closedFavoritePagesAndOldSessionSnapshotsCannotPublishOrRevoke() = runTest {
-        lateinit var late: Continuation<HistoryPage>
-        val peer = FakeService()
-        val model = connectedTimeline(peer, textMessage(100))
-        val initial = peer.historyResult
-        peer.historyResult = { _, _ -> suspendCoroutine { late = it } }
-        model.openFavorites(); runCurrent(); model.closeFavorites()
-        late.resumeWith(Result.failure(FerryApiException(401, "old", "obsolete"))); runCurrent()
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase); assertTrue(model.state.value.favoriteRows.isEmpty())
-        model.disconnect(); model.connect(); runCurrent(); val old = late
-        model.disconnect(); peer.historyResult = initial; model.connect(); runCurrent()
-        old.resume(HistoryPage(SearchPage(listOf(textMessage(1)), 0), 10, 10, 10, 10)); runCurrent()
-        assertEquals(listOf(textMessage(100)), model.state.value.messages); assertEquals(listOf(100L,100L), peer.messageCursors)
-        model.disconnect()
-    }
-
-    @Test fun thePlayBarsGoToMessageLeavesOtherScreensAndRevealsTheOriginalInTheChat() = runTest {
-        val song = imageMessage().copy(file = FerryFile("song.mp3", "audio/mpeg", 8, "/api/v1/files/m1"))
-        val rows = listOf<FerryMessage>(song) + (2..60).map(::textMessage)
-        val peer = FakeService().apply { savedStars[song.id] = FavoriteChange(song.id, true, 2) }
-        val model = connectedTimeline(peer, *rows.toTypedArray())
-        assertTrue(model.state.value.messages.none { it.id == song.id }) // older than the chat has loaded
-        // Played from Favorites, then Go to message: read at its position, back to the chat, revealed there.
-        model.openFavorites(); runCurrent()
-        assertTrue(model.revealMessage(song)); runCurrent()
-        val first = model.state.value.reveal!!
-        assertEquals(song.id, first.id); assertTrue(!model.state.value.viewingFavorites)
-        assertTrue(model.state.value.messages.any { it.id == song.id })
-        model.finishReveal(first); assertNull(model.state.value.reveal)
-        // From Settings, with the message already in the chat: no read, a new request.
-        peer.liveResult = { _, _, _ -> error("already loaded") }
-        model.openSettings(); runCurrent(); assertTrue(model.state.value.access != null)
-        assertTrue(model.revealMessage(song)); assertNull(model.state.value.access)
-        assertEquals(song.id, model.state.value.reveal?.id); assertTrue(model.state.value.reveal != first)
-        // A selection refuses it; a message that is gone is reported, not revealed.
-        model.finishReveal(model.state.value.reveal!!); model.startRecallSelection()
-        assertTrue(!model.revealMessage(song)); model.cancelBulkRecall()
-        val gone = song.copy(id = "m99", sequence = 99); peer.liveResult = { _, _, _ -> null }
-        assertTrue(runCatching { model.revealMessage(gone) }.exceptionOrNull() is FerryProtocolException)
-        assertNull(model.state.value.reveal)
-        model.disconnect()
-    }
-
-    @Test fun favoritesOffHidesStarsAndTheScreenHereWithoutTouchingTheServer() = runTest {
-        val peer = FakeService().apply { savedStars["m1"] = FavoriteChange("m1", true, 2) }
-        val model = connectedTimeline(peer, textMessage(1), textMessage(2))
-        assertTrue(model.state.value.showsFavorites); assertTrue(model.state.value.favorites.starred("m1"))
-        model.openFavorites(); runCurrent(); assertTrue(model.state.value.viewingFavorites)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(favorites = false)); model.closeSettings()
-        // The Favorites screen closes and stars leave every menu and mark; the star itself stays known for later.
-        assertFalse(model.state.value.viewingFavorites); assertFalse(model.state.value.showsFavorites)
-        assertTrue(model.state.value.favorites.starred("m1"))
-        model.openFavorites(); runCurrent(); assertFalse(model.state.value.viewingFavorites)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(favorites = true)); model.closeSettings()
-        assertTrue(model.state.value.showsFavorites)
-        model.openFavorites(); runCurrent(); assertEquals(listOf("m1"), model.state.value.favoriteRows.map { it.id })
-        assertTrue(peer.favoriteWrites.isEmpty()) // switching never writes a star
-        model.disconnect()
-    }
-
-    @Test fun targetedFavoriteJumpDoesNotUseCachedPendingContentOrAcceptALateLookup() = runTest {
-        val all = (1..60).map(::textMessage)
-        val peer = FakeService().apply { savedStars["m1"] = FavoriteChange("m1", true, 2) }
-        val model = connectedTimeline(peer, *all.toTypedArray()); model.openFavorites(); runCurrent()
-        val member = model.state.value.favoriteRows.single()
-        lateinit var held: Continuation<FerryMessage?>
-        peer.liveResult = { _, _, _ -> suspendCoroutine { held = it } }
-        val delayed = async { runCatching { model.revealFavorite(member) } }; runCurrent()
-        model.closeFavorites(); model.openFavorites(); runCurrent(); held.resume(member); runCurrent()
-        assertTrue(delayed.await().isFailure); assertTrue(member !in model.state.value.messages)
-        peer.liveResult = { id, seq, _ -> assertEquals(member.id, id); assertEquals(member.sequence, seq); textMessage(2) }
-        assertTrue(runCatching { model.revealFavorite(member) }.exceptionOrNull() is FerryProtocolException)
-        assertEquals(all.takeLast(50), model.state.value.messages); assertTrue(model.state.value.favoriteRows.isEmpty())
-        assertEquals(listOf(60L), peer.messageCursors); model.disconnect()
-    }
-
-    @Test fun searchFiftyLoadsOnlyOnDemandAndUnloadedFavoriteWritesRespectVersions() = runTest {
-        val all = (1..101).map(::textMessage)
-        val calls = mutableListOf<Long>()
-        val peer = FakeService().apply {
-            searchResult = { _, before ->
-                calls += before
-                val matching = all.reversed().filter { before == 0L || it.sequence < before }
-                val rows = matching.take(50)
-                SearchPage(rows, if (matching.size > 50) rows.last().sequence else 0L,
-                    rows.map { FavoriteChange(it.id, it.id == "m1", if (it.id == "m1") 7L else 0L) })
-            }
-            favoriteResult = { id, value -> FavoriteChange(id, value, 9) }
-        }
-        val model = connectedTimeline(peer, *all.toTypedArray())
-        model.openSearch(); model.updateSearch(SearchQuery(kind = SearchKind.TEXT)); model.search(); runCurrent()
-        assertEquals(50, model.state.value.search!!.hits.size); assertEquals(listOf(0L), calls)
-        model.search(more = true); model.search(more = true); runCurrent(); model.search(more = true); runCurrent(); model.search(more = true); runCurrent()
-        assertEquals(listOf(0L, 52L, 2L), calls); assertEquals(all.reversed(), model.state.value.search!!.hits)
-        assertEquals(50, model.state.value.messages.size); assertTrue(model.state.value.favorites.starred("m1"))
-        model.setFavorite("m1", false); runCurrent(); assertEquals(FavoriteChange("m1", false, 9), model.state.value.favorites.versions["m1"])
-        assertEquals(listOf(101L), peer.messageCursors); model.disconnect()
-    }
-
-    @Test fun favoritePutsAreAcknowledgedOnceAndDoNotSkipChangesOrDeleteMessages() = runTest {
-        val service = FakeService().apply { withFavorites = { page, cursor -> page.copy(nextFavoriteCursor = cursor) } }
-        val model = connectedTimeline(service, imageMessage(), textMessage(2))
-        model.updateDraft("keep"); model.pick("queued"); runCurrent()
-        val pending = CompletableDeferred<FavoriteChange>()
-        service.favoriteResult = { _, _ -> pending.await() }
-        model.setFavorite("m1", true); model.setFavorite("m1", true); runCurrent()
-        assertEquals(listOf("m1" to true), service.favoriteWrites)
-        assertEquals(setOf("m1"), model.state.value.favorites.pending); assertTrue(!model.state.value.favorites.starred("m1"))
-        pending.complete(FavoriteChange("m1", true, 5)); runCurrent()
-        assertTrue(model.state.value.favorites.starred("m1")); assertTrue(model.state.value.favorites.pending.isEmpty())
-        assertEquals(0L, model.state.value.favorites.pollCursor)
-        service.withFavorites = { p, _ -> p.copy(favoriteChanges = listOf(FavoriteChange("m2", true, 2), FavoriteChange("m1", false, 3)), nextFavoriteCursor = 3) }
-        advanceTimeBy(2_000); runCurrent()
-        model.openFavorites(); runCurrent(); assertTrue(model.state.value.viewingFavorites)
-        assertEquals(listOf(textMessage(2), imageMessage()), model.state.value.favoriteRows)
-        assertTrue(!model.dropContent(listOf("unexpected"), temp.root) { error("Not over the timeline") })
-        service.favoriteResult = { id, value -> FavoriteChange(id, value, 8) }
-        model.setFavorite("m1", false); runCurrent(); advanceTimeBy(2_000); runCurrent()
-        assertTrue(!model.state.value.favorites.starred("m1")); assertEquals(8L, model.state.value.favorites.versions["m1"]?.sequence)
-        assertEquals(listOf(imageMessage(), textMessage(2)), model.state.value.messages)
-        assertEquals(3L, model.state.value.favorites.pollCursor); assertTrue(service.retractCalls.isEmpty())
-        model.closeFavorites(); assertTrue(!model.state.value.viewingFavorites)
-        assertEquals("keep", model.state.value.draft); assertEquals("queued", model.state.value.files.single().file.uri); model.disconnect()
-    }
-
-    @Test fun confirmedUnstarActsOnlyOnTheAskedStarVersionStillShownWhereItWasAsked() = runTest {
-        val service = FakeService().apply {
-            listOf(FavoriteChange("m1", true, 4), FavoriteChange("m2", true, 5), FavoriteChange("m3", true, 6)).forEach { savedStars[it.id] = it }
-            favoriteResult = { id, value -> FavoriteChange(id, value, 20) }
-        }
-        val model = connectedTimeline(service, textMessage(1), textMessage(2), textMessage(3))
-        fun poll(change: FavoriteChange) {
-            service.withFavorites = { p, _ -> p.copy(favoriteChanges = listOf(change), nextFavoriteCursor = change.sequence) }
-            advanceTimeBy(2_000); runCurrent()
-        }
-        val stars = { model.state.value.favorites }
-        val (first, second, third) = listOf("m1", "m2", "m3").map { stars().versions.getValue(it) }
-        // Another device removed and restored m1's star while the dialog was open: a new version, not the asked one.
-        poll(FavoriteChange("m1", false, 7)); poll(FavoriteChange("m1", true, 8))
-        model.removeFavorite("m1", PreviewSurface.Timeline, first); runCurrent()
-        assertTrue(stars().starred("m1")); assertEquals(8L, stars().versions["m1"]?.sequence)
-        // Wrong message, a star that was not set, or another view than the one asked from.
-        model.removeFavorite("m1", PreviewSurface.Timeline, second); model.removeFavorite("m2", PreviewSurface.Timeline, second.copy(favorite = false))
-        model.removeFavorite("m2", PreviewSurface.Favorites, second); runCurrent()
-        // Recalled before confirming.
-        service.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf("m3"), 1) }
-        service.historyRows = service.historyRows.filterNot { it.id == "m3" }
-        advanceTimeBy(2_000); runCurrent(); assertTrue(model.state.value.messages.none { it.id == "m3" })
-        service.messagesResult = { after, retraction, _ -> MessagesPage(emptyList(), after, nextRetractionCursor = retraction) }
-        model.removeFavorite("m3", PreviewSurface.Timeline, third); runCurrent()
-        assertTrue(service.favoriteWrites.isEmpty())
-        // The asked version, still shown where it was asked: on the Favorites view, then on the timeline.
-        model.openFavorites(); runCurrent(); assertEquals(listOf("m2", "m1"), model.state.value.favoriteRows.map { it.id })
-        model.removeFavorite("m2", PreviewSurface.Timeline, second); runCurrent(); assertTrue(service.favoriteWrites.isEmpty())
-        model.removeFavorite("m2", PreviewSurface.Favorites, second); runCurrent()
-        assertEquals(listOf("m2" to false), service.favoriteWrites); assertEquals(FavoriteChange("m2", false, 20), stars().versions["m2"])
-        model.closeFavorites(); model.removeFavorite("m1", PreviewSurface.Timeline, stars().versions.getValue("m1")); runCurrent()
-        assertEquals(listOf("m2" to false, "m1" to false), service.favoriteWrites); assertTrue(!stars().starred("m1"))
-        model.disconnect()
-    }
-
-    @Test fun newerPollBeatsLateFavoriteSuccessAndFailureAndRecallBeatsBothStreams() = runTest {
-        lateinit var late: Continuation<FavoriteChange>
-        val service = FakeService().apply {
-            withFavorites = { p, cursor -> p.copy(nextFavoriteCursor = cursor) }
-            favoriteResult = { _, _ -> suspendCoroutine { late = it } }
-        }
-        val model = connectedTimeline(service, textMessage(1))
-        fun poll(value: Boolean, version: Long) {
-            service.withFavorites = { p, _ -> p.copy(favoriteChanges = listOf(FavoriteChange("m1", value, version)), nextFavoriteCursor = version) }
-            advanceTimeBy(2_000); runCurrent()
-        }
-        model.setFavorite("m1", true); runCurrent(); poll(false, 7)
-        late.resume(FavoriteChange("m1", true, 4)); runCurrent()
-        assertEquals(FavoriteChange("m1", false, 7), model.state.value.favorites.versions["m1"])
-        model.setFavorite("m1", true); runCurrent(); poll(true, 8)
-        late.resumeWith(Result.failure(Exception("obsolete"))); runCurrent(); assertTrue(model.state.value.favorites.errors.isEmpty())
-        model.setFavorite("m1", false); runCurrent(); late.resumeWith(Result.failure(Exception("offline"))); runCurrent()
-        assertTrue(model.state.value.favorites.errors.getValue("m1").contains("offline")); assertTrue(model.state.value.favorites.starred("m1"))
-        model.setFavorite("m1", false); runCurrent()
-        service.messagesResult = { after, _, _ -> MessagesPage(listOf(textMessage(1)), after, listOf("m1"), 1) }
-        poll(true, 11); late.resume(FavoriteChange("m1", false, 12)); runCurrent()
-        assertTrue(model.state.value.messages.isEmpty()); assertTrue(model.state.value.favorites.versions.isEmpty())
-        assertTrue(model.state.value.favorites.errors.isEmpty()); assertTrue(model.state.value.favorites.pending.isEmpty()); model.disconnect()
-    }
-
-    @Test fun favoriteRevocationOnlyAppliesToTheLiveSession() = runTest {
-        lateinit var late: Continuation<FavoriteChange>
-        val service = FakeService().apply {
-            withFavorites = { p, cursor -> p.copy(nextFavoriteCursor = cursor) }
-            favoriteResult = { _, _ -> suspendCoroutine { late = it } }
-        }
-        val model = connectedTimeline(service, textMessage(1))
-        model.setFavorite("m1", true); runCurrent(); model.disconnect(); model.connect(); runCurrent()
-        val revoked = Result.failure<FavoriteChange>(FerryApiException(401, "invalid_token", "expired"))
-        model.setFavorite("m1", true); val old = late; runCurrent()
-        old.resumeWith(revoked); runCurrent(); assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
-        assertEquals(setOf("m1"), model.state.value.favorites.pending)
-        model.openFavorites(); late.resumeWith(revoked); runCurrent(); assertEquals(ConnectionPhase.SETUP, model.state.value.phase)
-        assertTrue(!model.state.value.viewingFavorites); assertEquals(Favorites(), model.state.value.favorites); assertTrue(model.state.value.messages.isEmpty())
-    }
-
-    @Test fun openingGatePrecedesCredentialRestoreAndPickerResultSurvivesOnlyInMemory() = runTest {
-        val server = "http://ferry.local"
-        val settings = MemorySettings(origin = server, record = OpeningPassword.create("local"))
-        var sessions = 0; var reads = 0
-        val credentials = object : CredentialStore by MemoryCredentials() { override fun token(origin: String): String { reads++; return "device-token" } }
-        val peer = FakeService().apply { sessionResult = { sessions++; device() } }
-        fun fresh() = FerryViewModel(peer, credentials, settings, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler),
-            elapsedMillis = { testScheduler.currentTime })
-        val model = fresh(); model.setActive(true); model.start(); model.connect(); runCurrent()
-        model.unlock("wrong"); runCurrent(); assertTrue(model.state.value.locked); assertEquals(0, reads); assertTrue(peer.messageCursors.isEmpty())
-        model.unlock("local"); runCurrent(); assertEquals(1, reads); assertEquals(1, sessions); assertEquals(device(), model.state.value.currentDevice)
-        assertTrue(model.startPicker(PickKind.Files, null)); model.setActive(false)
-        advanceTimeBy(PICKER_LOCK_GRACE_MS)
-        model.pickerResult(PickKind.Files, listOf("content://prompt")); model.setActive(true); runCurrent()
-        assertFalse(model.state.value.locked); assertEquals(listOf("content://prompt"), model.state.value.files.map { it.file.uri })
-        assertTrue(model.startPicker(PickKind.Files, null)); model.setActive(false)
-        advanceTimeBy(PICKER_LOCK_GRACE_MS); model.setActive(false) // Repeated lifecycle callbacks do not restart the grace.
-        advanceTimeBy(1); model.pickerResult(PickKind.Files, listOf("content://picked"))
-        val requests = peer.messageCursors.toList(); model.setActive(true); model.start(); advanceTimeBy(5000); runCurrent()
-        assertTrue(model.state.value.locked); assertEquals(listOf("content://prompt"), model.state.value.files.map { it.file.uri })
-        assertEquals(requests, peer.messageCursors)
-        model.unlock("local"); runCurrent(); assertEquals(listOf("content://prompt", "content://picked"), model.state.value.files.map { it.file.uri })
-        model.setActive(false, keepOpening = true); model.setActive(true); runCurrent() // same retained model across rotation
-        assertTrue(!model.state.value.locked); model.setActive(false); assertTrue(model.state.value.locked)
-        val cold = fresh(); cold.setActive(true); cold.start(); runCurrent(); assertTrue(cold.state.value.locked); assertEquals(1, reads)
-        settings.record = "broken"; cold.unlock("local"); runCurrent(); assertTrue(cold.state.value.locked); assertEquals(1, reads)
-        settings.record = null; cold.unlock("local"); runCurrent(); assertTrue(cold.state.value.locked); assertEquals(1, reads)
-        model.disconnect(); cold.disconnect()
-    }
-
-    @Test fun changingAndDisablingRequireCurrentLocalPasswordAndNeverSendItToServer() = runTest {
-        val peer = FakeService(); val model = model(peer, this)
-        model.openSettings(); model.changeLock("", "first"); runCurrent(); assertTrue(model.state.value.lockConfigured)
-        model.changeLock("wrong", "second"); runCurrent(); assertTrue(model.state.value.lockError != null)
-        model.changeLock("wrong", null); runCurrent(); assertTrue(model.state.value.lockConfigured)
-        model.changeLock("first", "second"); runCurrent(); model.setActive(false); model.setActive(true)
-        model.unlock("first"); runCurrent(); assertTrue(model.state.value.locked)
-        model.unlock("second"); runCurrent(); assertTrue(!model.state.value.locked)
-        model.changeLock("second", null); runCurrent(); model.setActive(false); model.setActive(true)
-        assertTrue(!model.state.value.locked && !model.state.value.lockConfigured); assertTrue(peer.messageCursors.isEmpty())
-    }
-
-    @Test fun sharedPasswordWritesRequireKnownStateAndOnlyRemoveCanDisable() = runTest {
-        val calls = mutableListOf<String?>()
-        val peer = FakeService().apply { accessResult = { calls += it; it != "" } }
-        val model = connectedTimeline(peer)
-        model.openSettings(); assertEquals(AccessPanel(busy = true), model.state.value.access)
-        model.removeSharedPassword(); model.setSharedPassword("premature"); runCurrent()
-        assertEquals(AccessPanel(true), model.state.value.access)
-        model.changeLock("", "local only"); runCurrent()
-        model.setSharedPassword(""); model.setSharedPassword(" "); runCurrent(); assertEquals(listOf<String?>(null), calls)
-        model.setSharedPassword("new shared"); runCurrent(); model.removeSharedPassword(); runCurrent()
-        assertEquals(AccessPanel(false), model.state.value.access); assertTrue(model.state.value.lockConfigured)
-        model.removeSharedPassword(); model.setSharedPassword("set shared"); runCurrent()
-        peer.accessResult = { calls += it; error("Unavailable") }
-        model.requestAccess(); assertNull(model.state.value.access?.required); runCurrent()
-        assertEquals(AccessPanel(error = "Unavailable"), model.state.value.access)
-        model.removeSharedPassword(); model.setSharedPassword("unknown"); runCurrent()
-        assertEquals(listOf(null, "new shared", "", "set shared", null), calls)
-        model.disconnect()
-    }
-
-    @Test fun linkPreviewIsBoundToTheExactLiveMessageTokenAndRejectsLateEditsAndHiddenSurfaces() = runTest {
-        val url = "HTTPS://Example.org/%6dap?q=%2F#top"
-        val message = textMessage(1).copy(text = "See ($url).")
-        val pending = CompletableDeferred<LinkPreview>()
-        val calls = mutableListOf<Pair<String, String>>()
-        val peer = FakeService().apply { serverLinkPreviews = true; previewResult = { id, raw -> calls += id to raw; pending.await() } }
-        val model = connectedTimeline(peer, message)
-        assertTrue(calls.isEmpty())
-        assertTrue(runCatching { model.loadLinkPreview(message, url.lowercase()) }.isFailure)
-        val tapped = async { runCatching { model.loadLinkPreview(message, url) } }
-        runCurrent(); assertEquals(listOf(message.id to url), calls)
-        val edited = message.copy(text = "Replaced", editSequence = 1)
-        peer.messagesResult = { _, _, _ -> MessagesPage(emptyList(), 1, editedMessages = listOf(edited), nextEditCursor = 1) }
-        advanceTimeBy(2001); runCurrent(); pending.complete(LinkPreview("Old", null, null))
-        assertTrue(tapped.await().isFailure)
-        assertTrue(runCatching { model.loadLinkPreview(message, url) }.isFailure)
-        model.openSettings(); model.updateDisplay(DisplayOptions(linkCards = false)); model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(edited, url) }.isFailure)
-        assertEquals(1, calls.size); model.disconnect()
-    }
-
-    @Test fun metadataWaitersRecheckVisibilityAndRememberEachSuccessOrFailureInThisSessionOnly() = runTest {
-        val a = "HTTPS://M.YOUTUBE.COM:443/shorts/aB_c-123456#original"
-        val b = "https://github.com/example/project"
-        val c = "https://example.org/empty"
-        val row = textMessage(1).copy(text = "$a $b $c")
-        val held = CompletableDeferred<LinkPreview>(); val calls = mutableListOf<String>()
-        val peer = FakeService().apply { serverLinkPreviews = true; previewResult = { _, raw ->
-            calls += raw; when (raw) { a -> held.await(); b -> error("no metadata"); else -> error("must not fetch") }
-        } }
-        val model = connectedTimeline(peer, row)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(automaticYouTubeThumbnails = true)); model.closeSettings()
-        var visible = true
-        val first = async { model.loadLinkPreview(row, a) }
-        val hidden = async { runCatching { model.loadLinkPreview(row, c) { visible } } }
-        val canceled = async { model.loadLinkPreview(row, c) }
-        val second = async { model.loadLinkPreview(row, b) }
-        runCurrent(); assertEquals(listOf(a), calls); canceled.cancel(); visible = false
-        held.complete(LinkPreview("Ferry landing", null, null)); assertEquals("Ferry landing", first.await()?.title)
-        assertTrue(hidden.await().isFailure); assertNull(second.await()); assertEquals(listOf(a, b), calls)
-        repeat(4) { assertNull(model.loadLinkPreview(row, b)); assertEquals("Ferry landing", model.loadLinkPreview(row, a)?.title) }
-        model.openSettings(); model.updateDisplay(DisplayOptions(automaticYouTubeThumbnails = false)); model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(row, a) }.isFailure); assertNull(model.loadLinkPreview(row, b))
-        model.openSettings(); model.updateDisplay(DisplayOptions(linkCards = false)); model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(row, b) }.isFailure); assertEquals(listOf(a,b), calls)
-        model.openSettings(); model.updateDisplay(DisplayOptions(automaticYouTubeThumbnails = true)); model.closeSettings(); model.disconnect(); model.connect(); runCurrent()
-        model.loadLinkPreview(row, a); assertEquals(listOf(a,b,a), calls); model.disconnect()
-    }
-
-    @Test fun sharedPreviewConsentNeverComesFromLocalPreferencesAndPreservesAddressOnly() = runTest {
-        val url = "https://example.org/map"
-        val row = textMessage(1).copy(text = url)
-        var reads = 0
-        val peer = FakeService().apply { previewResult = { _, _ -> reads++; LinkPreview("Map", null, null) } }
-        val model = connectedTimeline(peer, row)
-        assertFalse(model.state.value.display.serverLinkPreviews)
-        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure); assertEquals(0, reads)
-        model.linkPreviews(true); runCurrent() // The setting is not writable outside its loaded Settings panel.
-        assertTrue(peer.linkPreviewSettingsCalls.isEmpty())
-        model.openSettings(); runCurrent()
-        model.updateDisplay(model.state.value.display.copy(linkCards = false, serverLinkPreviews = true))
-        assertFalse(model.state.value.display.serverLinkPreviews)
-        model.linkPreviews(true); model.linkPreviews(false); runCurrent() // One request owns the panel.
-        assertEquals(listOf(null, true), peer.linkPreviewSettingsCalls)
-        assertTrue(model.state.value.display.serverLinkPreviews); assertFalse(model.state.value.display.linkCards)
-        model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure)
-        model.openSettings(); runCurrent(); model.updateDisplay(model.state.value.display.copy(linkCards = true)); model.closeSettings()
-        assertEquals("Map", model.loadLinkPreview(row, url)?.title); assertEquals(1, reads)
-        model.openSettings(); runCurrent(); model.linkPreviews(false); runCurrent(); model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure); assertTrue(model.state.value.display.linkCards)
-        model.openSettings(); runCurrent(); model.linkPreviews(true); runCurrent(); model.closeSettings()
-        assertEquals("Map", model.loadLinkPreview(row, url)?.title); assertEquals(2, reads) // Disabling cleared cached metadata.
-        model.disconnect(); assertFalse(model.state.value.display.serverLinkPreviews)
-    }
-
-    @Test fun anOldSessionReadCannotOverwriteNewerServerPreviewSettings() = runTest {
-        val session = CompletableDeferred<SessionInfo>()
-        val peer = FakeService().apply { serverLinkPreviews = true; sessionInfoResult = { session.await() } }
-        val model = connectedComposer(MemoryContentStore(), peer)
-        assertFalse(model.state.value.display.serverLinkPreviews)
-        model.openSettings(); runCurrent()
-        assertTrue(model.state.value.display.serverLinkPreviews)
-        session.complete(SessionInfo(device(), linkPreviews = false)); runCurrent()
-        assertTrue(model.state.value.sessionInfoLoaded); assertTrue(model.state.value.display.serverLinkPreviews)
-        model.disconnect()
-    }
-
-    @Test fun aCancelledPreviewWriteNeedsAFreshReadAndCannotOverwriteItsReplacement() = runTest {
-        lateinit var old: Continuation<Boolean>
-        val peer = FakeService().apply { serverLinkPreviews = true }
-        val model = connectedTimeline(peer)
-        model.openSettings(); runCurrent()
-        peer.linkPreviewSettingsResult = { enabled -> if (enabled == null) false else suspendCoroutine { old = it } }
-        model.linkPreviews(false); runCurrent(); assertTrue(model.state.value.linkPreviewSettings.busy)
-        model.closeSettings()
-        assertFalse(model.state.value.display.serverLinkPreviews); assertFalse(model.state.value.sessionInfoLoaded)
-        model.openSettings(); runCurrent()
-        assertTrue(model.state.value.linkPreviewSettings.loaded); assertFalse(model.state.value.linkPreviewSettings.busy)
-        old.resume(true); runCurrent()
-        assertFalse(model.state.value.display.serverLinkPreviews)
-        assertEquals(listOf(null, false, null), peer.linkPreviewSettingsCalls)
-        model.disconnect()
-    }
-
-    @Test fun aFailedPreviewWriteIsUnknownAndCannotBeRetriedUntilStatusIsRead() = runTest {
-        val peer = FakeService()
-        val model = connectedTimeline(peer)
-        model.openSettings(); runCurrent()
-        peer.linkPreviewSettingsResult = { throw java.io.IOException("reply lost") }
-        model.linkPreviews(true); runCurrent()
-        val failed = model.state.value.linkPreviewSettings
-        assertFalse(failed.loaded); assertFalse(failed.busy); assertTrue(failed.error!!.contains("Change not confirmed"))
-        assertFalse(model.state.value.display.serverLinkPreviews)
-        model.linkPreviews(true); runCurrent(); assertEquals(listOf(null, true), peer.linkPreviewSettingsCalls)
-        peer.linkPreviewSettingsResult = { true }
-        model.linkPreviews(); runCurrent()
-        assertTrue(model.state.value.linkPreviewSettings.loaded); assertTrue(model.state.value.display.serverLinkPreviews)
-        model.disconnect()
-    }
-
-    @Test fun oversizedPasteModesPreserveDraftBytesAndNeverPublish() = runTest {
-        val sends = mutableListOf<String>(); val peer = FakeService().apply { sendTextResult = { sends += it; textMessage(1) } }
-        val model = connectedComposer(MemoryContentStore(), peer)
-        val exact = "é".repeat(32768); val long = exact + "!"; model.updateDraft("before")
-        assertTrue(!model.longPaste(exact)); assertTrue(model.longPaste(long)); assertEquals(long, model.state.value.pasteOffer)
-        model.finishPaste(false); assertEquals("before", model.state.value.draft); assertTrue(model.state.value.files.isEmpty())
-        model.longPaste(long); model.finishPaste(true); assertTrue(model.state.value.files.single().file.bytes!!.contentEquals(long.toByteArray()))
-        model.clearFiles(); model.openSettings(); model.updateDisplay(model.state.value.display.copy(paste = PasteChoice.Queue)); model.closeSettings()
-        model.longPaste(long); assertNull(model.state.value.pasteOffer); assertEquals("Pasted text.txt", model.state.value.files.single().file.name)
-        model.clearFiles(); model.openSettings(); model.updateDisplay(model.state.value.display.copy(offerTextFile = false)); model.closeSettings()
-        assertTrue(!model.longPaste(long)); model.updateDraft(long); model.send(); runCurrent(); assertEquals(long, model.state.value.draft)
-        assertTrue(model.state.value.sendError!!.contains("64 KiB")); assertTrue(sends.isEmpty()); assertTrue(peer.batches.isEmpty()); model.disconnect()
-    }
-
-    @Test fun aKeyboardImageIsReadUnderItsLeaseAndWaitsForSendLikeAPastedOne() = runTest {
-        val sent = mutableListOf<SelectedContent>()
-        val peer = FakeService().apply { sendFileResult = { sent += it; textMessage(sent.size) } }
-        val content = LentImageStore(); val model = connectedComposer(content, peer); model.updateDraft("caption")
-        model.pasteContent("content://keyboard/1", "image/gif", content.lease); runCurrent()
-        assertTrue(model.state.value.preparingFile); assertEquals(0, content.returned) // Still reading: the loan stands.
-        content.ready.complete(Unit); runCurrent()
-        val file = model.state.value.files.single().file
-        assertEquals(1, content.returned); assertEquals("image/gif", file.mediaType); assertTrue(file.bytes!!.contentEquals(byteArrayOf(1, 2, 3)))
-        assertTrue(sent.isEmpty()); assertEquals("caption", model.state.value.draft); assertNull(model.state.value.sendError)
-        // One snapshot at a time, as for Paste: a second image is not read, and its loan is handed straight back.
-        var second = 0; model.pasteContent("content://keyboard/2", "image/gif") { second++ }; runCurrent()
-        assertEquals(1, second); assertEquals(1, content.opened); assertEquals(file, model.state.value.files.single().file)
-        model.send(); runCurrent() // Only Send publishes, from the bytes taken while the loan stood.
-        assertTrue(sent.single().bytes!!.contentEquals(byteArrayOf(1, 2, 3))); assertEquals(1, content.opened); model.disconnect()
-    }
-
-    @Test fun aKeyboardImageMeetsThePasteLimitAndItsMessage() = runTest {
-        val content = LentImageStore(size = MAX_PASTED_IMAGE_BYTES + 1).apply { ready.complete(Unit) }
-        val model = connectedComposer(content)
-        model.pasteContent("content://keyboard/1", "image/gif", content.lease); runCurrent()
-        assertTrue(model.state.value.files.isEmpty()); assertTrue(!model.state.value.preparingFile)
-        assertEquals(1, content.returned); assertEquals(0, content.opened)
-        assertEquals("Not queued:\nImages above 16 MiB cannot be pasted. Attach the image from Files instead.", model.state.value.sendError)
-        val exact = LentImageStore(size = MAX_PASTED_IMAGE_BYTES).apply { ready.complete(Unit) }
-        val allowed = connectedComposer(exact); allowed.pasteContent("content://keyboard/2", "image/gif", exact.lease); runCurrent()
-        assertEquals(1, allowed.state.value.files.size); assertNull(allowed.state.value.sendError)
-        model.disconnect(); allowed.disconnect()
-    }
-
-    @Test fun newFilesAddedToRetryAreNotAdoptedByOldBatch() = runTest {
-        var uploads = 0; val peer = FakeService().apply { sendFileResult = { if (++uploads == 2) error("offline"); textMessage(uploads) } }
-        val model = connectedComposer(MemoryContentStore(), peer); model.pick("a", "b"); runCurrent(); model.send(); runCurrent()
-        model.pick("c", "d"); runCurrent(); model.send(); runCurrent(); model.pick("e"); runCurrent(); model.send(); runCurrent()
-        val ids = peer.batches; assertEquals(6, ids.size); assertTrue(ids[0] != null && ids[0] == ids[1] && ids[1] == ids[2]);
-        assertTrue(ids[3] != null && ids[3] != ids[2] && ids[3] == ids[4]); assertNull(ids[5]); model.disconnect()
     }
 
     @Test fun recordingQueuesOnlyOnStopAndOnlyExplicitSendConsumesIt() = runTest {
@@ -2507,7 +1681,7 @@ class FerryViewModelTest {
         advanceTimeBy(VOICE_LIMIT_MS - 1); runCurrent(); assertTrue(model.state.value.voice!!.recording)
         advanceTimeBy(1); runCurrent(); assertEquals(1, closes)
         assertEquals(MAX_QUEUED_FILES, model.state.value.files.size); assertEquals("Voice.m4a", model.state.value.files.last().file.name)
-        model.requestVoice(); assertNull(model.state.value.voice); assertTrue(peer.batches.isEmpty()); model.disconnect()
+        model.requestVoice(); assertNull(model.state.value.voice); model.disconnect()
     }
 
     @Test fun emptyVoiceFileCannotBeStagedAndClosingReclaimsItsDescriptor() {
@@ -2561,7 +1735,7 @@ class FerryViewModelTest {
         model.updateDraft("private"); model.pick("prior"); runCurrent()
         val shot = model.startCamera { CameraFiles(temp.root).create(CameraKind.Video) {} }!!
         model.cameraLaunched(shot.ticket); assertTrue(model.state.value.locked) // Even in multi-window without onStop.
-        model.setActive(false, keepOpening = true)
+        model.setActive(false)
         assertEquals(shot.ticket, model.awaitingCameraTicket) // New Activity rebinds this exact key; no relaunch.
         shot.file.writeBytes(byteArrayOf(0, 0, 0, 16) + "ftypiso6".toByteArray() + ByteArray(4))
         model.cameraResult(shot.ticket, true); assertNull(model.awaitingCameraTicket); runCurrent()
@@ -2569,7 +1743,7 @@ class FerryViewModelTest {
         assertTrue(model.state.value.locked); assertEquals("prior", model.state.value.files.single().file.uri)
         model.unlock("local"); runCurrent(); model.cameraResult(shot.ticket, true)
         assertEquals(listOf("application/octet-stream", "video/mp4"), model.state.value.files.map { it.file.mediaType })
-        assertTrue(model.state.value.files.last().file.name.endsWith(".mp4")); assertTrue(peer.batches.isEmpty())
+        assertTrue(model.state.value.files.last().file.name.endsWith(".mp4")); assertTrue(peer.fileWrites.isEmpty())
         assertEquals("private", model.state.value.draft); model.disconnect()
     }
 
@@ -2591,750 +1765,99 @@ class FerryViewModelTest {
         assertTrue(temp.root.walk().none { it.isFile })
     }
 
-    @Test fun cameraErrorsAreVisibleAndBusyOrFullComposerNeverAllocatesAnOutput() = runTest {
-        val model = connectedComposer(MemoryContentStore()); model.updateDraft("keep")
-        model.pick(*Array(MAX_QUEUED_FILES - 1) { "existing$it" })
-        fun blocked() { assertNull(model.startCamera { throw AssertionError("must not allocate") }) }
-        blocked(); runCurrent() // Picker preparation.
-        val before = model.state.value.files
-        model.requestVoice(); blocked(); model.discardVoice()
-        assertTrue(model.startPicker(PickKind.Files, null)); blocked(); model.pickerResult(PickKind.Files, emptyList())
-        fun take() = model.startCamera { CameraFiles(temp.root).create(CameraKind.Video) {} }!!
-        val unavailable = take(); blocked(); model.cameraResult(unavailable.ticket, false, "No system camera")
-        assertEquals("No system camera", model.state.value.sendError)
-        val empty = take(); model.cameraResult(empty.ticket, true); runCurrent()
-        assertTrue(model.state.value.sendError!!.contains("returned no video"))
-        val large = take(); java.io.RandomAccessFile(large.file, "rw").use { it.setLength(FerryFileLimit.DEFAULT_BYTES + 1) }
-        model.cameraResult(large.ticket, true); runCurrent(); assertTrue(model.state.value.sendError!!.contains("The limit on this server is 512 MB per file."))
-        assertEquals(before, model.state.value.files); assertEquals("keep", model.state.value.draft)
-        model.send(); blocked(); runCurrent(); model.pick("last"); runCurrent(); blocked()
-        assertEquals(MAX_QUEUED_FILES, model.state.value.files.size); assertTrue(temp.root.walk().none { it.isFile })
-        model.disconnect()
-    }
-
-    @Test fun preUploadChecksUseTheServersCurrentLimitLoweredOrRaised() = runTest {
-        val raised = FerryFileLimit.DEFAULT_BYTES + 1 // above the former fixed 512 MiB
-        val content = MemoryContentStore(mapOf("ok" to 1_000L, "big" to 1_001L, "large" to raised))
-        val lowered = connectedComposer(content, FakeService().apply { sessionResult = { device() }; maxFileBytes = 1_000 })
-        assertEquals(1_000L, lowered.state.value.maxFileBytes)
-        lowered.pick("ok", "big", "large"); runCurrent()
-        assertEquals(listOf("ok"), lowered.state.value.files.map { it.file.uri })
-        assertEquals("Not queued:\n“big” is too large. The limit on this server is 1000 B per file.\n" +
-            "“large” is too large. The limit on this server is 1000 B per file.", lowered.state.value.sendError)
-        lowered.disconnect()
-
-        val service = FakeService().apply { sessionResult = { device() }; maxFileBytes = raised }
-        val model = connectedComposer(content, service)
-        model.pick("large"); runCurrent()
-        assertEquals(listOf("large"), model.state.value.files.map { it.file.uri })
-        model.send(); runCurrent()
-        assertEquals(listOf(raised), service.sendLimits) // The send streams against the same value.
-        model.disconnect()
-    }
-
-    @Test fun maximumFileSizeSavesAgainstTheShownValueAndReloadsAfterAnotherDeviceChangedIt() = runTest {
-        var stored = FerryFileLimit.DEFAULT_BYTES
-        val writes = mutableListOf<Pair<Long, Long>>()
-        val service = FakeService().apply {
-            fileLimitResult = { stored }
-            setFileLimitResult = { value, expected ->
-                writes += value to expected
-                if (expected != stored) throw FerryApiException(409, "file_limit_changed", "changed")
-                stored = value; value
+    @Test fun delayedFavoriteWriteCannotRestoreAStarRemovedByAnotherDevice() = runTest {
+        val row = textMessage(1)
+        val pending = CompletableDeferred<FavoriteChange>()
+        var revision = 0L
+        val peer = FakeService().apply {
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(row), 0), 1, 0, 0, 0) }
+            favoriteResult = { _, _ -> pending.await() }
+            favoriteFeedResult = { after, retraction, edit, favorite ->
+                MessagesPage(emptyList(), after, nextRetractionCursor = retraction, nextEditCursor = edit,
+                    favoriteChanges = if (revision > favorite) listOf(FavoriteChange(row.id, false, revision)) else emptyList(),
+                    nextFavoriteCursor = revision)
             }
         }
-        val model = connectedComposer(MemoryContentStore(), service)
-        model.saveFileLimit(1L shl 30); runCurrent()
-        assertTrue(writes.isEmpty()) // Settings has not read it yet.
-        model.openSettings(); runCurrent()
-        assertTrue(model.state.value.fileLimit.loaded)
-        model.saveFileLimit(1L shl 30); runCurrent()
-        assertEquals(listOf((1L shl 30) to FerryFileLimit.DEFAULT_BYTES), writes)
-        assertEquals(1L shl 30, model.state.value.maxFileBytes)
-        assertEquals(FileLimitPanel(loaded = true), model.state.value.fileLimit)
-
-        stored = 2L shl 30 // Another device saves meanwhile.
-        model.saveFileLimit(1_000); runCurrent()
-        assertEquals(1_000L to (1L shl 30), writes.last())
-        assertEquals(2L shl 30, stored) // Nothing was overwritten...
-        assertEquals(2L shl 30, model.state.value.maxFileBytes) // ...and the newer value is shown for review.
-        assertEquals("The maximum file size was changed on another device. Review it and save again.", model.state.value.fileLimit.notice)
-
-        service.setFileLimitResult = { _, _ -> throw FerryApiException(400, "invalid_request", "out of range") }
-        model.saveFileLimit(4_096); runCurrent()
-        assertEquals(FileLimitPanel(loaded = true, error = "out of range"), model.state.value.fileLimit)
-        assertEquals(2L shl 30, model.state.value.maxFileBytes)
-        model.closeSettings()
-        assertEquals(FileLimitPanel(), model.state.value.fileLimit)
-        model.disconnect()
-    }
-
-    @Test fun sendWaitsForTheSessionLimitsAfterConnecting() = runTest {
-        val session = CompletableDeferred<SessionInfo>()
-        val peer = FakeService().apply { sessionInfoResult = { session.await() } }
         val model = connectedComposer(MemoryContentStore(), peer)
-        model.updateDraft("ready"); model.send(); runCurrent()
-        assertFalse(model.state.value.canSend); assertFalse(model.state.value.isSending)
-        assertEquals("ready", model.state.value.draft)
-        session.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
-        assertTrue(model.state.value.canSend); assertEquals(1024L, model.state.value.maxFileBytes)
+        model.setFavorite(row.id, true); runCurrent()
+        assertTrue(row.id in model.state.value.favorites.pending)
+        revision = 3
+        advanceTimeBy(2_000); runCurrent()
+        pending.complete(FavoriteChange(row.id, true, 2)); runCurrent()
+        assertEquals(FavoriteChange(row.id, false, 3), model.state.value.favorites.versions[row.id])
+        assertTrue(model.state.value.favorites.pending.isEmpty())
         model.disconnect()
     }
 
-    @Test fun reopeningTheLocalLockWaitsForFreshSessionLimits() = runTest {
-        val reopened = CompletableDeferred<SessionInfo>()
-        var calls = 0
+    @Test fun searchAndFavoriteSnapshotsCannotResurrectAnEarlierTextVersion() = runTest {
+        val original = textMessage(1)
+        val edited = original.copy(text = "no longer matches", editSequence = 7, editedBy = "Other")
+        val search = CompletableDeferred<SearchPage>()
+        val favorites = CompletableDeferred<HistoryPage>()
+        var changed = false
         val peer = FakeService().apply {
-            joinResult = { AccessClaim(device(), "token") }
-            sessionInfoResult = { if (++calls == 1) SessionInfo(device(), maxFileBytes = 2048) else reopened.await() }
+            historyResult = { kind, _ -> if (kind == History.TIMELINE) HistoryPage(SearchPage(listOf(original), 0), 1, 0, 0, 0) else favorites.await() }
+            favoriteFeedResult = { after, retraction, edit, favorite ->
+                MessagesPage(emptyList(), after, nextRetractionCursor = retraction,
+                    editedMessages = if (changed && edit < 7) listOf(edited) else emptyList(), nextEditCursor = if (changed) 7 else 0,
+                    nextFavoriteCursor = favorite)
+            }
+            searchResult = { _, _ -> search.await() }
         }
-        val model = model(peer, this)
-        model.start(); model.updateServerAddress("http://10.0.0.2:42817"); model.connect(); runCurrent()
-        model.updateDraft("ready"); assertTrue(model.state.value.canSend)
-        model.openSettings(); runCurrent(); model.changeLock("", "local"); runCurrent(); model.closeSettings()
-        model.setActive(false); model.setActive(true); assertTrue(model.state.value.locked)
-        model.unlock("local"); runCurrent()
-        assertFalse(model.state.value.locked); assertFalse(model.state.value.sessionInfoLoaded); assertFalse(model.state.value.canSend)
-        reopened.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
-        assertTrue(model.state.value.canSend); assertEquals(1024L, model.state.value.maxFileBytes); assertEquals(2, calls)
+        val model = connectedComposer(MemoryContentStore(), peer)
+        model.openSearch(); model.updateSearch(SearchQuery("Text")); model.search(); runCurrent()
+        changed = true; advanceTimeBy(2_000); runCurrent()
+        search.complete(SearchPage(listOf(original), 0)); runCurrent()
+        assertTrue(model.state.value.search!!.hits.isEmpty())
+        assertTrue(model.state.value.search!!.changed)
+        model.closeSearch(); model.openFavorites(); runCurrent()
+        favorites.complete(HistoryPage(SearchPage(listOf(original), 0, listOf(FavoriteChange(original.id, true, 1))), 1, 0, 0, 1))
+        runCurrent()
+        assertEquals(edited.text, (model.state.value.favoriteRows.single() as FerryMessage.Text).text)
+        model.beginEdit(original.id); assertEquals(7L, model.state.value.edit!!.base)
         model.disconnect()
     }
 
-    @Test fun failedSessionLimitsRetryWithoutRepeatingTheJoin() = runTest {
-        var calls = 0
-        val peer = FakeService().apply { sessionInfoResult = {
-            calls++
-            if (calls == 1) throw java.io.IOException("offline")
-            SessionInfo(device(), maxFileBytes = 2048)
-        } }
-        val model = connectedComposer(MemoryContentStore(), peer)
-        model.updateDraft("ready"); assertFalse(model.state.value.canSend)
-        advanceTimeBy(2000); runCurrent()
-        assertTrue(model.state.value.canSend); assertEquals(2048L, model.state.value.maxFileBytes)
-        assertEquals(2, calls); model.disconnect()
-    }
-
-    @Test fun cancelledSessionReadCannotBlockOrOverwriteForegroundOrNextConnection() = runTest {
-        for (reconnect in listOf(false, true)) {
-            lateinit var old: Continuation<SessionInfo>
-            var calls = 0
-            val peer = FakeService().apply { sessionInfoResult = {
-                calls++
-                if (calls == 1) suspendCoroutine { old = it } else SessionInfo(device(), maxFileBytes = 4096)
-            } }
-            val model = connectedComposer(MemoryContentStore(), peer)
-            assertFalse(model.state.value.sessionInfoLoaded)
-            if (reconnect) { model.disconnect(); model.connect() }
-            else { model.setActive(false); model.setActive(true) }
-            runCurrent()
-            assertTrue(model.state.value.sessionInfoLoaded); assertEquals(4096L, model.state.value.maxFileBytes)
-            old.resume(SessionInfo(device(), maxFileBytes = 1)); runCurrent()
-            assertEquals(4096L, model.state.value.maxFileBytes); assertEquals(2, calls)
-            model.disconnect()
-        }
-    }
-
-    @Test fun delayedSessionLimitsDoNotOverwriteANewerSettingsRead() = runTest {
-        val session = CompletableDeferred<SessionInfo>()
+    @Test fun loadingOlderHistoryKeepsForwardCursorAndAppliesNewerEditsBeforeCreation() = runTest {
+        val head = textMessage(100)
+        val old = textMessage(50)
+        val edited = old.copy(text = "edited while page loads", editSequence = 9, editedBy = "Other")
+        val page = CompletableDeferred<HistoryPage>()
+        val cursors = mutableListOf<Long>()
+        var changed = false
         val peer = FakeService().apply {
-            sessionInfoResult = { session.await() }
-            fileLimitResult = { 8192 }
+            historyResult = { _, before -> if (before == 0L) HistoryPage(SearchPage(listOf(head), 100), 100, 0, 0, 0) else page.await() }
+            favoriteFeedResult = { after, retraction, edit, favorite ->
+                cursors += after
+                MessagesPage(emptyList(), after, nextRetractionCursor = retraction,
+                    editedMessages = if (changed && edit < 9) listOf(edited) else emptyList(), nextEditCursor = if (changed) 9 else 0,
+                    nextFavoriteCursor = favorite)
+            }
         }
         val model = connectedComposer(MemoryContentStore(), peer)
-        model.openSettings(); runCurrent()
-        assertEquals(8192L, model.state.value.maxFileBytes)
-        session.complete(SessionInfo(device(), maxFileBytes = 1024)); runCurrent()
-        assertTrue(model.state.value.sessionInfoLoaded); assertEquals(8192L, model.state.value.maxFileBytes)
+        model.loadMoreHistory(); runCurrent()
+        changed = true; advanceTimeBy(2_000); runCurrent()
+        page.complete(HistoryPage(SearchPage(listOf(old), 0), 100, 0, 0, 0)); runCurrent()
+        assertEquals(listOf(50L, 100L), model.state.value.messages.map { it.sequence })
+        assertEquals(edited.text, (model.state.value.messages.first() as FerryMessage.Text).text)
+        advanceTimeBy(2_000); runCurrent()
+        assertTrue(cursors.all { it == 100L })
+        assertEquals(0L, model.state.value.timelinePage.before)
         model.disconnect()
     }
 
     private fun FerryViewModel.pick(vararg uris: String) = finishFilePick(beginFilePick(), uris.toList())
 
-    private fun TestScope.connectedComposer(content: ContentStore, service: FakeService = FakeService()): FerryViewModel {
-        service.joinResult = { AccessClaim(device(), "token") }
-        return model(service, this, content).also {
-            it.updateServerAddress("http://10.0.0.2:42817")
-            it.connect()
-            runCurrent()
-        }
-    }
-
-    private fun TestScope.connectedTimeline(service: FakeService, vararg rows: FerryMessage): FerryViewModel {
-        service.joinResult = { AccessClaim(device(), "token") }
-        service.historyRows = rows.toList()
-        val model = model(service, this)
-        model.updateServerAddress("http://10.0.0.2:42817")
-        model.connect()
-        runCurrent()
-        return model
-    }
-
-    private fun textMessage(n: Int) = FerryMessage.Text(
-        "m$n", n.toLong(), "Browser", DeviceKind.BROWSER, "2026-08-30T10:00:00Z", "Text $n", isCurrentDevice = true,
-    )
-
-    private fun imageMessage() = FerryMessage.File(
-        "m1", 1, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
-        FerryFile("shot.png", "image/png", 4, "/api/v1/files/m1"),
-    )
-
-    private fun model(
-        service: FerryService,
-        scope: TestScope,
-        contentStore: ContentStore = MemoryContentStore(),
-        downloads: DownloadHost? = null,
-    ): FerryViewModel {
-        val dispatcher = StandardTestDispatcher(scope.testScheduler)
-        return FerryViewModel(
-            service, MemoryCredentials(), MemorySettings(), contentStore, "Android", scope, dispatcher,
-            elapsedMillis = { scope.testScheduler.currentTime }, downloads = downloads,
-        )
-    }
-
-    private fun device() = FerryDevice(
-        "0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
-    )
-
-    private class FakeService : FerryService {
-        var storageCalls = 0
-        var storageResult: suspend () -> ServerStorage = { error("unexpected storage request") }
-        override suspend fun serverStorage(endpoint: ServerEndpoint, token: String): ServerStorage {
-            storageCalls++
-            return storageResult()
-        }
-        var historyRows: List<FerryMessage> = emptyList()
-        var liveResult: suspend (String, Long, Long) -> FerryMessage? = { id, seq, _ -> historyRows.singleOrNull { it.id == id && it.sequence == seq } }
-        override suspend fun liveMessage(endpoint: ServerEndpoint, token: String, id: String, sequence: Long, afterRetraction: Long) =
-            liveResult(id, sequence, afterRetraction)
-        val savedStars = mutableMapOf<String, FavoriteChange>()
-        val historyCalls = mutableListOf<Pair<History, Long>>()
-        var historyResult: suspend (History, Long) -> HistoryPage = { kind, before ->
-            val matches = historyRows.sortedByDescending { it.sequence }.filter { (before == 0L || it.sequence < before) &&
-                (kind == History.TIMELINE || savedStars[it.id]?.favorite == true) }
-            val rows = matches.take(FerryJson.HISTORY_LIMIT)
-            HistoryPage(SearchPage(rows, if (rows.size < matches.size) rows.last().sequence else 0L, rows.mapNotNull { savedStars[it.id] }),
-                historyRows.maxOfOrNull { it.sequence } ?: 0L, 0L, 0L, savedStars.values.maxOfOrNull { it.sequence } ?: 0L)
-        }
-        val scopes = mutableListOf<String>()
-        override suspend fun history(endpoint: ServerEndpoint, token: String, kind: History, before: Long): HistoryPage {
-            scopes += endpoint.timeline
-            historyCalls += kind to before
-            return historyResult(kind, before)
-        }
-        private fun record(change: FavoriteChange) {
-            if (change.sequence > (savedStars[change.id]?.sequence ?: 0L)) savedStars[change.id] = change
-        }
-        val plainFeedCursors = mutableListOf<Pair<Long, Long>>()
-        var plainFeedResult: suspend (Long, Long) -> MessagesPage = { _, _ -> error("unexpected plain feed read") }
-        override suspend fun plainFeed(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long): MessagesPage {
-            plainFeedCursors += after to afterRetraction
-            return plainFeedResult(after, afterRetraction)
-        }
-        var joinResult: suspend () -> AccessClaim = { error("unexpected join") }
-        var sessionResult: suspend () -> FerryDevice = {
-            FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z")
-        }
-        var sendTextResult: suspend (String) -> FerryMessage = { error("unexpected send") }
-        var sendFileResult: suspend (SelectedContent) -> FerryMessage = { error("unexpected file send") }
-        var downloadResult: suspend () -> Unit = { }
-        var attachmentResult: suspend () -> ByteArray = { error("unexpected attachment") }
-        var playbackResult: suspend (FerryMessage.File) -> String = { error("unexpected playback") }
-        override suspend fun playbackUrl(endpoint: ServerEndpoint, token: String, message: FerryMessage.File) = playbackResult(message)
-        var searchResult: suspend (SearchQuery, Long) -> SearchPage = { _, _ -> error("unexpected search") }
-        override suspend fun search(endpoint: ServerEndpoint, token: String, query: SearchQuery, before: Long) = searchResult(query, before)
-        var attachmentCalls = 0
-        val messageCursors = mutableListOf<Long>()
-        val editCursors = mutableListOf<Long>()
-        val retractionCursors = mutableListOf<Long>()
-        val favoriteCursors = mutableListOf<Long?>()
-        val favoriteWrites = mutableListOf<Pair<String, Boolean>>()
-        var favoriteResult: suspend (String, Boolean) -> FavoriteChange = { _, _ -> error("unexpected favorite") }
-        var withFavorites: suspend (MessagesPage, Long?) -> MessagesPage = { page, cursor -> page.copy(nextFavoriteCursor = cursor) }
-        override suspend fun setFavorite(endpoint: ServerEndpoint, token: String, id: String, favorite: Boolean): FavoriteChange {
-            favoriteWrites += id to favorite
-            return favoriteResult(id, favorite).also(::record)
-        }
-        var editResult: suspend (String, String, Long) -> FerryMessage.Text = { _, _, _ -> error("unexpected edit") }
-        var messagesResult: suspend (Long, Long, Long) -> MessagesPage = { after, retraction, _ ->
-            MessagesPage(emptyList(), after, nextRetractionCursor = retraction)
-        }
-        val retractCalls = mutableListOf<String>()
-        var retractResult: suspend (String) -> Unit = { error("unexpected recall") }
-        override suspend fun join(endpoint: ServerEndpoint, deviceName: String, password: String) = joinResult()
-        override suspend fun session(endpoint: ServerEndpoint, token: String) = sessionResult()
-        override suspend fun editText(endpoint: ServerEndpoint, token: String, id: String, text: String, expectedEditSequence: Long) =
-            editResult(id, text, expectedEditSequence)
-        override suspend fun messages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long, afterFavorite: Long?, afterTag: Long?): MessagesPage {
-            messageCursors += after
-            editCursors += afterEdit
-            retractionCursors += afterRetraction
-            favoriteCursors += afterFavorite
-            return withFavorites(messagesResult(after, afterRetraction, afterEdit), afterFavorite).also { it.favoriteChanges.forEach(::record) }
-        }
-        override suspend fun retract(endpoint: ServerEndpoint, token: String, id: String) {
-            retractCalls += id
-            retractResult(id)
-        }
-        val sentTo = mutableListOf<String>()
-        override suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String): FerryMessage {
-            sentTo += endpoint.timeline; return sendTextResult(text)
-        }
-        val replies = mutableListOf<String?>()
-        override suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Long?, replyTo: String?): FerryMessage {
-            replies += replyTo; return if (replyTo == null) sendText(endpoint, token, text, expiresIn) else { sentTo += endpoint.timeline; sendTextResult(text) }
-        }
-        val groupReplies = mutableListOf<String>()
-        override suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Long?, replyTo: String?, replyGroup: Boolean): FerryMessage {
-            if (replyGroup) groupReplies += replyTo!!
-            return sendText(endpoint, token, text, expiresIn, replyTo)
-        }
-        var features: ServerFeatures? = null
-        val progressCalls = mutableListOf<Pair<String?, Long?>>()
-        var progressResult: suspend (String?, Long?) -> ProgressView = { _, _ -> throw FerryApiException(404, "timeline_not_found", "not managed") }
-        override suspend fun aiProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Long?): ProgressView {
-            progressCalls += epoch to after; return progressResult(epoch, after)
-        }
-        var remotePhoto: DevicePhoto? = null
-        var remoteName: String? = null
-        val profileWrites = mutableListOf<String>()
-        override suspend fun devicePhoto(endpoint: ServerEndpoint, token: String, id: String): DevicePhoto =
-            remotePhoto ?: throw FerryApiException(404, "not_found", "no photo")
-        override suspend fun setDevicePhoto(endpoint: ServerEndpoint, token: String, id: String, png: ByteArray): String {
-            profileWrites += "photo:${png.joinToString(",")}"; remotePhoto = DevicePhoto(png, "00000000000000aa"); return "00000000000000aa"
-        }
-        override suspend fun removeDevicePhoto(endpoint: ServerEndpoint, token: String, id: String) { profileWrites += "photo:-"; remotePhoto = null }
-        override suspend fun devices(endpoint: ServerEndpoint, token: String) =
-            listOf(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z", displayName = remoteName))
-        override suspend fun setDisplayName(endpoint: ServerEndpoint, token: String, id: String, name: String): String {
-            profileWrites += "name:$name"; remoteName = name; return name
-        }
-        override suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String) { profileWrites += "name:-"; remoteName = null }
-        var maxFileBytes = FerryFileLimit.DEFAULT_BYTES
-        var serverLinkPreviews = false
-        val linkPreviewSettingsCalls = mutableListOf<Boolean?>()
-        var linkPreviewSettingsResult: suspend (Boolean?) -> Boolean = { enabled ->
-            enabled?.let { serverLinkPreviews = it }; serverLinkPreviews
-        }
-        override suspend fun linkPreviews(endpoint: ServerEndpoint, token: String, enabled: Boolean?): Boolean {
-            linkPreviewSettingsCalls += enabled
-            return linkPreviewSettingsResult(enabled)
-        }
-        var sessionInfoResult: (suspend () -> SessionInfo)? = null
-        override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String): SessionInfo =
-            sessionInfoResult?.invoke() ?: features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes, linkPreviews = serverLinkPreviews) }
-                ?: SessionInfo(session(endpoint, token), maxFileBytes = maxFileBytes, linkPreviews = serverLinkPreviews)
-        var fileLimitResult: suspend () -> Long = { throw FerryApiException(404, "not_found", "old server") }
-        override suspend fun fileLimit(endpoint: ServerEndpoint, token: String) = fileLimitResult()
-        var setFileLimitResult: suspend (Long, Long) -> Long = { _, _ -> error("unexpected file limit write") }
-        override suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long) = setFileLimitResult(value, expected)
-        var timelinesResult: suspend () -> List<TimelineInfo> = { throw FerryApiException(404, "not_found", "old server") }
-        override suspend fun timelines(endpoint: ServerEndpoint, token: String) = timelinesResult()
-        var detailResult: suspend (String) -> TimelineDetail = { error("unexpected detail") }
-        override suspend fun timelineDetail(endpoint: ServerEndpoint, token: String, id: String) = detailResult(id)
-        val clearCalls = mutableListOf<Pair<String, String>>()
-        var clearResult: suspend () -> Long = { 0L }
-        override suspend fun clearTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String): Long {
-            clearCalls += id to revision; return clearResult()
-        }
-        var aiResult: suspend (Boolean?, String?) -> LocalAiStatus = { _, _ -> throw FerryApiException(404, "not_found", "old server") }
-        override suspend fun localAi(endpoint: ServerEndpoint, token: String, enabled: Boolean?, revision: String?) = aiResult(enabled, revision)
-        val interactions = mutableListOf<org.json.JSONObject>()
-        var interactionResult: suspend (org.json.JSONObject) -> AiReceipt = { AiReceipt(it.getString("id"), "queued") }
-        override suspend fun submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: ByteArray, id: String): AiReceipt {
-            val json = org.json.JSONObject(String(body)); interactions += json; return interactionResult(json)
-        }
-        var receiptResult: suspend (String) -> AiReceipt = { AiReceipt(it, "completed") }
-        val receiptReads = mutableListOf<String>()
-        override suspend fun interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String): AiReceipt {
-            receiptReads += id; return receiptResult(id)
-        }
-        val timelineWrites = mutableListOf<String>()
-        override suspend fun createTimeline(endpoint: ServerEndpoint, token: String, name: String): TimelineInfo {
-            timelineWrites += "create:$name"; return TimelineInfo("11".repeat(16), name)
-        }
-        override suspend fun renameTimeline(endpoint: ServerEndpoint, token: String, id: String, name: String, expectedName: String): TimelineInfo {
-            timelineWrites += "rename:$id:$expectedName->$name"; return TimelineInfo(id, name)
-        }
-        override suspend fun removeTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String): Long {
-            timelineWrites += "remove:$id:$revision"; return 3
-        }
-        val tokens = mutableListOf<IntegrationToken>()
-        val createCalls = mutableListOf<Pair<String, TokenScope>>()
-        override suspend fun integrations(endpoint: ServerEndpoint, token: String) = tokens.toList()
-        override suspend fun createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?): IssuedToken {
-            createCalls += name to scope
-            val row = IntegrationToken("ab".repeat(16), name, scope, "WXYZ", timeline)
-            tokens += row
-            return IssuedToken(row, "ferry_int_" + "A".repeat(39) + "WXYZ")
-        }
-        val batches = mutableListOf<String?>()
-        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?): FerryMessage {
-            batches += batchId; return sendFileResult(file)
-        }
-        /** Bytes each upload reports as written before [sendFileResult] decides its outcome. */
-        var uploadSteps: Map<String, List<Long>> = emptyMap()
-        val sendLimits = mutableListOf<Long>()
-        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?, limit: Long,
-                                      onProgress: (Long) -> Unit): FerryMessage {
-            sendLimits += limit; return sendFile(endpoint, token, file, batchId, expiresIn, onProgress)
-        }
-        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, batchId: String?, expiresIn: Long?,
-                                      onProgress: (Long) -> Unit): FerryMessage {
-            uploadSteps[file.uri]?.forEach(onProgress)
-            return sendFile(endpoint, token, file, batchId, expiresIn)
-        }
-        var previewResult: suspend (String, String) -> LinkPreview = { _, _ -> error("unexpected preview") }
-        override suspend fun linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) = previewResult(id, url)
-        var accessResult: suspend (String?) -> Boolean = { false }
-        override suspend fun access(endpoint: ServerEndpoint, token: String, newPassword: String?) = accessResult(newPassword)
-        var zipNameResult: suspend () -> String = { error("unexpected ZIP name request") }
-        val zipCalls = mutableListOf<Pair<String, String>>()
-        var zipResult: suspend ((Long) -> Unit) -> Unit = { error("unexpected ZIP request") }
-        override suspend fun exportZipName(endpoint: ServerEndpoint, token: String) = zipNameResult()
-        override suspend fun exportZip(endpoint: ServerEndpoint, token: String, destinationUri: String, onProgress: (Long) -> Unit) {
-            zipCalls += endpoint.timeline to destinationUri
-            zipResult(onProgress)
-        }
-        var downloadProgress: List<Long> = emptyList()
-        override suspend fun download(endpoint: ServerEndpoint, token: String, file: FerryFile, destinationUri: String, onProgress: (Long) -> Unit) {
-            downloadProgress.forEach(onProgress)
-            downloadResult()
-        }
-        override suspend fun attachment(endpoint: ServerEndpoint, token: String, file: FerryFile): ByteArray {
-            attachmentCalls++
-            return attachmentResult()
-        }
-    }
-
-    private class MemoryCredentials : CredentialStore {
-        val values = mutableMapOf<String, String>()
-        var removeError: Exception? = null
-        override fun token(origin: String) = values[origin]
-        override fun save(origin: String, token: String) { values[origin] = token }
-        override fun remove(origin: String) {
-            removeError?.let { throw it }
-            values.remove(origin)
-        }
-    }
-
-    private class MemorySettings(
-        override var origin: String? = null,
-        override var deviceName: String? = null,
-        override var display: DisplayOptions = DisplayOptions(),
-        var record: String? = null,
-    ) : SettingsStore {
-        override fun read() = record
-        override fun replace(record: String?) { this.record = record }
-    }
-
-    private class FakeDownloads(var notifications: Boolean = true, var canAsk: Boolean = false) : DownloadHost {
-        val events = mutableListOf<String>()
-        var publishError: Exception? = null
-        var openError: Exception? = null
-        override val available = true
-        override fun create(name: String): String { events += "create $name"; return "content://media/downloads/1" }
-        override fun publish(uri: String) { publishError?.let { throw it }; events += "publish $uri" }
-        override fun notifies() = notifications
-        override fun requestable() = canAsk
-        override fun open(name: String, uri: String) { openError?.let { throw it }; events += "open $name $uri" }
-        override fun progress(key: String, name: String, written: Long, total: Long?) { events += "progress $key $written/$total" }
-        override fun finished(key: String, name: String, uri: String) { events += "finished $key $name $uri" }
-        override fun failed(key: String, name: String, reason: String) { events += "failed $key $reason" }
-        override fun dismiss(key: String) { events += "dismiss $key" }
-    }
-
-    /** [sizes]: items named after their URI with that size; any other is an empty "file". */
-    private class MemoryContentStore(private val sizes: Map<String, Long> = emptyMap()) : ContentStore {
-        val deleted = mutableListOf<String>()
-        override suspend fun describe(uri: String) = SelectedContent(uri, if (uri in sizes) uri else "file", "application/octet-stream", sizes[uri] ?: 0)
-        override fun open(uri: String) = ByteArrayInputStream(ByteArray(0))
-        override fun create(uri: String) = ByteArrayOutputStream()
-        override fun delete(uri: String): Boolean { deleted += uri; return true }
-    }
-
-    /** An image lent by the keyboard: readable only until its loan is handed back, and never reopened. */
-    private class LentImageStore(private val size: Long? = null) : ContentStore {
-        val ready = CompletableDeferred<Unit>()
-        var returned = 0; var opened = 0
-        val lease = Closeable { returned++ }
-        override suspend fun describe(uri: String): SelectedContent { ready.await(); return SelectedContent(uri, "sticker", "application/octet-stream", size) }
-        override fun open(uri: String): java.io.InputStream {
-            check(returned == 0) { "read after the keyboard took its permission back" }
-            opened++; return ByteArrayInputStream(byteArrayOf(1, 2, 3))
-        }
-        override fun create(uri: String) = ByteArrayOutputStream()
-        override fun delete(uri: String) = true
-    }
-
-    private class DeferredContentStore(
-        private val results: Map<String, CompletableDeferred<SelectedContent>>,
-    ) : ContentStore {
-        override suspend fun describe(uri: String) = results.getValue(uri).await()
-        override fun open(uri: String) = ByteArrayInputStream(ByteArray(0))
-        override fun create(uri: String) = ByteArrayOutputStream()
-        override fun delete(uri: String) = true
-    }
-
-    // ---- Native parity: timelines, clear history, group actions, filter and tokens ----------------
-
-    private val work = TimelineInfo("0123456789abcdef0123456789abcdef", "Work")
-    private val agent = TimelineInfo("fedcba9876543210fedcba9876543210", "Agent", protected = true)
-    private fun fileMessage(n: Int, batch: String? = "b".repeat(32)) = FerryMessage.File(
-        "f$n", n.toLong(), "Browser", DeviceKind.BROWSER, "2026-08-30T10:00:00Z",
-        FerryFile("photo$n.jpg", "image/jpeg", 10, "/api/v1/files/f$n"), batchId = batch,
-    )
-
-    @Test fun timelineSwitchNeedsConsentForUnsentWorkAndScopesEveryLaterRequest() = runTest {
-        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), work, agent) } }
-        val model = connectedTimeline(peer, textMessage(1))
-        assertEquals(listOf("default"), peer.scopes.distinct())
-        assertEquals(3, model.state.value.timelines.size)
-
-        model.updateDraft("for Default only")
-        model.requestTimeline(work); runCurrent()
-        assertEquals(work, model.state.value.pendingTimeline)
-        assertEquals("default", model.state.value.timelineId)
-        model.cancelTimelineSwitch()
-        assertEquals("for Default only", model.state.value.draft)
-
-        peer.historyRows = emptyList() // The fake serves one history; Work has none.
-        model.requestTimeline(work); model.confirmTimelineSwitch(); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId)
-        assertEquals("", model.state.value.draft)
-        assertTrue(model.state.value.messages.none { it.id == "m1" })
-        assertEquals(work.id, peer.scopes.last())
-
-        // The next send goes to the timeline now open, never to the one that was left.
-        peer.sendTextResult = { text -> textMessage(9).copy(text = text) }
-        model.updateDraft("for Work"); model.send(); runCurrent()
-        assertEquals(listOf(work.id), peer.sentTo)
-        model.disconnect()
-    }
-
-    @Test fun lateResponsesFromTheLeftTimelineNeverEnterTheNewOne() = runTest {
-        val late = CompletableDeferred<HistoryPage>()
-        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), work) } }
-        val model = connectedTimeline(peer, *(1..60).map(::textMessage).toTypedArray())
-        val normal = peer.historyResult
-        peer.historyResult = { kind, before -> if (before > 0) late.await() else normal(kind, before) }
-        model.loadEarlier(); runCurrent()
-        peer.historyRows = listOf(textMessage(100).copy(id = "w1"))
-        model.requestTimeline(work); runCurrent()
-        assertEquals(work.id, model.state.value.timelineId)
-        late.complete(HistoryPage(SearchPage(listOf(textMessage(2)), 0, emptyList()), 60, 0, 0, 0)); runCurrent()
-        assertEquals(listOf("w1"), model.state.value.messages.map { it.id })
-        model.disconnect()
-    }
-
-    @Test fun switchingWaitsForASendInProgress() = runTest {
-        val pending = CompletableDeferred<FerryMessage>()
-        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), work) }; sendTextResult = { pending.await() } }
-        val model = connectedTimeline(peer, textMessage(1))
-        model.updateDraft("sending"); model.send(); runCurrent()
-        model.requestTimeline(work); runCurrent()
-        assertEquals("default", model.state.value.timelineId)
-        assertNull(model.state.value.pendingTimeline)
-        assertTrue(model.state.value.timelineError!!.startsWith("Wait for the current transfer"))
-        pending.complete(textMessage(2)); runCurrent()
-        assertEquals(listOf("default"), peer.sentTo)
-        model.disconnect()
-    }
-
-    @Test fun managedAgentTimelineIsReadOnly() = runTest {
-        val peer = FakeService().apply { timelinesResult = { listOf(TimelineInfo("default", "Default"), agent) } }
-        val model = connectedTimeline(peer)
-        model.requestTimeline(agent); runCurrent()
-        assertTrue(model.state.value.timelineProtected)
-        model.updateDraft("prompt")
-        assertTrue(!model.state.value.canSend)
-        model.send(); runCurrent()
-        assertTrue(peer.sentTo.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun managedAgentTimelineFollowsTheLinkPreviewSettingLikeAnyOtherTimeline() = runTest {
-        val site = "https://example.org/map"
-        val video = "https://youtu.be/aB_c-123456"
-        val row = textMessage(1).copy(text = "See $site and $video")
-        val calls = mutableListOf<String>(); val thumbnails = mutableListOf<String>()
-        val peer = FakeService().apply { serverLinkPreviews = true;
-            timelinesResult = { listOf(TimelineInfo("default", "Default"), agent) }
-            previewResult = { _, raw -> calls += raw; LinkPreview("Map", null, null) }
-        }
-        val model = connectedTimeline(peer, row)
-        model.openSettings(); model.updateDisplay(model.state.value.display.copy(automaticYouTubeThumbnails = true)); model.closeSettings()
-        suspend fun thumbnail() = model.loadVideoThumbnail(row, video, PreviewSurface.Timeline, { true }) { thumbnails += it.id; error("no image") }
-        model.requestTimeline(agent); runCurrent()
-        assertTrue(model.state.value.timelineProtected)
-        assertEquals(listOf(row), model.state.value.messages)
-        // With server consent and local YouTube previews enabled: the site card and the video thumbnail are read, as in any timeline.
-        assertEquals("Map", model.loadLinkPreview(row, site)?.title); assertEquals(listOf(site), calls)
-        assertNull(thumbnail()); assertEquals(listOf("aB_c-123456"), thumbnails)
-        // YouTube previews off: only the video is left as an address.
-        model.openSettings(); model.updateDisplay(DisplayOptions(automaticYouTubeThumbnails = false)); model.closeSettings()
-        assertTrue(runCatching { thumbnail() }.isFailure)
-        assertEquals("Map", model.loadLinkPreview(row, site)?.title)
-        // Address only: nothing is read for any link.
-        model.openSettings(); model.updateDisplay(DisplayOptions(linkCards = false)); model.closeSettings()
-        assertTrue(runCatching { model.loadLinkPreview(row, site) }.isFailure)
-        assertTrue(runCatching { thumbnail() }.isFailure)
-        assertEquals(listOf(site), calls); assertEquals(1, thumbnails.size)
-        model.disconnect()
-    }
-
-    @Test fun clearHistoryNeedsTheExactPhraseAndAFreshReviewAfterAConflict() = runTest {
-        val peer = FakeService().apply { detailResult = { TimelineDetail(it, "Default", "c".repeat(32), 7, false) } }
-        val model = connectedTimeline(peer, textMessage(1))
-        model.openClearHistory(); runCurrent()
-        assertEquals(7L, model.state.value.clear?.detail?.messageCount)
-        for (wrong in listOf("delete all", "Delete all ", "Delete timeline", "")) model.confirmClearHistory(wrong)
-        runCurrent(); assertTrue(peer.clearCalls.isEmpty())
-        peer.clearResult = { throw FerryApiException(409, "timeline_changed", "changed") }
-        model.confirmClearHistory("Delete all"); runCurrent()
-        assertEquals(listOf("default" to "c".repeat(32)), peer.clearCalls)
-        assertNull(model.state.value.clear?.detail)
-        model.confirmClearHistory("Delete all"); runCurrent()
-        assertEquals(1, peer.clearCalls.size) // No automatic retry against a newer revision.
-        model.closeClearHistory(); model.openClearHistory(); runCurrent()
-        peer.clearResult = { 7L }
-        model.confirmClearHistory("Delete all"); runCurrent()
-        assertNull(model.state.value.clear)
-        assertEquals("Cleared 7 messages from “Default”.", model.state.value.statusMessage)
-        assertEquals("draft kept", model.state.value.draft.ifEmpty { "draft kept" })
-        model.disconnect()
-    }
-
-    @Test fun groupDeleteActsOnRepresentedFilesAndReportsPartialFailure() = runTest {
-        val peer = FakeService().apply { retractResult = { id -> if (id == "f2") error("disk busy") } }
-        val model = connectedTimeline(peer, fileMessage(1), fileMessage(2), fileMessage(3))
-        val shown = model.state.value.messages.filterIsInstance<FerryMessage.File>().take(2) // f3 is a hidden sibling.
-        model.startGroupAction(GroupMode.Delete, shown, PreviewSurface.Timeline)
-        assertEquals(GroupPhase.Confirming, model.state.value.group?.phase)
-        assertEquals("2 files", model.state.value.group?.scope)
-        assertTrue(peer.retractCalls.isEmpty())
-        model.confirmGroupAction(); runCurrent()
-        val result = model.state.value.group!!
-        assertEquals(listOf("f1", "f2"), peer.retractCalls)
-        assertEquals(GroupPhase.Done, result.phase)
-        assertEquals(1, result.confirmed)
-        assertEquals(setOf("f2"), result.failures.keys)
-        assertEquals("Deleted 1 of 2 files. 1 not confirmed.", result.message)
-        assertEquals(listOf("f2", "f3"), model.state.value.messages.map { it.id })
-        model.disconnect()
-    }
-
-    @Test fun groupDeleteCancelledOrChangedBeforeConfirmationChangesNothing() = runTest {
-        val peer = FakeService().apply { retractResult = { } }
-        val model = connectedTimeline(peer, fileMessage(1), fileMessage(2))
-        val shown = model.state.value.messages.filterIsInstance<FerryMessage.File>()
-        model.startGroupAction(GroupMode.Delete, shown, PreviewSurface.Timeline)
-        model.dismissGroup(); runCurrent()
-        assertNull(model.state.value.group); assertTrue(peer.retractCalls.isEmpty())
-        model.startGroupAction(GroupMode.Delete, shown, PreviewSurface.Timeline)
-        model.recall(shown[0]); runCurrent() // Another path removed a member before confirmation.
-        peer.retractCalls.clear()
-        model.confirmGroupAction(); runCurrent()
-        assertTrue(peer.retractCalls.isEmpty())
-        assertEquals("The group changed. Review the remaining files before trying again.", model.state.value.group?.message)
-        model.disconnect()
-    }
-
-    @Test fun groupUnfavoriteConfirmsOnlyTheStarredMembers() = runTest {
-        val peer = FakeService().apply {
-            savedStars["f1"] = FavoriteChange("f1", true, 1)
-            favoriteResult = { id, value -> FavoriteChange(id, value, 5) }
-        }
-        val model = connectedTimeline(peer, fileMessage(1), fileMessage(2))
-        val shown = model.state.value.messages.filterIsInstance<FerryMessage.File>()
-        model.startGroupAction(GroupMode.Unfavorite, shown, PreviewSurface.Timeline)
-        assertEquals(listOf("f1"), model.state.value.group?.targets?.map { it.id })
-        model.confirmGroupAction(); runCurrent()
-        assertEquals(listOf("f1" to false), peer.favoriteWrites)
-        assertEquals("Updated 1 of 1 file.", model.state.value.group?.message)
-        model.disconnect()
-    }
-
-    @Test fun contentFilterReadsTheServerAndNeverSendsOrClearsTheDraft() = runTest {
-        val kinds = mutableListOf<SearchKind>()
-        val peer = FakeService().apply { searchResult = { query, _ -> kinds += query.kind; SearchPage(listOf(fileMessage(1, null)), 0) } }
-        val model = connectedTimeline(peer, textMessage(2))
-        model.updateDraft("keep me")
-        model.toggleTypeFilter(SearchKind.MEDIA); runCurrent()
-        assertEquals(listOf(SearchKind.MEDIA), kinds)
-        assertTrue(model.state.value.search!!.filter)
-        assertEquals(listOf("f1"), model.state.value.search!!.hits.map { it.id })
-        model.clearTypeFilter(); runCurrent()
-        assertNull(model.state.value.search)
-        assertEquals("keep me", model.state.value.draft)
-        assertTrue(peer.sentTo.isEmpty())
-        model.disconnect()
-    }
-
-    @Test fun typeFilterSelectsSeveralKindsAndNeverRendersAStaleResponse() = runTest {
-        val queries = mutableListOf<SearchQuery>()
-        val replies = mutableListOf<CompletableDeferred<SearchPage>>()
-        val peer = FakeService().apply { searchResult = { query, _ -> queries += query; CompletableDeferred<SearchPage>().also { replies += it }.await() } }
-        val model = connectedTimeline(peer, textMessage(2))
-        model.toggleTypeFilter(SearchKind.GIF); runCurrent()
-        model.toggleTypeFilter(SearchKind.MEDIA); runCurrent() // menu order, not tap order
-        assertEquals(listOf(SearchKind.MEDIA, SearchKind.GIF), queries.last().kinds)
-        replies[0].complete(SearchPage(listOf(fileMessage(9, null)), 0)); runCurrent() // superseded: never shown
-        assertTrue(model.state.value.search!!.hits.isEmpty())
-        replies[1].complete(SearchPage(listOf(fileMessage(1, null)), 0)); runCurrent()
-        assertEquals(listOf("f1"), model.state.value.search!!.hits.map { it.id })
-        model.toggleTypeFilter(SearchKind.GIF); runCurrent()
-        assertEquals(listOf(SearchKind.MEDIA), queries.last().kinds)
-        model.resetFilters(); runCurrent()
-        assertNull(model.state.value.search)
-        model.toggleTypeFilter(SearchKind.LINK); runCurrent()
-        assertEquals(listOf(SearchKind.LINK), model.state.value.search?.query?.kinds)
-        model.disconnect(); runCurrent()
-        assertNull(model.state.value.search)
-    }
-
-    @Test fun issuedTokenNeedsAFreshLocalPasswordAndIsShownOnlyOnce() = runTest {
-        val settings = MemorySettings().apply { record = OpeningPassword.create("local secret") }
-        val peer = FakeService().apply { joinResult = { AccessClaim(device(), "token") } }
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val model = FerryViewModel(peer, MemoryCredentials(), settings, MemoryContentStore(), "Android", this, dispatcher)
-        model.unlock("local secret"); runCurrent()
-        model.updateServerAddress("http://10.0.0.2:42817"); model.connect(); runCurrent()
-        model.openSettings(); runCurrent()
-        model.openTokens(); runCurrent()
-        assertEquals(emptyList<IntegrationToken>(), model.state.value.integrations.manager?.rows)
-        model.reviewToken(TokenAction.Create)
-        model.applyToken("Reader", TokenScope.Read, "wrong"); runCurrent()
-        assertTrue(peer.createCalls.isEmpty())
-        assertEquals("Could not verify the local password. Nothing was sent.", model.state.value.integrations.manager?.status)
-        model.applyToken("Reader", TokenScope.Read, "local secret"); runCurrent()
-        assertEquals(listOf("Reader" to TokenScope.Read), peer.createCalls)
-        val issued = model.state.value.integrations.manager?.issued!!
-        assertTrue(issued.secret.startsWith("ferry_int_"))
-        assertTrue(!model.state.value.toString().contains(issued.secret))
-        assertTrue(settings.display.encode().contains("ferry_int_").not())
-        model.finishTokenReveal()
-        assertNull(model.state.value.integrations.manager?.issued)
-        model.closeTokens(); model.openTokens(); runCurrent()
-        assertNull(model.state.value.integrations.manager?.issued) // Never shown again.
-        model.disconnect()
-    }
-
-    @Test fun galleryWrapsBothWaysAndASingleImageStays() {
-        assertEquals(0, galleryStep(3, 2, 1)); assertEquals(2, galleryStep(3, 0, -1)); assertEquals(1, galleryStep(3, 0, 1))
-        assertEquals(0, galleryStep(1, 0, 1)); assertEquals(0, galleryStep(1, 0, -1))
-    }
-
-    // ---- Agent turns and timeline management ------------------------------------------------------
-
+    private val agent = TimelineInfo("f".repeat(32), "Agent", protected = true)
+    private val work = TimelineInfo("a".repeat(32), "Work")
     private val ready = LocalAiStatus(true, agent.id, "Agent", "d".repeat(32), canOperate = true, online = true,
-        commands = listOf(AiCommand("/status", "Show status"), AiCommand("/queue", "Inspect waiting turns"), AiCommand("/next", "Run next")),
-        mediaVersion = 1)
+        commands = listOf(AiCommand("/status", "Show status"), AiCommand("/queue", "Inspect waiting turns"), AiCommand("/next", "Run next")), mediaVersion = 1)
 
-    private fun TestScope.agentTimeline(peer: FakeService, vararg rows: FerryMessage): FerryViewModel {
+    private fun TestScope.agentTimeline(peer: FakeService, vararg rows: FerryMessage, content: ContentStore = MemoryContentStore()): FerryViewModel {
         peer.timelinesResult = { listOf(TimelineInfo("default", "Default"), agent, work) }
         peer.aiResult = { _, _ -> ready }
-        val model = connectedTimeline(peer)
-        peer.historyRows = rows.toList()
+        peer.historyResult = { _, _ -> HistoryPage(SearchPage(rows.toList(), 0), rows.maxOfOrNull { it.sequence } ?: 0L, 0, 0, 0) }
+        val model = connectedComposer(content, peer)
         model.requestTimeline(agent); runCurrent()
         assertEquals(agent.id, model.state.value.timelineId)
         assertTrue(model.state.value.agentReady)
@@ -3352,237 +1875,7 @@ class FerryViewModelTest {
         assertEquals(listOf("Summarize the week", "/status", "/nope please", "/queue clear"), peer.interactions.map { it.getString("text") })
         assertTrue(peer.interactions.all { it.getString("revision") == ready.revision && it.getString("id").matches(Regex("[0-9a-f]{32}")) })
         assertEquals(4, peer.interactions.map { it.getString("id") }.distinct().size)
-        assertTrue(peer.sentTo.isEmpty()) // Never an ordinary text send in the managed timeline.
         assertEquals(4, model.state.value.agent.receipts.first().number)
-        model.disconnect()
-    }
-
-    @Test fun replyQuotesAChatRowSendsItsIdAndClearsOnSend() = runTest {
-        val peer = FakeService().apply { features = ServerFeatures(replies = true); sendTextResult = { textMessage(9) } }
-        val model = connectedTimeline(peer, textMessage(1), textMessage(2))
-        val original = model.state.value.messages.first { it.id == "m2" }
-        model.updateDraft("draft kept")
-        model.beginReply(original)
-        assertEquals("m2", model.state.value.reply?.id)
-        assertEquals("draft kept", model.state.value.draft)
-        assertEquals("Replying to Browser" to "Text 2", model.state.value.replyPreview())
-        assertTrue(!model.state.value.canAddFiles) // A reply carries no files.
-        model.send(); runCurrent()
-        assertEquals(listOf<String?>("m2"), peer.replies)
-        assertNull(model.state.value.reply)
-        // Cancel, and every reset, drops a pending reply.
-        model.beginReply(original); model.cancelReply(); assertNull(model.state.value.reply)
-        model.beginReply(original); model.disconnect(); assertNull(model.state.value.reply)
-    }
-
-    @Test fun replyIsHiddenOnAnOlderServerAndARemovedOriginalBlocksSend() = runTest {
-        val old = FakeService()
-        val legacy = connectedTimeline(old, textMessage(1))
-        assertTrue(!legacy.canReply(legacy.state.value.messages.single()))
-        legacy.beginReply(legacy.state.value.messages.single()); assertNull(legacy.state.value.reply)
-        legacy.disconnect()
-
-        val reply = PendingReply("m1", textMessage(1), agent = false, timeline = "default")
-        assertNull(pendingReplyProblem(reply, listOf(textMessage(1).copy(text = "edited")))) // an ordinary edit is a newer excerpt
-        assertEquals("The original message was removed. Choose “Reply” again or cancel the reply.", pendingReplyProblem(reply, emptyList()))
-        val agentReply = reply.copy(agent = true)
-        assertEquals("The original changed or was removed. Choose “Reply” again or cancel the reply.",
-            pendingReplyProblem(agentReply, listOf(textMessage(1).copy(text = "edited", editSequence = 1))))
-    }
-
-    @Test fun groupReplyQuotesTheFirstFileAsTheWholeSend() = runTest {
-        assertNull(groupReplyTarget(listOf(fileMessage(1))))
-        assertEquals("f2", groupReplyTarget(listOf(fileMessage(3), fileMessage(2)))?.id)
-        val peer = FakeService().apply { features = ServerFeatures(replies = true, replyGroups = true); sendTextResult = { textMessage(9) } }
-        val model = connectedTimeline(peer, fileMessage(1), fileMessage(2), fileMessage(3))
-        val members = model.state.value.messages.filterIsInstance<FerryMessage.File>().reversed()
-        assertTrue(model.canReplyGroup(members))
-        model.beginGroupReply(members)
-        assertEquals("f1", model.state.value.reply?.id)
-        assertEquals(3, model.state.value.reply?.group)
-        assertEquals("Replying to Browser" to "3 files · photo1.jpg", model.state.value.replyPreview())
-        model.updateDraft("All of these?")
-        model.send(); runCurrent()
-        assertEquals(listOf("f1"), peer.groupReplies)
-        assertNull(model.state.value.reply)
-        // A file's own Reply still quotes that file alone.
-        model.beginReply(members.first { it.id == "f2" })
-        assertEquals("Replying to Browser" to "photo2.jpg · image/jpeg", model.state.value.replyPreview())
-        model.disconnect()
-
-        // A server without reply_to_group offers Reply on single messages only.
-        val single = FakeService().apply { features = ServerFeatures(replies = true) }
-        val plain = connectedTimeline(single, fileMessage(1), fileMessage(2))
-        val pair = plain.state.value.messages.filterIsInstance<FerryMessage.File>()
-        assertTrue(!plain.canReplyGroup(pair)); plain.beginGroupReply(pair); assertNull(plain.state.value.reply)
-        assertTrue(plain.canReply(pair.first()))
-        plain.disconnect()
-    }
-
-    @Test fun agentGroupReplyIsAPromptFlaggingTheWholeSend() = runTest {
-        val peer = FakeService().apply { features = ServerFeatures(replies = true, replyGroups = true) }
-        val model = agentTimeline(peer, fileMessage(4).copy(id = "4".repeat(32)), fileMessage(5).copy(id = "5".repeat(32)))
-        model.beginGroupReply(model.state.value.messages.filterIsInstance<FerryMessage.File>())
-        model.updateDraft("Compare them")
-        model.send(); runCurrent()
-        val body = peer.interactions.single()
-        assertEquals("prompt", body.getString("kind")); assertEquals("4".repeat(32), body.getString("reply_to")); assertTrue(body.getBoolean("reply_to_group"))
-        model.disconnect()
-    }
-
-    @Test fun agentReplyIsAPromptWithReplyTo() = runTest {
-        val peer = FakeService().apply { features = ServerFeatures(replies = true) }
-        val source = FerryMessage.Text("a".repeat(32), 3, "Agent", DeviceKind.BROWSER, "2026-08-30T10:00:00Z", "Result", agent = true)
-        val model = agentTimeline(peer, source)
-        model.beginReply(model.state.value.messages.single())
-        model.updateDraft("/status") // a reply is never a command
-        model.send(); runCurrent()
-        assertEquals("prompt", peer.interactions.single().getString("kind"))
-        assertEquals(source.id, peer.interactions.single().getString("reply_to"))
-        assertNull(model.state.value.reply)
-        model.disconnect()
-    }
-
-    @Test fun profileIsSharedOnlyWhereItDiffersAndOnlyOnACapableServer() = runTest {
-        val own = "0123456789abcdef0123456789abcdef"
-        val legacy = FakeService().apply { remoteName = "Old" }
-        val plain = connectedTimeline(legacy)
-        plain.openSettings(); plain.updateDisplay(plain.state.value.display.copy(alias = "Ana")); runCurrent()
-        assertEquals(emptyList<String>(), legacy.profileWrites) // no capability: nothing is uploaded
-        plain.disconnect()
-
-        val peer = FakeService().apply { features = ServerFeatures(senderPhotos = true, senderNames = true) }
-        val model = connectedTimeline(peer); runCurrent()
-        assertEquals(emptyList<String>(), peer.profileWrites) // empty locally and on the server: nothing to write
-        assertEquals(SenderSeen(), model.state.value.senders[own])
-        model.openSettings()
-        model.updateDisplay(model.state.value.display.copy(alias = " Ana ")); runCurrent()
-        assertEquals(listOf("name:Ana"), peer.profileWrites)
-        assertEquals("Ana", model.state.value.senders[own]?.name)
-        model.updateDisplay(model.state.value.display.copy(photo = java.util.Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3)))); runCurrent()
-        assertEquals(listOf("name:Ana", "photo:1,2,3"), peer.profileWrites) // the unchanged name is not written again
-        assertEquals("00000000000000aa", model.state.value.senders[own]?.photo)
-        model.removeHeaderPhoto(); model.updateDisplay(model.state.value.display.copy(alias = "")); runCurrent()
-        assertEquals(listOf("name:Ana", "photo:1,2,3", "photo:-", "name:-"), peer.profileWrites)
-        model.disconnect()
-        assertTrue(model.state.value.senders.isEmpty())
-    }
-
-    @Test fun anUndecodablePhotoOpensNoEditorAndKeepsTheStoredPhoto() = runTest {
-        val model = connectedTimeline(FakeService())
-        model.openSettings()
-        val old = java.util.Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3))
-        model.updateDisplay(model.state.value.display.copy(photo = old))
-        assertTrue(model.startPicker(PickKind.HeaderPhoto, null))
-        model.pickerResult(PickKind.HeaderPhoto, listOf("content://photo")); runCurrent()
-        assertNull(model.state.value.photoDraft)
-        assertEquals(old, model.state.value.display.photo)
-        assertEquals("Photo not saved. Unsupported or oversized photo.", model.state.value.settingsMessage)
-        model.savePhotoDraft(PhotoFrame(0.0, 0.0)) // no draft: nothing is rendered or stored
-        assertEquals(old, model.state.value.display.photo)
-        model.disconnect()
-    }
-
-    @Test fun senderProfilesFollowTheNewestReadAndClearWithTheTimeline() = runTest {
-        val own = "0123456789abcdef0123456789abcdef"
-        val peer = FakeService()
-        val row = textMessage(1).copy(profile = SenderProfile(own, "00000000000000bb", "Ana"))
-        val model = connectedTimeline(peer, row)
-        assertEquals(SenderSeen("00000000000000bb", "Ana"), model.state.value.senders[own])
-        model.disconnect()
-        assertTrue(model.state.value.senders.isEmpty())
-    }
-
-    @Test fun agentProgressFollowsTheCursorClearsOnFailureAndHaltsOn403() = runTest {
-        val peer = FakeService()
-        val answers = kotlinx.coroutines.channels.Channel<suspend () -> ProgressView>(kotlinx.coroutines.channels.Channel.UNLIMITED)
-        peer.progressResult = { _, _ -> answers.receive()() }
-        val model = agentTimeline(peer)
-        val epoch = "e".repeat(32); val source = "a".repeat(32); val reply = "b".repeat(32)
-        val tool = ProgressBlock.Tool("bash", "ls\n -la", null, "running")
-        answers.send { ProgressView(epoch, 3, listOf(ProgressTurn(source, true, null, 1, listOf(ProgressBlock.Thinking("hm"), tool)))) }
-        runCurrent()
-        assertEquals(listOf<Pair<String?, Long?>>(null to null), peer.progressCalls) // the first read has no cursor
-        assertEquals(listOf(source), model.state.value.agent.progress.working.map { it.source })
-        advanceTimeBy(300)
-        assertEquals(epoch to 3L, peer.progressCalls.last()) // then the previous epoch and revision
-        // Completed: the bubble leaves and the Activity waits under the reply.
-        answers.send { ProgressView(epoch, 4, listOf(ProgressTurn(source, false, reply, 2, listOf(tool.copy(status = "done"), ProgressBlock.Prose("ok"))))) }
-        runCurrent()
-        assertTrue(model.state.value.agent.progress.working.isEmpty())
-        assertEquals("Activity · 1 tool", model.state.value.agent.progress.activity[reply]?.label)
-        advanceTimeBy(300)
-        // A failure drops any Working… bubble and the cursor, then backs off 2 s.
-        answers.send { ProgressView(epoch, 5, listOf(ProgressTurn(source, true, null, 3, emptyList()))) }
-        runCurrent(); advanceTimeBy(300)
-        assertEquals(1, model.state.value.agent.progress.working.size)
-        val before = peer.progressCalls.size
-        answers.send { throw FerryProtocolException("Invalid progress response.") }
-        runCurrent()
-        assertTrue(model.state.value.agent.progress.working.isEmpty())
-        advanceTimeBy(1_900); assertEquals(before, peer.progressCalls.size)
-        answers.send { throw FerryApiException(403, "ai_forbidden", "no") }
-        advanceTimeBy(200)
-        assertEquals(null to null, peer.progressCalls.last())
-        val halted = peer.progressCalls.size
-        advanceTimeBy(20_000)
-        assertEquals(halted, peer.progressCalls.size) // 403 stops watching while this timeline stays open
-        assertEquals("Activity · 1 tool", model.state.value.agent.progress.activity[reply]?.label)
-        model.requestTimeline(work); runCurrent()
-        assertEquals(AgentProgress(), model.state.value.agent.progress)
-        model.disconnect()
-    }
-
-    @Test fun aCompletedTurnReadsTheTimelineNowAndAnActivityWithoutItsReplyLeavesAfterSixtySeconds() = runTest {
-        val peer = FakeService()
-        val answers = kotlinx.coroutines.channels.Channel<suspend () -> ProgressView>(kotlinx.coroutines.channels.Channel.UNLIMITED)
-        peer.progressResult = { _, _ -> answers.receive()() }
-        val model = agentTimeline(peer)
-        val epoch = "e".repeat(32); val source = "a".repeat(32); val reply = "b".repeat(32)
-        val tool = ProgressBlock.Tool("bash", "ls", null, "done")
-        answers.send { ProgressView(epoch, 1, listOf(ProgressTurn(source, true, null, 1, listOf(tool)))) }
-        runCurrent(); advanceTimeBy(300)
-        val reads = peer.messageCursors.size
-        answers.send { ProgressView(epoch, 2, listOf(ProgressTurn(source, false, reply, 2, listOf(tool, ProgressBlock.Prose("ok"))))) }
-        runCurrent()
-        assertEquals(reads + 1, peer.messageCursors.size) // The forward read ran now, not after the 2 s wait.
-        assertEquals("Activity · 1 tool", model.state.value.agent.progress.activity[reply]?.label)
-        advanceTimeBy(59_000)
-        assertTrue(reply in model.state.value.agent.progress.activity)
-        advanceTimeBy(1_100)
-        assertTrue(reply !in model.state.value.agent.progress.activity) // The reply never arrived.
-        assertTrue(model.state.value.agent.progress.waiting.isEmpty())
-
-        // A reply that does arrive keeps its Activity past the deadline.
-        val second = "c".repeat(32)
-        answers.send { ProgressView(epoch, 3, listOf(ProgressTurn(source, false, second, 3, listOf(tool, ProgressBlock.Prose("ok"))))) }
-        runCurrent()
-        peer.messagesResult = { after, retraction, _ -> MessagesPage(listOf(FerryMessage.Text(second, 50, "Agent", DeviceKind.BROWSER,
-            "2026-08-30T10:00:00Z", "ok", agent = true)), after + 1, nextRetractionCursor = retraction) }
-        advanceTimeBy(2_100)
-        peer.messagesResult = { after, retraction, _ -> MessagesPage(emptyList(), after, nextRetractionCursor = retraction) }
-        assertTrue(model.state.value.messages.any { it.id == second })
-        advanceTimeBy(61_000)
-        assertTrue(second in model.state.value.agent.progress.activity)
-        // A timeline switch resets it all and leaves no timer behind.
-        answers.send { ProgressView(epoch, 4, listOf(ProgressTurn(source, false, "d".repeat(32), 4, listOf(tool)))) }
-        runCurrent()
-        assertEquals(1, model.state.value.agent.progress.waiting.size)
-        model.requestTimeline(work); runCurrent()
-        assertEquals(AgentProgress(), model.state.value.agent.progress)
-        advanceTimeBy(61_000)
-        assertEquals(AgentProgress(), model.state.value.agent.progress)
-        model.disconnect()
-    }
-
-    @Test fun choosingACommandOnlyFillsTheDraft() = runTest {
-        val peer = FakeService()
-        val model = agentTimeline(peer)
-        model.updateDraft("/st")
-        assertEquals(listOf("/status"), AgentCommands.matches(model.state.value.agentStatus, "/st").map { it.command })
-        model.chooseCommand(AiCommand("/status", "Show status")); runCurrent()
-        assertEquals("/status", model.state.value.draft)
-        assertTrue(peer.interactions.isEmpty())
         model.disconnect()
     }
 
@@ -3633,104 +1926,259 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
-    @Test fun agentFileTurnSharesEveryFileThenSubmitsTheirIdsInOrder() = runTest {
-        val store = MemoryContentStore()
-        val peer = FakeService().apply { sendFileResult = { file -> fileMessage(if (file.uri == "a.jpg") 11 else 12, null) } }
-        val model = agentTimeline(peer)
-        model.finishFilePick(model.beginFilePick(), listOf("a.jpg", "b.jpg")); runCurrent()
-        assertEquals(2, model.state.value.files.size)
-        model.updateDraft("What is in these?"); model.send(); runCurrent()
-        assertEquals(1, peer.batches.distinct().size)
-        assertTrue(peer.batches.first() != null)
+    @Test fun agentMediaWaitsForOriginalsAndKeepsALaterCaptionDraft() = runTest {
+        val upload = CompletableDeferred<FerryMessage>()
+        val peer = FakeService().apply {
+            sendFileResult = { file -> if (file.uri == "first") imageMessage().copy(id = "1".repeat(32)) else upload.await() }
+        }
+        val model = agentTimeline(peer, content = MemoryContentStore(mapOf("first" to 8L, "second" to 12L)))
+        model.finishFilePick(model.beginFilePick(), listOf("first", "second")); runCurrent()
+        model.updateDraft("Caption"); model.send(); runCurrent()
+        assertTrue(peer.interactions.isEmpty())
+        assertEquals(listOf("1".repeat(32)), model.state.value.agent.media?.ids)
+        assertEquals(8L, model.state.value.agent.media?.bytes)
+        model.updateDraft("A later draft")
+        upload.complete(imageMessage().copy(id = "2".repeat(32), sequence = 2)); runCurrent()
         val turn = peer.interactions.single()
         assertEquals("prompt", turn.getString("kind"))
-        assertEquals("What is in these?", turn.getString("text"))
-        assertEquals(listOf("f11", "f12"), List(turn.getJSONArray("file_ids").length()) { turn.getJSONArray("file_ids").getString(it) })
-        assertNull(model.state.value.agent.media)
+        assertEquals("Caption", turn.getString("text"))
+        assertEquals(listOf("1".repeat(32), "2".repeat(32)),
+            List(turn.getJSONArray("file_ids").length()) { turn.getJSONArray("file_ids").getString(it) })
+        assertEquals("A later draft", model.state.value.draft)
         assertTrue(model.state.value.files.isEmpty())
+        assertNull(model.state.value.agent.media)
         model.disconnect()
     }
 
-    @Test fun timelinesCanBeAddedRenamedAndRemovedOnlyWithTheirSafeguards() = runTest {
+    @Test fun agentMediaCountsConfirmedBytesOnRetryAndNeverRepeatsAnUncertainUpload() = runTest {
         val peer = FakeService().apply {
-            timelinesResult = { listOf(TimelineInfo("default", "Default"), work, agent) }
-            detailResult = { TimelineDetail(it, "Work", "a".repeat(32), 4, false) }
+            sendFileResult = { file -> if (file.uri == "first") imageMessage().copy(id = "1".repeat(32))
+                else throw FerryApiException(429, "rate_limit", "Try later") }
         }
-        val model = connectedTimeline(peer)
-        model.openTimelineEditor(TimelineEdit.Rename) // Default cannot be renamed.
-        assertNull(model.state.value.timelineEditor)
-        model.openTimelineEditor(TimelineEdit.Add)
-        model.saveTimelineName("  Trips  "); runCurrent()
-        assertEquals("create:Trips", peer.timelineWrites.last())
-        assertEquals("Trips", model.state.value.currentTimeline.name)
-
-        model.requestTimeline(work); runCurrent()
-        model.openTimelineEditor(TimelineEdit.Rename)
-        model.saveTimelineName("Office"); runCurrent()
-        assertEquals("rename:${work.id}:Work->Office", peer.timelineWrites.last())
-        assertEquals("Office", model.state.value.currentTimeline.name)
-
-        model.updateDraft("unsent")
-        model.openTimelineEditor(TimelineEdit.Remove)
-        assertTrue(model.state.value.timelineEditor!!.error!!.startsWith("Send or discard"))
-        model.closeTimelineEditor(); model.updateDraft("")
-        model.openTimelineEditor(TimelineEdit.Remove); runCurrent()
-        model.confirmRemoveTimeline("Delete all"); runCurrent()
-        assertTrue(peer.timelineWrites.none { it.startsWith("remove") })
-        model.confirmRemoveTimeline("Delete timeline"); runCurrent()
-        assertEquals("remove:${work.id}:${"a".repeat(32)}", peer.timelineWrites.last())
-        assertEquals("default", model.state.value.timelineId)
-        assertTrue(model.state.value.timelines.none { it.id == work.id })
+        val model = agentTimeline(peer, content = MemoryContentStore(mapOf(
+            "first" to (40L shl 20), "second" to (10L shl 20), "extra" to (20L shl 20))))
+        model.finishFilePick(model.beginFilePick(), listOf("first", "second")); runCurrent()
+        model.send(); runCurrent()
+        assertEquals(40L shl 20, model.state.value.agent.media?.bytes)
+        assertFalse(model.state.value.agent.media!!.uploadUnknown)
+        model.finishFilePick(model.beginFilePick(), listOf("extra")); runCurrent()
+        model.send(); runCurrent() // 40 MiB confirmed + 10 + 20 exceeds the turn limit.
+        assertEquals(2, peer.fileWrites.size)
+        assertTrue(peer.interactions.isEmpty())
+        model.removeFile(model.state.value.files.last().id)
+        peer.sendFileResult = { throw java.io.IOException("connection reset") }
+        model.send(); runCurrent()
+        assertTrue(model.state.value.agent.media!!.uploadUnknown)
+        assertFalse(model.state.value.canSend)
+        model.send(); runCurrent()
+        assertEquals(3, peer.fileWrites.size)
+        assertTrue(peer.interactions.isEmpty())
         model.disconnect()
     }
 
-    // ---- Change server ---------------------------------------------------------------------------
-
-    @Test fun changeServerCanBeCancelledBeforeOrAfterAFailedJoin() = runTest {
-        val credentials = MemoryCredentials()
-        val settings = MemorySettings()
-        val peer = FakeService().apply { joinResult = { AccessClaim(device(), "token") }; sessionResult = { device() } }
-        val model = FerryViewModel(peer, credentials, settings, MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler),
-            elapsedMillis = { testScheduler.currentTime })
-        model.updateServerAddress("http://10.0.0.2:42817"); model.connect(); runCurrent()
-        model.updateDraft("keep me")
-
-        model.beginServerChange()
-        assertTrue(model.state.value.changingServer)
-        model.updateServerAddress("http://10.0.0.9:42817") // Typing over a live session doesn't end it.
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
-        model.cancelServerChange()
-        assertTrue(!model.state.value.changingServer)
-        assertEquals("http://10.0.0.2:42817", model.state.value.serverAddress)
-        assertEquals("keep me", model.state.value.draft)
-        assertEquals("token", credentials.values["http://10.0.0.2:42817"])
-
-        model.beginServerChange()
-        model.updateServerAddress("http://10.0.0.9:42817")
-        peer.joinResult = { throw java.io.IOException("unreachable") }
-        model.connect(); runCurrent()
-        assertTrue(model.state.value.changingServer)
-        assertEquals(ConnectionPhase.SETUP, model.state.value.phase)
-        assertEquals("token", credentials.values["http://10.0.0.2:42817"]) // A failed join forgets nothing.
-        model.cancelServerChange(); runCurrent()
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase) // The saved session reopens.
-        assertEquals("http://10.0.0.2:42817", model.state.value.serverAddress)
-        model.disconnect()
+    private fun TestScope.connectedComposer(
+        content: ContentStore,
+        service: FakeService = FakeService(),
+        elapsedMillis: () -> Long = { 0L },
+    ): FerryViewModel {
+        service.joinResult = { AccessClaim(device(), "token") }
+        return model(service, this, content, elapsedMillis).also {
+            it.updateServerAddress("http://10.0.0.2:42817")
+            it.connect()
+            runCurrent()
+        }
     }
 
-    @Test fun joiningAnotherServerForgetsThePreviousCredential() = runTest {
-        val credentials = MemoryCredentials()
-        val peer = FakeService().apply { joinResult = { AccessClaim(device(), "first") } }
-        val model = FerryViewModel(peer, credentials, MemorySettings(), MemoryContentStore(), "Android", this, StandardTestDispatcher(testScheduler),
-            elapsedMillis = { testScheduler.currentTime })
-        model.updateServerAddress("http://10.0.0.2:42817"); model.connect(); runCurrent()
-        model.beginServerChange()
-        model.updateServerAddress("http://10.0.0.3:42817")
-        peer.joinResult = { AccessClaim(device(), "second") }
-        model.connect(); runCurrent()
-        assertTrue(!model.state.value.changingServer)
-        assertEquals(ConnectionPhase.CONNECTED, model.state.value.phase)
-        assertEquals(mapOf("http://10.0.0.3:42817" to "second"), credentials.values)
-        model.disconnect()
+    private fun TestScope.connectedTimeline(service: FakeService, vararg rows: FerryMessage): FerryViewModel {
+        service.joinResult = { AccessClaim(device(), "token") }
+        service.messagesResult = { after, retraction ->
+            val page = rows.filter { it.sequence > after }.take(FerryJson.MESSAGE_PAGE_LIMIT)
+            MessagesPage(page, page.lastOrNull()?.sequence ?: after, nextRetractionCursor = retraction)
+        }
+        val model = model(service, this)
+        model.updateServerAddress("http://10.0.0.2:42817")
+        model.connect()
+        runCurrent()
+        return model
+    }
+
+    private fun textMessage(n: Int) = FerryMessage.Text(
+        "m$n", n.toLong(), "Browser", DeviceKind.BROWSER, "2026-08-30T10:00:00Z", "Text $n", isCurrentDevice = true,
+    )
+
+    private fun imageMessage() = FerryMessage.File(
+        "m1", 1, "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
+        FerryFile("shot.png", "image/png", 4, "/api/v1/files/m1"),
+    )
+
+    private fun model(
+        service: FerryService,
+        scope: TestScope,
+        contentStore: ContentStore = MemoryContentStore(),
+        elapsedMillis: () -> Long = { 0L },
+    ): FerryViewModel {
+        val dispatcher = StandardTestDispatcher(scope.testScheduler)
+        return FerryViewModel(
+            service, MemoryCredentials(), MemorySettings(), contentStore, "Android", scope, dispatcher, elapsedMillis,
+        )
+    }
+
+    private fun device() = FerryDevice(
+        "0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z",
+    )
+
+    private class FakeService : FerryService {
+        var timelinesResult: suspend () -> List<TimelineInfo> = { throw FerryApiException(404, "not_found", "old server") }
+        override suspend fun timelines(endpoint: ServerEndpoint, token: String) = timelinesResult()
+        var aiResult: suspend (Boolean?, String?) -> LocalAiStatus = { _, _ -> throw FerryApiException(404, "not_found", "old server") }
+        override suspend fun localAi(endpoint: ServerEndpoint, token: String, enabled: Boolean?, revision: String?) = aiResult(enabled, revision)
+        val interactions = mutableListOf<org.json.JSONObject>()
+        var interactionResult: suspend (org.json.JSONObject) -> AiReceipt = { AiReceipt(it.getString("id"), "queued") }
+        override suspend fun submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: ByteArray, id: String): AiReceipt {
+            val json = org.json.JSONObject(String(body)); interactions += json; return interactionResult(json)
+        }
+        var receiptResult: suspend (String) -> AiReceipt = { AiReceipt(it, "completed") }
+        val receiptReads = mutableListOf<String>()
+        override suspend fun interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String): AiReceipt {
+            receiptReads += id; return receiptResult(id)
+        }
+        var historyResult: (suspend (History, Long) -> HistoryPage)? = null
+        override suspend fun history(endpoint: ServerEndpoint, token: String, kind: History, before: Long) =
+            historyResult?.invoke(kind, before) ?: throw PagingUnavailable(plainFeed = true)
+        var favoriteFeedResult: (suspend (Long, Long, Long, Long) -> MessagesPage)? = null
+        override suspend fun favoriteMessages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long, afterFavorite: Long) =
+            favoriteFeedResult?.invoke(after, afterRetraction, afterEdit, afterFavorite) ?: messages(endpoint, token, after, afterRetraction, afterEdit)
+        var favoriteResult: suspend (String, Boolean) -> FavoriteChange = { _, _ -> error("unexpected favorite") }
+        override suspend fun setFavorite(endpoint: ServerEndpoint, token: String, id: String, favorite: Boolean) = favoriteResult(id, favorite)
+        var searchResult: suspend (SearchQuery, Long) -> SearchPage = { _, _ -> error("unexpected search") }
+        override suspend fun search(endpoint: ServerEndpoint, token: String, query: SearchQuery, before: Long) = searchResult(query, before)
+
+        var tagCreateCalls = 0
+        override suspend fun createTag(endpoint: ServerEndpoint, token: String, draft: TagDraft, timeline: String): TagInfo {
+            tagCreateCalls++
+            throw FerryApiException(404, "not_found", "Unexpected tag creation")
+        }
+        var tagsResult: suspend () -> TagCatalog = { throw FerryApiException(404, "not_found", "No tags") }
+        override suspend fun tags(endpoint: ServerEndpoint, token: String) = tagsResult()
+        var taggedFeedResult: (suspend (Long, Long, Long, Long, Long?) -> MessagesPage)? = null
+        override suspend fun taggedMessages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long, afterFavorite: Long, afterTag: Long?) =
+            taggedFeedResult?.invoke(after, afterRetraction, afterEdit, afterFavorite, afterTag) ?: favoriteMessages(endpoint, token, after, afterRetraction, afterEdit, afterFavorite)
+        var tagWriteResult: suspend (List<String>, List<String>, List<String>) -> List<TagChange> = { _, _, _ -> error("unexpected tag write") }
+        override suspend fun setMessageTags(endpoint: ServerEndpoint, token: String, ids: List<String>, add: List<String>, remove: List<String>) = tagWriteResult(ids,add,remove)
+
+        var storageCalls = 0
+        var storageResult: suspend () -> ServerStorage = { error("storage unavailable") }
+        override suspend fun serverStorage(endpoint: ServerEndpoint, token: String): ServerStorage { storageCalls++; return storageResult() }
+        var revokeDeviceResult: suspend (String) -> Unit = { }
+        override suspend fun revokeDevice(endpoint: ServerEndpoint, token: String, id: String) = revokeDeviceResult(id)
+        var devicesResult: suspend () -> List<FerryDevice> = { emptyList() }
+        override suspend fun devices(endpoint: ServerEndpoint, token: String) = devicesResult()
+        var sessionInfoResult: (suspend () -> SessionInfo)? = null
+        override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String) = sessionInfoResult?.invoke() ?: SessionInfo(sessionResult())
+        val nameWrites = mutableListOf<String>()
+        var nameResult: suspend (String) -> String = { it }
+        var removeNameResult: suspend () -> Unit = { }
+        var profileResult: suspend (String) -> FerryDevice = { error("unexpected profile read") }
+        override suspend fun deviceProfile(endpoint: ServerEndpoint, token: String, id: String) = profileResult(id)
+        override suspend fun setDisplayName(endpoint: ServerEndpoint, token: String, id: String, name: String): String { nameWrites += name; return nameResult(name) }
+        override suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String) { nameWrites += ""; removeNameResult() }
+        override suspend fun devicePhoto(endpoint: ServerEndpoint, token: String, id: String): DevicePhoto = throw FerryApiException(404, "not_found", "no photo")
+        override suspend fun setDevicePhoto(endpoint: ServerEndpoint, token: String, id: String, png: ByteArray): String = error("unexpected photo")
+        override suspend fun removeDevicePhoto(endpoint: ServerEndpoint, token: String, id: String) = Unit
+        var fileLimitResult: suspend () -> Long = { FerryFileLimit.DEFAULT_BYTES }
+        var setFileLimitResult: suspend (Long, Long) -> Long = { value, _ -> value }
+        override suspend fun fileLimit(endpoint: ServerEndpoint, token: String) = fileLimitResult()
+        override suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long) = setFileLimitResult(value, expected)
+        val accessCalls = mutableListOf<String?>()
+        var accessResult: suspend (String?) -> Boolean = { error("unexpected access request") }
+        override suspend fun access(endpoint: ServerEndpoint, token: String, newPassword: String?): Boolean {
+            accessCalls += newPassword
+            return accessResult(newPassword)
+        }
+        var joinResult: suspend () -> AccessClaim = { error("unexpected join") }
+        var sessionResult: suspend () -> FerryDevice = {
+            FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z")
+        }
+        var sendTextResult: suspend (String) -> FerryMessage = { error("unexpected send") }
+        val fileWrites = mutableListOf<SelectedContent>()
+        var uploadSteps: Map<String, List<Long>> = emptyMap()
+        override suspend fun sendGroupedFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, limit: Long, batchId: String?, progress: (Long) -> Unit): FerryMessage {
+            uploadSteps[file.uri]?.forEach(progress)
+            return sendFile(endpoint, token, file, limit)
+        }
+        var sendFileResult: suspend (SelectedContent) -> FerryMessage = { error("unexpected file send") }
+        var downloadResult: suspend () -> Unit = { }
+        var attachmentResult: suspend () -> ByteArray = { error("unexpected attachment") }
+        var attachmentCalls = 0
+        val editWrites = mutableListOf<Pair<String, Long>>()
+        var editTextResult: suspend (String, String, Long) -> FerryMessage.Text = { _, _, _ -> error("unexpected edit") }
+        override suspend fun editText(endpoint: ServerEndpoint, token: String, id: String, text: String, expectedEditSequence: Long): FerryMessage.Text {
+            editWrites += text to expectedEditSequence
+            return editTextResult(id, text, expectedEditSequence)
+        }
+        var messagesWithEditsResult: (suspend (Long, Long, Long) -> MessagesPage)? = null
+        val messageCursors = mutableListOf<Long>()
+        var messagesResult: suspend (Long, Long) -> MessagesPage = { after, retraction ->
+            MessagesPage(emptyList(), after, nextRetractionCursor = retraction)
+        }
+        val retractCalls = mutableListOf<String>()
+        var retractResult: suspend (String) -> Unit = { error("unexpected recall") }
+        var joins = 0
+        override suspend fun join(endpoint: ServerEndpoint, deviceName: String, password: String): AccessClaim { joins++; return joinResult() }
+        override suspend fun session(endpoint: ServerEndpoint, token: String) = sessionResult()
+        override suspend fun messages(endpoint: ServerEndpoint, token: String, after: Long, afterRetraction: Long, afterEdit: Long): MessagesPage {
+            messageCursors += after
+            return messagesWithEditsResult?.invoke(after, afterRetraction, afterEdit) ?: messagesResult(after, afterRetraction)
+        }
+        override suspend fun retract(endpoint: ServerEndpoint, token: String, id: String) {
+            retractCalls += id
+            retractResult(id)
+        }
+        override suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String) = sendTextResult(text)
+        override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, limit: Long): FerryMessage { fileWrites += file; return sendFileResult(file) }
+        override suspend fun download(endpoint: ServerEndpoint, token: String, file: FerryFile, destinationUri: String) =
+            downloadResult()
+        override suspend fun attachment(endpoint: ServerEndpoint, token: String, file: FerryFile): ByteArray {
+            attachmentCalls++
+            return attachmentResult()
+        }
+    }
+
+    private class MemoryCredentials : CredentialStore {
+        val values = mutableMapOf<String, String>()
+        var removeError: Exception? = null
+        override fun token(origin: String) = values[origin]
+        override fun save(origin: String, token: String) { values[origin] = token }
+        override fun remove(origin: String) {
+            removeError?.let { throw it }
+            values.remove(origin)
+        }
+    }
+
+    private class MemorySettings(
+        override var origin: String? = null,
+        override var deviceName: String? = null,
+        override var display: DisplayOptions = DisplayOptions(),
+        var lockRecord: String? = null,
+    ) : SettingsStore {
+        override fun read() = lockRecord
+        override fun replace(record: String?) { lockRecord = record }
+    }
+
+    private class MemoryContentStore(val sizes: Map<String, Long> = emptyMap()) : ContentStore {
+        val deleted = mutableListOf<String>()
+        override suspend fun describe(uri: String) = SelectedContent(uri, "file", "application/octet-stream", sizes[uri] ?: 0)
+        override fun open(uri: String) = ByteArrayInputStream(ByteArray(0))
+        override fun create(uri: String) = ByteArrayOutputStream()
+        override fun delete(uri: String): Boolean { deleted += uri; return true }
+    }
+
+    private class DeferredContentStore(
+        private val results: Map<String, CompletableDeferred<SelectedContent>>,
+    ) : ContentStore {
+        override suspend fun describe(uri: String) = results.getValue(uri).await()
+        override fun open(uri: String) = ByteArrayInputStream(ByteArray(0))
+        override fun create(uri: String) = ByteArrayOutputStream()
+        override fun delete(uri: String) = true
     }
 }

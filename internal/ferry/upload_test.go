@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -65,6 +66,37 @@ type transferRecorder struct {
 	read, write time.Time
 }
 
+type uploadCountingReader struct {
+	io.Reader
+	n int
+}
+
+func (r *uploadCountingReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	r.n += n
+	return n, err
+}
+
+func TestHTTPUploadStopsReadingAfterFileLimit(t *testing.T) {
+	store := openTestStore(t)
+	handler := testHandlerForStore(t, store)
+	assertStatus(t, requestJSON(t, handler, http.MethodPut, fileLimitPath, `{"max_file_bytes":1024,"expected_max_file_bytes":536870912}`), http.StatusOK)
+	body := &uploadCountingReader{Reader: io.MultiReader(strings.NewReader(uploadHeader), io.LimitReader(zeroReader{}, 1<<30), strings.NewReader("\r\n--test--\r\n"))}
+	r := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/v1/messages/file", body)
+	r.ContentLength = -1
+	r.Header.Set("Content-Type", "multipart/form-data; boundary=test")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	assertStatus(t, w, http.StatusRequestEntityTooLarge)
+	if body.n > 1024+32<<10 {
+		t.Fatalf("oversized upload read %d bytes", body.n)
+	}
+	if !strings.Contains(w.Body.String(), "1024 bytes") {
+		t.Fatalf("limit missing from error: %s", w.Body)
+	}
+	assertNoUpload(t, store)
+}
+
 func (w *transferRecorder) SetReadDeadline(t time.Time) error  { w.read = t; return nil }
 func (w *transferRecorder) SetWriteDeadline(t time.Time) error { w.write = t; return nil }
 
@@ -90,5 +122,17 @@ func TestHTTPFileTransferDeadlines(t *testing.T) {
 	assertStatus(t, download.ResponseRecorder, http.StatusOK)
 	if !download.read.IsZero() || download.write.Before(start.Add(40*time.Minute)) {
 		t.Fatalf("download read/write deadlines = %v / %v", download.read, download.write)
+	}
+}
+
+func assertNoUpload(t *testing.T, store *Store) {
+	t.Helper()
+	rows, _, err := store.ListMessages(t.Context(), 0, 10)
+	if err != nil || len(rows) != 0 {
+		t.Fatalf("messages after rejected upload = %v, %v", rows, err)
+	}
+	entries, err := os.ReadDir(store.blobsDir)
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("blobs after rejected upload = %v, %v", entries, err)
 	}
 }

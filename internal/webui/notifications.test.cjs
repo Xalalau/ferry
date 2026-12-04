@@ -14,7 +14,7 @@ const headers = {'X-Ferry-Timelines':'1', 'X-Ferry-History':'1', 'X-Ferry-Local-
 async function fixture(t, {site = localhost, permission = 'granted', answer = 'granted', supported = true, prefs = {}} = {}) {
   const browser = await chromium.launch({executablePath:process.env.FERRY_CHROMIUM});
   t.after(() => browser.close());
-  const f = {seq:0, edits:0, recalls:0, calls:[], errors:[], unexpected:[], interactions:[], fail:new Map(),
+  const f = {close:() => browser.close(), seq:0, edits:0, recalls:0, calls:[], errors:[], unexpected:[], interactions:[], fail:new Map(),
     rooms:[{id:'default', name:'Default'}, {id:W, name:'Work'}, {id:T, name:'Travel'}, {id:M, name:'Agent', protected:true}],
     rows:new Map([['default', []], [W, []], [T, []], [M, []]])};
   const ctx = await browser.newContext({viewport:{width:1280, height:840}});
@@ -74,6 +74,7 @@ async function fixture(t, {site = localhost, permission = 'granted', answer = 'g
     if (p === `${api}server/storage`) return route.fulfill({status:404});
     if (p === `${api}timelines` && method === 'GET') return json({timelines:f.rooms});
     if (p === `${api}settings/local-ai`) return json({enabled:true, can_operate:true, online:true, revision:'r1', timeline_id:M, timeline_name:'Agent', commands:[]});
+    if (p === `${api}settings/link-previews`) return json({enabled:false});
     if (p === `${api}settings/access`) return json({password_required:false});
     if (p === `${api}settings/file-limit`) return json({max_file_bytes:536870912});
     if (p === `${api}settings/integrations`) return json({tokens:[]});
@@ -383,6 +384,9 @@ test('permission is requested only by turning an option on or by the first Agent
   assert.deepEqual(await page.evaluate(() => window.__perm.asks), [true], 'one request, inside the click');
   assert.equal(f.calls.filter(c => c.includes('limit=1')).length, 0, 'nothing is read without permission');
 
+
+  // Independent permission states run in sequence; release this browser before the next fixture.
+  await f.close();
   const turns = await fixture(t, {permission:'default', answer:'default'});
   const agent = await turns.open(`?timeline=${M}`);
   assert.deepEqual(await agent.evaluate(() => window.__perm.asks), []);
@@ -415,5 +419,6 @@ test('without a secure context or the Notification API the options stay visible,
     for (let i = 0; i < 3; i++) await tick(page);
     assert.equal(await fetches(page, '/messages?'), reads, JSON.stringify(options));
     assert.deepEqual(await page.evaluate(() => [window.__perm.asks, window.__notes.length]), [[], 0]);
+    await f.close();
   }
 });

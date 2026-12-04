@@ -1,7 +1,6 @@
 import Foundation
 import CryptoKit
 import Darwin
-import Synchronization
 
 nonisolated struct TransferIssue: LocalizedError, Sendable {
     let message: String
@@ -92,22 +91,26 @@ nonisolated enum TransferIO {
         case .file(let url):
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let coordinator = NSFileCoordinator(filePresenter: nil), result = Mutex<Result<Void, Error>?>(nil)
-            var failure: NSError?
+            let coordinator = NSFileCoordinator(filePresenter: nil)
+            var failure: NSError?, answer: Result<Void, Error>?
             coordinator.coordinate(readingItemAt: url, options: [], error: &failure) { actual in
-                let answer = Result {
+                answer = Result {
                     let input = try regularFile(actual); defer { try? input.close() }
                     guard try input.seekToEnd() <= UInt64(fileLimit) else { throw tooLarge }
                     try input.seek(toOffset: 0)
                     _ = try read(input, into: output, limit: fileLimit, expected: file.size, hashing: false)
                 }
-                result.withLock { $0 = answer }
             }
             if let failure { throw failure }
-            guard let answer = result.withLock({ $0 }) else { throw TransferIssue("The file provider did not provide a readable file.") }
+            guard let answer else { throw TransferIssue("The file provider did not provide a readable file.") }
             try answer.get()
-        case .snapshot(let owner, _):
+        case .dropped(let owner):
             // Immutable app-private bytes, not a URL granted by a file provider.
+            try withExtendedLifetime(owner) {
+                let input = try regularFile(owner.url); defer { try? input.close() }
+                try read(input, into: output, limit: fileLimit, expected: file.size, hashing: false)
+            }
+        case .snapshot(let owner, _):
             try withExtendedLifetime(owner) {
                 let input = try regularFile(owner.url); defer { try? input.close() }
                 try read(input, into: output, limit: fileLimit, expected: file.size, hashing: false)
@@ -204,7 +207,6 @@ private nonisolated final class DownloadSink: NoTransferRedirect, URLSessionData
         do {
             guard let http = response as? HTTPURLResponse else { throw FerryClient.ClientError.invalidResponse }
             if http.statusCode == 401 { throw FerryClient.ClientError.unauthorized }
-            if http.statusCode == 409 { throw TransferIssue("The timeline changed. Retry to refresh the transcript.") }
             guard http.statusCode == 200 else { throw TransferIssue("Ferry Server returned HTTP \(http.statusCode).") }
             if let header = http.value(forHTTPHeaderField: "Content-Length") {
                 guard let length = Int64(header), (0...limit).contains(length), expected == nil || expected == length else { throw TransferIssue("Unexpected download length.") }
@@ -241,10 +243,8 @@ nonisolated enum ForegroundHTTP {
         return request
     }
 
-    /// `progress` gets the bytes written so far (see `ByteProgress`), from the session's delegate queue.
     @concurrent static func fetch(_ request: URLRequest, session: URLSession, name: String,
-                                  limit: Int64, expected: Int64? = nil, timeout: TimeInterval? = nil,
-                                  progress: (@Sendable (Int64) -> Void)? = nil) async throws -> TransferFile {
+                                  limit: Int64, expected: Int64? = nil, timeout: TimeInterval? = nil, progress: (@Sendable (Int64) -> Void)? = nil) async throws -> TransferFile {
         if let expected, !(0...limit).contains(expected) { throw TransferIO.tooLarge }
         try Task.checkCancellation()
         let file = try TransferFile(name: name)

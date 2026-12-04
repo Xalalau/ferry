@@ -531,6 +531,10 @@ test('leaving Export or locking while ZIP JSON is pending cannot hand off a stal
       await page.evaluate(() => {
         localStorage.setItem('ferry.local-lock.v1', 'locked');
         dispatchEvent(new StorageEvent('storage', {storageArea: localStorage, key: 'ferry.local-lock.v1'}));
+        // The upstream lock applies on the next opening. A suspended document
+        // cancels its requests before the next opening presents the gate.
+        dispatchEvent(new PageTransitionEvent('pagehide'));
+        dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
       });
       await page.locator('#local-gate').waitFor();
     }
@@ -724,6 +728,10 @@ test('leaving an item or page, closing, locking or replacing the identity aborts
       const key = action === 'identity' ? 'ferry_device_token' : 'ferry.local-lock.v1';
       if (action === 'identity') localStorage.removeItem(key); else localStorage.setItem(key, 'locked');
       dispatchEvent(new StorageEvent('storage', {key, storageArea: localStorage}));
+      if (action === 'lock') {
+        dispatchEvent(new PageTransitionEvent('pagehide'));
+        dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+      }
     }, action);
     release(); await aborted;
     assert.equal(await page.locator('#export-files img').count(), 0);
@@ -777,6 +785,10 @@ test('cancel, navigation and local lock discard pending preparation or ticket wi
   await page.evaluate(() => {
     localStorage.setItem('ferry.local-lock.v1', 'locked');
     dispatchEvent(new StorageEvent('storage', {storageArea: localStorage, key: 'ferry.local-lock.v1'}));
+        // The upstream lock applies on the next opening. A suspended document
+        // cancels its requests before the next opening presents the gate.
+        dispatchEvent(new PageTransitionEvent('pagehide'));
+        dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
   });
   await page.locator('#local-gate').waitFor();
   reply({status: 201, json: {url: '/api/v1/downloads/' + 'C'.repeat(43)}});

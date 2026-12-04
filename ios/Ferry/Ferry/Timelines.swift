@@ -1,6 +1,6 @@
 import Foundation
 
-/// A catalog row. Default is recognized by ID, the managed AI timeline only by its protected marker.
+/// A catalog row. Default is recognized by ID; protected timelines cannot be renamed or removed.
 nonisolated struct TimelineInfo: Decodable, Equatable, Identifiable, Hashable, Sendable {
     let id: String
     let name: String
@@ -103,60 +103,6 @@ nonisolated enum TimelineJSON {
     }
 }
 
-/// A status-bearing failure for the timeline, token and AI routes. 401 still maps to `.unauthorized`.
-nonisolated struct FerryAPIError: LocalizedError, Equatable, Sendable {
-    let status: Int
-    let code: String
-    let message: String
-    var errorDescription: String? {
-        code == "timeline_not_found" ? "This timeline no longer exists. Choose another timeline from the menu." : message
-    }
-}
-
-/// Small JSON exchanges that must not touch the URL cache, cookies or redirects.
-nonisolated enum SmallJSON {
-    static let limit = 64 << 10
-
-    // `limit` bounds the body; only replies that can list many tags pass a larger one.
-    @concurrent static func exchange(_ request: URLRequest, session: URLSession, expecting status: Int,
-                                     orAlso alternate: Int? = nil, limit: Int = SmallJSON.limit) async throws -> Data {
-        try Task.checkCancellation()
-        let config = session.configuration
-        guard config.identifier == nil else { throw TransferIssue("Only foreground transfers are supported.") }
-        config.urlCache = nil; config.urlCredentialStorage = nil; config.httpCookieStorage = nil
-        let transport = URLSession(configuration: config)
-        defer { transport.invalidateAndCancel() }
-        let (bytes, response) = try await transport.bytes(for: request, delegate: NoTransferRedirect())
-        defer { bytes.task.cancel() }
-        guard let http = response as? HTTPURLResponse, http.url == request.url,
-              http.expectedContentLength <= Int64(limit) else { throw FerryClient.ClientError.invalidResponse }
-        var data = Data()
-        for try await byte in bytes {
-            guard data.count < limit else { throw FerryClient.ClientError.invalidResponse }
-            data.append(byte)
-        }
-        guard http.statusCode == status || http.statusCode == alternate else {
-            if http.statusCode == 401 { throw FerryClient.ClientError.unauthorized }
-            if let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data) {
-                throw FerryAPIError(status: http.statusCode, code: envelope.error.code, message: envelope.error.message)
-            }
-            throw FerryAPIError(status: http.statusCode, code: "", message: "Ferry Server returned HTTP \(http.statusCode).")
-        }
-        return data
-    }
-
-    static func request(_ url: URL, method: String, token: String, body: Data? = nil) -> URLRequest {
-        var request = ForegroundHTTP.request(url, token: token)
-        request.httpMethod = method
-        if let body {
-            request.httpBody = body
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        return request
-    }
-}
-
 extension FerryClient {
     func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo] {
         let data = try await SmallJSON.exchange(SmallJSON.request(endpoint.url(path: "/api/v1/timelines"), method: "GET", token: token),
@@ -178,63 +124,6 @@ extension FerryClient {
         return try TimelineJSON.cleared(try await SmallJSON.exchange(request, session: session, expecting: 200), expected: id)
     }
 
-    /// Issues a group ticket in the endpoint's timeline, then reads the ZIP from the unprefixed
-    /// ticket URL without a bearer or redirects, bounded by the originals' sizes. A failed read
-    /// drops its private file with the returned owner.
-    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String], limit: Int64) async throws -> TransferFile {
-        let ticket = SmallJSON.request(endpoint.content(path: "/api/v1/export/group-zip-link"), method: "POST", token: token,
-                                       body: try TimelineJSON.groupBody(ids: ids, batch: batch))
-        let path = try TimelineJSON.zipPath(try await SmallJSON.exchange(ticket, session: session, expecting: 201))
-        guard !path.hasSuffix("/" + token) else { throw ClientError.invalidResponse }
-        let file = try await ForegroundHTTP.fetch(Self.zipDownloadRequest(endpoint, path: path), session: session,
-                                                  name: "Ferry-group-\(batch.prefix(8)).zip",
-                                                  limit: min(limit, TransferIO.fileLimit * Int64(TimelineJSON.maxGroupFiles)))
-        try Self.requireSealedZIP(file, label: "group ZIP")
-        return file
-    }
-
-    /// The open timeline's full export ZIP (transcript and originals), requested as the Web does. The server's maximum
-    /// file size limits stored files, not exports, so no size bound applies. A failed or cancelled read drops its
-    /// private file with the returned owner.
-    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
-                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile {
-        let path = try TimelineJSON.zipPath(try await SmallJSON.exchange(Self.zipLinkRequest(endpoint, token: token), session: session, expecting: 201))
-        guard !path.hasSuffix("/" + token) else { throw ClientError.invalidResponse }
-        let file = try await ForegroundHTTP.fetch(Self.zipDownloadRequest(endpoint, path: path), session: session, name: name,
-                                                  limit: .max, progress: progress)
-        try Self.requireSealedZIP(file, label: "export ZIP")
-        return file
-    }
-
-    /// An empty authenticated POST (no JSON) in the endpoint's timeline; the ticket binds that timeline and revision.
-    static func zipLinkRequest(_ endpoint: ServerEndpoint, token: String) -> URLRequest {
-        SmallJSON.request(endpoint.content(path: "/api/v1/export/zip-link"), method: "POST", token: token)
-    }
-
-    /// The unprefixed ticket URL exactly as issued, without a bearer, cookies or cached bytes.
-    static func zipDownloadRequest(_ endpoint: ServerEndpoint, path: String) -> URLRequest {
-        var request = URLRequest(url: endpoint.url(path: path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
-        request.setValue("application/zip", forHTTPHeaderField: "Accept")
-        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
-        request.httpShouldHandleCookies = false
-        return request
-    }
-
-    /// A ZIP that was not sealed ends before its 22-byte end-of-central-directory record.
-    private static func requireSealedZIP(_ file: TransferFile, label: String) throws {
-        let input = try TransferIO.regularFile(file.url)
-        defer { try? input.close() }
-        let length = try input.seekToEnd()
-        guard length >= 22 else { throw TransferIssue("The \(label) ended early.") }
-        try input.seek(toOffset: length > 65_557 ? length - 65_557 : 0)
-        let tail = [UInt8](try input.readToEnd() ?? Data())
-        for index in stride(from: tail.count - 22, through: 0, by: -1) {
-            guard Array(tail[index..<(index + 4)]) == [0x50, 0x4b, 0x05, 0x06] else { continue }
-            let comment = Int(tail[index + 20]) | (Int(tail[index + 21]) << 8)
-            if index + 22 + comment == tail.count { return }
-        }
-        throw TransferIssue("The \(label) ended early. Retry the export.")
-    }
 }
 
 // ---- Manage timelines ----------------------------------------------------------------------------

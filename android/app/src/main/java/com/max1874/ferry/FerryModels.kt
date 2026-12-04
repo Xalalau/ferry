@@ -14,24 +14,18 @@ enum class DeviceKind(val wire: String) {
     }
 }
 
-/** [lastSeen] is only in the Devices list, and null when the server doesn't report it. */
-data class FerryDevice(val id: String, val name: String, val kind: DeviceKind, val createdAt: String, val lastSeen: LastSeen? = null,
-                       /** The device's shared photo revision and display name, from the devices list on a capable server. */
-                       val photo: String? = null, val displayName: String? = null)
+data class FerryDevice(val id: String, val name: String, val kind: DeviceKind, val createdAt: String,
+    val photo: String? = null, val displayName: String? = null, val lastSeenAt: String? = null,
+    val lastSeen: LastSeen? = null)
 
-/** The joined device that sent a message, with its current shared photo revision and display name as read. */
-data class SenderProfile(val id: String, val photo: String? = null, val displayName: String? = null)
-
-/** A device's shared photo bytes and their revision (the ETag). */
-class DevicePhoto(val bytes: ByteArray, val revision: String?)
-
-/** A device's last contact, as the server measured it when it built the list. */
+/** The device's age at the server's sample time; null when that server has no presence support. */
 sealed interface LastSeen {
-    /** Not seen since the server started recording contacts. */
     data object Unrecorded : LastSeen
-    /** This long before the server's `server_time`, so this device's clock doesn't matter. */
     data class Ago(val millis: Long) : LastSeen
 }
+data class SenderProfile(val id: String, val photo: String? = null, val displayName: String? = null)
+class DevicePhoto(val bytes: ByteArray, val revision: String?)
+data class ServerFeatures(val senderNames: Boolean = false, val senderPhotos: Boolean = false, val search: Boolean = false, val replies: Boolean = false, val replyGroups: Boolean = false)
 
 data class FerryFile(
     val name: String,
@@ -40,20 +34,8 @@ data class FerryFile(
     val downloadUrl: String,
 ) {
     val canPreviewInline: Boolean get() = mediaType.startsWith("image/") && size in 1..MAX_INLINE_IMAGE_BYTES
-
-    companion object {
-        // Encoded bytes fetched automatically. Save always uses the streaming download instead.
-        const val MAX_INLINE_IMAGE_BYTES = 8L shl 20
-    }
+    companion object { const val MAX_INLINE_IMAGE_BYTES = 8L shl 20 }
 }
-
-/** Optional capabilities from the session's response headers. Absent on an older server. */
-data class ServerFeatures(val replies: Boolean = false, val senderPhotos: Boolean = false, val senderNames: Boolean = false,
-                          /** X-Ferry-Reply-Groups: a reply may quote a file group's whole send (reply_to_group). */
-                          val replyGroups: Boolean = false)
-/** [maxFileBytes]: the server-wide maximum file size; an older server omits it and keeps the former fixed default. */
-data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = ServerFeatures(), val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES,
-                       val linkPreviews: Boolean = false)
 
 /** A reply's quoted original. When it was recalled, expired or cleaned up only [id] remains, with [available] false. */
 data class ReplyRef(val id: String, val available: Boolean, val sequence: Long? = null, val kind: String? = null,
@@ -89,26 +71,20 @@ internal val FerryMessage.replyExcerpt: String get() = when (this) {
     is FerryMessage.Text -> text
 }
 
-/** One one-shot choice on a connector reply. callback_data is opaque: never a prompt, command or URL. */
 data class ReplyChoice(val text: String, val callbackData: String)
 
 sealed interface FerryMessage {
     val id: String
-    /** Ferry recorded this as a connector result. Only such rows may carry a reply menu. */
     val agent: Boolean
     val replyMarkup: List<List<ReplyChoice>>?
-    /** Text edits, or a connector's menu change on a file result. Zero when never edited. */
-    val version: Long
+    val version: Long get() = when (this) { is Text -> editSequence; is File -> menuSequence }
     val sequence: Long
     val senderName: String
     val senderKind: DeviceKind
     val createdAt: String
     val isCurrentDevice: Boolean
-    /** RFC 3339 time the server recalls this message, or null when it never expires. Edits never change it. */
     val expiresAt: String?
-    /** Tag IDs as this row was read. The current set lives in [Tags]; see [Tags.ids]. */
     val tags: List<String>
-    /** The sending device, absent for connector results and older messages. */
     val profile: SenderProfile?
 
     data class Text(
@@ -119,19 +95,19 @@ sealed interface FerryMessage {
         override val createdAt: String,
         val text: String,
         override val isCurrentDevice: Boolean = false,
+        override val profile: SenderProfile? = null,
         val editSequence: Long = 0,
         val editedBy: String? = null,
-        override val agent: Boolean = false,
-        override val replyMarkup: List<List<ReplyChoice>>? = null,
+        /** The editor's shared name; as with senders, the connection name stays beside it. */
+        val editedByDisplayName: String? = null,
         override val expiresAt: String? = null,
         override val tags: List<String> = emptyList(),
-        /** The original this text replies to, resolved by the server on every read. */
         val replyTo: ReplyRef? = null,
-        override val profile: SenderProfile? = null,
-        val editedByDisplayName: String? = null,
+        override val agent: Boolean = false,
+        override val replyMarkup: List<List<ReplyChoice>>? = null,
     ) : FerryMessage {
-        override val version: Long get() = editSequence
-        val editLabel: String? get() = if (editSequence == 0L) null else editedBy?.let { by -> "Edited by ${editedByDisplayName?.let { "$it · $by" } ?: by}" } ?: "Edited"
+        val editLabel: String? get() = if (editSequence == 0L) null
+            else editedBy?.let { by -> "Edited by ${editedByDisplayName?.let { "$it · $by" } ?: by}" } ?: "Edited"
     }
 
     data class File(
@@ -142,47 +118,39 @@ sealed interface FerryMessage {
         override val createdAt: String,
         val file: FerryFile,
         override val isCurrentDevice: Boolean = false,
-        // Canonical server key, already qualified by the authenticated sender.
+        override val profile: SenderProfile? = null,
         val batchId: String? = null,
-        override val agent: Boolean = false,
-        override val replyMarkup: List<List<ReplyChoice>>? = null,
-        /** Menu edit version of a connector file result, never a change to its bytes. */
-        val menuSequence: Long = 0,
         override val expiresAt: String? = null,
         override val tags: List<String> = emptyList(),
-        override val profile: SenderProfile? = null,
-    ) : FerryMessage {
-        override val version: Long get() = menuSequence
-    }
+        override val agent: Boolean = false,
+        override val replyMarkup: List<List<ReplyChoice>>? = null,
+        val menuSequence: Long = 0,
+    ) : FerryMessage
 }
 
 data class AccessClaim(val device: FerryDevice, val token: String)
+data class SessionInfo(val device: FerryDevice, val maxFileBytes: Long = FerryJson.LEGACY_MAX_FILE_BYTES, val features: ServerFeatures = ServerFeatures(),
+                       val linkPreviews: Boolean = false)
 data class FavoriteChange(val id: String, val favorite: Boolean, val sequence: Long)
 data class MessagesPage(val messages: List<FerryMessage>, val nextCursor: Long,
                         val retractedIds: List<String> = emptyList(), val nextRetractionCursor: Long = 0,
-                        val editedMessages: List<FerryMessage> = emptyList(), val nextEditCursor: Long = 0,
+                        val editedMessages: List<FerryMessage> = emptyList(), val nextEditCursor: Long? = null,
                         val favoriteChanges: List<FavoriteChange> = emptyList(), val nextFavoriteCursor: Long? = null,
                         val tagChanges: List<TagChange> = emptyList(), val nextTagCursor: Long? = null, val tagsRevision: String? = null)
 
 open class FerryProtocolException(message: String, cause: Throwable? = null) : Exception(message, cause)
-/** [plainFeed]: the server answered a history read with a page of its plain forward feed, as one before paged history does. */
-class PagingUnavailable(val plainFeed: Boolean = false) :
-    FerryProtocolException("Update your Ferry server and reconnect to use paged chat history, favorites and search.")
+class PagingUnavailable(val plainFeed: Boolean = false) : FerryProtocolException("This server does not support paged history.")
 class FerryApiException(val status: Int, val code: String, message: String, val cleanupFailed: Boolean = false) : Exception(message)
 
 object FerryJson {
+    const val MAX_TEXT_BYTES = 64 * 1024
     private val idPattern = Regex("^[0-9a-f]{32}$")
-    /** The protocol bound on any file size; a server's own limit ([SessionInfo.maxFileBytes]) is at most this. */
     const val MAX_FILE_BYTES = FerryFileLimit.MAX_BYTES
-    const val MAX_TEXT_BYTES = 64 shl 10
+    const val LEGACY_MAX_FILE_BYTES = 64L shl 20
     const val MESSAGE_PAGE_LIMIT = 2
     const val MAX_JSON_BYTES = 2 shl 20
     const val HISTORY_LIMIT = 50
-    /** Page size of the plain feed of a server without paged history: a page of the largest texts still fits [MAX_HISTORY_BYTES]. */
-    const val PLAIN_FEED_LIMIT = HISTORY_LIMIT
-    // One text body can use six JSON bytes per UTF-8 byte. Forward polling may also
-    // carry edits, and deliberately keeps its smaller request and response budgets.
-    const val MAX_HISTORY_BYTES = HISTORY_LIMIT * (6 * MAX_TEXT_BYTES + 4096)
+    const val MAX_HISTORY_BYTES = HISTORY_LIMIT * (6 * 65536 + 4096)
 
     fun accessClaim(bytes: ByteArray): AccessClaim = decode(bytes) { root ->
         val token = requiredString(root, "token")
@@ -190,9 +158,32 @@ object FerryJson {
         AccessClaim(device(root.getJSONObject("device")), token)
     }
 
-    fun accessRequired(bytes: ByteArray): Boolean = decode(bytes) {
-        it.get("password_required") as? Boolean ?: throw FerryProtocolException("Invalid access settings")
+    fun session(bytes: ByteArray): FerryDevice = decode(bytes) { device(it.getJSONObject("device")) }
+
+    fun devices(bytes: ByteArray): List<FerryDevice> = decode(bytes) { root ->
+        val values = root.getJSONArray("devices")
+        val serverTime = if (root.has("server_time")) Instant.parse(requiredString(root, "server_time")) else null
+        List(values.length()) { index ->
+            val row = values.getJSONObject(index)
+            val device = device(row)
+            if (serverTime == null) device else device.copy(lastSeen =
+                if (!row.has("last_seen_at") || row.isNull("last_seen_at")) LastSeen.Unrecorded
+                else LastSeen.Ago(maxOf(0L, java.time.Duration.between(
+                    Instant.parse(requiredString(row, "last_seen_at")), serverTime).toMillis())))
+        }.also { list ->
+            if (list.distinctBy { it.id }.size != list.size) throw FerryProtocolException("Duplicate device in list")
+        }
     }
+
+    fun sessionFileLimit(bytes: ByteArray): Long = decode(bytes) {
+        if (it.has("max_file_bytes")) fileLimit(it) else LEGACY_MAX_FILE_BYTES
+    }
+
+    /** Absent on servers without the switch, which have no link previews either. */
+    fun sessionLinkPreviews(bytes: ByteArray): Boolean = decode(bytes) { it.optBoolean("link_previews", false) }
+
+    fun linkPreviews(bytes: ByteArray): Boolean = decode(bytes) { it.opt("enabled") as? Boolean ?: throw FerryProtocolException("Invalid enabled") }
+    fun linkPreviewsBody(enabled: Boolean): ByteArray = JSONObject().put("enabled", enabled).toString().toByteArray(Charsets.UTF_8)
 
     internal fun playbackUrl(bytes: ByteArray, endpoint: ServerEndpoint, deviceToken: String): String = decode(bytes) { root ->
         val prefix = "/api/v1/downloads/"
@@ -205,47 +196,30 @@ object FerryJson {
     }
 
     fun serverStorage(bytes: ByteArray): ServerStorage = decode(bytes) {
-        ServerStorage(integer(it, "available_bytes"), integer(it, "total_bytes"))
+        fun integer(key: String): Long = when (val raw = it.get(key)) {
+            is Long -> raw
+            is Int -> raw.toLong()
+            else -> throw FerryProtocolException("Invalid server storage measurement")
+        }
+        ServerStorage(integer("available_bytes"), integer("total_bytes"))
     }
-
-    fun session(bytes: ByteArray): FerryDevice = decode(bytes) { device(it.getJSONObject("device")) }
-
-    /** The session's max_file_bytes, or the default from a server that predates the setting. */
-    fun sessionFileLimit(bytes: ByteArray): Long = decode(bytes) { if (it.has("max_file_bytes")) fileLimit(it) else FerryFileLimit.DEFAULT_BYTES }
-
-    /** An older server without the shared switch leaves previews off. */
-    fun sessionLinkPreviews(bytes: ByteArray): Boolean = decode(bytes) {
-        if (!it.has("link_previews")) false else it.get("link_previews") as? Boolean
-            ?: throw FerryProtocolException("Invalid link_previews")
-    }
-
-    fun linkPreviews(bytes: ByteArray): Boolean = decode(bytes) {
-        it.opt("enabled") as? Boolean ?: throw FerryProtocolException("Invalid enabled")
-    }
-
-    fun linkPreviewsBody(enabled: Boolean): ByteArray = JSONObject().put("enabled", enabled).toString().toByteArray(Charsets.UTF_8)
 
     fun fileLimit(bytes: ByteArray): Long = decode(bytes, ::fileLimit)
 
-    private fun fileLimit(root: JSONObject): Long =
-        integer(root, "max_file_bytes").takeIf { it in 1..FerryFileLimit.MAX_BYTES } ?: throw FerryProtocolException("Invalid max_file_bytes")
+    private fun fileLimit(root: JSONObject): Long {
+        val value = when (val raw = root.get("max_file_bytes")) {
+            is Long -> raw
+            is Int -> raw.toLong()
+            else -> throw FerryProtocolException("Invalid max_file_bytes")
+        }
+        return value.takeIf { it in 1..FerryFileLimit.MAX_BYTES } ?: throw FerryProtocolException("Invalid max_file_bytes")
+    }
 
     fun fileLimitBody(value: Long, expected: Long): ByteArray = JSONObject().put("max_file_bytes", value)
         .put("expected_max_file_bytes", expected).toString().toByteArray(Charsets.UTF_8)
 
-    fun devices(bytes: ByteArray): List<FerryDevice> = decode(bytes) { root ->
-        val rows = root.getJSONArray("devices")
-        // An older server sends neither server_time nor last_seen_at.
-        val serverTime = root.optString("server_time").takeIf { root.has("server_time") }?.let(::instant)
-        List(rows.length()) {
-            val row = rows.getJSONObject(it)
-            val device = device(row)
-            if (serverTime == null) device else device.copy(lastSeen =
-                if (!row.has("last_seen_at") || row.isNull("last_seen_at")) LastSeen.Unrecorded
-                else LastSeen.Ago(maxOf(0L, java.time.Duration.between(instant(requiredString(row, "last_seen_at")), serverTime).toMillis())))
-        }.also { list ->
-            if (list.distinctBy { it.id }.size != list.size) throw FerryProtocolException("Duplicate device in list")
-        }
+    fun accessRequired(bytes: ByteArray): Boolean = decode(bytes) {
+        it.get("password_required") as? Boolean ?: throw FerryProtocolException("Invalid access settings")
     }
 
     fun messages(bytes: ByteArray): MessagesPage = decode(bytes) { root ->
@@ -263,70 +237,61 @@ object FerryJson {
         }
         val retractionCursor = root.optLong("next_retraction_cursor", 0)
         if (retractionCursor < 0) throw FerryProtocolException("Invalid retraction cursor")
-        val updates = if (root.isNull("edited_messages")) JSONArray() else root.getJSONArray("edited_messages")
-        val edited = buildList(updates.length()) {
-            for (index in 0 until updates.length()) {
-                val row = message(updates.getJSONObject(index))
-                // A connector can change the menu on the representative file of a file-only result.
-                if (row is FerryMessage.File && !row.agent) throw FerryProtocolException("Edit stream contains a non-text message")
-                if (row.version <= 0) throw FerryProtocolException("Missing edit version")
-                add(row)
+        val hasEdits = root.has("next_edit_cursor")
+        if (root.has("edited_messages") != hasEdits) throw FerryProtocolException("Incomplete edit stream")
+        val edits = if (hasEdits) root.getJSONArray("edited_messages") else JSONArray()
+        if (edits.length() > MESSAGE_PAGE_LIMIT) throw FerryProtocolException("Oversized edit page")
+        val edited = buildList {
+            for (index in 0 until edits.length()) {
+                val message = message(edits.getJSONObject(index))
+                if ((message !is FerryMessage.Text && !message.agent) || message.version <= 0) throw FerryProtocolException("Invalid edited message")
+                add(message)
             }
         }
-        val editCursor = if (root.has("next_edit_cursor")) root.getLong("next_edit_cursor") else 0L
-        if (editCursor < (edited.lastOrNull()?.version ?: 0L) || edited.zipWithNext().any { (a, b) -> a.version >= b.version }) {
+        val editCursor = if (hasEdits) integer(root, "next_edit_cursor") else null
+        if (editCursor != null && (editCursor < 0 || editCursor < (edited.lastOrNull()?.version ?: 0L) ||
+                edited.zipWithNext().any { (a, b) -> a.version >= b.version })) {
             throw FerryProtocolException("Invalid edit cursor or ordering")
         }
+        if (root.has("favorite_changes") != root.has("next_favorite_cursor")) throw FerryProtocolException("Incomplete favorite stream")
+        val stars = root.optJSONArray("favorite_changes") ?: JSONArray()
+        if (stars.length() > MESSAGE_PAGE_LIMIT) throw FerryProtocolException("Oversized favorite page")
         val favoriteCursor = if (root.has("next_favorite_cursor")) integer(root, "next_favorite_cursor") else null
-        if ((favoriteCursor != null) != root.has("favorite_changes")) throw FerryProtocolException("Incomplete favorite stream")
-        val favorites = if (favoriteCursor == null) emptyList() else {
-            val rows = root.getJSONArray("favorite_changes")
-            if (rows.length() > MESSAGE_PAGE_LIMIT) throw FerryProtocolException("Oversized favorite page")
-            List(rows.length()) { favorite(rows.getJSONObject(it)) }.also { changes ->
-                if (favoriteCursor < (changes.lastOrNull()?.sequence ?: 0L) || changes.any { it.sequence == 0L } ||
-                    changes.zipWithNext().any { (a, b) -> a.sequence >= b.sequence } || changes.distinctBy { it.id }.size != changes.size) {
-                    throw FerryProtocolException("Invalid favorite cursor or ordering")
-                }
-            }
-        }
-        val tags = TagJson.stream(root, MESSAGE_PAGE_LIMIT)
-        MessagesPage(messages, cursor, ids, retractionCursor, edited, editCursor, favorites, favoriteCursor,
-            tags?.changes.orEmpty(), tags?.cursor, tags?.revision)
+        val changes = List(stars.length()) { favorite(stars.getJSONObject(it)) }
+        if (favoriteCursor != null && (favoriteCursor < 0 || changes.any { it.sequence <= 0 || it.sequence > favoriteCursor } || changes.zipWithNext().any { (a, b) -> a.sequence >= b.sequence }))
+            throw FerryProtocolException("Invalid favorite cursor")
+        val labels = TagJson.stream(root, MESSAGE_PAGE_LIMIT)
+        MessagesPage(messages, cursor, ids, retractionCursor, edited, editCursor, changes, favoriteCursor, labels?.changes.orEmpty(), labels?.cursor, labels?.revision)
     }
 
-    /** One page of the plain feed of a server without paged history: creations after [after] and recalls after [afterRetraction]. */
-    fun plainFeed(bytes: ByteArray, after: Long, afterRetraction: Long): MessagesPage = messages(bytes).also { page ->
-        if (page.messages.size > PLAIN_FEED_LIMIT || page.retractedIds.size > PLAIN_FEED_LIMIT || page.messages.any { it.sequence <= after } ||
-            page.nextCursor < (page.messages.lastOrNull()?.sequence ?: after) || page.nextRetractionCursor < afterRetraction) {
-            throw FerryProtocolException("Invalid feed page")
-        }
-    }
-
-    fun searchPage(bytes: ByteArray, before: Long): SearchPage = decode(bytes) { root ->
-        descendingPage(root, before)
+    fun favoriteBody(favorite: Boolean): ByteArray = JSONObject().put("favorite", favorite).toString().toByteArray(Charsets.UTF_8)
+    fun favorite(bytes: ByteArray): FavoriteChange = decode(bytes, ::favorite)
+    private fun favorite(value: JSONObject): FavoriteChange {
+        val id = requiredString(value, "id").also(::requireId)
+        val starred = value.get("favorite") as? Boolean ?: throw FerryProtocolException("Invalid favorite state")
+        val sequence = integer(value, "sequence")
+        if (sequence < 0 || (sequence == 0L && starred)) throw FerryProtocolException("Invalid favorite version")
+        return FavoriteChange(id, starred, sequence)
     }
 
     fun history(bytes: ByteArray, kind: History, before: Long): HistoryPage = decode(bytes) { root ->
         val rows = descendingPage(root, before)
-        fun cursor(key: String): Long {
-            if (!root.has(key)) throw PagingUnavailable()
-            return integer(root, key).also { if (it < 0) throw FerryProtocolException("Invalid $key") }
-        }
-        val tags = TagJson.snapshot(root)
-        val page = HistoryPage(rows, cursor("next_cursor"), cursor("next_retraction_cursor"), cursor("next_edit_cursor"), cursor("next_favorite_cursor"),
-            tags?.first, tags?.second)
+        fun cursor(key: String) = integer(root, key).also { if (it < 0) throw FerryProtocolException("Invalid $key") }
+        val labels = TagJson.snapshot(root)
+        val page = HistoryPage(rows, cursor("next_cursor"), cursor("next_retraction_cursor"), cursor("next_edit_cursor"), cursor("next_favorite_cursor"), labels?.first, labels?.second)
         if (rows.messages.any { it.sequence > page.nextCursor || it.version > page.nextEditCursor } ||
-            rows.favoriteChanges.any { it.sequence > page.nextFavoriteCursor || (kind == History.FAVORITES && !it.favorite) }) {
+            rows.favoriteChanges.any { it.sequence > page.nextFavoriteCursor || (kind == History.FAVORITES && !it.favorite) })
             throw FerryProtocolException("Invalid history snapshot")
-        }
         page
     }
+
+    fun searchPage(bytes: ByteArray, before: Long): SearchPage = decode(bytes) { descendingPage(it, before) }
 
     private fun descendingPage(root: JSONObject, before: Long): SearchPage {
         // Old servers may ignore history= and return a perfectly valid *forward* page.
         if (!root.has("has_more") || !root.has("next_before") || !root.has("favorite_changes")) {
             val plain = root.has("messages") && root.has("next_cursor") && !root.has("has_more") && !root.has("next_before")
-            if (plain) messages(root.toString().toByteArray(Charsets.UTF_8)) // Validate before falling back to the old feed.
+            if (plain) messages(root.toString().toByteArray(Charsets.UTF_8)) // Validate the old envelope before opting into it.
             throw PagingUnavailable(plainFeed = plain)
         }
         val rows = root.getJSONArray("messages")
@@ -365,24 +330,6 @@ object FerryJson {
         .put("password", password)
         .toString().toByteArray(Charsets.UTF_8)
 
-    fun favoriteBody(favorite: Boolean): ByteArray = JSONObject().put("favorite", favorite).toString().toByteArray(Charsets.UTF_8)
-
-    fun favorite(bytes: ByteArray): FavoriteChange = decode(bytes, ::favorite)
-
-    private fun favorite(value: JSONObject): FavoriteChange {
-        val id = requiredString(value, "id").also(::requireId)
-        val starred = value.get("favorite") as? Boolean ?: throw FerryProtocolException("Invalid favorite state")
-        val sequence = integer(value, "sequence")
-        if (sequence < 0 || (sequence == 0L && starred)) throw FerryProtocolException("Invalid favorite version")
-        return FavoriteChange(id, starred, sequence)
-    }
-
-    private fun integer(value: JSONObject, key: String): Long = when (val number = value.get(key)) {
-        is Long -> number
-        is Int -> number.toLong()
-        else -> throw FerryProtocolException("Invalid $key")
-    }
-
     fun textBody(text: String, expiresIn: Long? = null, replyTo: String? = null, replyGroup: Boolean = false): ByteArray = JSONObject().put("text", text).apply {
         require(!replyGroup || replyTo != null)
         if (expiresIn != null) put("expires_in", expiresIn.also { require(Durations.valid(it)) })
@@ -400,26 +347,36 @@ object FerryJson {
         val createdAt = requiredString(value, "created_at")
         requireTimestamp(createdAt)
         return FerryDevice(id, name, DeviceKind.decode(requiredString(value, "kind")), createdAt,
-            photo = (value.opt("photo") as? String)?.takeIf(photoPattern::matches),
-            displayName = (value.opt("display_name") as? String)?.trim()?.takeIf { it.isNotEmpty() })
+            photo = photoRevision(value.opt("photo") as? String), displayName = optionalName(value, "display_name"),
+            lastSeenAt = (value.opt("last_seen_at") as? String)?.takeIf { runCatching { Instant.parse(it) }.isSuccess })
     }
 
     private val photoPattern = Regex("^[0-9a-f]{16}$")
     internal fun photoRevision(value: String?): String? = value?.trim('"')?.takeIf(photoPattern::matches)
-
-    /** Like the Web, a malformed optional sender field is ignored rather than rejecting the message. */
-    internal fun senderProfile(value: JSONObject, agent: Boolean): SenderProfile? {
-        if (agent) return null
+    private fun optionalName(value: JSONObject, key: String): String? = (value.opt(key) as? String)?.trim()
+        ?.takeIf { it.isNotEmpty() && validProfileName(it) }
+    private fun senderProfile(value: JSONObject): SenderProfile? {
+        if (value.opt("agent") == true) return null
         val id = (value.opt("sender_id") as? String)?.takeIf(idPattern::matches) ?: return null
-        return SenderProfile(id, (value.opt("sender_photo") as? String)?.takeIf(photoPattern::matches),
-            (value.opt("sender_display_name") as? String)?.trim()?.takeIf { it.isNotEmpty() })
+        return SenderProfile(id, photoRevision(value.opt("sender_photo") as? String), optionalName(value, "sender_display_name"))
+    }
+    // Session/Join keep the connection identity. Shared profile fields come
+    // from the matching row in the authenticated Devices envelope.
+    fun deviceProfile(bytes: ByteArray, id: String): FerryDevice = decode(bytes) { root ->
+        requireId(id)
+        val values = root.getJSONArray("devices")
+        val own = (0 until values.length()).asSequence().map(values::getJSONObject)
+            .singleOrNull { it.opt("id") == id }
+            ?: throw FerryProtocolException("This device is not in the current profile list.")
+        device(own)
     }
 
-    fun nameBody(name: String): ByteArray = JSONObject().put("name", name).toString().toByteArray(Charsets.UTF_8)
-    fun photoRevisionBody(bytes: ByteArray): String = decode(bytes) { root ->
-        photoRevision(requiredString(root, "photo")) ?: throw FerryProtocolException("Invalid photo revision")
+    fun photoRevisionBody(bytes: ByteArray): String = decode(bytes) {
+        photoRevision(requiredString(it, "photo")) ?: throw FerryProtocolException("Invalid photo revision")
     }
-    fun displayNameBody(bytes: ByteArray): String = decode(bytes) { root -> requiredString(root, "display_name") }
+    fun displayNameBody(bytes: ByteArray): String = decode(bytes) {
+        optionalName(it, "display_name") ?: throw FerryProtocolException("Invalid display name")
+    }
 
     private fun message(value: JSONObject): FerryMessage {
         val id = requiredString(value, "id")
@@ -427,29 +384,26 @@ object FerryJson {
         val sequence = value.getLong("sequence")
         if (sequence < 1) throw FerryProtocolException("Invalid message sequence")
         val sender = requiredString(value, "sender_name")
-        val senderKind = DeviceKind.decode(requiredString(value, "sender_kind"))
+        val agent = value.opt("agent") == true
+        if (value.has("agent") && !agent) throw FerryProtocolException("Invalid agent marker")
+        if (!agent && value.has("reply_markup")) throw FerryProtocolException("Reply menu without an agent result")
+        val markup = if (agent && value.has("reply_markup")) replyMarkup(value.opt("reply_markup")) else null
+        val senderKind = if (agent) DeviceKind.BROWSER else DeviceKind.decode(requiredString(value, "sender_kind"))
         val createdAt = requiredString(value, "created_at")
         requireTimestamp(createdAt)
         val mine = value.optBoolean("is_current_device", false)
-        val agent = value.has("agent")
-        if (agent && value.get("agent") != true) throw FerryProtocolException("Invalid agent marker")
-        if (value.has("reply_markup") && !agent) throw FerryProtocolException("Reply menu without an agent result")
-        // A malformed menu is shown as plain output, never as partial buttons.
-        val markup = if (agent && value.has("reply_markup")) replyMarkup(value.opt("reply_markup")) else null
-        val tags = TagJson.messageTags(value)
+        val expiresAt = if (!value.has("expires_at") || value.isNull("expires_at")) null
+            else (value.opt("expires_at") as? String ?: throw FerryProtocolException("Invalid expiry")).also(::requireTimestamp)
         val hasText = value.has("text") && !value.isNull("text")
         val hasFile = value.has("file") && !value.isNull("file")
-        val expiresAt = if (value.isNull("expires_at")) null else requiredString(value, "expires_at").also(::requireTimestamp)
         return when (requiredString(value, "kind")) {
             "text" -> {
                 if (!hasText || hasFile) throw FerryProtocolException("Text message payload does not match kind")
-                val version = if (value.has("edit_sequence")) value.getLong("edit_sequence") else 0L
+                val version = if (value.has("edit_sequence")) integer(value, "edit_sequence") else 0L
                 if (version < 0) throw FerryProtocolException("Invalid edit version")
-                val editor = if (value.isNull("edited_by")) null else value.getString("edited_by").takeIf { it.isNotBlank() }
-                FerryMessage.Text(id, sequence, sender, senderKind, createdAt, requiredString(value, "text"), mine, version, editor, agent, markup,
-                    expiresAt = expiresAt, tags = tags, replyTo = if (value.isNull("reply_to")) null else replyRef(value.get("reply_to")),
-                    profile = senderProfile(value, agent),
-                    editedByDisplayName = (value.opt("edited_by_display_name") as? String)?.trim()?.takeIf { it.isNotEmpty() })
+                FerryMessage.Text(id, sequence, sender, senderKind, createdAt, requiredString(value, "text"), mine,
+                    senderProfile(value), version, optionalName(value, "edited_by"), optionalName(value, "edited_by_display_name"), expiresAt, TagJson.messageTags(value),
+                    replyTo = if (!value.has("reply_to") || value.isNull("reply_to")) null else replyRef(value.get("reply_to")), agent = agent, replyMarkup = markup)
             }
             "file" -> {
                 if (hasText || !hasFile) throw FerryProtocolException("File message payload does not match kind")
@@ -461,12 +415,9 @@ object FerryJson {
                 FerryMessage.File(
                     id, sequence, sender, senderKind, createdAt,
                     FerryFile(requiredString(file, "name"), requiredString(file, "media_type"), size, downloadUrl),
-                    mine, if (value.isNull("batch_id")) null else (value.get("batch_id") as? String)?.also(::requireId)
-                        ?: throw FerryProtocolException("Invalid batch ID"),
-                    agent, markup, if (agent && value.has("edit_sequence")) value.getLong("edit_sequence").also {
-                        if (it < 0) throw FerryProtocolException("Invalid edit version")
-                    } else 0L,
-                    expiresAt = expiresAt, tags = tags, profile = senderProfile(value, agent),
+                    mine, senderProfile(value),
+                    (value.opt("batch_id") as? String)?.also(::requireId), expiresAt, TagJson.messageTags(value), agent = agent, replyMarkup = markup,
+                    menuSequence = if (agent && value.has("edit_sequence")) integer(value, "edit_sequence").also { if (it < 0) throw FerryProtocolException("Invalid menu version") } else 0,
                 )
             }
             else -> throw FerryProtocolException("Unknown message kind")
@@ -507,6 +458,12 @@ object FerryJson {
         }
     }
 
+    private fun integer(value: JSONObject, key: String): Long = when (val raw = value.get(key)) {
+        is Long -> raw
+        is Int -> raw.toLong()
+        else -> throw FerryProtocolException("Invalid $key")
+    }
+
     private fun requiredString(value: JSONObject, key: String): String {
         val result = value.getString(key)
         if (result.isEmpty()) throw FerryProtocolException("Empty $key")
@@ -517,12 +474,12 @@ object FerryJson {
         if (!idPattern.matches(value)) throw FerryProtocolException("Invalid Ferry ID")
     }
 
-    private fun requireTimestamp(value: String) { instant(value) }
-
-    private fun instant(value: String): Instant = try {
-        Instant.parse(value)
-    } catch (error: Exception) {
-        throw FerryProtocolException("Invalid timestamp", error)
+    private fun requireTimestamp(value: String) {
+        try {
+            Instant.parse(value)
+        } catch (error: Exception) {
+            throw FerryProtocolException("Invalid timestamp", error)
+        }
     }
 
     private fun requireToken(value: String) {

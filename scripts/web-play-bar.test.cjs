@@ -322,32 +322,3 @@ test('recalling the playing message ends playback wherever it is shown', async t
   assert.ok(await element.evaluate(a => a.paused && !a.hasAttribute('src')), 'The recalled file stopped playing');
   assert.deepEqual(errors, []);
 });
-
-// The ticket can fail after the user leaves the row for another screen.
-// This uses a real upload and a controlled failed response, not media events.
-test('a failed play request remains visible while Settings hides the chat status', async t => {
-  const {tracks:[file]} = await fixtures(t, false);
-  const {page, peer, errors} = await startFixture(t);
-  await send(peer, file); await page.bringToFront();
-  const row = fileRow(page, file); await row.waitFor();
-  const id = await row.getAttribute('data-message-id');
-  let release;
-  const held = new Promise(resolve => { release = resolve; });
-  t.after(() => release());
-  await page.route(u => u.pathname.endsWith(`/files/${id}/link`), async route => {
-    await held;
-    await route.fulfill({status:503, json:{error:{message:'Audio ticket unavailable'}}});
-  });
-  const asked = page.waitForRequest(r => r.method() === 'POST' && new URL(r.url()).pathname.endsWith(`/files/${id}/link`));
-  await row.locator('button.audio-toggle').click(); await asked;
-  await openView(page, 'settings');
-  assert.ok(await page.locator('#status').isHidden());
-  release();
-  const notice = page.locator('#action-notice');
-  await notice.filter({hasText:'Cannot play'}).waitFor();
-  assert.match(await notice.innerText(), /Harbor tone\.wav/);
-  assert.equal(await page.locator('.play-bar:visible').count(), 0);
-  await notice.getByRole('button', {name:'Dismiss message'}).click();
-  await notice.waitFor({state:'hidden'});
-  assert.deepEqual(errors, []);
-});

@@ -61,16 +61,16 @@ private const val CROP_SHARE = 2f / 3f
  * The dimmed area outside the circle is cut off. Only Save replaces the photo; Cancel and Back keep the old one.
  */
 @Composable
-internal fun PhotoEditorDialog(draft: PhotoDraft, model: FerryViewModel) {
+internal fun PhotoEditorDialog(draft: PhotoDraft, model: FerryViewModel, busy: Boolean) {
     val image = remember(draft.image) { draft.image.asImageBitmap() }
     val crop = remember(draft.image) { PhotoCrop(draft.image.width, draft.image.height) }
     var frame by remember(draft.image) { mutableStateOf(crop.centered()) }
     // Stage pixels showing the saved square's side, for drags and the TalkBack moves.
     var view by remember { mutableFloatStateOf(1f) }
     val zoom = (frame.zoom * 100).roundToInt(); val angle = frame.degrees.roundToInt()
-    fun move(dx: Float, dy: Float): Boolean { frame = crop.panned(frame, dx.toDouble(), dy.toDouble(), view.toDouble()); return true }
+    fun move(dx: Float, dy: Float): Boolean { if (busy) return false; frame = crop.panned(frame, dx.toDouble(), dy.toDouble(), view.toDouble()); return true }
 
-    Dialog(onDismissRequest = model::discardPhotoDraft, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = model::discardPhotoDraft, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Surface(Modifier.fillMaxWidth(0.94f).widthIn(max = 420.dp), shape = MaterialTheme.shapes.large) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
@@ -80,9 +80,9 @@ internal fun PhotoEditorDialog(draft: PhotoDraft, model: FerryViewModel) {
                 Canvas(Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).clipToBounds()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .onSizeChanged { view = minOf(it.width, it.height) * CROP_SHARE }
-                    .pointerInput(crop) {
+                    .pointerInput(crop, busy) {
                         detectTransformGestures { _, pan, zoomChange, _ ->
-                            frame = crop.panned(crop.zoomed(frame, frame.zoom * zoomChange), pan.x.toDouble(), pan.y.toDouble(), view.toDouble())
+                            if (!busy) frame = crop.panned(crop.zoomed(frame, frame.zoom * zoomChange), pan.x.toDouble(), pan.y.toDouble(), view.toDouble())
                         }
                     }
                     .semantics {
@@ -111,22 +111,22 @@ internal fun PhotoEditorDialog(draft: PhotoDraft, model: FerryViewModel) {
                     Text("Zoom")
                     Slider(frame.zoom.toFloat(), { frame = crop.zoomed(frame, it.toDouble()) }, Modifier.weight(1f).padding(horizontal = 10.dp)
                         .semantics { contentDescription = "Zoom"; stateDescription = "$zoom%" },
-                        valueRange = PhotoCrop.MIN_ZOOM.toFloat()..PhotoCrop.MAX_ZOOM.toFloat())
+                        enabled = !busy, valueRange = PhotoCrop.MIN_ZOOM.toFloat()..PhotoCrop.MAX_ZOOM.toFloat())
                     Text("$zoom%")
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Angle")
                     Slider(frame.degrees.toFloat(), { frame = crop.turned(frame, it.roundToInt().toDouble()) }, Modifier.weight(1f).padding(horizontal = 10.dp)
                         .semantics { contentDescription = "Angle"; stateDescription = "$angle degrees" },
-                        valueRange = -180f..180f)
+                        enabled = !busy, valueRange = -180f..180f)
                     Text("$angle°")
                 }
                 draft.error?.let { Text(it, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ frame = crop.rotatedClockwise(frame) }, Modifier.semantics { contentDescription = "Rotate clockwise by 90 degrees" }) { Text("↻ 90°") }
-                    OutlinedButton({ frame = crop.centered() }) { Text("Reset") }
+                    OutlinedButton({ frame = crop.rotatedClockwise(frame) }, Modifier.semantics { contentDescription = "Rotate clockwise by 90 degrees" }, enabled = !busy) { Text("↻ 90°") }
+                    OutlinedButton({ frame = crop.centered() }, enabled = !busy) { Text("Reset") }
                     TextButton(model::discardPhotoDraft) { Text("Cancel") }
-                    Button({ model.savePhotoDraft(frame) }) { Text("Save") }
+                    Button({ model.savePhotoDraft(frame) }, enabled = !busy) { Text(if (busy) "Saving…" else "Save") }
                 }
             }
         }

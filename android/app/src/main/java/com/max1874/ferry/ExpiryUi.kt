@@ -241,7 +241,7 @@ private fun CustomDurationFields(choice: DurationChoice, enabled: Boolean) {
 /** ⋮ item after Select messages: `Auto-cleanup`, or `Auto-cleanup: 1d` while on. */
 @Composable
 internal fun AutoCleanupMenuItem(state: FerryUiState, onClick: () -> Unit) {
-    val on = state.currentTimeline.retentionSeconds
+    val on = state.timeline.retentionSeconds
     DropdownMenuItem({ Text(if (on == null) "Auto-cleanup" else "Auto-cleanup: ${Durations.compact(on)}") }, onClick,
         leadingIcon = { StrokeIcon(timerIconPaths, LocalContentColor.current, size = 18.dp) },
         enabled = state.phase == ConnectionPhase.CONNECTED && state.timelines.isNotEmpty() && state.autoCleanup == null)

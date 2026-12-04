@@ -5,7 +5,6 @@ struct Device: Codable, Equatable, Sendable {
     let id: String
     let name: String
     let createdAt: String
-
     enum CodingKeys: String, CodingKey { case id, name, createdAt = "created_at" }
 }
 
@@ -22,7 +21,6 @@ nonisolated struct FileInfo: Codable, Equatable, Sendable {
     }
 }
 
-/// One one-shot choice on a connector reply. callback_data is opaque: never a prompt, command or URL.
 nonisolated struct ReplyChoice: Equatable, Hashable, Sendable {
     let text: String
     let callbackData: String
@@ -35,46 +33,24 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
     let sequence: Int64
     let kind: Kind
     let senderName: String
-    let senderKind: String?
+    let senderKind: String
     let createdAt: String
     let isCurrentDevice: Bool
-    let text: String?
-    let file: FileInfo?
+    private(set) var senderID: String?
+    private(set) var senderDisplayName: String?
+    private(set) var senderPhoto: String?
     let batchID: String?
-    /// Text edits, or a connector's menu change on an agent file result. Zero when never edited.
     let editSequence: Int64
     let editedBy: String?
+    /// The editor's shared name, read like `senderDisplayName`.
     let editedByDisplayName: String?
-    /// Ferry recorded this as a connector result. Only such rows may carry a reply menu.
-    let agent: Bool
-    /// The validated one-shot menu of a connector result. A malformed menu is nil: plain output, never partial buttons.
-    let replyMarkup: [[ReplyChoice]]?
-    /// When the server recalls this message; nil when it does not expire. Edits never change it.
     let expiresAt: Date?
-    /// Tag IDs as this row was read, sorted. Absent means none. Shown tags come from `TagStore`, never from here.
     let tags: [String]
-    /// The original this text replies to, resolved by the server on every read; nil when it is not a reply.
     let replyTo: ReplyRef?
-    /// The joined device that sent it; absent for connector results and older rows. A malformed value is absent.
-    let senderID: String?
-    /// The sender's current shared photo revision, read with the message; nil without a photo.
-    private(set) var senderPhoto: String?
-    /// The sender's current shared display name, read with the message; nil without one. Never replaces `senderName`.
-    private(set) var senderDisplayName: String?
-
-    func withSenderProfile(name: String?, photo: String?) -> Self {
-        var copy = self
-        copy.senderDisplayName = name
-        copy.senderPhoto = photo
-        return copy
-    }
-
-    // Read only; kept out of `CodingKeys` so encoding stays unchanged.
+    let agent: Bool
+    let replyMarkup: [[ReplyChoice]]?
     private enum AgentKeys: String, CodingKey { case agent, replyMarkup = "reply_markup" }
-    private enum ExpiryKeys: String, CodingKey { case expiresAt = "expires_at" }
-    private enum TagKeys: String, CodingKey { case tags }
     private enum ReplyKeys: String, CodingKey { case replyTo = "reply_to" }
-    private enum SenderKeys: String, CodingKey { case senderID = "sender_id", senderPhoto = "sender_photo", senderDisplayName = "sender_display_name" }
     private nonisolated struct WireMarkup: Decodable {
         nonisolated struct Choice: Decodable { let text: String; let callback_data: String }
         let inline_keyboard: [[Choice]]
@@ -95,12 +71,19 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
         return rows.map { $0.map { ReplyChoice(text: $0.text, callbackData: $0.callback_data) } }
     }
 
+    private enum TagKeys: String, CodingKey { case tags }
+    let text: String?
+    let file: FileInfo?
+
+    private enum ExpiryKeys: String, CodingKey { case expiresAt = "expires_at" }
     enum CodingKeys: String, CodingKey {
         case id, sequence, kind, text, file
-        case batchID = "batch_id", editSequence = "edit_sequence", editedBy = "edited_by", editedByDisplayName = "edited_by_display_name"
+        case batchID = "batch_id"
         case senderName = "sender_name", senderKind = "sender_kind"
         case createdAt = "created_at"
         case isCurrentDevice = "is_current_device"
+        case senderID = "sender_id", senderDisplayName = "sender_display_name", senderPhoto = "sender_photo"
+        case editSequence = "edit_sequence", editedBy = "edited_by", editedByDisplayName = "edited_by_display_name"
     }
 
     init(from decoder: Decoder) throws {
@@ -109,20 +92,23 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
         sequence = try values.decode(Int64.self, forKey: .sequence)
         kind = try values.decode(Kind.self, forKey: .kind)
         senderName = try values.decode(String.self, forKey: .senderName)
-        senderKind = try values.decodeIfPresent(String.self, forKey: .senderKind)
+        senderKind = try values.decodeIfPresent(String.self, forKey: .senderKind) ?? "device"
         createdAt = try values.decode(String.self, forKey: .createdAt)
         isCurrentDevice = try values.decodeIfPresent(Bool.self, forKey: .isCurrentDevice) ?? false
-        text = try values.decodeIfPresent(String.self, forKey: .text)
-        file = try values.decodeIfPresent(FileInfo.self, forKey: .file)
+        senderID = (try? values.decode(String.self, forKey: .senderID)).flatMap { ProfileIdentity.validID($0) ? $0 : nil }
+        senderDisplayName = ProfileIdentity.displayName(try? values.decode(String.self, forKey: .senderDisplayName))
+        senderPhoto = (try? values.decode(String.self, forKey: .senderPhoto)).flatMap { ProfileIdentity.validPhoto($0) ? $0 : nil }
         batchID = try values.decodeIfPresent(String.self, forKey: .batchID)
         editSequence = try values.decodeIfPresent(Int64.self, forKey: .editSequence) ?? 0
         editedBy = try values.decodeIfPresent(String.self, forKey: .editedBy)
         editedByDisplayName = try? values.decode(String.self, forKey: .editedByDisplayName)
-        guard kind == .text ? text != nil && file == nil : file != nil && text == nil else {
-            throw DecodingError.dataCorrupted(.init(codingPath: values.codingPath, debugDescription: "Message payload does not match kind"))
-        }
+        guard editSequence >= 0 else { throw DecodingError.dataCorruptedError(forKey: .editSequence, in: values, debugDescription: "Negative edit sequence") }
+        let expiry = try decoder.container(keyedBy: ExpiryKeys.self)
+        expiresAt = MessageExpiry.instant(try? expiry.decodeIfPresent(String.self, forKey: .expiresAt))
+        let labels = try decoder.container(keyedBy: TagKeys.self)
+        tags = try labels.decodeIfPresent([String].self, forKey: .tags) ?? []
+        guard TagJSON.validList(tags) else { throw DecodingError.dataCorruptedError(forKey: .tags, in: labels, debugDescription: "Invalid tag list") }
         let marks = try decoder.container(keyedBy: AgentKeys.self)
-        // Present only as `true`. A menu without the server's agent marker is a protocol error.
         if marks.contains(.agent) {
             guard try marks.decode(Bool.self, forKey: .agent) else {
                 throw DecodingError.dataCorruptedError(forKey: .agent, in: marks, debugDescription: "Invalid agent marker")
@@ -133,95 +119,113 @@ nonisolated struct MessagePayload: Codable, Equatable, Identifiable, Sendable {
             throw DecodingError.dataCorruptedError(forKey: .replyMarkup, in: marks, debugDescription: "Reply menu without an agent result")
         }
         replyMarkup = agent ? (try? marks.decode(WireMarkup.self, forKey: .replyMarkup)).flatMap(Self.validMarkup) : nil
-        let expiry = try decoder.container(keyedBy: ExpiryKeys.self)
-        expiresAt = MessageExpiry.instant(try? expiry.decodeIfPresent(String.self, forKey: .expiresAt))
-        let labels = try decoder.container(keyedBy: TagKeys.self)
-        tags = try labels.decodeIfPresent([String].self, forKey: .tags) ?? []
-        guard TagJSON.validList(tags) else {
-            throw DecodingError.dataCorruptedError(forKey: .tags, in: labels, debugDescription: "Invalid tag list")
-        }
-        // A present but unreadable reference still marks a reply: it shows as unavailable, never as plain text.
+        if agent { senderID = nil; senderPhoto = nil; senderDisplayName = nil }
         let reply = try decoder.container(keyedBy: ReplyKeys.self)
-        if reply.contains(.replyTo), (try? reply.decodeNil(forKey: .replyTo)) != true {
-            replyTo = (try? reply.decode(ReplyRef.self, forKey: .replyTo)) ?? ReplyRef.unavailable
-        } else { replyTo = nil }
-        // Display only: a missing or malformed identity falls back to the name and the initial.
-        let sender = try decoder.container(keyedBy: SenderKeys.self)
-        senderID = (try? sender.decodeIfPresent(String.self, forKey: .senderID)).flatMap { TimelineJSON.hex($0) ? $0 : nil }
-        senderPhoto = (try? sender.decodeIfPresent(String.self, forKey: .senderPhoto))
-            .flatMap { $0.wholeMatch(of: /[0-9a-f]{16}/) != nil ? $0 : nil }
-        senderDisplayName = SenderRuns.sharedName(try? sender.decodeIfPresent(String.self, forKey: .senderDisplayName))
+        replyTo = reply.contains(.replyTo) && (try? reply.decodeNil(forKey: .replyTo)) != true
+            ? ((try? reply.decode(ReplyRef.self, forKey: .replyTo)) ?? .unavailable) : nil
+        text = try values.decodeIfPresent(String.self, forKey: .text)
+        file = try values.decodeIfPresent(FileInfo.self, forKey: .file)
+        guard kind == .text ? text != nil && file == nil : file != nil && text == nil else {
+            throw DecodingError.dataCorrupted(.init(codingPath: values.codingPath, debugDescription: "Message payload does not match kind"))
+        }
+    }
+
+    /// Profile metadata is independent of the immutable message body and its edit version.
+    func withSenderProfile(id: String, name: String?, photo: String?) -> Self {
+        var message = self
+        message.senderID = id
+        message.senderDisplayName = name
+        message.senderPhoto = photo
+        return message
     }
 }
 
-/// `max_file_bytes` is the server's maximum file size; a server without the setting omits it.
-struct AccessClaim: Decodable, Sendable { let device: Device; let token: String; var max_file_bytes: Int64? = nil }
-struct SessionPayload: Decodable, Sendable { let device: Device; let max_file_bytes: Int64?; var link_previews: Bool? = nil }
-struct AccessPolicy: Decodable, Sendable { let password_required: Bool }
-nonisolated struct FavoriteChange: Decodable, Equatable, Sendable { let id: String; let favorite: Bool; let sequence: Int64 }
+struct AccessClaim: Decodable, Sendable { let device: Device; let token: String }
+struct SessionPayload: Decodable, Sendable {
+    let device: Device
+    var max_file_bytes: Int64? = nil
+    var link_previews: Bool? = nil
+    var supportsHistory = false
+    var senderNames = false
+    var senderPhotos = false
+    var replies = false
+    var replyGroups = false
+    enum CodingKeys: String, CodingKey { case device, max_file_bytes, link_previews }
+}
 
+nonisolated enum ProfileIdentity {
+    static func displayName(_ value: String?) -> String? {
+        guard let name = value?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty, name.utf8.count <= 64 else { return nil }
+        return name
+    }
+    static func validID(_ value: String) -> Bool { value.wholeMatch(of: /[0-9a-f]{32}/) != nil }
+    static func validPhoto(_ value: String) -> Bool { value.wholeMatch(of: /[0-9a-f]{16}/) != nil }
+}
+
+nonisolated struct FerryAPIError: LocalizedError, Sendable {
+    let status: Int
+    let code: String
+    let message: String
+    var errorDescription: String? { message }
+}
+struct AccessPolicy: Decodable, Sendable { let password_required: Bool }
 struct MessagesPage: Decodable, Sendable {
-    let edits: [MessagePayload]
-    let favorites: [FavoriteChange]
-    let hasChangeStreams: Bool
-    let nextEditCursor: Int64
-    let nextFavoriteCursor: Int64
+    nonisolated static let limit = 200
     let messages: [MessagePayload]
     let nextCursor: Int64
     let retractedIDs: [String]
     let nextRetractionCursor: Int64
-    /// The tag stream, only when asked for with `after_tag`: all three keys or none (an older server).
-    let tagChanges: [TagChange]
-    let nextTagCursor: Int64
-    let tagsRevision: String?
+    let edits: [MessagePayload]
+    let nextEditCursor: Int64
+    let supportsEdits: Bool
+    var favorites: [FavoriteChange] = []
+    var nextFavoriteCursor: Int64 = 0
+    var supportsFavorites = false
+    var tagChanges: [TagChange] = []
+    var nextTagCursor: Int64 = 0
+    var tagsRevision: String?
     var hasTagStream: Bool { tagsRevision != nil }
+    func hasTagBacklog(after mark: Int64) -> Bool { hasTagStream && tagChanges.count == Self.limit && nextTagCursor > mark }
+
+    func hasMore(after: Int64, afterRetraction: Int64, afterEdit: Int64 = 0, afterFavorite: Int64 = 0) -> Bool {
+        (messages.count == Self.limit && nextCursor > after) ||
+        (retractedIDs.count == Self.limit && nextRetractionCursor > afterRetraction) ||
+        (edits.count == Self.limit && nextEditCursor > afterEdit) ||
+        (favorites.count == Self.limit && nextFavoriteCursor > afterFavorite)
+    }
+
     enum CodingKeys: String, CodingKey {
         case messages
-        case edits = "edited_messages", favorites = "favorite_changes"
-        case nextEditCursor = "next_edit_cursor", nextFavoriteCursor = "next_favorite_cursor"
         case nextCursor = "next_cursor"
         case retractedIDs = "retracted_ids"
         case nextRetractionCursor = "next_retraction_cursor"
+        case edits = "edited_messages", nextEditCursor = "next_edit_cursor"
+        case favorites = "favorite_changes", nextFavoriteCursor = "next_favorite_cursor"
         case tagChanges = "tag_changes", nextTagCursor = "next_tag_cursor", tagsRevision = "tags_revision"
     }
 
-    // Each stream has its own limit and exclusive cursor. A short page in one
-    // cannot hide a full page in another; unrelated progress must not spin on
-    // a repeated full page from a stalled stream.
-    func hasBacklog(after: Int64, retraction: Int64, edit: Int64, favorite: Int64) -> Bool {
-        let limit = HistoryResults.limit
-        return (messages.count == limit && nextCursor > after)
-            || (retractedIDs.count == limit && nextRetractionCursor > retraction)
-            || (edits.count == limit && nextEditCursor > edit)
-            || (favorites.count == limit && nextFavoriteCursor > favorite)
-    }
-
-    init(messages: [MessagePayload], nextCursor: Int64, retractedIDs: [String] = [], nextRetractionCursor: Int64 = 0) {
-        self.edits = []; self.favorites = []; self.hasChangeStreams = true
-        self.nextEditCursor = 0; self.nextFavoriteCursor = 0
+    init(messages: [MessagePayload], nextCursor: Int64, retractedIDs: [String] = [], nextRetractionCursor: Int64 = 0, edits: [MessagePayload] = [], nextEditCursor: Int64 = 0, supportsEdits: Bool = false) {
         self.messages = messages
         self.nextCursor = nextCursor
         self.retractedIDs = retractedIDs
         self.nextRetractionCursor = nextRetractionCursor
-        self.tagChanges = []; self.nextTagCursor = 0; self.tagsRevision = nil
+        self.edits = edits; self.nextEditCursor = nextEditCursor; self.supportsEdits = supportsEdits
     }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        let streams: [CodingKeys] = [.nextFavoriteCursor, .favorites, .nextEditCursor, .edits, .nextRetractionCursor, .retractedIDs]
-        hasChangeStreams = streams.allSatisfy(values.contains)
-        edits = try values.decodeIfPresent([MessagePayload].self, forKey: .edits) ?? []
-        // A connector can change the menu on the representative file of a file-only result.
-        guard edits.allSatisfy({ $0.kind == .text || $0.agent }) else {
-            throw DecodingError.dataCorruptedError(forKey: .edits, in: values, debugDescription: "Edit stream contains a non-text message")
-        }
-        favorites = try values.decodeIfPresent([FavoriteChange].self, forKey: .favorites) ?? []
-        nextEditCursor = try values.decodeIfPresent(Int64.self, forKey: .nextEditCursor) ?? 0
-        nextFavoriteCursor = try values.decodeIfPresent(Int64.self, forKey: .nextFavoriteCursor) ?? 0
         messages = try values.decode([MessagePayload].self, forKey: .messages)
         nextCursor = try values.decode(Int64.self, forKey: .nextCursor)
         retractedIDs = try values.decodeIfPresent([String].self, forKey: .retractedIDs) ?? []
         nextRetractionCursor = try values.decodeIfPresent(Int64.self, forKey: .nextRetractionCursor) ?? 0
+        edits = try values.decodeIfPresent([MessagePayload].self, forKey: .edits) ?? []
+        let announced = try values.decodeIfPresent(Int64.self, forKey: .nextEditCursor)
+        guard announced.map({ $0 >= 0 }) ?? true else {
+            throw DecodingError.dataCorruptedError(forKey: .nextEditCursor, in: values, debugDescription: "Negative edit cursor")
+        }
+        supportsEdits = announced != nil
+        nextEditCursor = announced ?? 0
+        favorites = try values.decodeIfPresent([FavoriteChange].self, forKey: .favorites) ?? []
         let tagKeys: [CodingKeys] = [.tagChanges, .nextTagCursor, .tagsRevision]
         if tagKeys.contains(where: values.contains) {
             // Last state per message in ascending sequence; a partial or reordered stream is a protocol error.
@@ -235,33 +239,38 @@ struct MessagesPage: Decodable, Sendable {
         } else {
             tagChanges = []; nextTagCursor = 0; tagsRevision = nil
         }
-    }
-
-    /// The tag stream's own limit and cursor, like the others in `hasBacklog`.
-    func hasTagBacklog(after tag: Int64) -> Bool {
-        hasTagStream && tagChanges.count == HistoryResults.limit && nextTagCursor > tag
+        let favoriteMark = try values.decodeIfPresent(Int64.self, forKey: .nextFavoriteCursor)
+        supportsFavorites = favoriteMark != nil
+        nextFavoriteCursor = favoriteMark ?? 0
+        guard nextFavoriteCursor >= 0, favorites.allSatisfy({ $0.sequence > 0 && $0.sequence <= nextFavoriteCursor }) else {
+            throw DecodingError.dataCorruptedError(forKey: .nextFavoriteCursor, in: values, debugDescription: "Invalid favorite cursor")
+        }
     }
 }
 
-struct APIErrorEnvelope: Decodable, Sendable {
+nonisolated struct APIErrorEnvelope: Decodable, Sendable {
     struct Detail: Decodable, Sendable { let code: String; let message: String }
     let error: Detail
 }
 
 nonisolated struct SelectedFile: Identifiable, Equatable, Sendable {
+    nonisolated static let maximumBytes: Int64 = 64 << 20
+
+    /// Each queue entry is its own, even for the same file picked twice.
     let id = UUID()
     var batchID: String?
-    /// Set with the batch when a send claims the entry, so every file of one send (and its retry) carries the same expiry.
-    var expiresIn: Int?
     var assignedToSend = false
+    var expiresIn: Int?
 
     /// A picked file is read from disk when it is sent. A pasted image has no
     /// file behind it, so its bytes travel with the selection and are released
-    /// with it.
+    /// with it. A dropped file, like a photo or video picked in Photos, exists
+    /// only while the system delivers it, so Ferry sends a private copy of it.
     enum Contents: Equatable, Sendable {
-        case file(URL) // Document picker: reacquire scope at send time.
-        case snapshot(TransferFile, isVoiceRecording: Bool) // Retained through retries and in-flight reads.
+        case file(URL)
         case pasted(Data)
+        case dropped(DroppedFile)
+        case snapshot(TransferFile, isVoiceRecording: Bool)
     }
 
     let contents: Contents
@@ -278,13 +287,6 @@ nonisolated struct SelectedFile: Identifiable, Equatable, Sendable {
         mediaType = UTType(filenameExtension: (name as NSString).pathExtension)?.preferredMIMEType ?? "application/octet-stream"
     }
 
-    nonisolated init(snapshot: TransferFile, size: Int64, isVoiceRecording: Bool = false) {
-        contents = .snapshot(snapshot, isVoiceRecording: isVoiceRecording)
-        name = snapshot.url.lastPathComponent
-        self.size = size
-        mediaType = isVoiceRecording ? "audio/mp4" : (UTType(filenameExtension: snapshot.url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
-    }
-
     nonisolated init(pasted data: Data, name: String, mediaType: String) {
         contents = .pasted(data)
         self.name = name
@@ -292,15 +294,29 @@ nonisolated struct SelectedFile: Identifiable, Equatable, Sendable {
         self.mediaType = mediaType
     }
 
-    nonisolated var url: URL? {
-        switch contents {
-        case .file(let url): url
-        case .snapshot(let file, _): file.url
-        case .pasted: nil
-        }
+    nonisolated init(dropped copy: DroppedFile, size: Int64) {
+        contents = .dropped(copy)
+        name = copy.url.lastPathComponent
+        self.size = size
+        mediaType = UTType(filenameExtension: copy.url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+    }
+
+    nonisolated init(snapshot: TransferFile, size: Int64, isVoiceRecording: Bool = false) {
+        contents = .snapshot(snapshot, isVoiceRecording: isVoiceRecording)
+        name = snapshot.url.lastPathComponent
+        self.size = size
+        mediaType = isVoiceRecording ? "audio/mp4" : (UTType(filenameExtension: snapshot.url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
     }
 
     nonisolated var voicePreviewURL: URL? {
         if case .snapshot(let file, true) = contents { file.url } else { nil }
+    }
+
+    nonisolated var url: URL? {
+        switch contents {
+        case .file(let url): url
+        case .snapshot(let file, _): file.url
+        default: nil
+        }
     }
 }

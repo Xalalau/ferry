@@ -1,18 +1,23 @@
-// Pure parsing and bounded-image regressions; no browser or network is used.
+// Real embedded UI with controlled same-origin metadata and anonymous CDN responses.
 const {test} = require('node:test');
+const {decideConfirmation} = require('./confirmation-test.cjs');
+const {clickMessageAction} = require('./test-actions.cjs');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {chromium} = require(process.env.FERRY_BROWSER_DRIVER || 'playwright');
 
 const id = 'fixtureABCD', video = `https://youtu.be/${id}?t=23#tour`, watch = `https://www.youtube.com/watch?v=${id}`;
+const thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const repo = 'https://github.com/Some-Owner/.github/?tab=readme#section';
 const site = 'HTTPS://Example.ORG:443/%70ier?x=%26#map', home = 'https://www.youtube.com/';
 const lan = 'http://[::1]:8080/status?view=queue#top', extra = 'https://example.test/extra';
 const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCfAGqc/9k=', 'base64');
+const jpgResponse = {status:200, headers:{'content-type':'image/jpeg','access-control-allow-origin':'*'}, body:jpeg};
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1owAAAAASUVORK5CYII=', 'base64');
 const {messageLinks, thumbnailJPEG, sitePreviewImage, previewDetails} = vm.runInNewContext(
-  ['link-preview.js', 'site-preview.js'].map(file => readFileSync(path.join(__dirname, 'assets', file), 'utf8')).join('\n') +
+  ['preview-bytes.js', 'raster-header.js', 'link-preview.js', 'site-preview.js'].map(file => readFileSync(path.join(__dirname, 'assets', file), 'utf8')).join('\n') +
   '\n;({messageLinks, thumbnailJPEG, sitePreviewImage, previewDetails})', {HTMLElement:class {}, customElements:{define() {}}, URL, Blob, Uint8Array, atob, btoa});
 
 test('only literal validated providers get special handling; navigation and authorization use the exact token', () => {

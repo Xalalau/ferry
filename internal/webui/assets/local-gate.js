@@ -6,7 +6,7 @@ function createLocalGate({onOpen, onClose}) {
   const prompt = $('unlock-form'), submit = prompt.querySelector('button');
   const management = $('lock-settings'), save = $('lock-save'), disable = $('lock-disable');
   const status = $('lock-status'), field = $('lock-new'), cancel = $('lock-cancel');
-  let open = false, suspended = false, epoch = 0;
+  let open = false, suspended = false, epoch = 0, checking = null;
   let configured = null, proof = null, replacement = '', writing = null;
   function clearPasswords() {
     writing?.abort(); writing = null;
@@ -16,6 +16,8 @@ function createLocalGate({onOpen, onClose}) {
   }
   function close() {
     shell.hidden = true;
+    shell.inert = true;
+    checking?.abort(); checking = null;
     gate.hidden = true;
     ++epoch;
     const wasOpen = open;
@@ -30,6 +32,7 @@ function createLocalGate({onOpen, onClose}) {
     open = true;
     gate.hidden = true;
     shell.hidden = false;
+    shell.inert = false;
     onOpen();
   }
   function check() {
@@ -45,12 +48,12 @@ function createLocalGate({onOpen, onClose}) {
   prompt.addEventListener('submit', async event => {
     event.preventDefault();
     if (open || suspended || submit.disabled) return;
-    const attempt = epoch;
+    const attempt = epoch, attemptController = checking = new AbortController();
     submit.disabled = true;
     $('unlock-error').textContent = '';
     try {
       // The verifier checks that the record it tested is still current.
-      if (await FerryLocalLock.verify(unlock.value) !== true) throw new Error();
+      if (await FerryLocalLock.verify(unlock.value, attemptController.signal) !== true) throw new Error();
       if (epoch !== attempt) return;
       unlock.value = '';
       enter();
@@ -60,7 +63,7 @@ function createLocalGate({onOpen, onClose}) {
         $('unlock-error').textContent = 'Could not unlock. Check the password and browser storage.';
         unlock.focus();
       }
-    } finally { if (epoch === attempt) submit.disabled = false; }
+    } finally { if (checking === attemptController) checking = null; if (epoch === attempt) submit.disabled = false; }
   });
   function active() { return open && !$('settings-page').hidden && !document.hidden; }
   function updateSave() { save.disabled = field.disabled || !field.value; }
@@ -94,7 +97,7 @@ function createLocalGate({onOpen, onClose}) {
     if (configured && !proof) return askCurrent('change');
     const removing = proof === 'remove';
     writing = new AbortController();
-    const signal = writing.signal;
+    const signal = writing.signal, hadFocus = management.contains(document.activeElement);
     try {
       const result = removing ? FerryLocalLock.disable(field.value, signal) :
         FerryLocalLock.set(proof ? field.value : '', proof ? replacement : field.value, signal);
@@ -102,6 +105,7 @@ function createLocalGate({onOpen, onClose}) {
       await result;
       if (signal.aborted) return;
       settings();
+      if (hadFocus && !management.contains(document.activeElement)) field.focus();
       status.textContent = removing ? 'Local app lock removed.' : 'Local password saved. Required next time you open Ferry.';
     } catch {
       if (signal.aborted) return;
@@ -113,9 +117,13 @@ function createLocalGate({onOpen, onClose}) {
   disable.addEventListener('click', () => askCurrent('remove'));
   cancel.addEventListener('click', () => { settings(); field.focus(); });
   field.addEventListener('input', updateSave);
-  document.addEventListener('visibilitychange', () => { if (open && !$('settings-page').hidden) settings(); });
+  document.addEventListener('visibilitychange', () => {
+    if (open && !$('settings-page').hidden) settings();
+  });
   window.addEventListener('storage', event => {
-    if (event.storageArea === localStorage && (event.key === null || (typeof FerryLocalLock !== 'undefined' && event.key === FerryLocalLock.key))) check();
+    if (event.storageArea !== localStorage || (event.key !== null && (typeof FerryLocalLock === 'undefined' || event.key !== FerryLocalLock.key))) return;
+    // A lock set in another tab applies when Ferry is next opened; an open tab keeps its session and sends.
+    if (open) settings(); else check();
   });
   // Hide and invalidate *before* the browser can freeze the old document.
   window.addEventListener('pagehide', () => { suspended = true; close(); });

@@ -98,11 +98,18 @@ func migrateTimelines(ctx context.Context, tx *sql.Tx) error {
 		// Do not recompute either from messages or advance a trigger while migrating.
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO timelines (id,name,archive_id,revision)
-			SELECT 'default','Default',archive_id,revision FROM export_state WHERE singleton = 1;
+			SELECT 'default','Default',archive_id,revision FROM export_state WHERE singleton = 1
+			ON CONFLICT(id) DO NOTHING; -- export_state again: an older release ran on this database
 			DROP TRIGGER IF EXISTS export_on_message;
 			DROP TRIGGER IF EXISTS export_on_edit;
 			DROP TRIGGER IF EXISTS export_on_recall;
 			DROP TRIGGER IF EXISTS export_on_favorite;
+			DROP TRIGGER IF EXISTS export_message_insert;
+			DROP TRIGGER IF EXISTS export_message_update;
+			DROP TRIGGER IF EXISTS export_message_delete;
+			DROP TRIGGER IF EXISTS export_retraction_insert;
+			DROP TRIGGER IF EXISTS export_favorite_insert;
+			DROP TRIGGER IF EXISTS export_favorite_delete;
 			DROP TABLE export_state;`); err != nil {
 			return fmt.Errorf("migrate archive identity: %w", err)
 		}

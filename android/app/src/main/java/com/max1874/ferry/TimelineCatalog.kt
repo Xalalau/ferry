@@ -2,7 +2,7 @@ package com.max1874.ferry
 
 import org.json.JSONObject
 
-/** A catalog row. Default is recognized by ID, the managed AI timeline only by its protected marker.
+/** A catalog row. Default is recognized by ID; protected timelines cannot be renamed or removed.
  * [retentionSeconds] is its auto-cleanup age, null while off. */
 data class TimelineInfo(val id: String, val name: String, val protected: Boolean = false, val retentionSeconds: Long? = null) {
     val isDefault: Boolean get() = id == ServerEndpoint.DEFAULT_TIMELINE
@@ -105,3 +105,8 @@ internal object TimelineJson {
 
     const val MAX_GROUP_FILES = 200
 }
+
+enum class TimelineEdit { Add, Rename, Remove }
+data class TimelineEditor(val mode: TimelineEdit, val busy: Boolean = false, val error: String? = null,
+    val detail: TimelineDetail? = null, val message: String? = null)
+data class ClearHistoryPanel(val detail: TimelineDetail? = null, val busy: Boolean = true, val error: String? = null)

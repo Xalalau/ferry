@@ -52,7 +52,7 @@ func TestLifecycleSchemaUpgradesPreviousDatabaseInPlace(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := NewHandler(store, HandlerOptions{Logger: log.New(io.Discard, "", 0)})
-	owner := joinEditDevice(t, h, "Upgrade Mac")
+	owner := joinTestDevice(t, h, "Upgrade Mac")
 	named := catalogCreate(t, h, owner.Token, "Archive")
 	text, err := store.CreateTextForDevice(ctx, owner.Device, "before upgrade")
 	if err != nil {
@@ -106,7 +106,7 @@ func TestLifecycleSchemaUpgradesPreviousDatabaseInPlace(t *testing.T) {
 	defer store.Close()
 
 	// The upgraded database supports the new behaviour, including its triggers.
-	a := &lifecycleApp{t: t, store: store, clock: &progressClock{}, dev: owner}
+	a := &lifecycleApp{t: t, store: store, clock: &lifecycleClock{}, dev: owner}
 	a.h = NewHandler(store, HandlerOptions{Logger: log.New(io.Discard, "", 0)})
 	tag := a.createTag(`{"name":"After upgrade","color":"orange","scope":"all"}`)
 	change := a.tag("/api/v1", []string{text.ID, file.ID}, []string{tag.ID}, nil)

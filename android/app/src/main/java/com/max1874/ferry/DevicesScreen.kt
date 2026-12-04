@@ -24,6 +24,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -40,6 +43,17 @@ import java.util.Locale
  * Android has no system QR encoder and Ferry adds no dependency for one. */
 @Composable
 internal fun DevicesScreen(state: FerryUiState, model: FerryViewModel) {
+    Dialog(onDismissRequest = model::closeDevices,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+            securePolicy = if (state.lockConfigured) SecureFlagPolicy.SecureOn else SecureFlagPolicy.SecureOff)) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
+            DevicesContent(state, model)
+        }
+    }
+}
+
+@Composable
+private fun DevicesContent(state: FerryUiState, model: FerryViewModel) {
     val panel = state.devices ?: return
     BackHandler(onBack = model::closeDevices)
     // Opening and every return to the screen read the list again.
@@ -62,7 +76,7 @@ internal fun DevicesScreen(state: FerryUiState, model: FerryViewModel) {
     }
     panel.confirm?.let { target ->
         AlertDialog(onDismissRequest = model::cancelRevokeDevice, title = { Text("Revoke “${target.name}”?") },
-            text = { Text("It will be disconnected from this server and must join again to use Ferry. API and AI tokens it issued will stop working.") },
+            text = { Text("It will be disconnected from this server and must join again to use Ferry. API tokens it issued will stop working.") },
             confirmButton = { TextButton(model::confirmRevokeDevice, enabled = !panel.busy) { Text("Revoke device", color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(model::cancelRevokeDevice) { Text("Cancel") } })
     }
@@ -123,7 +137,7 @@ private fun DeviceRow(device: FerryDevice, mine: Boolean, panel: DevicesPanel, m
             Box(contentAlignment = Alignment.Center) { DeviceIcon(device.kind, MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Column(Modifier.weight(1f)) {
-            Text(device.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(device.displayName?.let { "$it · ${device.name}" } ?: device.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val presence = presenceText(device.lastSeen, elapsed)
             Text(if (mine) "This device" else "Connected ${joinedDate(device.createdAt)}" + (presence?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -186,4 +200,20 @@ internal fun isLocalOnlyAddress(origin: String): Boolean {
     val host = runCatching { URI(origin).host }.getOrNull()?.removePrefix("[")?.removeSuffix("]")?.lowercase(Locale.ROOT) ?: return false
     return host == "localhost" || host.endsWith(".localhost") || host.startsWith("127.") || host == "0.0.0.0" ||
         host == "::1" || host == "::" || host.startsWith("::ffff:7f") || host.startsWith("::ffff:127.")
+}
+
+/** The Devices screen. [devices] is null until the first list arrives. [confirm] is a revoke awaiting consent. */
+data class DevicesPanel(
+    val address: String,
+    val devices: List<FerryDevice>? = null,
+    /** [elapsedRealtime][android.os.SystemClock.elapsedRealtime] when [devices] arrived; last-seen ages grow from it. */
+    val listedAt: Long = 0L,
+    /** The last periodic read failed; [devices] may be out of date. */
+    val refreshError: String? = null,
+    val loading: Boolean = false,
+    val revoking: String? = null,
+    val confirm: FerryDevice? = null,
+    val error: String? = null,
+) {
+    val busy: Boolean get() = loading || revoking != null
 }

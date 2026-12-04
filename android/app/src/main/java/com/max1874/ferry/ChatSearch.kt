@@ -65,38 +65,16 @@ internal fun <T> toggledFilter(chosen: List<T>, value: T, order: List<T>): List<
 }
 
 data class SearchPage(val messages: List<FerryMessage>, val nextBefore: Long, val favoriteChanges: List<FavoriteChange> = emptyList())
+data class SearchJump(val id: String, val request: Long, val group: Boolean = false)
+data class ChatSearch(val query: SearchQuery = SearchQuery(), val hits: List<FerryMessage> = emptyList(), val nextBefore: Long = 0,
+    val searched: Boolean = false, val changed: Boolean = false, val loading: Boolean = false, val locating: String? = null,
+    val error: String? = null, val filter: Boolean = false) {
+    val busy: Boolean get() = loading || locating != null
+    fun invalidate(id: String): ChatSearch = if (hits.none { it.id == id }) this
+        else copy(hits = hits.filterNot { it.id == id }, changed = true)
+}
 
 enum class History(val wire: String) { TIMELINE("timeline"), FAVORITES("favorites") }
-
 data class HistoryPage(val rows: SearchPage, val nextCursor: Long, val nextRetractionCursor: Long,
-                       val nextEditCursor: Long, val nextFavoriteCursor: Long,
-                       // Absent from a server before tags. Rows' tags are as of [nextTagCursor].
-                       val nextTagCursor: Long? = null, val tagsRevision: String? = null)
-
-// null: not loaded, positive: exclusive continuation, zero: a confirmed end.
+    val nextEditCursor: Long, val nextFavoriteCursor: Long, val nextTagCursor: Long? = null, val tagsRevision: String? = null)
 data class PagePosition(val before: Long? = null, val loading: Boolean = false, val error: String? = null)
-
-/** [group]: highlight the group holding [id] (a quoted send), not the file. */
-data class SearchJump(val id: String, val request: Long, val group: Boolean = false)
-
-data class ChatSearch(
-    val query: SearchQuery = SearchQuery(),
-    val hits: List<FerryMessage> = emptyList(),
-    val nextBefore: Long = 0,
-    val searched: Boolean = false,
-    val changed: Boolean = false,
-    val loading: Boolean = false,
-    val locating: String? = null,
-    val jump: SearchJump? = null,
-    val error: String? = null,
-    // An inline content-type filter of the chat rather than the Search dialog.
-    val filter: Boolean = false,
-) {
-    val busy: Boolean get() = loading || locating != null
-
-    // The server owns matching. Drop obsolete hits rather than guessing whether an edit still matches.
-    fun invalidate(id: String, version: Long? = null): ChatSearch {
-        if (hits.none { it.id == id && (version == null || version > it.version) }) return this
-        return copy(hits = hits.filterNot { it.id == id }, changed = true)
-    }
-}

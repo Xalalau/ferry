@@ -9,8 +9,6 @@ import (
 	"net/url"
 )
 
-var errExportChanged = errors.New("the timeline changed during export")
-
 type exportPage struct {
 	ArchiveID  string       `json:"archive_id"`
 	Revision   string       `json:"revision"`
@@ -20,11 +18,11 @@ type exportPage struct {
 }
 
 type exportItem struct {
+	ExpiresAt string      `json:"expires_at,omitempty"`
 	ID        string      `json:"id"`
 	Sequence  int64       `json:"sequence"`
 	Entry     string      `json:"entry"`
 	File      *exportFile `json:"file,omitempty"`
-	ExpiresAt string      `json:"expires_at,omitempty"`
 }
 
 type exportFile struct {
@@ -57,12 +55,10 @@ func (s *server) exportTimeline(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "limit must be an integer from 1 to 200")
 		return
 	}
-	page, err := s.store.exportPage(r.Context(), currentDevice(r).ID, after, limit, q.Get("revision"))
+	page, err := s.store.exportPage(r.Context(), currentDevice(r).ID, after, math.MaxInt64, limit, q.Get("revision"))
 	switch {
 	case errors.Is(err, ErrUnauthorized):
 		s.unauthorized(w)
-	case errors.Is(err, ErrTimelineNotFound):
-		writeTimelineNotFound(w)
 	case errors.Is(err, errExportChanged):
 		writeError(w, http.StatusConflict, "export_changed", err.Error())
 	case err != nil:
@@ -72,12 +68,8 @@ func (s *server) exportTimeline(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Store) exportPage(ctx context.Context, deviceID string, after int64, limit int, revision string) (exportPage, error) {
-	return s.exportPageThrough(ctx, deviceID, after, math.MaxInt64, limit, revision)
-}
-
-// A ZIP bounds every transcript page to the messages present at issuance.
-func (s *Store) exportPageThrough(ctx context.Context, deviceID string, after, through int64, limit int, revision string) (exportPage, error) {
+// The listing ends at sequence through; revision, when set, must still be current.
+func (s *Store) exportPage(ctx context.Context, deviceID string, after, through int64, limit int, revision string) (exportPage, error) {
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return exportPage{}, err
@@ -87,9 +79,6 @@ func (s *Store) exportPageThrough(ctx context.Context, deviceID string, after, t
 	var authorized bool
 	err = tx.QueryRowContext(ctx, `SELECT archive_id, revision, EXISTS (SELECT 1 FROM devices WHERE id = ?)
 		FROM timelines WHERE id = ?`, deviceID, timelineID(ctx)).Scan(&page.ArchiveID, &page.Revision, &authorized)
-	if errors.Is(err, sql.ErrNoRows) {
-		return exportPage{}, ErrTimelineNotFound
-	}
 	if err != nil {
 		return exportPage{}, err
 	}
@@ -100,8 +89,8 @@ func (s *Store) exportPageThrough(ctx context.Context, deviceID string, after, t
 		return exportPage{}, errExportChanged
 	}
 
-	rows, err := tx.QueryContext(ctx, `SELECT `+messageColumns+`, COALESCE(f.favorite,0)`+messageFrom+`
-		LEFT JOIN message_favorites f ON f.message_id = m.id WHERE m.timeline_id = ? AND m.sequence > ? AND m.sequence <= ?
+	rows, err := tx.QueryContext(ctx, `SELECT `+modernMessageColumns+`, COALESCE(f.favorite,0)`+modernMessageFrom+`
+		LEFT JOIN message_favorites f ON f.message_id = m.id WHERE m.timeline_id=? AND m.sequence > ? AND m.sequence <= ?
 		AND NOT EXISTS (SELECT 1 FROM retractions WHERE message_id = m.id)
 		ORDER BY m.sequence LIMIT ?`, timelineID(ctx), after, through, limit+1)
 	if err != nil {
@@ -114,7 +103,7 @@ func (s *Store) exportPageThrough(ctx context.Context, deviceID string, after, t
 			continue // lookahead only; the next page owns this row
 		}
 		var favorite bool
-		message, _, err := scanMessage(rows, &favorite)
+		message, _, err := scanModernMessage(rows, &favorite)
 		if err != nil {
 			return exportPage{}, err
 		}

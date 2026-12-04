@@ -33,6 +33,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.lifecycle.compose.LifecycleResumeEffect
 
 internal val tagIconPaths = listOf("M3 6v5.2a2 2 0 0 0 .6 1.4l7.7 7.7a2.4 2.4 0 0 0 3.4 0l5.6-5.6a2.4 2.4 0 0 0 0-3.4L12.6 3.6A2 2 0 0 0 11.2 3H6a3 3 0 0 0-3 3z",
     "M8.5 7.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0")
@@ -192,9 +196,19 @@ private fun messages(count: Long) = if (count == 1L) "1 message" else "$count me
 /** The Tags screen of the open timeline: the shared tags and its own, with Add, Edit, Delete and `Copy tags…`. */
 @Composable
 internal fun TagsScreen(state: FerryUiState, model: FerryViewModel) {
+    Dialog(onDismissRequest = { if (state.tagsPanel?.busy != true) model.closeTags() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+            securePolicy = if (state.lockConfigured) SecureFlagPolicy.SecureOn else SecureFlagPolicy.SecureOff)) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = MaterialTheme.colorScheme.background) { TagsContent(state, model) }
+    }
+}
+
+@Composable
+private fun TagsContent(state: FerryUiState, model: FerryViewModel) {
     val panel = state.tagsPanel ?: return
-    BackHandler(onBack = model::closeTags)
-    val timeline = state.currentTimeline
+    BackHandler { if (!panel.busy) model.closeTags() }
+    LifecycleResumeEffect(Unit) { model.refreshTags(); onPauseOrDispose { } }
+    val timeline = state.timeline
     val tags = state.tags
     val catalog = tags.catalog
     val confirm = panel.confirm
@@ -215,9 +229,10 @@ internal fun TagsScreen(state: FerryUiState, model: FerryViewModel) {
                     Text("In “${timeline.name}”", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                TextButton(model::closeTags) { Text("Back to chat") }
+                TextButton(model::closeTags, enabled = !panel.busy) { Text("Back to chat") }
             }
         }
+        item { Text("Up to 64 tags; names use at most 32 characters.", style = MaterialTheme.typography.bodySmall) }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button({ model.openTagEditor(null) }, enabled = catalog != null && !panel.busy) { Text("Add tag") }
@@ -279,6 +294,7 @@ private fun TagEditorDialog(editor: TagEditor, panel: TagsPanel, timeline: Timel
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(draft.name, { model.updateTagDraft(draft.copy(name = it)) }, enabled = enabled, singleLine = true,
                 label = { Text("Name") }, modifier = Modifier.fillMaxWidth())
+            Text("Up to 64 tags; names use at most 32 characters.", style = MaterialTheme.typography.bodySmall)
             Text("Color", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (color in TagColor.entries) Swatch(color, draft.color == color, enabled) { model.updateTagDraft(draft.copy(color = color)) }

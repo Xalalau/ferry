@@ -7,7 +7,7 @@ import (
 
 func TestFavoritesSnapshotContainsAllWatermarksAndHandsOff(t *testing.T) {
 	h, s := newRawTestApp(t, false)
-	d := joinEditDevice(t, h, "Favorites reader")
+	d := joinTestDevice(t, h, "Favorites reader")
 	ctx := t.Context()
 	add := func(text string) Message {
 		t.Helper()

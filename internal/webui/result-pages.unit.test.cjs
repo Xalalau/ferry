@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const path = require('node:path'), vm = require('node:vm');
-const scripts = ['search', 'favorites', 'timeline-pager'].map(n => readFileSync(path.join(__dirname, 'assets', n+'.js'), 'utf8')).join('\n');
+const scripts = ['result-pages', 'current-edits', 'search', 'favorites', 'timeline-pager'].map(n => readFileSync(path.join(__dirname, 'assets', n+'.js'), 'utf8')).join('\n');
 const turn = () => new Promise(resolve => setImmediate(resolve));
 function deferred() { let resolve, reject; const promise = new Promise((ok,no) => { resolve=ok; reject=no; }); return {promise,resolve,reject}; }
 const msg = sequence => ({id:'m'+sequence, sequence, kind:'text', text:'Message '+sequence});

@@ -21,6 +21,14 @@ class ServerEndpoint private constructor(val origin: String, val timeline: Strin
         else url("/api/v1/timelines/$timeline/" + path.removePrefix("/api/v1/"), query)
     }
 
+    /** Route only timeline content; issued tickets and server settings stay unscoped. */
+    fun route(path: String, query: String = ""): String {
+        val scoped = path == "/api/v1/search" || path == "/api/v1/export" ||
+            path.startsWith("/api/v1/messages") || path.startsWith("/api/v1/files/") ||
+            (path.startsWith("/api/v1/export/") && !path.startsWith("/api/v1/export/downloads/"))
+        return if (scoped) content(path, query) else url(path, query)
+    }
+
     companion object {
         const val DEFAULT_TIMELINE = "default"
         private val TIMELINE_ID = Regex("^[0-9a-f]{32}$")

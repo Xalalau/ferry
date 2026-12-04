@@ -30,7 +30,7 @@ func TestTagColorCheckMigration(t *testing.T) {
 	}
 	a.store = store
 	a.h = newHandler(store, HandlerOptions{Logger: log.New(io.Discard, "", 0)}, a.clock.now)
-	a.dev = joinEditDevice(t, a.h, "Migration Mac")
+	a.dev = joinTestDevice(t, a.h, "Migration Mac")
 	base := scopeBase(defaultTimelineID)
 	work := a.createTag(`{"name":"Work","color":"teal","scope":"all"}`)
 	local := a.createTag(localTagBody("Inbox", "pink", defaultTimelineID))

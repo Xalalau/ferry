@@ -50,6 +50,7 @@ struct MessageMetadata: View {
     /// A file group's header shows the soonest expiry among the members it lists, once.
     var members: [MessagePayload]? = nil
 
+
     private var expiresAt: Date? { (members ?? [message]).compactMap(\.expiresAt).min() }
 
     private var symbol: String {
@@ -68,9 +69,8 @@ struct MessageMetadata: View {
         HStack(spacing: 5) {
             // This device's rows sit on the trailing side: the timer goes on the inner side, before the origin.
             if message.isCurrentDevice, let expiresAt { ExpiryBadge(expiresAt: expiresAt) }
-            if message.agent { Text("Agent") }
             Image(systemName: symbol).accessibilityLabel(source).help(source)
-            if message.editSequence > 0 {
+            if message.kind == .text && message.editSequence > 0 {
                 let detail = message.editedBy.flatMap { $0.isEmpty ? nil : "Edited by " + (message.editedByDisplayName.map { "\($0) · " } ?? "") + $0 } ?? "Edited"
                 Text("Edited").accessibilityLabel(detail).help(detail)
             }
@@ -86,5 +86,14 @@ struct MessageTime: View {
     var body: some View {
         let date = try? Date(message.createdAt.replacing(/\.\d+/, with: ""), strategy: .iso8601)
         Text(date?.formatted(date: includeDate ? .abbreviated : .omitted, time: .shortened) ?? message.createdAt)
+    }
+}
+
+struct MessageBody: ViewModifier {
+    let mine: Bool
+    let grouped: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if grouped { content }
+        else { content.messageBubble(mine: mine) }
     }
 }

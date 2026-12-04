@@ -29,7 +29,7 @@ data class SelectedContent(
     fun open(store: ContentStore): InputStream = droppedFile?.open() ?: bytes?.inputStream() ?: store.open(uri)
 }
 
-// Clipboard grants are short-lived; keep memory snapshots separate from the streamed transfer limit.
+// Clipboard snapshots remain bounded even when the server admits large streamed files.
 internal const val MAX_PASTED_IMAGE_BYTES = 16L shl 20
 
 interface ContentStore {
@@ -55,6 +55,7 @@ interface ContentStore {
             while (true) {
                 val count = input.read(chunk)
                 if (count < 0) break
+                currentCoroutineContext().ensureActive()
                 if (buffer.size().toLong() + count > MAX_PASTED_IMAGE_BYTES) tooLarge()
                 buffer.write(chunk, 0, count)
             }
@@ -130,10 +131,10 @@ class AndroidContentStore(private val resolver: ContentResolver) : ContentStore 
         ?: throw IllegalArgumentException("The destination file cannot be opened.")
 
     override fun delete(uri: String): Boolean = runCatching {
-        val value = Uri.parse(uri)
-        // A Save into public Downloads is a MediaStore row, not a picked document.
-        if (value.authority == MediaStore.AUTHORITY) resolver.delete(value, null, null) > 0
-        else DocumentsContract.deleteDocument(resolver, value)
+        Uri.parse(uri).let { value ->
+            if (value.authority == MediaStore.AUTHORITY) resolver.delete(value, null, null) > 0
+            else DocumentsContract.deleteDocument(resolver, value)
+        }
     }.getOrDefault(false)
 
     private fun safeMediaType(value: String): Boolean = value.length <= 127 &&

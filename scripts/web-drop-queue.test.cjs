@@ -134,31 +134,11 @@ test('a dropped file waits for Send and arrives with its bytes', async t => {
   assert.equal(await readFile(await saved.path(), 'utf8'), file.text);
   assert.equal(await queued(page).count(), 0);
 
-  // Hold a committed text's receipt: typing the next draft must retain focus,
-  // and the delayed ACK must not clear it or submit the same message again.
-  let releaseText, acceptedText;
-  const heldText = new Promise(resolve => { releaseText = resolve; });
-  const reachedServer = new Promise(resolve => { acceptedText = resolve; });
-  t.after(() => releaseText());
-  await page.route('**/api/v1/messages/text', async route => {
-    const response = await route.fetch();
-    acceptedText();
-    await heldText;
-    try { await route.fulfill({response}); } catch { /* teardown can abort it */ }
-  }, {times: 1});
+  // Only a file Send locks the composer: after Enter on text, the field keeps focus for the next message.
   await page.locator('#text').click();
   await page.keyboard.type('next note');
   await page.keyboard.press('Enter');
-  await reachedServer;
-  assert.equal(await page.evaluate(() => document.activeElement?.id), 'text');
-  await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('Draft written during send');
-  assert.equal(await page.locator('#send').isDisabled(), true, 'The in-flight send cannot be submitted twice');
-  assert.equal(await page.locator('#attach').isDisabled(), true, 'A pending send cannot accept another attachment');
-  releaseText();
-  await page.locator('#send:enabled').waitFor();
   await row(peer, 'next note').waitFor();
-  assert.equal(await page.locator('#text').inputValue(), 'Draft written during send');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'text');
   assert.deepEqual(errors, []);
 });
@@ -347,7 +327,7 @@ test('editing another device text preserves drafts and requires explicit conflic
   }
   await page.setViewportSize({width: 1280, height: 840});
   await page.emulateMedia({colorScheme: 'light'});
-  await here.getByRole('textbox', {name: 'Edit message'}).fill('Cancelled draft');
+  await here.getByRole('textbox', {name: 'Edited text'}).fill('Cancelled draft');
   await here.getByRole('button', {name: 'Cancel', exact: true}).click();
   assert.equal(writes, 0);
   assert.equal(await here.locator('.message-text').innerText(), 'Original shared text');
@@ -361,9 +341,9 @@ test('editing another device text preserves drafts and requires explicit conflic
       next_edit_cursor: Number(query.get('after_edit')), next_favorite_cursor: Number(query.get('after_favorite'))}});
   });
   await clickMessageAction(here, 'Edit');
-  await here.getByRole('textbox', {name: 'Edit message'}).fill('My retained edit');
+  await here.getByRole('textbox', {name: 'Edited text'}).fill('My retained edit');
   await clickMessageAction(there, 'Edit');
-  await there.getByRole('textbox', {name: 'Edit message'}).fill('Peer saved first');
+  await there.getByRole('textbox', {name: 'Edited text'}).fill('Peer saved first');
   await there.getByRole('button', {name: 'Save', exact: true}).click();
   await there.locator('.message-text').filter({hasText: 'Peer saved first'}).waitFor();
   const conflict = page.waitForResponse(response => response.request().method() === 'PUT' && response.status() === 409);
@@ -371,14 +351,14 @@ test('editing another device text preserves drafts and requires explicit conflic
   await conflict;
   await here.locator('.edit-status').filter({hasText: 'Waiting for the latest version'}).waitFor();
   assert.equal(writes, 1);
-  assert.equal(await here.getByRole('textbox', {name: 'Edit message'}).inputValue(), 'My retained edit');
+  assert.equal(await here.getByRole('textbox', {name: 'Edited text'}).inputValue(), 'My retained edit');
   assert.equal(await here.getByRole('button', {name: 'Save', exact: true}).isDisabled(), true);
   await page.unroute('**/api/v1/messages?*');
   await here.locator('.edit-latest').filter({hasText: 'Peer saved first'}).waitFor();
   await assertEditorLayout(page);
-  await here.getByRole('button', {name: 'Use latest version as base'}).click();
+  await here.getByRole('button', {name: 'Use this version'}).click();
   assert.equal(writes, 1, 'Review must not publish the draft');
-  assert.equal(await here.getByRole('textbox', {name: 'Edit message'}).inputValue(), 'My retained edit');
+  assert.equal(await here.getByRole('textbox', {name: 'Edited text'}).inputValue(), 'My retained edit');
   await here.getByRole('button', {name: 'Save', exact: true}).click();
   await there.locator('.message-text').filter({hasText: 'My retained edit'}).waitFor();
   assert.equal(writes, 2);
@@ -405,30 +385,29 @@ test('a late edit reply cannot replace a newer edit and deletion preserves the u
   });
   await page.locator('#text').fill('Independent unsent composer draft');
   await clickMessageAction(here, 'Edit');
-  await here.getByRole('textbox', {name: 'Edit message'}).fill('First saved edit');
+  await here.getByRole('textbox', {name: 'Edited text'}).fill('First saved edit');
   await here.getByRole('button', {name: 'Save', exact: true}).click();
   await there.locator('.message-text').filter({hasText: 'First saved edit'}).waitFor();
   await clickMessageAction(there, 'Edit');
-  await there.getByRole('textbox', {name: 'Edit message'}).fill('Newer peer edit');
+  await there.getByRole('textbox', {name: 'Edited text'}).fill('Newer peer edit');
   await there.getByRole('button', {name: 'Save', exact: true}).click();
   await here.locator('.message-text').filter({hasText: 'Newer peer edit'}).waitFor();
   release();
   await here.locator('.edit-latest').filter({hasText: 'Newer peer edit'}).waitFor();
-  assert.equal(await here.getByRole('textbox', {name: 'Edit message'}).inputValue(), 'First saved edit');
+  assert.equal(await here.getByRole('textbox', {name: 'Edited text'}).inputValue(), 'First saved edit');
   assert.equal(await here.locator('.message-text').innerText(), 'Newer peer edit');
 
   await clickMessageAction(there, 'Delete');
   await peer.locator('#app-confirm-accept').click();
   await here.waitFor({state: 'detached'});
-  // The fork preserves a recalled edit in its shared unsent-drafts surface.
-  const recovery = page.getByRole('textbox', {name: 'Unsent edit of a deleted message'});
+  const recovery = page.locator('.edit-recovery');
   await recovery.waitFor();
-  assert.equal(await recovery.inputValue(), 'First saved edit');
-  assert.equal(await recovery.getAttribute('readonly'), '');
-  assert.equal(await page.locator('.message-editor').count(), 0, 'A deleted original cannot be saved again');
+  assert.equal(await recovery.getByRole('textbox', {name: 'Edited text'}).inputValue(), 'First saved edit');
+  assert.equal(await recovery.getByRole('button', {name: 'Save', exact: true}).isVisible(), false);
+  assert.equal(await recovery.getByRole('button', {name: 'Copy draft'}).isVisible(), true);
+  await assertEditorLayout(page);
   assert.equal(await page.locator('#text').inputValue(), 'Independent unsent composer draft');
   assert.equal(await queued(page).count(), 0);
-  await page.getByRole('button', {name: 'Discard unsent edit', exact: true}).click();
-  await recovery.waitFor({state: 'detached'});
+  await recovery.getByRole('button', {name: 'Close', exact: true}).click();
   assert.deepEqual(errors, []);
 });

@@ -2,8 +2,6 @@
 
 > [English](architecture.md) | 简体中文
 
-> **历史设计：**本文记录 Ferry 的首个 Server 和 Web 里程碑，当时尚无设备准入机制。到了 [v1.0.5](releases/1.0.5.zh-Hans.md)，设备加入的是同一条共享时间线，单文件上限仍为 64 MiB。当前源码新增命名时间线，并将单文件上限改为服务器设置（默认 512 MiB，最高 56 GiB）。当前行为见[用户指南](user-guide.zh-Hans.md)，工具集成请参考 [OpenAPI 规范](../api/openapi.yaml)。
-
 ## 三句话说明
 
 本里程碑只触碰 Ferry 的 Server、持久化协议和内嵌 Web，让用户启动一个程序后即可发送文字与文件。Server 把消息元数据写入 SQLite，把文件内容写入由服务端命名的 blob 目录，再向所有未来客户端提供同一 HTTP 合约。如果边界设计错误，最直接的后果是文件越权读取、跨端消息解释不一致，或重启后历史丢失。
@@ -22,7 +20,7 @@ flowchart LR
 
 ## 问题与证据
 
-1. **Observed**：这一里程碑开始时，仓库只有协作说明，没有任何应用、协议或部署结构。
+1. **Observed**：仓库当前只有协作说明，没有任何应用、协议或部署结构。
 2. **Decided（Max，2026-08-29）**：最终产品有 iOS、Android、自托管 Web 和自托管 Server。
 3. **Decided（Max，2026-08-29）**：第一纵切通过真实 Server + Web 证明文本、文件、时间线、下载和重启持久化。
 4. **Inferred**：四个运行时需要一个明确、语言无关的协议；若先各自发明模型，第二个客户端会成为不兼容的重写。
@@ -50,12 +48,12 @@ flowchart LR
 
 ## 决策
 
-- 原始范围记录将方案 A 的选择归于 Max；`a58b323` 实现了它。上面的候选比较是当时里程碑的取舍依据。
+- **Decided（Max，2026-08-29）**：用户确认 scope card 中的候选 A。
 - **Decided**：本纵切只有一个默认空间，消息由用户主动发送。
 - **Decided**：未实现鉴权前只允许监听 localhost 或 loopback IP；`-listen` 可以改端口或选择其他 loopback 地址，但不能开放到局域网。
 - **Recommended**：下一纵切先设计配对与鉴权，再开放 LAN 默认体验和移动客户端。
 
-## 第一纵切的数据与 I/O 保证
+## 数据与 I/O 保证
 
 | 规则 | 机制 | 反例与检查 |
 | --- | --- | --- |
@@ -68,11 +66,11 @@ flowchart LR
 | Server 重启后历史保留 | SQLite 与 blob 都位于显式 data directory | 关闭后用同一 data dir 启动，消息和下载仍可读 |
 | 未鉴权服务只能位于 loopback，且不接受网页跨站写入或 DNS rebinding Host | 启动配置拒绝非 loopback 监听；所有 Host 限定为 localhost/loopback；带 Origin 的写请求必须同源 | `-listen 0.0.0.0:8080` 启动失败；`Host: evil.example` 返回 421；跨站 POST 返回 403 |
 
-上传的内容直接写入 `blobs/<id>.blob`，写完之后才插入对应的消息；因此在上传途中崩溃，或在写入完成与 SQLite insert 之间崩溃，都会留下没有任何消息引用的 blob。下次启动时，Server 在开始处理请求之前，会删除所有不被任何时间线中的消息引用的普通 `<id>.blob` 文件。只有在独占数据库时才会这样做：如果另一个 Ferry 进程打开了同一个数据目录，则跳过清扫，因为那个进程中尚未完成的上传还没有对应的消息。如果 blob 目录中有文件，而数据库不存在，或其中没有可读取的 `messages` 表，Server 会拒绝启动，而不是清空该目录。有记录的撤回和 Agent 产物的暂存目录（`blobs/.ai-<ticket>/`）仍由各自的启动恢复流程处理，另有周期性清理任务撤回已过期以及超过时间线自动清理时长的消息（见[消息撤回](message-recall.zh-Hans.md)）。直接启动时数据根目录默认为 `./ferry-data`；Compose 把 `ferry-data` 卷挂载到 `/data`。两种布局都在根目录下保存 `ferry.db` 和 `blobs/<id>.blob`。导出的文本记录与附件不是数据库备份。
+崩溃发生在 blob 完成写入、关闭与 SQLite insert 之间时可能留下不可访问的孤儿 blob；第一纵切不承诺崩溃原子性。后续可增加启动清扫，但不扩大本次范围。
 
 ## API 合约
 
-以下是 `a58b323:api/openapi.yaml`（0.1.0）中无需鉴权的路由与字段，**不是当前的发送示例**：
+机器可读版本在 `api/openapi.yaml`，所有客户端以它为边界。
 
 - `GET /api/v1/messages?after=<sequence>&limit=<1...200>`
 - `POST /api/v1/messages/text`，JSON：`sender_name`、`text`
@@ -82,9 +80,7 @@ flowchart LR
 
 消息是以 `kind` 判别的联合：`text` 只带 `text`，`file` 只带 `file` 对象。时间为 UTC RFC 3339、最多纳秒精度；跨端只把它当时间戳，不从字符串精度推导身份或顺序。
 
-现在已加入的设备使用 Bearer 令牌，发送者由服务器确定，不接受发送请求自行填写 `sender_name`。普通 `read` / `read_write` 集成令牌在各自权限内代表签发设备，不成为新设备；AI 连接器另有专用授权。Web 可选择命名时间线，当前 Android 和 iOS 通过未指定时间线的接口读取 Default 历史快照，再轮询更新。兼容 v1.0.5 的 Default 消息流仍会在分页前跳过大于 64 MiB 的文件，而当前历史分页与完整导出都不会按该上限过滤原文件。局域网监听需要 `-lan`；私网反向代理提供的 TLS 不属于 Go 监听器。
-
-## 第一位消费者：原始验收旅程
+## 第一位消费者：真实用户旅程
 
 前置期望：Server 使用临时 data directory，浏览器打开 Server 根页面，时间线为空。
 

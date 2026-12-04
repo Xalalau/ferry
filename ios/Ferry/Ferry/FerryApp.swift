@@ -20,8 +20,8 @@ struct FerryApp: App {
         WindowGroup {
             RootView(model: model)
                 .onChange(of: scenePhase, initial: true) { _, phase in
-                    if phase == .background { model.enterBackground() }
-                    else { model.setActive(phase == .active) }
+                    model.setActive(phase == .active)
+                    if phase == .background { model.didBackground() }
                     model.notificationScene(active: phase == .active, background: phase == .background)
                 }
                 .onChange(of: model.localLock.locked) { _, locked in

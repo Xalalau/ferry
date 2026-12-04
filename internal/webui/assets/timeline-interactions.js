@@ -1,6 +1,6 @@
 // The descriptor enables this layer for one active chat. Only explicit sends
 // call POST. History, rendering, draft completion and receipt checks never do.
-function createTimelineInteractions({context, input, send, prefill, accepted, captureFiles, upload, fileError = () => '', recalled, currentRow, changed, request, lostSession, recheck}) {
+function createTimelineInteractions({quote: suppliedQuote, context, input, send, prefill, accepted, captureFiles, upload, fileError = () => '', recalled, currentRow, changed, request, lostSession, recheck}) {
   const $ = id => document.getElementById('interaction-' + id);
   const bar = $('bar'), opener = $('commands'), menu = $('menu'), check = $('check'), fresh = $('new');
   const normalHint = input.placeholder;
@@ -37,7 +37,7 @@ function createTimelineInteractions({context, input, send, prefill, accepted, ca
   const canOperate = c => c.active && !c.blocked && c.cap?.can_operate && c.cap.online && !document.hidden;
   const canSend = c => canOperate(c) && !c.files && !pending;
   // Ordinary timelines reply through the normal text send; files are not combined with a reply.
-  const quote = createReplyQuote({context, currentRow, input, changed,
+  const quote = suppliedQuote || createReplyQuote({context, currentRow, input, changed,
     available:c => !composing && (c.ordinary ? c.active && !c.blocked && !c.files : canSend(c))});
   const mediaReady = c => !quote.state && canOperate(c) && c.files && c.cap.media_version === 1 && c.cap.timeline_id === c.room && /^[a-f0-9]{32}$/.test(c.room);
   const canSendMedia = c => mediaReady(c) && (!pending || pending.media && !pending.busy && !pending.unknown && !pending.uploadUnknown &&
@@ -312,7 +312,8 @@ function createTimelineInteractions({context, input, send, prefill, accepted, ca
       message: (p.unknown ? 'The previous turn may already have run. ' : '') + (p.media ?
         'Discard this file set and its submitted caption? Files already shared on Ferry will remain. Nothing will be resent.' :
         'Leave it unresolved and start a new draft? Nothing will be resent.'),
-      action: p.media ? 'Discard file draft' : 'Start new draft', destructive: true});
+      action: p.media ? 'Discard file draft' : 'Start new draft', destructive: true, returnFocus:fresh,
+      isCurrent:() => review === abandonReview && eligible() && input.value === draft});
     if (accepted !== true || review !== abandonReview || !eligible() || input.value !== draft) return;
     pending = null; p.media?.clear(); quote.clear(p.quoteKey);
     feedback = p.media ? 'File draft discarded. Nothing was resent.' : 'Previous outcome unknown. Nothing was resent.';
@@ -320,6 +321,7 @@ function createTimelineInteractions({context, input, send, prefill, accepted, ca
     changed(); input.focus({preventScroll:true});
   };
   return {sync, markup, remove, closeMenu, sendMedia,
+    quoteAvailable:c => !composing && (c.ordinary ? c.active && !c.blocked && !c.files : canSend(c)),
     quoteAction:quote.action, get quoteDraft() { return quote.state; },
     get attachmentsLocked() { return !!pending || !!quote.state; },
     reset() { quote.reset(); activity.reset(); pending = notice = null; feedback = ''; composing = false; groupState = ''; menus.clear(); closeMenu(); },

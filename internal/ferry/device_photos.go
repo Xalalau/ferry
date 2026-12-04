@@ -33,38 +33,6 @@ const (
 	maxDevicePhotoDimension = 1024
 )
 
-// Read at message-read time so a later photo change reaches earlier rows.
-const senderPhotoColumn = `, (SELECT p.revision FROM device_photos p WHERE p.device_id = m.sender_device_id)`
-
-type senderPhotoScanner struct{ m *Message }
-
-func (s senderPhotoScanner) Scan(src any) error {
-	switch v := src.(type) {
-	case nil:
-		return nil
-	case string:
-		s.m.SenderPhoto = v
-	case []byte:
-		s.m.SenderPhoto = string(v)
-	default:
-		return errors.New("stored sender photo revision is invalid")
-	}
-	return nil
-}
-
-// publishSender exposes the sending device. Agent results speak for
-// themselves, not for the device that asked, so they carry neither field.
-func publishSender(m *Message) {
-	if m.Agent {
-		m.SenderID, m.SenderPhoto, m.SenderDisplayName = "", "", ""
-		return
-	}
-	m.SenderID = m.SenderDeviceID
-	if m.SenderID == "" {
-		m.SenderPhoto, m.SenderDisplayName = "", ""
-	}
-}
-
 // devicePhotoType trusts only the bytes, never a declared type. JPEG and PNG
 // must decode; WebP must be a well-formed RIFF/WEBP container.
 func devicePhotoType(data []byte) (string, bool) {
@@ -75,9 +43,7 @@ func devicePhotoType(data []byte) (string, bool) {
 	case bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n")):
 		mediaType = "image/png"
 	case len(data) >= 16 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP":
-		size := binary.LittleEndian.Uint32(data[4:8])
-		chunk := string(data[12:16])
-		if uint64(size)+8 != uint64(len(data)) || (chunk != "VP8 " && chunk != "VP8L" && chunk != "VP8X") {
+		if !validWebPPhoto(data) {
 			return "", false
 		}
 		return "image/webp", true
@@ -94,6 +60,56 @@ func devicePhotoType(data []byte) (string, bool) {
 		return "", false
 	}
 	return mediaType, true
+}
+
+// WebP has no standard-library decoder. Validate its complete RIFF envelope
+// and the dimensions in both the optional canvas and actual image header.
+// Animated containers have no top-level image chunk and are not accepted.
+func validWebPPhoto(data []byte) bool {
+	if uint64(binary.LittleEndian.Uint32(data[4:8]))+8 != uint64(len(data)) {
+		return false
+	}
+	width, height, canvasWidth, canvasHeight := 0, 0, 0, 0
+	for offset := 12; offset < len(data); {
+		if len(data)-offset < 8 {
+			return false
+		}
+		size := uint64(binary.LittleEndian.Uint32(data[offset+4 : offset+8]))
+		end := uint64(offset) + 8 + size
+		next := end + (size & 1)
+		if next > uint64(len(data)) {
+			return false
+		}
+		part := data[offset+8 : int(end)]
+		switch string(data[offset : offset+4]) {
+		case "VP8X":
+			if len(part) != 10 || canvasWidth != 0 || part[0]&2 != 0 {
+				return false
+			}
+			canvasWidth = 1 + int(part[4]) + (int(part[5]) << 8) + (int(part[6]) << 16)
+			canvasHeight = 1 + int(part[7]) + (int(part[8]) << 8) + (int(part[9]) << 16)
+		case "VP8 ":
+			if width != 0 || len(part) < 10 || part[0]&1 != 0 || !bytes.Equal(part[3:6], []byte{0x9d, 0x01, 0x2a}) {
+				return false
+			}
+			width = int(binary.LittleEndian.Uint16(part[6:8]) & 0x3fff)
+			height = int(binary.LittleEndian.Uint16(part[8:10]) & 0x3fff)
+		case "VP8L":
+			if width != 0 || len(part) < 5 || part[0] != 0x2f {
+				return false
+			}
+			bits := binary.LittleEndian.Uint32(part[1:5])
+			if bits>>29 != 0 {
+				return false
+			}
+			width, height = 1+int(bits&0x3fff), 1+int((bits>>14)&0x3fff)
+		case "ANIM", "ANMF":
+			return false
+		}
+		offset = int(next)
+	}
+	return width > 0 && height > 0 && width <= maxDevicePhotoDimension && height <= maxDevicePhotoDimension &&
+		(canvasWidth == 0 || canvasWidth == width && canvasHeight == height)
 }
 
 func (s *Store) setDevicePhoto(ctx context.Context, deviceID, mediaType string, data []byte) (string, error) {
@@ -201,6 +217,7 @@ func (s *server) deleteDevicePhoto(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) getDevicePhoto(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	id := r.PathValue("device_id")
 	if !validID(id) {
 		writeError(w, http.StatusNotFound, "not_found", "photo was not found")
@@ -224,20 +241,4 @@ func (s *server) getDevicePhoto(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
-}
-
-// withSenderProfile completes a message built in memory rather than read back
-// with the sender's current photo revision and display name.
-func (s *server) withSenderProfile(ctx context.Context, m *Message) error {
-	publishSender(m)
-	if m.SenderID == "" {
-		return nil
-	}
-	revision, err := s.store.devicePhotoRevision(ctx, m.SenderID)
-	if err != nil {
-		return err
-	}
-	m.SenderPhoto = revision
-	m.SenderDisplayName, err = s.store.deviceName(ctx, m.SenderID)
-	return err
 }

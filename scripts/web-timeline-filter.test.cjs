@@ -38,7 +38,7 @@ async function seed(peer) {
   await upload('/api/v1', doc); await upload('/api/v1', voice); // Same filename; Voice initially has no match in the named room.
   const photo = await upload(scope, file('Pier.png','image/png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAFUlEQVR4nGNUyahgYGBgYGBgYoABABIwAQik+6jsAAAAAElFTkSuQmCC','base64')), batch);
   const document = await upload(scope, doc, batch);
-  const video = await upload(scope, file('Crossing.webm','video/webm',readFileSync(path.join(__dirname,'../internal/webui/testdata/crossing.webm'))), batch);
+  const video = await upload(scope, file('Crossing.webm','video/webm',readFileSync(path.join(__dirname,'fixtures/video/Signal.webm'))), batch);
   assert.ok(photo.batch_id); assert.equal(photo.batch_id, video.batch_id); assert.equal(photo.batch_id, document.batch_id);
   const music = await upload(scope, file('Boarding chime.ogg', 'audio/ogg', audio));
   const gif = await upload(scope, file('Signal.gif','image/gif',Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64')));
@@ -96,7 +96,8 @@ test('compact filter matches action height and opens from its larger touch targe
   for (const id of ['#chat-favorites','#chat-search','#chat-more']) {
     const button = await box(id);
     assert.equal(badge.width, button.height); assert.equal(badge.height, button.height);
-    assert.equal(badge.y + badge.height/2, button.y + button.height/2);
+    // Chromium rounds the icon and native button border boxes independently (the fork reference differs by 0.5px too).
+    assert.ok(Math.abs((badge.y + badge.height/2) - (button.y + button.height/2)) <= 1, 'Compact controls share the same visual center');
   }
   const x = target.x + 1, y = target.y + target.height/2;
   assert.ok(target.width >= 44 && target.height >= 44 && x < badge.x);
@@ -117,7 +118,7 @@ test('timeline filters browse scoped history read-only and restore the normal ch
   const {page, peer, errors} = await startFixture(t, null, null, {contextOptions:{locale:'en-US', reducedMotion:'reduce'}});
   const f = await seed(peer), baseline = await f.revision(), endpoint = f.scope + '/search';
   await page.addInitScript(() => { // No preview lookup or media playback needed to browse metadata.
-    localStorage.setItem('ferry.web.v1.links','"address"'); localStorage.setItem('ferry.web.v1.images','"tap"');
+    localStorage.setItem('ferry.web.v1.images','"tap"');
   });
   await installResponseGate(page,endpoint);
   await page.bringToFront(); await page.goto(new URL(`/?timeline=${f.id}`, page.url()).href);

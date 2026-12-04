@@ -39,8 +39,8 @@ struct TokenManager {
     private(set) var aiSupported = true
     private(set) var aiBusy = false
     private(set) var aiError: String?
-    /// Whether this device owns the AI token for the bound timeline; nil until known.
-    private(set) var aiTokenOwned: Bool?
+    /// Whether this server has an AI token for the bound timeline; nil until known.
+    private(set) var aiTokenExists: Bool?
     private(set) var manager: TokenManager?
     private(set) var notice: String?
     private var aiJob: Task<Void, Never>?
@@ -48,10 +48,10 @@ struct TokenManager {
 
     func reset() {
         aiJob?.cancel(); aiJob = nil; tokenJob?.cancel(); tokenJob = nil
-        ai = nil; aiSupported = true; aiBusy = false; aiError = nil; aiTokenOwned = nil; manager = nil; notice = nil
+        ai = nil; aiSupported = true; aiBusy = false; aiError = nil; aiTokenExists = nil; manager = nil; notice = nil
     }
 
-    /// Read the AI binding (or write it against the reviewed revision), then whether this device owns its token.
+    /// Read the AI binding (or write it against the reviewed revision), then whether this server has its token.
     func refreshAI(model: AppModel, enabled: Bool? = nil) {
         guard model.isActive, !model.localLock.locked, model.currentDevice != nil, !aiBusy else { return }
         let revision = ai?.revision
@@ -65,13 +65,13 @@ struct TokenManager {
                 let status = try await model.settingsRequest { try await $0.localAI(endpoint: $1, token: $2, enabled: enabled, revision: revision) }
                 guard session == model.sessionID else { return }
                 if let enabled, status.enabled != enabled { throw TransferIssue("Unexpected switch confirmation.") }
-                ai = status; aiSupported = true; aiBusy = false; aiTokenOwned = nil
+                ai = status; aiSupported = true; aiBusy = false; aiTokenExists = nil
                 // The catalog lists the managed timeline only while it is enabled.
                 if enabled != nil { model.loadTimelines() }
                 guard !status.timelineID.isEmpty else { return }
                 let tokens = try? await model.settingsRequest { try await $0.integrations(endpoint: $1, token: $2) }
                 guard session == model.sessionID, ai?.timelineID == status.timelineID else { return }
-                aiTokenOwned = tokens.map { $0.contains { $0.scope == .ai && $0.timelineID == status.timelineID } }
+                aiTokenExists = tokens.map { $0.contains { $0.scope == .ai && $0.timelineID == status.timelineID } }
             } catch {
                 guard session == model.sessionID else { return }
                 let missing = (error as? FerryAPIError)?.status == 404
@@ -108,8 +108,8 @@ struct TokenManager {
                 guard session == model.sessionID, manager?.id == id else { return }
                 let rows = all.filter { ai != nil ? ($0.scope == .ai && $0.timelineID == ai) : $0.scope != .ai }
                 manager?.rows = rows; manager?.loading = false
-                manager?.status = rows.isEmpty ? (ai != nil ? "No AI token on this device." : "No API tokens yet.") : nil
-                if ai != nil { aiTokenOwned = !rows.isEmpty }
+                manager?.status = rows.isEmpty ? (ai != nil ? "No AI token on this server." : "No API tokens yet.") : nil
+                if ai != nil { aiTokenExists = !rows.isEmpty }
                 if generate && rows.isEmpty && canIssueAI(ai) { review(.create) }
             } catch {
                 guard session == model.sessionID, manager?.id == id else { return }
@@ -141,6 +141,7 @@ struct TokenManager {
     func apply(model: AppModel, name: String, scope: TokenScope, password: String) {
         guard let current = manager, let action = current.action, let rows = current.rows, !current.busy,
               model.isActive, !model.localLock.locked else { return }
+        if action == .regenerate && current.target?.deviceID != model.currentDevice?.id { return }
         let ai = current.aiTimeline
         let expectedName = action != .create ? current.target?.name ?? "" : ai != nil ? "AI connector" : name.trimmingCharacters(in: .whitespacesAndNewlines)
         let expectedScope: TokenScope = action != .create ? current.target?.scope ?? .read : ai != nil ? .ai : scope
@@ -185,7 +186,7 @@ struct TokenManager {
                     guard session == model.sessionID, manager?.id == id else { return }
                     let remaining = rows.filter { $0.id != target.id }
                     manager = TokenManager(aiTimeline: ai, rows: remaining, loading: false, status: "Token revoked.")
-                    if ai != nil { aiTokenOwned = !remaining.isEmpty }
+                    if ai != nil { aiTokenExists = !remaining.isEmpty }
                 case .create, .regenerate:
                     let issued: IssuedToken
                     if action == .create {
@@ -197,19 +198,20 @@ struct TokenManager {
                         issued = try await model.settingsRequest { try await $0.regenerateIntegration(endpoint: $1, token: $2, id: target.id) }
                     }
                     guard session == model.sessionID, manager?.id == id else { return }
-                    let row = issued.token
+                    var row = issued.token
+                    row.deviceID = model.currentDevice?.id
                     guard !(action == .create && rows.contains { $0.id == row.id }), action == .create || row.id == target?.id,
                           row.name == expectedName, row.scope == expectedScope, ai == nil || row.timelineID == ai else {
                         throw TransferIssue("Unexpected token.")
                     }
                     manager = TokenManager(aiTimeline: ai, rows: rows.filter { $0.id != row.id } + [row], loading: false, issued: issued)
-                    if ai != nil { aiTokenOwned = true }
+                    if ai != nil { aiTokenExists = true }
                 }
             } catch {
                 guard session == model.sessionID, manager?.id == id else { return }
                 let api = error as? FerryAPIError
                 let known: String? = if api?.code == "ai_bridge_exists" {
-                    "An AI token already exists. Refresh the list. If it isn’t listed, manage it on the device that generated it."
+                    "An AI token already exists. Refresh the list."
                 } else if api?.code == "integration_limit" {
                     "The token limit for this device has been reached."
                 } else if ai != nil && api?.status == 403 {
@@ -240,83 +242,32 @@ struct TokenManager {
     }
 }
 
-/// Settings → Integrations rows: API tokens, then AI compatibility.
 struct IntegrationsSettings: View {
     let model: AppModel
-    let openAgent: (LocalAIStatus) -> Void
-
     var body: some View {
-        let panel = model.integrations
-        let connected = model.currentDevice != nil
         VStack(alignment: .leading, spacing: 8) {
-            Text("API tokens").font(.headline).accessibilityAddTraits(.isHeader)
-            Text("Give apps access to shared timelines. Manage tokens on the issuing device.").font(.footnote).foregroundStyle(.secondary)
-            Button("Manage API tokens") { panel.openTokens(model: model) }.disabled(!connected)
-        }.buttonStyle(.borderless)
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Agent timeline").font(.headline).accessibilityAddTraits(.isHeader)
-            Text("Allow a connector on the shared Agent timeline. Enabling this won’t issue a token or send a prompt.")
-                .font(.footnote).foregroundStyle(.secondary)
-            if !panel.aiSupported {
-                Text("AI compatibility is not available on this server.").font(.footnote)
-            } else {
-                // The switch shows the confirmed server state; a write changes it only on confirmation.
-                Toggle("AI compatibility", isOn: Binding(get: { panel.ai?.enabled == true },
-                                                         set: { panel.refreshAI(model: model, enabled: $0) }))
-                    .disabled(panel.ai?.canOperate != true || panel.aiBusy)
-                HStack(spacing: 6) {
-                    // A soft green or red dot beside a confirmed online/offline connector; the text still says which.
-                    if !panel.aiBusy, let ai = panel.ai, ai.enabled {
-                        Circle().fill(ai.online ? Self.connectorOnline : Self.connectorOffline)
-                            .frame(width: 8, height: 8).accessibilityHidden(true)
-                    }
-                    Text(status(panel, connected: connected)).font(.footnote).accessibilityAddTraits(.updatesFrequently)
-                }
-                aiButtons(panel, connected: connected)
-            }
-            if let notice = panel.notice { Text(notice).font(.footnote) }
-        }.buttonStyle(.borderless)
-    }
-
-    /// The same soft green and red as the Web and Android Settings.
-    private static let connectorOnline = Color(red: 0x6F / 255, green: 0xCF / 255, blue: 0x97 / 255)
-    private static let connectorOffline = Color(red: 0xF2 / 255, green: 0x8B / 255, blue: 0x82 / 255)
-
-    private func status(_ panel: IntegrationsPanel, connected: Bool) -> String {
-        if panel.aiBusy { return "Updating…" }
-        guard let ai = panel.ai else {
-            return panel.aiError ?? (connected ? "Checking AI compatibility…" : "Connect to a server to manage AI compatibility.")
+            Text("API tokens").font(.headline)
+            Text("Give apps access to shared timelines. Every device sees and can revoke every token; only the device that issued one can regenerate it.").font(.footnote)
+            Button("Manage API tokens") { model.integrations.openTokens(model: model) }
+                .disabled(model.currentDevice == nil || model.localLock.locked)
+            AICompatibilitySettings(model: model)
+            if let notice = model.integrations.notice { Text(notice).font(.footnote) }
         }
-        return (ai.enabled ? "\(ai.timelineName) · Connector \(ai.online ? "online" : "offline")" : "Off")
-            + (ai.canOperate ? "" : " · Use an authorized device to change this setting.")
-    }
-
-    @ViewBuilder private func aiButtons(_ panel: IntegrationsPanel, connected: Bool) -> some View {
-        let bound = panel.ai.flatMap { $0.timelineID.isEmpty ? nil : $0 }
-        let binding = bound.flatMap { $0.enabled && $0.canOperate ? $0 : nil }
-        HStack(spacing: 16) {
-            if let bound, let owned = panel.aiTokenOwned, binding != nil || owned {
-                Button(owned ? "Manage AI token" : "Generate AI token") { panel.openTokens(model: model, aiTimeline: bound.timelineID) }
-                    .disabled(panel.aiBusy)
-            }
-            if let ai = panel.ai, ai.enabled, model.timelines.contains(where: { $0.id == ai.timelineID }) {
-                Button("Open \(ai.timelineName)") { openAgent(ai) }.disabled(panel.aiBusy)
-            }
-            if connected {
-                Button("Refresh status") { panel.refreshAI(model: model); model.loadTimelines() }.disabled(panel.aiBusy)
-            }
+        .sheet(isPresented: Binding(get: { model.integrations.manager != nil }, set: { if !$0 { model.integrations.closeTokens() } })) {
+            TokenManagerSheet(model: model)
         }
+        .task { model.integrations.refreshAI(model: model) }
+        .onDisappear { model.integrations.closeTokens() }
     }
 }
-
 /// The token manager. Inputs live only while it shows; leaving the app closes it and drops any secret.
 struct TokenManagerSheet: View {
     let model: AppModel
     @State private var name = ""
     @State private var scope = TokenScope.read
     @State private var password = ""
-    @State private var shown = false
     @State private var copied: String?
+    @State private var shown = false
 
     private var panel: IntegrationsPanel { model.integrations }
 
@@ -324,7 +275,7 @@ struct TokenManagerSheet: View {
         NavigationStack {
             Form {
                 if let manager = panel.manager {
-                    if let issued = manager.issued { reveal(issued, ai: manager.aiTimeline != nil) }
+                    if let issued = manager.issued { reveal(issued) }
                     else if let action = manager.action { review(manager, action: action) }
                     else { list(manager) }
                     if let status = manager.status { Section { Text(status).accessibilityAddTraits(.updatesFrequently) } }
@@ -342,21 +293,20 @@ struct TokenManagerSheet: View {
         .onChange(of: panel.manager?.action) { name = ""; scope = .read; password = "" }
         .onChange(of: panel.manager?.status) { password = "" }
         .onChange(of: panel.manager?.issued?.token.id, initial: true) {
-            // An AI token starts masked; an API token is shown once.
-            shown = panel.manager?.aiTimeline == nil; copied = nil
+            copied = nil
+            shown = panel.manager?.aiTimeline == nil
         }
         .onDisappear { clearInputs() }
     }
 
     private func clearInputs() { name = ""; password = ""; copied = nil }
 
-    @ViewBuilder private func reveal(_ issued: IssuedToken, ai: Bool) -> some View {
+    @ViewBuilder private func reveal(_ issued: IssuedToken) -> some View {
         Section("New token") {
-            Text(verbatim: shown ? issued.secret : String(repeating: "•", count: 24))
-                .font(.body.monospaced()).accessibilityLabel(shown ? Text(verbatim: issued.secret) : Text("Token hidden"))
-            Text(ai ? "Copy this token into your connector, not into chat. Ferry won’t show it again after you leave."
-                 : "Save this token now. Ferry won’t show it again. Anyone with a copy can use its permissions.").font(.footnote)
-            if ai { Button(shown ? "Hide token" : "Show token") { shown.toggle() } }
+            Text(verbatim: shown ? issued.secret : String(repeating: "•", count: 32))
+                .font(.body.monospaced()).accessibilityLabel(shown ? Text(verbatim: issued.secret) : Text("Hidden token"))
+            if panel.manager?.aiTimeline != nil { Button(shown ? "Hide token" : "Show token") { shown.toggle() } }
+            Text(panel.manager?.aiTimeline != nil ? "Copy this token into your connector, not into chat. Ferry won’t show it again after you leave." : "Save this token now. Ferry won’t show it again. Anyone with a copy can use its permissions.").font(.footnote)
             Button("Copy token") { copy(issued.secret) }
             Button("Done") { copied = nil; panel.finishReveal() }
             if let copied { Text(copied).font(.footnote) }
@@ -364,8 +314,7 @@ struct TokenManagerSheet: View {
     }
 
     @ViewBuilder private func review(_ manager: TokenManager, action: TokenAction) -> some View {
-        let ai = manager.aiTimeline != nil
-        if action == .create && !ai {
+        if action == .create && manager.aiTimeline == nil {
             Section {
                 ScopeHelp()
                 TextField("Token name", text: $name, prompt: Text("e.g. Reading list"))
@@ -389,34 +338,35 @@ struct TokenManagerSheet: View {
                 password = ""
                 panel.apply(model: model, name: name, scope: scope, password: typed)
             }
-            .disabled(manager.busy || (action == .create && !ai && name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(manager.busy || (action == .create && manager.aiTimeline == nil && name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                       || (model.localLock.enabled && password.isEmpty))
         }
     }
 
     private func description(_ manager: TokenManager, action: TokenAction) -> String {
-        let ai = manager.aiTimeline != nil
-        let target = manager.target.map { "\($0.name) · \($0.scope.label) · Ending in \($0.last4)." } ?? ""
+        let target = manager.target.map { "\($0.name) · \($0.scope.label) · Ending in \($0.last4)\(own($0) ? "" : " · Issued by \($0.deviceName ?? "")")." } ?? ""
         return switch action {
-        case .create: ai ? "Use this token in your AI connector to receive turns and reply in Agent." : "Choose the least access your integration needs."
-        case .regenerate: "\(target) The current token will stop working. Update \(ai ? "your connector" : "your integration") with the new token."
+        case .create: manager.aiTimeline != nil ? "Use this token in your AI connector to receive turns and reply in Agent." : "Choose the least access your integration needs."
+        case .regenerate: "\(target) The current token will stop working. Update your integration with the new token."
         case .revoke: "\(target) This token will stop working. This cannot be undone."
         }
     }
 
     @ViewBuilder private func list(_ manager: TokenManager) -> some View {
-        let ai = manager.aiTimeline != nil
-        if !ai { Section { ScopeHelp() } }
+        if manager.aiTimeline == nil { Section { ScopeHelp() } }
         if let rows = manager.rows, !rows.isEmpty {
             Section {
                 ForEach(rows) { row in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: row.name).font(.headline)
-                        Text(verbatim: "\(row.scope.label) · Ending in \(row.last4)").font(.footnote).foregroundStyle(.secondary)
+                        Text(verbatim: [row.scope.label, "Ending in \(row.last4)", own(row) ? "This device" : "Issued by \(row.deviceName ?? "")",
+                                        row.lastUsed.map { "Last used \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Never used"]
+                            .joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
                         HStack {
-                            let canRegenerate = !ai || panel.ai.map { $0.enabled && $0.canOperate && $0.timelineID == row.timelineID } == true
-                            Button("Regenerate") { panel.review(.regenerate, target: row) }.disabled(!canRegenerate)
-                                .accessibilityLabel(Text(verbatim: "Regenerate \(row.name) ending in \(row.last4)"))
+                            if own(row) && (manager.aiTimeline == nil || panel.ai?.enabled == true && panel.ai?.canOperate == true) {
+                                Button("Regenerate") { panel.review(.regenerate, target: row) }
+                                    .accessibilityLabel(Text(verbatim: "Regenerate \(row.name) ending in \(row.last4)"))
+                            }
                             Spacer()
                             Button("Revoke", role: .destructive) { panel.review(.revoke, target: row) }
                                 .accessibilityLabel(Text(verbatim: "Revoke \(row.name) ending in \(row.last4)"))
@@ -426,12 +376,15 @@ struct TokenManagerSheet: View {
             }
         }
         Section {
-            if let rows = manager.rows, !ai || (rows.isEmpty && panel.ai.map { $0.enabled && $0.canOperate } == true) {
-                Button(ai ? "Generate AI token" : "Generate API token") { panel.review(.create) }
+            if let rows = manager.rows, manager.aiTimeline == nil || rows.isEmpty && panel.ai?.enabled == true && panel.ai?.canOperate == true {
+                Button(manager.aiTimeline == nil ? "Generate API token" : "Generate AI token") { panel.review(.create) }
             }
             Button("Refresh list") { panel.loadTokens(model: model) }.disabled(manager.loading)
         }
     }
+
+    /// Only the issuing device regenerates a token; every device may revoke it.
+    private func own(_ row: IntegrationToken) -> Bool { row.deviceID == model.currentDevice?.id }
 
     /// The user's explicit Copy: local to this device and expiring, never synced through Universal Clipboard.
     private func copy(_ secret: String) {

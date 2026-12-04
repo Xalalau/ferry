@@ -36,136 +36,106 @@ nonisolated struct TimelineFilterQuery: Equatable, Sendable {
     }
 }
 
-/// Read-only server filter of the whole open timeline, newest first and flat: no composer,
-/// grouping, selection or Clear history. It never sends or clears the draft or the queue.
+/// Server filtering is a separate, flat browsing surface; the chat, draft and queue stay in place.
 struct FilteredTimeline: View {
     let model: AppModel
-    /// Never empty: an empty query shows the chat instead.
     let query: TimelineFilterQuery
     let close: () -> Void
-    /// The original to reveal in the chat; `true` highlights its whole file group (a group reply's quote).
     let jump: (MessagePayload, Bool) -> Void
     var prefs = LocalPreferences()
     @State private var hits: [MessagePayload] = []
     @State private var before: Int64 = 0
-    @State private var searched = false
+    @State private var loaded = false
+    @State private var changedSinceRead = false
     @State private var issue: String?
     @State private var revision = UUID()
     @State private var job: Task<Void, Never>?
     @State private var locating: Task<Void, Never>?
-    @State private var covered = false
     @State private var galleryID: String?
-    @State private var selection = MessageSelection() // Never activated here.
-
-    private var rows: [MessagePayload] { hits.filter { model.isCurrentHit($0) } }
-    private var title: String { query.title(query.tags.map { model.tags.catalog?.tag($0)?.name ?? "Deleted tag" }) }
-    private var changed: Bool { rows.count != hits.count }
-
-    private var status: String {
-        let base = issue ?? { () -> String in
-            if locating != nil { return "Finding the original message…" }
-            if job != nil && hits.isEmpty { return "Loading messages…" }
-            if searched && hits.isEmpty { return before != 0 ? "No matching messages on these pages." : "No matching messages." }
-            return searched ? "\(rows.count) shown, newest first." : ""
-        }()
-        return base + (changed ? " The timeline changed. Refresh to check for matches." : "")
+    private var rows: [MessagePayload] {
+        hits.compactMap { model.currentHistoryRow($0) }.filter { row in
+            query.tags.isEmpty || query.tags.contains { model.tags.ids(of: row).contains($0) }
+        }
     }
+    private var title: String { query.title(query.tags.map { model.tags.catalog?.tag($0)?.name ?? "Deleted tag" }) }
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: prefs.timelineSpacing) {
-                // The top bar's Reset filters returns to the chat.
-                Text(verbatim: title).font(.headline)
-                Text(status).font(.footnote).foregroundStyle(issue == nil ? Color.secondary : Color.red)
-                if changed || (issue != nil && before == 0) {
-                    Button("Refresh") { load(more: false) }.buttonStyle(.borderless).disabled(job != nil || locating != nil)
+                LazyVStack(alignment: .leading, spacing: prefs.timelineSpacing) {
+                    Text(verbatim: title).font(.headline)
+                    Text("All matching messages, newest first.").font(.footnote).foregroundStyle(.secondary)
+                    if let issue { Text(issue).foregroundStyle(.red); Button("Retry") { load(more: false) }.disabled(job != nil) }
+                    if job != nil { ProgressView("Loading…") }
+                    if locating != nil { ProgressView("Finding the original message…") }
+                    if loaded && hits.isEmpty { Text("No matching messages.") }
+                    if changedSinceRead || rows.count != hits.count { Text("Some results changed."); Button("Refresh") { load(more: false) } }
+                    ForEach(rows) { message in
+                        VStack(alignment: .leading, spacing: 6) {
+                            MessageRow(model: model, message: message, history: true, tagActions: false, playerActive: galleryID == nil, image: model.images[message.id],
+                                senderPhoto: model.senderPhoto(for: message), loadSenderPhoto: { await model.loadSenderPhoto(for: message) },
+                                loadImage: { await model.loadImage(for: message) }, loadFile: { await model.fileDownload(for: message) },
+                                recalling: false, recall: {}, edit: nil, selection: nil, toggleSelection: {})
+                            Button("Go to message") { locate(message) }.font(.caption).disabled(locating != nil)
+                        }
+                    }
+                    if before > 0 { Button("Show more") { load(more: true) }.disabled(job != nil) }
                 }
-                ForEach(rows) { row in
-                    MessageRow(model: model, message: row, visible: !covered && galleryID == nil, selection: selection, inBatch: false,
-                               history: HistoryRowActions(busy: job != nil || locating != nil, locate: { locate(row) }, removeFavorite: nil))
-                }
-                if before > 0 {
-                    Button("Show more") { load(more: true) }.buttonStyle(.bordered).disabled(job != nil)
-                }
+                .environment(\.openQuote, QuoteAction { locateQuote($0) })
+                .environment(\.openGallery, GalleryAction { galleryID = $0 })
+                .frame(maxWidth: 760).padding(.horizontal, 18).padding(.vertical, 20).frame(maxWidth: .infinity)
             }
-            .environment(\.openGallery, GalleryAction { galleryID = $0 })
-            .environment(\.openQuote, QuoteAction { locateQuote($0) })
-            .frame(maxWidth: 760).padding(.horizontal, 18).padding(.vertical, 20).frame(maxWidth: .infinity)
-        }
-        .prefetchHistory(toward: .more, available: searched && before > 0 && job == nil && !covered && galleryID == nil && model.isActive,
-                         identity: revision) { load(more: true) }
-        .onPreferenceChange(MessageCoverKey.self) { covered = $0 }
-        .fullScreenCover(isPresented: Binding(get: { galleryID != nil }, set: { if !$0 { galleryID = nil } })) {
-            ImageGallery(model: model, entries: GalleryIndex.eligible(rows, images: model.images), current: $galleryID)
-        }
-        .onChange(of: query, initial: true) { load(more: false) }
-        .onChange(of: model.sessionID) { close() }
-        .onDisappear {
-            job?.cancel(); job = nil; locating?.cancel(); locating = nil
-            galleryID = nil
-            model.releaseHistoryRows()
-        }
+            .prefetchHistory(toward: .more, available: loaded && before > 0 && job == nil && locating == nil && galleryID == nil && model.isActive, identity: revision) { load(more: true) }
+            .fullScreenCover(isPresented: Binding(get: { galleryID != nil }, set: { if !$0 { galleryID = nil } })) {
+                ImageGallery(model: model, entries: GalleryIndex.eligible(rows, images: model.images), current: $galleryID).playbackBar(model.playback)
+            }
+            .onChange(of: query, initial: true) { load(more: false) }
+            .onChange(of: model.tags.states) { old, new in
+                if loaded && !query.tags.isEmpty && new.contains(where: { id, state in
+                    old[id] != state && query.tags.contains(where: state.ids.contains)
+                }) { changedSinceRead = true }
+            }
+            .onChange(of: model.sessionID) { close() }
+            .onDisappear { job?.cancel(); locating?.cancel(); galleryID = nil; model.releaseHistoryRows() }
     }
 
     private func load(more: Bool) {
-        if more {
-            guard before > 0, job == nil else { return }
-        } else {
-            job?.cancel(); job = nil
-            revision = UUID(); hits = []; before = 0; searched = false
-            model.releaseHistoryRows()
-        }
+        if more { guard before > 0, job == nil else { return } }
+        else { job?.cancel(); locating?.cancel(); locating = nil; revision = UUID(); hits = []; before = 0; loaded = false; changedSinceRead = false; model.releaseHistoryRows() }
+        let current = revision, session = model.sessionID, filter = query, cursor = more ? before : 0
         issue = nil
-        let cursor = more ? before : 0, session = model.sessionID, current = revision, filter = query
         job = Task {
-            defer { if revision == current { job = nil } }
+            defer { if current == revision { job = nil } }
             do {
                 let page = try await model.search("", kinds: filter.kinds, tags: filter.tags, before: cursor)
-                guard !Task.isCancelled, revision == current, session == model.sessionID else { return }
+                guard !Task.isCancelled, current == revision, session == model.sessionID else { return }
                 var known = Set(hits.map(\.id))
                 hits.append(contentsOf: page.messages.filter { known.insert($0.id).inserted })
-                before = page.next_before
-                searched = true
-            } catch {
-                guard !Task.isCancelled, revision == current, session == model.sessionID else { return }
-                issue = AppModel.readable(error)
-            }
+                before = page.next_before; loaded = true
+            } catch { if !Task.isCancelled, current == revision { issue = error.localizedDescription } }
         }
     }
-
-    /// A reply's quote opens its original in the chat, like Go to message.
     private func locateQuote(_ ref: ReplyRef) {
         guard ref.live, locating == nil else { return }
-        issue = nil
-        let session = model.sessionID
+        let current = revision
         locating = Task {
-            defer { locating = nil }
+            defer { if current == revision { locating = nil } }
             do {
                 let original = try await model.locate(id: ref.id, sequence: ref.sequence)
-                guard !Task.isCancelled, session == model.sessionID else { return }
+                guard !Task.isCancelled, current == revision else { return }
                 jump(original, ref.group)
-            } catch {
-                guard !Task.isCancelled, session == model.sessionID else { return }
-                issue = AppModel.readable(error)
-            }
+            } catch { if current == revision && !Task.isCancelled { issue = error.localizedDescription } }
         }
     }
-
-    // Reuses the chat's jump: confirm the exact original by sequence, then reveal it in place.
-    private func locate(_ row: MessagePayload) {
-        guard locating == nil, rows.contains(row) else { return }
-        issue = nil
-        let session = model.sessionID
+    private func locate(_ message: MessagePayload) {
+        guard locating == nil, rows.contains(message) else { return }
+        let current = revision
         locating = Task {
-            defer { locating = nil }
+            defer { if current == revision { locating = nil } }
             do {
-                let original = try await model.locate(row)
-                guard !Task.isCancelled, session == model.sessionID else { return }
+                let original = try await model.locate(message)
+                guard !Task.isCancelled, current == revision else { return }
                 jump(original, false)
-            } catch {
-                guard !Task.isCancelled, session == model.sessionID else { return }
-                issue = AppModel.readable(error)
-            }
+            } catch { if !Task.isCancelled, current == revision { issue = error.localizedDescription } }
         }
     }
 }

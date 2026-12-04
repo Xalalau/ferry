@@ -35,12 +35,6 @@ CREATE TABLE IF NOT EXISTS messages (
     )
 );
 CREATE INDEX IF NOT EXISTS messages_created_at ON messages(created_at);
-CREATE TABLE IF NOT EXISTS message_edits (
-    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
-    edited_by TEXT NOT NULL,
-    editor_device_id TEXT CHECK(editor_device_id IS NULL OR length(editor_device_id) = 32)
-);
 CREATE TABLE IF NOT EXISTS retractions (
     message_id TEXT PRIMARY KEY CHECK(length(message_id) = 32),
     sequence INTEGER UNIQUE CHECK(sequence > 0)
@@ -50,8 +44,7 @@ CREATE TABLE IF NOT EXISTS devices (
     name TEXT NOT NULL,
     kind TEXT CHECK(kind IN ('iphone', 'ipad', 'mac', 'android', 'windows', 'browser')),
     token_hash BLOB NOT NULL UNIQUE CHECK(length(token_hash) = 32),
-    created_at TEXT NOT NULL,
-    last_seen_at TEXT
+    created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS access_settings (
     singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
@@ -62,11 +55,11 @@ CREATE TABLE IF NOT EXISTS access_settings (
 `
 
 type Store struct {
+	presence   devicePresence
 	db         *sql.DB
 	blobsDir   string
-	aiTokenKey []byte // keyed credential fingerprints, persisted across restarts
-	presence   devicePresence
 	rendering  chan struct{}
+	aiTokenKey []byte // keyed connector fingerprints, persisted across restarts
 }
 
 func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
@@ -85,6 +78,8 @@ func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
 	if err := cleanupOrphanBlobs(ctx, dbPath, blobsDir); err != nil {
 		return nil, fmt.Errorf("recover uploads: %w", err)
 	}
+	// Per-connection settings go in the DSN so a connection the pool replaces keeps them;
+	// the profile tables rely on ON DELETE CASCADE.
 	db, err := sql.Open("sqlite", dbPath+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
@@ -107,10 +102,8 @@ func OpenStore(ctx context.Context, dataDir string) (*Store, error) {
 	return store, nil
 }
 
-// A crash can leave the final file on disk before its message is committed.
-// An upload is written straight to that final name, so one cut short is found
-// the same way. Interrupted or orphaned image renderings are recovered too. Agent staging directories (.ai-<ticket>) are not candidates:
-// cleanupAIArtifacts owns them through their intake record.
+// A crash can leave the final file on disk before its message is committed,
+// or a preview half written or rendered while its message was recalled.
 func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 	entries, err := os.ReadDir(blobsDir)
 	if err != nil {
@@ -131,7 +124,7 @@ func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 	// An open WAL database holds a shared lock even between transactions. Skip the
 	// sweep when another server is live: its unfinished upload has no message yet.
 	// A separate connection releases exclusive locking mode before normal service.
-	db, err := sql.Open("sqlite", dbPath+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
+	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
 		return err
 	}
@@ -181,38 +174,49 @@ func cleanupOrphanBlobs(ctx context.Context, dbPath, blobsDir string) error {
 func (s *Store) initialize(ctx context.Context) error {
 	statements := []string{
 		"PRAGMA journal_mode = WAL",
-		"PRAGMA foreign_keys = ON",
-		"PRAGMA busy_timeout = 5000",
+		schema,
+		fileLimitSchema,
+		linkPreviewSettingSchema,
+		deviceNamesSchema,
+		devicePhotosSchema,
+		editsSchema,
+		favoritesSchema,
+		integrationTokensSchema,
+		maintenanceSchema,
 	}
 	for _, statement := range statements {
 		if _, err := s.db.ExecContext(ctx, statement); err != nil {
 			return fmt.Errorf("initialize database: %w", err)
 		}
 	}
-	return s.migrateSchema(ctx)
+	if err := s.migrateSchemaColumns(ctx); err != nil {
+		return err
+	}
+	if err := s.recordContactSince(ctx); err != nil {
+		return fmt.Errorf("record device contact start: %w", err)
+	}
+	return nil
 }
 
-func (s *Store) migrateSchema(ctx context.Context) error {
+func (s *Store) migrateSchemaColumns(ctx context.Context) error {
 	transaction, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin schema migration: %w", err)
 	}
 	defer transaction.Rollback()
-	if _, err := transaction.ExecContext(ctx, schema+favoritesSchema+devicePhotosSchema+deviceNamesSchema+maintenanceSchema+fileLimitSchema+linkPreviewSettingSchema); err != nil {
-		return fmt.Errorf("initialize schema: %w", err)
-	}
 	columns := []struct {
 		table, name, statement string
 	}{
+		{"messages", "expires_at", "ALTER TABLE messages ADD COLUMN expires_at TEXT CHECK(expires_at IS NULL OR length(expires_at) = 20)"},
 		{"messages", "timeline_id", "ALTER TABLE messages ADD COLUMN timeline_id TEXT NOT NULL DEFAULT 'default'"},
 		{"retractions", "timeline_id", "ALTER TABLE retractions ADD COLUMN timeline_id TEXT NOT NULL DEFAULT 'default'"},
 		{"messages", "batch_id", "ALTER TABLE messages ADD COLUMN batch_id TEXT CHECK(batch_id IS NULL OR (kind = 'file' AND length(batch_id) = 32 AND batch_id NOT GLOB '*[^0-9a-f]*'))"},
-		{"devices", "kind", "ALTER TABLE devices ADD COLUMN kind TEXT CHECK(kind IN ('iphone', 'ipad', 'mac', 'android', 'windows', 'browser'))"},
 		{"devices", "last_seen_at", "ALTER TABLE devices ADD COLUMN last_seen_at TEXT"},
+		{"integration_tokens", "last_seen_at", "ALTER TABLE integration_tokens ADD COLUMN last_seen_at TEXT"},
+		{"devices", "kind", "ALTER TABLE devices ADD COLUMN kind TEXT CHECK(kind IN ('iphone', 'ipad', 'mac', 'android', 'windows', 'browser'))"},
 		{"messages", "sender_kind", "ALTER TABLE messages ADD COLUMN sender_kind TEXT CHECK(sender_kind IN ('iphone', 'ipad', 'mac', 'android', 'windows', 'browser'))"},
 		{"messages", "sender_device_id", "ALTER TABLE messages ADD COLUMN sender_device_id TEXT CHECK(sender_device_id IS NULL OR length(sender_device_id) = 32)"},
 		{"message_edits", "editor_device_id", "ALTER TABLE message_edits ADD COLUMN editor_device_id TEXT CHECK(editor_device_id IS NULL OR length(editor_device_id) = 32)"},
-		{"messages", "expires_at", "ALTER TABLE messages ADD COLUMN expires_at TEXT CHECK(expires_at IS NULL OR length(expires_at) = 20)"},
 	}
 	for _, column := range columns {
 		exists, err := columnExists(ctx, transaction, column.table, column.name)
@@ -239,7 +243,7 @@ func (s *Store) migrateSchema(ctx context.Context) error {
 	}
 	key, err := migrateAISchema(ctx, transaction)
 	if err != nil {
-		return fmt.Errorf("initialize local AI: %w", err)
+		return fmt.Errorf("initialize command infrastructure: %w", err)
 	}
 	if err := transaction.Commit(); err != nil {
 		return fmt.Errorf("commit schema migration: %w", err)
@@ -382,13 +386,12 @@ func (s *Store) createDevice(ctx context.Context, name string, kind DeviceKind, 
 		return Device{}, err
 	}
 	createdAt := time.Now().UTC().Format(time.RFC3339Nano)
-	// Joining is the device's first contact.
-	query := `INSERT INTO devices (id, name, kind, token_hash, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?)`
-	arguments := []any{id, name, kind, tokenHash[:], createdAt, createdAt}
+	query := `INSERT INTO devices (id, name, kind, token_hash, created_at) VALUES (?, ?, ?, ?, ?)`
+	arguments := []any{id, name, kind, tokenHash[:], createdAt}
 	if issuerID != "" {
 		query = `
-            INSERT INTO devices (id, name, kind, token_hash, created_at, last_seen_at)
-            SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM devices WHERE id = ?)
+            INSERT INTO devices (id, name, kind, token_hash, created_at)
+            SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM devices WHERE id = ?)
         `
 		arguments = append(arguments, issuerID)
 	}
@@ -430,9 +433,10 @@ func (s *Store) AuthenticateDevice(ctx context.Context, tokenHash [32]byte) (Dev
 
 func (s *Store) ListDevices(ctx context.Context) ([]ListedDevice, error) {
 	rows, err := s.db.QueryContext(ctx, `
-        SELECT d.id, d.name, d.kind, d.created_at, d.last_seen_at, COALESCE(p.revision, ''), COALESCE(n.name, '')
-        FROM devices d LEFT JOIN device_photos p ON p.device_id = d.id LEFT JOIN device_names n ON n.device_id = d.id
-        ORDER BY d.created_at, d.id
+        SELECT d.id, d.name, d.kind, d.created_at,
+        COALESCE(p.revision, ''), COALESCE(n.name, ''), d.last_seen_at
+        FROM devices d LEFT JOIN device_photos p ON p.device_id = d.id
+        LEFT JOIN device_names n ON n.device_id = d.id ORDER BY d.created_at, d.id
     `)
 	if err != nil {
 		return nil, fmt.Errorf("query devices: %w", err)
@@ -440,17 +444,17 @@ func (s *Store) ListDevices(ctx context.Context) ([]ListedDevice, error) {
 	defer rows.Close()
 	devices := make([]ListedDevice, 0)
 	for rows.Next() {
-		var stored sql.NullString
 		var photo, name string
-		device, err := scanDevice(presenceRow{rows, &stored, &photo, &name})
+		var storedSeen sql.NullString
+		device, err := scanDevice(profileRow{presenceRow{rows, &storedSeen}, &photo, &name})
 		if err != nil {
 			return nil, err
 		}
-		seen, err := s.lastSeen(device.ID, stored)
+		seen, err := s.lastSeen(deviceSeen(device.ID), storedSeen)
 		if err != nil {
 			return nil, err
 		}
-		devices = append(devices, ListedDevice{device, seen, photo, name})
+		devices = append(devices, ListedDevice{Device: device, Photo: photo, DisplayName: name, LastSeenAt: seen})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate devices: %w", err)
@@ -490,7 +494,7 @@ func (s *Store) DeleteDevice(ctx context.Context, requesterID, id string) error 
 		}
 		return ErrInvalid
 	}
-	s.forgetSeen(id)
+	s.forgetSeen(deviceSeen(id))
 	return nil
 }
 
@@ -599,18 +603,25 @@ func (s *Store) CreateFile(ctx context.Context, senderName, fileName, mediaType 
 }
 
 func (s *Store) CreateFileForDevice(ctx context.Context, device Device, fileName, mediaType string, source io.Reader) (Message, error) {
-	return s.createBatchFileForDevice(ctx, device, fileName, mediaType, "", source)
-}
-
-func (s *Store) createBatchFileForDevice(ctx context.Context, device Device, fileName, mediaType, clientBatch string, source io.Reader) (Message, error) {
 	limit, err := s.maxFileBytes(ctx)
 	if err != nil {
 		return Message{}, err
 	}
+	return s.createFileForDevice(ctx, device, fileName, mediaType, limit, source)
+}
+
+// limit is captured before the upload begins, including its multipart envelope.
+func (s *Store) createFileForDevice(ctx context.Context, device Device, fileName, mediaType string, limit int64, source io.Reader) (Message, error) {
+	if !validID(device.ID) || !validDeviceKind(device.Kind) {
+		return Message{}, ErrUnauthorized
+	}
+	return s.createFile(ctx, device.ID, device.Name, device.Kind, fileName, mediaType, "", 0, limit, source)
+}
+
+func (s *Store) createBatchFileForDevice(ctx context.Context, device Device, fileName, mediaType, clientBatch string, limit int64, source io.Reader) (Message, error) {
 	return s.createExpiringBatchFile(ctx, device, fileName, mediaType, clientBatch, 0, limit, source)
 }
 
-// limit is the server-wide maximum file size read when the upload began.
 func (s *Store) createExpiringBatchFile(ctx context.Context, device Device, fileName, mediaType, clientBatch string, expiresIn, limit int64, source io.Reader) (Message, error) {
 	if !validID(device.ID) || !validDeviceKind(device.Kind) {
 		return Message{}, ErrUnauthorized
@@ -622,7 +633,7 @@ func (s *Store) createExpiringBatchFile(ctx context.Context, device Device, file
 	return s.createFile(ctx, device.ID, device.Name, device.Kind, fileName, mediaType, batch, expiresIn, limit, source)
 }
 
-func (s *Store) createFile(ctx context.Context, requesterID, senderName string, senderKind DeviceKind, fileName, mediaType, batch string, expiresIn, limit int64, source io.Reader) (Message, error) {
+func (s *Store) createFile(ctx context.Context, requesterID, senderName string, senderKind DeviceKind, fileName, mediaType, batchID string, expiresIn, limit int64, source io.Reader) (Message, error) {
 	senderName, err := normalizeSenderName(senderName)
 	if err != nil {
 		return Message{}, err
@@ -635,13 +646,13 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 	if !validDeviceKind(senderKind) {
 		return Message{}, fmt.Errorf("%w: invalid sender kind", ErrInvalid)
 	}
-	if expiresIn != 0 && !validCleanupSeconds(expiresIn) {
-		return Message{}, fmt.Errorf("%w: invalid expiry", ErrInvalid)
-	}
+
 	if !validFileLimit(limit) {
 		return Message{}, fmt.Errorf("maximum file size %d is outside 1 to %d bytes", limit, MaxFileBytes)
 	}
-
+	if expiresIn != 0 && !validCleanupSeconds(expiresIn) {
+		return Message{}, ErrInvalid
+	}
 	id, err := newID()
 	if err != nil {
 		return Message{}, err
@@ -659,13 +670,7 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 		}
 	}()
 
-	// Stop reading at the first byte past the limit; never stream the rest.
 	written, copyErr := io.Copy(file, io.LimitReader(source, limit+1))
-	var tooLarge fileTooLargeError
-	if errors.As(copyErr, &tooLarge) {
-		file.Close()
-		return Message{}, copyErr
-	}
 	if copyErr != nil {
 		file.Close()
 		return Message{}, fmt.Errorf("write blob: %w", copyErr)
@@ -682,13 +687,13 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 		return Message{}, fmt.Errorf("close blob: %w", err)
 	}
 
-	created := time.Now().UTC()
-	createdAt := created.Format(time.RFC3339Nano)
-	expiresAt := expiresAtFor(created, expiresIn)
+	now := time.Now().UTC()
+	createdAt := now.Format(time.RFC3339Nano)
+	expiresAt := expiresAtFor(now, expiresIn)
 	sequence, err := s.insertMessage(ctx, `
-		INSERT INTO messages (timeline_id, id, kind, sender_name, sender_kind, sender_device_id, file_name, media_type, file_size, blob_name, created_at, batch_id, expires_at)
-		SELECT t.id, ?, 'file', ?, ?, NULLIF(?, ''), ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, '')`,
-		[]any{id, senderName, senderKind, requesterID, fileName, mediaType, written, blobName, createdAt, batch, expiresAt}, requesterID, senderName, senderKind, replyTarget{})
+  INSERT INTO messages (timeline_id,id,kind,sender_name,sender_kind,sender_device_id,file_name,media_type,file_size,blob_name,created_at,batch_id,expires_at)
+  SELECT t.id,?,'file',?,?,NULLIF(?,''),?,?,?,?,?,NULLIF(?,''),NULLIF(?,'')`,
+		[]any{id, senderName, senderKind, requesterID, fileName, mediaType, written, blobName, createdAt, batchID, expiresAt}, requesterID, senderName, senderKind, replyTarget{})
 	if err != nil {
 		return Message{}, fmt.Errorf("insert file message: %w", err)
 	}
@@ -697,7 +702,7 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 		ID:             id,
 		Sequence:       sequence,
 		Kind:           KindFile,
-		BatchID:        batch,
+		BatchID:        batchID,
 		SenderName:     senderName,
 		SenderKind:     senderKind,
 		SenderDeviceID: requesterID,
@@ -712,98 +717,23 @@ func (s *Store) createFile(ctx context.Context, requesterID, senderName string, 
 	}, nil
 }
 
-// Admission and insertion share a write statement, after any upload has finished.
-// A stale request cannot recreate a retired room, even when its device is live.
-func (s *Store) insertMessage(ctx context.Context, insert string, args []any, requesterID, sender string, kind DeviceKind, reply replyTarget) (int64, error) {
-	// Scan can fail (e.g. on cancellation) after SQLite has inserted the
-	// row. Do not commit until we have its sequence: a failed upload unlinks
-	// its blob as soon as this function returns.
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer tx.Rollback()
-	var sequence int64
-	scope := timelineID(ctx)
-	err = tx.QueryRowContext(ctx, insert+` FROM timelines t WHERE t.id = ? AND (? = '' OR EXISTS (
-		SELECT 1 FROM devices WHERE id = ? AND name = ? AND (kind = ? OR (kind IS NULL AND ? = ?))
-	)) AND (? = '' OR `+replyOriginalAdmissible+`)
-	RETURNING sequence`, append(args, scope, requesterID, requesterID, sender, kind, kind, inferDeviceKind(sender), reply.ID, reply.ID, scope, reply.Group)...).Scan(&sequence)
-	if errors.Is(err, sql.ErrNoRows) {
-		var available, authorized, original bool
-		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM timelines WHERE id = ?),
-			? = '' OR EXISTS(SELECT 1 FROM devices WHERE id = ? AND name = ? AND (kind = ? OR (kind IS NULL AND ? = ?))),
-			? = '' OR `+replyOriginalAdmissible,
-			scope, requesterID, requesterID, sender, kind, kind, inferDeviceKind(sender), reply.ID, reply.ID, scope, reply.Group).Scan(&available, &authorized, &original); err != nil {
-			return 0, err
-		}
-		if !available {
-			return 0, ErrTimelineNotFound
-		}
-		if !authorized {
-			return 0, ErrUnauthorized
-		}
-		if !original {
-			return 0, errReplyUnavailable
-		}
-		return 0, ErrUnauthorized
-	}
-	if err != nil {
-		return 0, err
-	}
-	if err := tx.Commit(); err != nil {
-		return 0, err
-	}
-	return sequence, nil
-}
-
-const baseMessageColumns = `m.sequence, m.id, m.kind, m.sender_name, m.sender_kind, m.sender_device_id,
-    m.text_body, m.file_name, m.media_type, m.file_size, m.blob_name, m.created_at`
-
-const messageColumns = baseMessageColumns + `,
-    COALESCE(e.sequence, 0), COALESCE(e.edited_by, ''), COALESCE(m.batch_id, '')` + aiMessageColumn + messageLifecycleColumns + replyColumns + senderPhotoColumn + senderDisplayNameColumn + `, COALESCE((SELECT n.name FROM device_names n WHERE n.device_id = e.editor_device_id), '')`
-
-const messageJoins = ` JOIN timelines t ON t.id = m.timeline_id LEFT JOIN message_edits e ON e.message_id = m.id `
-const messageFrom = ` FROM messages m` + messageJoins
-const selectMessage = `SELECT ` + messageColumns + messageFrom
+// messageColumns is the column order scanMessage reads.
+const messageColumns = `sequence, id, kind, sender_name, sender_kind, sender_device_id, text_body, file_name, media_type, file_size, blob_name, created_at`
 
 func (s *Store) ListMessages(ctx context.Context, after int64, limit int) ([]Message, int64, error) {
 	return s.listMessagesAfter(ctx, after, limit, false)
 }
 
 func (s *Store) listMessagesAfter(ctx context.Context, after int64, limit int, liveOnly bool) ([]Message, int64, error) {
-	query := selectMessage + `WHERE `
+	filter := ""
 	if liveOnly {
-		// A recall intent hides a row from history before cleanup publishes its
-		// retraction. Keep the legacy retry row unless the reader opts in.
-		query = `SELECT ` + messageColumns + ` FROM messages m INDEXED BY history_live_sequence` + messageJoins + `WHERE m.history_starred IS NOT NULL AND `
+		filter = ` AND NOT EXISTS(SELECT 1 FROM retractions r WHERE r.message_id=m.id)`
 	}
-	messages, err := s.queryMessages(ctx, query+`m.timeline_id = ? AND m.sequence > ? ORDER BY m.sequence LIMIT ?`, timelineID(ctx), after, limit)
+	messages, err := s.queryModernMessages(ctx, selectModernMessage+`WHERE m.timeline_id = ? AND m.sequence > ?`+filter+` ORDER BY m.sequence LIMIT ?`, timelineID(ctx), after, limit)
 	if len(messages) > 0 {
 		after = messages[len(messages)-1].Sequence
 	}
 	return messages, after, err
-}
-
-func (s *Store) queryMessages(ctx context.Context, query string, args ...any) ([]Message, error) {
-	rows, err := s.db.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, fmt.Errorf("query messages: %w", err)
-	}
-	defer rows.Close()
-
-	messages := make([]Message, 0)
-	for rows.Next() {
-		message, _, err := scanMessage(rows)
-		if err != nil {
-			return nil, err
-		}
-		messages = append(messages, message)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate messages: %w", err)
-	}
-	return messages, nil
 }
 
 // Retractions have their own cursor so removing an old message cannot be
@@ -866,7 +796,22 @@ func (s *Store) RetractMessage(ctx context.Context, requesterID, id string) erro
 	return s.finishTimelineRetraction(ctx, scope, id)
 }
 
-// Resume durable intents, including retired rooms, before serving requests.
+// Publish only after unlink succeeds. Assign the sequence at completion, not
+// intent, so a slow/failed deletion cannot fall behind a recipient's cursor.
+func (s *Store) finishRetraction(ctx context.Context, id string) error {
+	return s.finishTimelineRetraction(ctx, timelineID(ctx), id)
+}
+
+func (s *Store) removeRetractedBlob(id string) error {
+	for _, suffix := range blobSuffixes {
+		if err := os.Remove(filepath.Join(s.blobsDir, id+suffix)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("remove retracted blob: %w", err)
+		}
+	}
+	return nil
+}
+
+// Resume durable intents before serving requests after a restart.
 func (s *Store) cleanupRetractions(ctx context.Context) error {
 	for {
 		rows, err := s.db.QueryContext(ctx, `SELECT timeline_id, message_id FROM retractions WHERE sequence IS NULL LIMIT 128`)
@@ -900,9 +845,9 @@ func (s *Store) OpenFile(ctx context.Context, id string) (Message, *os.File, err
 	if !validID(id) {
 		return Message{}, nil, ErrNotFound
 	}
-	row := s.db.QueryRowContext(ctx, selectMessage+`WHERE m.timeline_id = ? AND m.id = ?
+	row := s.db.QueryRowContext(ctx, selectModernMessage+`WHERE m.timeline_id = ? AND m.id = ?
 		AND NOT EXISTS (SELECT 1 FROM retractions WHERE message_id = m.id)`, timelineID(ctx), id)
-	message, blobName, err := scanMessage(row)
+	message, blobName, err := scanModernMessage(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Message{}, nil, ErrNotFound
 	}
@@ -919,54 +864,11 @@ func (s *Store) OpenFile(ctx context.Context, id string) (Message, *os.File, err
 	return message, file, nil
 }
 
-// Caller has authorized this exact row. Never interpret stored metadata as a path.
-func (s *Store) openStoredBlob(id, blobName string, size int64) (*os.File, error) {
-	if !validID(id) || blobName != id+".blob" {
-		return nil, fmt.Errorf("stored file metadata is inconsistent")
-	}
-	path := filepath.Join(s.blobsDir, blobName)
-	original, err := os.Lstat(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, ErrNotFound
-	}
-	if err != nil {
-		return nil, fmt.Errorf("inspect blob: %w", err)
-	}
-	if !original.Mode().IsRegular() {
-		return nil, fmt.Errorf("stored blob is not a regular file")
-	}
-	file, err := os.Open(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, ErrNotFound
-	}
-	if err != nil {
-		return nil, fmt.Errorf("open blob: %w", err)
-	}
-	info, err := file.Stat()
-	if err != nil {
-		file.Close()
-		return nil, fmt.Errorf("stat blob: %w", err)
-	}
-	if !os.SameFile(original, info) {
-		file.Close()
-		return nil, fmt.Errorf("stored blob was replaced")
-	}
-	if info.Size() != size {
-		file.Close()
-		return nil, fmt.Errorf("stored blob size does not match metadata")
-	}
-	return file, nil
-}
-
 type rowScanner interface {
 	Scan(dest ...any) error
 }
 
-func scanMessage(row rowScanner, extra ...any) (Message, string, error) {
-	return scanMessageRow(row, true, extra...)
-}
-
-func scanMessageRow(row rowScanner, extended bool, extra ...any) (Message, string, error) {
+func scanMessage(row rowScanner) (Message, string, error) {
 	var (
 		message        Message
 		kind           string
@@ -978,7 +880,7 @@ func scanMessageRow(row rowScanner, extended bool, extra ...any) (Message, strin
 		fileSize       sql.NullInt64
 		blobName       sql.NullString
 	)
-	columns := []any{
+	if err := row.Scan(
 		&message.Sequence,
 		&message.ID,
 		&kind,
@@ -991,13 +893,7 @@ func scanMessageRow(row rowScanner, extended bool, extra ...any) (Message, strin
 		&fileSize,
 		&blobName,
 		&message.CreatedAt,
-	}
-	if extended {
-		columns = append(columns, &message.EditSequence, &message.EditedBy, &message.BatchID, aiMarkupScanner{&message},
-			expiresAtScanner{&message}, messageTagsScanner{&message}, replyIDScanner{&message}, replyOriginalScanner{&message}, senderPhotoScanner{&message},
-			senderDisplayNameScanner{&message}, &message.EditedByDisplayName)
-	}
-	if err := row.Scan(append(columns, extra...)...); err != nil {
+	); err != nil {
 		return Message{}, "", err
 	}
 	var err error
@@ -1010,9 +906,6 @@ func scanMessageRow(row rowScanner, extended bool, extra ...any) (Message, strin
 			return Message{}, "", fmt.Errorf("stored sender device id is invalid")
 		}
 		message.SenderDeviceID = senderDeviceID.String
-	}
-	if extended {
-		publishSender(&message)
 	}
 
 	switch Kind(kind) {
@@ -1057,18 +950,6 @@ func validateStoredMessage(message Message, blobName string) error {
 	if !validDeviceKind(message.SenderKind) {
 		return fmt.Errorf("stored sender kind is invalid")
 	}
-	if message.BatchID != "" && (message.Kind != KindFile || !validID(message.BatchID)) {
-		return fmt.Errorf("stored file batch id is invalid")
-	}
-	if message.EditSequence != 0 || message.EditedBy != "" {
-		editor, err := normalizeSenderName(message.EditedBy)
-		// File content remains immutable. Only an attributed agent file may host
-		// an agent menu, whose changes use the same edit cursor as text menus.
-		menuEdit := message.Kind == KindFile && message.Agent && message.EditedBy == "Agent"
-		if (message.Kind != KindText && !menuEdit) || message.EditSequence <= 0 || err != nil || editor != message.EditedBy {
-			return fmt.Errorf("stored edit metadata is invalid")
-		}
-	}
 	switch message.Kind {
 	case KindText:
 		if message.Text == nil || validateText(*message.Text) != nil || message.File != nil || blobName != "" {
@@ -1086,4 +967,85 @@ func validateStoredMessage(message Message, blobName string) error {
 		return fmt.Errorf("unknown stored message kind %q", message.Kind)
 	}
 	return nil
+}
+
+func (s *Store) insertMessage(ctx context.Context, insert string, args []any, requesterID, sender string, kind DeviceKind, reply replyTarget) (int64, error) {
+	// Scan can fail (e.g. on cancellation) after SQLite has inserted the
+	// row. Do not commit until we have its sequence: a failed upload unlinks
+	// its blob as soon as this function returns.
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	var sequence int64
+	scope := timelineID(ctx)
+	err = tx.QueryRowContext(ctx, insert+` FROM timelines t WHERE t.id = ? AND (? = '' OR EXISTS (
+		SELECT 1 FROM devices WHERE id = ? AND name = ? AND (kind = ? OR (kind IS NULL AND ? = ?))
+	)) AND (? = '' OR `+replyOriginalAdmissible+`)
+	RETURNING sequence`, append(args, scope, requesterID, requesterID, sender, kind, kind, inferDeviceKind(sender), reply.ID, reply.ID, scope, reply.Group)...).Scan(&sequence)
+	if errors.Is(err, sql.ErrNoRows) {
+		var available, authorized, original bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM timelines WHERE id = ?),
+			? = '' OR EXISTS(SELECT 1 FROM devices WHERE id = ? AND name = ? AND (kind = ? OR (kind IS NULL AND ? = ?))),
+			? = '' OR `+replyOriginalAdmissible,
+			scope, requesterID, requesterID, sender, kind, kind, inferDeviceKind(sender), reply.ID, reply.ID, scope, reply.Group).Scan(&available, &authorized, &original); err != nil {
+			return 0, err
+		}
+		if !available {
+			return 0, ErrTimelineNotFound
+		}
+		if !authorized {
+			return 0, ErrUnauthorized
+		}
+		if !original {
+			return 0, errReplyUnavailable
+		}
+		return 0, ErrUnauthorized
+	}
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return sequence, nil
+}
+
+func (s *Store) openStoredBlob(id, blobName string, size int64) (*os.File, error) {
+	if !validID(id) || blobName != id+".blob" {
+		return nil, fmt.Errorf("stored file metadata is inconsistent")
+	}
+	path := filepath.Join(s.blobsDir, blobName)
+	original, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("inspect blob: %w", err)
+	}
+	if !original.Mode().IsRegular() {
+		return nil, fmt.Errorf("stored blob is not a regular file")
+	}
+	file, err := os.Open(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("open blob: %w", err)
+	}
+	info, err := file.Stat()
+	if err != nil {
+		file.Close()
+		return nil, fmt.Errorf("stat blob: %w", err)
+	}
+	if !os.SameFile(original, info) {
+		file.Close()
+		return nil, fmt.Errorf("stored blob was replaced")
+	}
+	if info.Size() != size {
+		file.Close()
+		return nil, fmt.Errorf("stored blob size does not match metadata")
+	}
+	return file, nil
 }

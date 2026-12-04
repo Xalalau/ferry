@@ -14,7 +14,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Agent replies and new messages while Ferry is in the background: a platform periodic job that reads each
@@ -56,13 +55,9 @@ class NotificationJob : JobService() {
 
     private suspend fun runCheck(context: Context): Boolean {
         FerryNotices.channels(context) // Idempotent; this process may not have opened the app yet.
-        val settings = AndroidSettingsStore(context)
-        val credentials = AndroidCredentialStore(context)
-        val origin = settings.origin
-        val hidePreview = withContext(Dispatchers.IO) { try { settings.read() != null } catch (_: Exception) { true } }
-        return backgroundCheck(FerryClient(AndroidContentStore(context.contentResolver)), AndroidNotificationStore(context), origin,
-            credential = { credentials.token(it) }, allowed = FerryNotices.allowed(context), hidePreview = hidePreview) { alerts ->
-            if (origin != null) alerts.forEach { FerryNotices.post(context, origin, it) }
+        return backgroundCheck(FerryClient(AndroidContentStore(context.contentResolver)), AndroidNotificationStore(context),
+            FerryNotices.environment(context)) { origin, token, alerts ->
+            alerts.forEach { FerryNotices.post(context, origin, token, it) }
         }
     }
 

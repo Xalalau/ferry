@@ -2,86 +2,45 @@ import Foundation
 import UIKit
 
 @MainActor
-protocol FerryServicing: Sendable {
+protocol FerryServicing {
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim
+    func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView
+    func submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: Data, id: String) async throws -> AIReceipt
+    func interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String) async throws -> AIReceipt
+    func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus
+    func notificationArrivals(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device
-    /// The session read with the features its headers advertise.
-    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo
-    /// A joined device's shared photo with its revision (ETag). A device without one is FerryAPIError 404.
-    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> DevicePhoto
-    /// Set (`jpeg`) or remove (nil) this device's own shared photo. Returns the new revision, or "" once removed.
-    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws -> String
-    /// Set (`name`) or remove (nil) this device's own shared display name.
+    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionPayload
+    func revokeDevice(endpoint: ServerEndpoint, token: String, id: String) async throws
+    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice]
+    func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage
     func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws
-    /// A server without paged history ignores `history` and answers with a plain feed page: `ClientError.plainFeedOnly`.
-    func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot
-    /// The plain forward feed of such a server: only `after`, `after_retraction` and `limit`, read until a page
-    /// comes back short. Used only by a session that `plainFeedOnly` put on that feed.
-    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?, limit: Int) async throws -> MessagesPage
-    func editText(endpoint: ServerEndpoint, token: String, message: MessagePayload, text: String) async throws -> MessagePayload
-    func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange
-    func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy
-    /// The server-wide maximum file size, and its write against the value the device showed. A write after another
-    /// device changed it is FerryAPIError 409 `file_limit_changed` and changes nothing.
+    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws
+    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> Data
     func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64
     func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64
     func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool
     func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool
-    func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage
-    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws
-    /// `expiresIn` (seconds) is sent only when set; a file's expiry travels on `SelectedFile.expiresIn`.
-    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?) async throws -> MessagePayload
-    /// A reply names its original's ID in `reply_to`; only with the server's replies feature. `replyGroup` quotes
-    /// that file's whole send (`reply_to_group`); only with the server's reply-groups feature.
-    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload
-    /// `progress` gets the request body bytes sent so far and the body's size, from URLSession's delegate queue.
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
-                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults
+    func exportZip(endpoint: ServerEndpoint, token: String, name: String, progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile
     func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage
-    func download(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> TransferFile
-    func imagePreview(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> Data
-    func playbackURL(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> URL
     func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload
-    // Server-wide catalog, detail and clear routes; content follows the endpoint's timeline elsewhere.
+    func playbackURL(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> URL
+    func history(endpoint: ServerEndpoint, token: String, favorites: Bool, before: Int64) async throws -> HistorySnapshot
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults
+    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults
+    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String]) async throws -> TransferFile
+    func download(endpoint: ServerEndpoint, token: String, file: FileInfo) async throws -> TransferFile
+    func retention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?) async throws -> RetentionPreview
+    func setRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?, expected: Int?) async throws -> Int?
+    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?) async throws -> MessagePayload
+    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload
     func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo]
     func timelineDetail(endpoint: ServerEndpoint, token: String, id: String) async throws -> TimelineDetail
     func clearTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64
-    // Server-wide auto-cleanup of one timeline: a read (with an age preview when `seconds` is set) and a
-    // write against the value the dialog showed. nil is Off.
-    func retention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?) async throws -> RetentionPreview
-    func setRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?, expected: Int?) async throws -> Int?
-    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String], limit: Int64) async throws -> TransferFile
-    /// The open timeline's full export ZIP (the Web's ZIP) into a private file named `name`. `progress` gets the bytes
-    /// written so far, from URLSession's delegate queue.
-    func exportZip(endpoint: ServerEndpoint, token: String, name: String,
-                   progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile
-    func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken]
-    func createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?) async throws -> IssuedToken
-    func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken
-    func revokeIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws
-    func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus
-    // The managed timeline's interaction routes: one POST per explicit turn, and receipt reads that never dispatch.
-    func submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: Data, id: String) async throws -> AIReceipt
-    func interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String) async throws -> AIReceipt
-    /// Live connector progress (long-poll). Without a cursor it answers at once; with the previous epoch and
-    /// revision it waits up to 25 s for a change.
-    func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView
-    // Server-wide timeline management and joined devices; the open timeline never scopes them.
     func createTimeline(endpoint: ServerEndpoint, token: String, name: String) async throws -> TimelineInfo
     func renameTimeline(endpoint: ServerEndpoint, token: String, id: String, name: String, expectedName: String) async throws -> TimelineInfo
     func removeTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64
-    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice]
-    func revokeDevice(endpoint: ServerEndpoint, token: String, id: String) async throws
-    // Tags. The catalog routes are server-wide; assignment, the tag stream and tag search follow the
-    // endpoint's timeline. `after_tag` and `tag` are opt-in additions to the existing reads.
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?,
-                  afterTag: Int64?, limit: Int) async throws -> MessagesPage
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults
-    /// The timeline filter: several types (any) AND several tags (any), as repeated `kind` and `tag`.
-    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults
     func tags(endpoint: ServerEndpoint, token: String) async throws -> TagCatalog
     func createTag(endpoint: ServerEndpoint, token: String, draft: TagDraft) async throws -> TagInfo
     func updateTag(endpoint: ServerEndpoint, token: String, id: String, update: TagUpdate, expectedRevision: String) async throws -> TagSaved
@@ -89,6 +48,24 @@ protocol FerryServicing: Sendable {
     func tagUsage(endpoint: ServerEndpoint, token: String, id: String) async throws -> TagUsage
     func setMessageTags(endpoint: ServerEndpoint, token: String, ids: [String], add: [String], remove: [String]) async throws -> [TagChange]
     func copyTags(endpoint: ServerEndpoint, token: String, expectedRevision: String, from: String, to: String, ids: [String]) async throws -> TagCopyResult
+    func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken]
+    func createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?) async throws -> IssuedToken
+    func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken
+    func revokeIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws
+    func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64) async throws -> MessagesPage
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool, afterTag: Int64?) async throws -> MessagesPage
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool) async throws -> MessagesPage
+    func setFavorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange
+    func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String) async throws -> MessagePayload
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64) async throws -> MessagePayload?
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64, liveOnly: Bool) async throws -> MessagePayload?
+    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws
+    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile, progress: @escaping @Sendable (Int64, Int64) -> Void) async throws -> MessagePayload
+    func attachment(endpoint: ServerEndpoint, token: String, path: String) async throws -> Data
 }
 
 struct FerryClient: FerryServicing {
@@ -96,8 +73,6 @@ struct FerryClient: FerryServicing {
         case unauthorized
         case rejected(String)
         case invalidResponse
-        case pagedHistoryUnavailable
-        /// The server answered a history read with a plain feed page: it has the plain feed and nothing newer.
         case plainFeedOnly
 
         var errorDescription: String? {
@@ -105,8 +80,7 @@ struct FerryClient: FerryServicing {
             case .unauthorized: "This device is no longer connected."
             case .rejected(let message): message
             case .invalidResponse: "The Ferry Server returned an invalid response."
-            case .pagedHistoryUnavailable: "Paged history is unavailable. Update your Ferry server and try again."
-            case .plainFeedOnly: "This Ferry server does not support that yet. Update your Ferry server and try again."
+            case .plainFeedOnly: "Update your Ferry server for paged history and search."
             }
         }
     }
@@ -115,146 +89,166 @@ struct FerryClient: FerryServicing {
     init(session: URLSession = .shared) { self.session = session }
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim {
-        let claim: AccessClaim = try await json(endpoint: endpoint, path: "/api/v1/access/join", method: "POST", token: nil,
-                                                body: try JSONSerialization.data(withJSONObject: ["password": password, "device_name": name]),
-                                                deviceKind: nativeDeviceKind)
-        guard claim.max_file_bytes.map({ FileLimitFormat.valid($0) }) ?? true else { throw ClientError.invalidResponse }
-        return claim
-    }
-
-    func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).history(source, before: before)
-    }
-
-    func plainFeed(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> PlainFeedPage {
-        try await json(endpoint: endpoint, path: "/api/v1/messages", token: token,
-                       query: PlainFeed.query(after: after, afterRetraction: afterRetraction), content: true)
+        try await json(endpoint: endpoint, path: "/api/v1/access/join", method: "POST", token: nil,
+                       body: try JSONSerialization.data(withJSONObject: ["password": password, "device_name": name]),
+                       deviceKind: nativeDeviceKind)
     }
 
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device {
-        let payload: SessionPayload = try await json(endpoint: endpoint, path: "/api/v1/session", token: token)
-        return payload.device
+        try await sessionInfo(endpoint: endpoint, token: token).device
     }
 
-    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
-        var request = URLRequest(url: endpoint.url(path: "/api/v1/session"))
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await session.data(for: request)
-        let payload: SessionPayload = try decode(data, response, authenticated: true)
-        // A server without the setting omits it and keeps the former fixed limit.
-        let limit = payload.max_file_bytes ?? FerryFileLimit.defaultBytes
-        guard FileLimitFormat.valid(limit) else { throw ClientError.invalidResponse }
-        return SessionInfo(device: payload.device, features: ServerFeatures(headers: response as? HTTPURLResponse),
-                           maxFileBytes: limit, linkPreviews: payload.link_previews ?? false)
-    }
-
-    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> DevicePhoto {
-        guard TimelineJSON.hex(device) else { throw ClientError.invalidResponse }
-        let request = ForegroundHTTP.request(endpoint.url(path: "/api/v1/devices/\(device)/photo"), token: token)
+    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionPayload {
+        let request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/session"), token: token)
         let (data, response) = try await session.data(for: request, delegate: NoTransferRedirect())
-        let http = try Self.photoStatus(data, response, expecting: 200)
-        let type = (http.value(forHTTPHeaderField: "Content-Type") ?? "").split(separator: ";").first?
-            .trimmingCharacters(in: .whitespaces).lowercased() ?? ""
-        guard ["image/jpeg", "image/png", "image/webp"].contains(type), data.count <= DevicePhoto.limit else { throw ClientError.invalidResponse }
-        return DevicePhoto(data: data, revision: (http.value(forHTTPHeaderField: "ETag") ?? "").replacingOccurrences(of: "\"", with: ""))
+        var payload: SessionPayload = try decode(data, response, authenticated: true)
+        guard payload.max_file_bytes.map(FileLimitFormat.valid) ?? true else { throw ClientError.invalidResponse }
+        let headers = response as? HTTPURLResponse
+        payload.supportsHistory = headers?.value(forHTTPHeaderField: "X-Ferry-History") == "1"
+        payload.senderNames = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Names") == "1"
+        payload.senderPhotos = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Photos") == "1"
+        payload.replies = headers?.value(forHTTPHeaderField: "X-Ferry-Replies") == "1"
+        payload.replyGroups = headers?.value(forHTTPHeaderField: "X-Ferry-Reply-Groups") == "1"
+        return payload
     }
 
-    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws -> String {
-        guard TimelineJSON.hex(device), (jpeg?.count ?? 0) <= DevicePhoto.limit else { throw ClientError.invalidResponse }
-        var request = ForegroundHTTP.request(endpoint.url(path: "/api/v1/devices/\(device)/photo"), token: token)
-        if let jpeg {
-            request.httpMethod = "PUT"; request.httpBody = jpeg
-            request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
-        } else { request.httpMethod = "DELETE" }
+    func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws {
+        guard ProfileIdentity.validID(device) else { throw ClientError.invalidResponse }
+        let body = try name.map { try JSONSerialization.data(withJSONObject: ["name": $0]) }
+        let data = try await profileWrite(endpoint: endpoint, token: token, path: "/api/v1/devices/\(device)/name", body: body, type: "application/json")
+        if let name {
+            struct Receipt: Decodable { let display_name: String }
+            guard let receipt = try? JSONDecoder().decode(Receipt.self, from: data), receipt.display_name == name else { throw ClientError.invalidResponse }
+        }
+    }
+
+    func setDevicePhoto(endpoint: ServerEndpoint, token: String, device: String, jpeg: Data?) async throws {
+        guard ProfileIdentity.validID(device), (jpeg?.count ?? 0) <= 256 << 10 else { throw ClientError.invalidResponse }
+        let data = try await profileWrite(endpoint: endpoint, token: token, path: "/api/v1/devices/\(device)/photo", body: jpeg, type: "image/jpeg")
+        if jpeg != nil {
+            struct Receipt: Decodable { let photo: String }
+            guard let receipt = try? JSONDecoder().decode(Receipt.self, from: data), ProfileIdentity.validPhoto(receipt.photo) else { throw ClientError.invalidResponse }
+        }
+    }
+
+    func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> Data {
+        guard ProfileIdentity.validID(device) else { throw ClientError.invalidResponse }
+        let request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/devices/\(device)/photo"), token: token)
+        let file = try await ForegroundHTTP.fetch(request, session: session, name: "photo", limit: 256 << 10)
+        return try withExtendedLifetime(file) { try Data(contentsOf: file.url) }
+    }
+
+    private func profileWrite(endpoint: ServerEndpoint, token: String, path: String, body: Data?, type: String) async throws -> Data {
+        var request = ForegroundHTTP.request(endpoint.route(path: path), token: token)
+        request.httpMethod = body == nil ? "DELETE" : "PUT"
+        request.httpBody = body
+        if body != nil { request.setValue(type, forHTTPHeaderField: "Content-Type") }
         let (data, response) = try await session.data(for: request, delegate: NoTransferRedirect())
-        _ = try Self.photoStatus(data, response, expecting: jpeg == nil ? 204 : 200)
-        guard jpeg != nil else { return "" }
-        struct Stored: Decodable { let photo: String }
-        guard let stored = try? JSONDecoder().decode(Stored.self, from: data), stored.photo.wholeMatch(of: /[0-9a-f]{16}/) != nil
-        else { throw ClientError.invalidResponse }
-        return stored.photo
-    }
-
-    /// A refusal keeps its status and code, so a missing photo (404) is told apart from a failure.
-    private static func photoStatus(_ data: Data, _ response: URLResponse, expecting status: Int) throws -> HTTPURLResponse {
         guard let http = response as? HTTPURLResponse else { throw ClientError.invalidResponse }
-        guard http.statusCode == status else {
+        guard http.statusCode == (body == nil ? 204 : 200) else {
             if http.statusCode == 401 { throw ClientError.unauthorized }
             let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data)
-            throw FerryAPIError(status: http.statusCode, code: envelope?.error.code ?? "",
-                                message: envelope?.error.message ?? "Ferry Server returned HTTP \(http.statusCode).")
+            throw FerryAPIError(status: http.statusCode, code: envelope?.error.code ?? "", message: envelope?.error.message ?? "Profile could not be updated.")
         }
-        return http
+        return data
     }
 
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64 = 0,
-                  afterEdit: Int64? = nil, afterFavorite: Int64? = nil, limit: Int = HistoryResults.limit) async throws -> MessagesPage {
-        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction,
-                           afterEdit: afterEdit, afterFavorite: afterFavorite, afterTag: nil, limit: limit)
-    }
-
-    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64?, afterFavorite: Int64?,
-                  afterTag: Int64?, limit: Int) async throws -> MessagesPage {
-        var query = [URLQueryItem(name: "after", value: String(after)), URLQueryItem(name: "limit", value: String(limit)),
-                     URLQueryItem(name: "after_retraction", value: String(afterRetraction)), URLQueryItem(name: "live_only", value: "1")]
-        if let afterEdit { query.append(URLQueryItem(name: "after_edit", value: String(afterEdit))) }
-        if let afterFavorite { query.append(URLQueryItem(name: "after_favorite", value: String(afterFavorite))) }
-        if let afterTag { query.append(URLQueryItem(name: "after_tag", value: String(afterTag))) }
-        return try await json(endpoint: endpoint, path: "/api/v1/messages", token: token, query: query, content: true)
-    }
-
-    func editText(endpoint: ServerEndpoint, token: String, message: MessagePayload, text: String) async throws -> MessagePayload {
-        try await json(endpoint: endpoint, path: "/api/v1/messages/\(message.id)/text", method: "PUT", token: token,
-                       body: try JSONSerialization.data(withJSONObject: ["text": text, "expected_edit_sequence": message.editSequence]), content: true)
-    }
-
-    func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange {
-        guard ArchivePage.validID(id) else { throw ClientError.invalidResponse }
-        let receipt: FavoriteChange = try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)/favorite", method: "PUT", token: token,
-                                                      body: try JSONSerialization.data(withJSONObject: ["favorite": value]), content: true)
-        guard receipt.id == id, receipt.favorite == value, receipt.sequence >= 0,
-              !value || receipt.sequence > 0 else { throw ClientError.invalidResponse }
-        return receipt
-    }
-
-    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
-        guard ArchivePage.validID(id), url.utf8.count <= 4096 else { throw ClientError.invalidResponse }
-        var request = ForegroundHTTP.request(endpoint.content(path: "/api/v1/messages/\(id)/link-preview"), token: token)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["url": url])
-        // Bound the envelope (including base64) on the wire, even without Content-Length.
-        let response = try await ForegroundHTTP.fetch(request, session: session, name: "preview", limit: 384 << 10)
-        return try withExtendedLifetime(response) { try JSONDecoder().decode(LinkPreviewPayload.self, from: Data(contentsOf: response.url)) }
+    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice] {
+        let request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/devices"), token: token)
+        let (data, response) = try await session.data(for: request, delegate: NoTransferRedirect())
+        guard let http = response as? HTTPURLResponse else { throw ClientError.invalidResponse }
+        if http.statusCode == 401 { throw ClientError.unauthorized }
+        guard http.statusCode == 200 else { throw TransferIssue("Devices are unavailable on this server.") }
+        return try DeviceJSON.list(data)
     }
 
     func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage {
-        try await json(endpoint: endpoint, path: "/api/v1/server/storage", token: token)
+        var request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/server/storage"), token: token)
+        request.timeoutInterval = 10
+        let file = try await ForegroundHTTP.fetch(request, session: session, name: "storage", limit: 4096, timeout: 10)
+        return try withExtendedLifetime(file) { try JSONDecoder().decode(ServerStorage.self, from: Data(contentsOf: file.url)) }
     }
 
-    // nil reads the policy; an explicitly empty password removes the shared join barrier.
+    /// nil reads the policy; an explicitly empty password removes the shared join barrier.
     func accessPolicy(endpoint: ServerEndpoint, token: String, password: String?) async throws -> AccessPolicy {
         try await json(endpoint: endpoint, path: "/api/v1/settings/access", method: password == nil ? "GET" : "PUT", token: token,
                        body: try password.map { try JSONSerialization.data(withJSONObject: ["password": $0]) })
     }
 
-    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {
-        struct Receipt: Decodable { let retracted_id: String }
-        guard ArchivePage.validID(id) else { throw ClientError.invalidResponse }
-        let receipt: Receipt = try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)", method: "DELETE", token: token, content: true)
-        guard receipt.retracted_id == id else { throw ClientError.invalidResponse }
+    func notificationArrivals(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+        guard after >= 0, afterRetraction >= 0 else { throw ClientError.invalidResponse }
+        return try await json(endpoint: endpoint, path: "/api/v1/messages", token: token,
+            query: [.init(name: "live_only", value: "1"), .init(name: "after", value: String(after)),
+                    .init(name: "after_retraction", value: String(afterRetraction)), .init(name: "limit", value: String(NotifyRules.pageSize))])
     }
 
-    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int? = nil) async throws -> MessagePayload {
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64 = 0, afterEdit: Int64 = 0) async throws -> MessagesPage {
+        try await json(endpoint: endpoint, path: "/api/v1/messages", token: token,
+                       query: [URLQueryItem(name: "after", value: String(after)), URLQueryItem(name: "limit", value: String(MessagesPage.limit)), URLQueryItem(name: "after_retraction", value: String(afterRetraction)), URLQueryItem(name: "after_edit", value: String(afterEdit))])
+    }
+
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64) async throws -> MessagesPage {
+        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction,
+                           afterEdit: afterEdit, afterFavorite: afterFavorite, liveOnly: false)
+    }
+
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool) async throws -> MessagesPage {
+        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction, afterEdit: afterEdit, afterFavorite: afterFavorite, liveOnly: liveOnly, afterTag: nil)
+    }
+
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool, afterTag: Int64?) async throws -> MessagesPage {
+        var query: [URLQueryItem] = [.init(name: "after", value: String(after)), .init(name: "limit", value: String(MessagesPage.limit)),
+            .init(name: "after_retraction", value: String(afterRetraction)), .init(name: "after_edit", value: String(afterEdit)),
+            .init(name: "after_favorite", value: String(afterFavorite))]
+        if liveOnly { query.append(.init(name: "live_only", value: "1")) }
+        if let afterTag { query.append(.init(name: "after_tag", value: String(afterTag))) }
+        return try await json(endpoint: endpoint, path: "/api/v1/messages", token: token, query: query)
+    }
+
+    func setFavorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange {
+        guard ProfileIdentity.validID(id) else { throw ClientError.invalidResponse }
+        let receipt: FavoriteChange = try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)/favorite", method: "PUT", token: token,
+            body: try JSONSerialization.data(withJSONObject: ["favorite": value]), structuredError: true)
+        guard receipt.id == id, receipt.favorite == value, receipt.sequence >= 0, !value || receipt.sequence > 0 else { throw ClientError.invalidResponse }
+        return receipt
+    }
+
+    func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String) async throws -> MessagePayload {
+        guard ProfileIdentity.validID(original.id), original.kind == .text else { throw ClientError.invalidResponse }
+        return try await json(endpoint: endpoint, path: "/api/v1/messages/\(original.id)/text", method: "PUT", token: token,
+                       body: try JSONSerialization.data(withJSONObject: ["text": text, "expected_edit_sequence": original.editSequence]), structuredError: true)
+    }
+
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64) async throws -> MessagePayload? {
+        try await message(endpoint: endpoint, token: token, sequence: sequence, liveOnly: false)
+    }
+
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64, liveOnly: Bool) async throws -> MessagePayload? {
+        guard sequence > 0 else { throw ClientError.invalidResponse }
+        var query: [URLQueryItem] = [.init(name: "after", value: String(max(0, sequence - 1))), .init(name: "limit", value: "1"),
+            .init(name: "after_retraction", value: "0"), .init(name: "after_edit", value: "0")]
+        if liveOnly { query.append(.init(name: "live_only", value: "1")) }
+        let page: MessagesPage = try await json(endpoint: endpoint, path: "/api/v1/messages", token: token, query: query)
+        return page.messages.first { $0.sequence == sequence }
+    }
+
+    func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {
+        struct Receipt: Decodable { let retracted_id: String }
+        let _: Receipt = try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)", method: "DELETE", token: token)
+    }
+
+    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload {
+        try await sendText(endpoint: endpoint, token: token, text: text, expiresIn: nil)
+    }
+    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?) async throws -> MessagePayload {
         try await json(endpoint: endpoint, path: "/api/v1/messages/text", method: "POST", token: token,
-                       body: try MessageExpiry.textBody(text, expiresIn: expiresIn), content: true)
+                       body: try MessageExpiry.textBody(text, expiresIn: expiresIn))
     }
 
     func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload {
         guard TimelineJSON.hex(replyTo) else { throw ClientError.invalidResponse }
         return try await json(endpoint: endpoint, path: "/api/v1/messages/text", method: "POST", token: token,
-                              body: try MessageExpiry.textBody(text, expiresIn: expiresIn, replyTo: replyTo, replyGroup: replyGroup), content: true)
+                              body: try MessageExpiry.textBody(text, expiresIn: expiresIn, replyTo: replyTo, replyGroup: replyGroup))
     }
 
     func multipartBody(_ file: SelectedFile, boundary: String) async throws -> TransferFile {
@@ -266,78 +260,168 @@ struct FerryClient: FerryServicing {
         try await sendFile(endpoint: endpoint, token: token, file: file, progress: { _, _ in })
     }
 
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile,
-                  progress: @escaping @Sendable (_ sent: Int64, _ expected: Int64) -> Void) async throws -> MessagePayload {
-        let expiry = try file.expiresIn.map { try MessageExpiry.header($0) }
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile, progress: @escaping @Sendable (Int64, Int64) -> Void) async throws -> MessagePayload {
         let boundary = "Ferry-\(UUID().uuidString)"
         let body = try await multipartBody(file, boundary: boundary)
         defer { withExtendedLifetime(body) {} }
         try Task.checkCancellation()
-        var request = ForegroundHTTP.request(endpoint.content(path: "/api/v1/messages/file"), token: token)
-        // An idle limit, not a total one. After the last byte the server allows itself a minute to sync a large file.
+        var request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/messages/file"), token: token)
         request.timeoutInterval = 75
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         if let batch = file.batchID { request.setValue(batch, forHTTPHeaderField: "X-Ferry-Batch-ID") }
-        if let expiry { request.setValue(expiry, forHTTPHeaderField: "X-Ferry-Expires-In") }
+        if let expiresIn = file.expiresIn { request.setValue(try MessageExpiry.header(expiresIn), forHTTPHeaderField: "X-Ferry-Expires-In") }
         let (data, response) = try await session.upload(for: request, fromFile: body.url, delegate: UploadProgressDelegate(report: progress))
-        // A refusal keeps its status, so a caller can tell a definite rejection from an unknown outcome.
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode), http.statusCode != 401,
-           let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data) {
-            throw FerryAPIError(status: http.statusCode, code: envelope.error.code, message: envelope.error.message)
-        }
         let message: MessagePayload = try decode(data, response, authenticated: true)
-        guard message.file?.size == file.size else { throw ClientError.invalidResponse }; return message
+        guard message.file?.size == file.size else { throw ClientError.invalidResponse }
+        return message
     }
 
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).search(term, kind: kind, before: before)
+    /// Preview bytes are bounded even if the server omits or lies about Content-Length.
+    func attachment(endpoint: ServerEndpoint, token: String, path: String) async throws -> Data {
+        let request = ForegroundHTTP.request(endpoint.route(path: path), token: token)
+        let file = try await ForegroundHTTP.fetch(request, session: session, name: "preview", limit: Int64(FileInfo.previewLimit))
+        return try withExtendedLifetime(file) { try Data(contentsOf: file.url) }
     }
 
-    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).search(term, kind: kind, tag: tag, before: before)
-    }
-
-    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).search(term, kinds: kinds, tags: tags, before: before)
+    func download(endpoint: ServerEndpoint, token: String, file: FileInfo) async throws -> TransferFile {
+        let request = ForegroundHTTP.request(endpoint.route(path: file.downloadURL), token: token)
+        return try await ForegroundHTTP.fetch(request, session: session, name: file.name,
+                                              limit: TransferIO.fileLimit, expected: file.size)
     }
 
     func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).manifest(after: after, revision: revision)
+        var query: [URLQueryItem] = [.init(name: "after", value: String(after)), .init(name: "limit", value: "16")]
+        if let revision { query.append(.init(name: "revision", value: revision)) }
+        let file = try await ForegroundHTTP.fetch(ForegroundHTTP.request(endpoint.route(path: "/api/v1/export", queryItems: query), token: token),
+                                                 session: session, name: "manifest", limit: 8 << 20)
+        let data = try withExtendedLifetime(file) { try Data(contentsOf: file.url) }
+        let page = try JSONDecoder().decode(ArchivePage.self, from: data)
+        try page.validate(after: after, revision: revision)
+        return page
     }
 
-    func download(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> TransferFile {
-        try await LibraryAPI(endpoint: endpoint, token: token, session: session).download(id: id, path: file.downloadURL, name: file.name, size: file.size)
+    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
+        guard ArchivePage.validID(id), url.utf8.count <= 4096 else { throw ClientError.invalidResponse }
+        var request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/messages/\(id)/link-preview"), token: token)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["url": url])
+        // Bound the envelope (including base64) on the wire, even without Content-Length.
+        let response = try await ForegroundHTTP.fetch(request, session: session, name: "preview", limit: 384 << 10)
+        return try withExtendedLifetime(response) { try JSONDecoder().decode(LinkPreviewPayload.self, from: Data(contentsOf: response.url)) }
     }
 
-    func imagePreview(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> Data {
-        guard file.canPreview else { throw ClientError.rejected("Save this file to view it.") }
-        let source = try await download(endpoint: endpoint, token: token, id: id, file: file)
-        return try withExtendedLifetime(source) { try Data(contentsOf: source.url, options: .mappedIfSafe) }
+    func history(endpoint: ServerEndpoint, token: String, favorites: Bool, before: Int64) async throws -> HistorySnapshot {
+        guard before >= 0 else { throw ClientError.invalidResponse }
+        // The newest page omits `before`: the server reads an explicit 0 as a malformed cursor.
+        let query: [URLQueryItem] = [.init(name: "history", value: favorites ? "favorites" : "timeline")]
+            + (before > 0 ? [.init(name: "before", value: String(before))] : [])
+            + [.init(name: "limit", value: String(HistoryResults.limit))]
+        let request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/messages", queryItems: query), token: token)
+        let owner = try await ForegroundHTTP.fetch(request, session: session, name: "history", limit: 24 << 20)
+        let data = try withExtendedLifetime(owner) { try Data(contentsOf: owner.url) }
+        let snapshot: HistorySnapshot
+        do { snapshot = try JSONDecoder().decode(HistorySnapshot.self, from: data) }
+        catch DecodingError.keyNotFound(_, _) {
+            // Only a well-formed plain feed with neither snapshot key can select compatibility mode.
+            if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any], object["next_before"] == nil,
+               object["has_more"] == nil, (try? JSONDecoder().decode(MessagesPage.self, from: data)) != nil { throw ClientError.plainFeedOnly }
+            throw ClientError.invalidResponse
+        }
+        try snapshot.validate(before: before, favoritesOnly: favorites)
+        return snapshot
     }
+
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults {
+        try await search(endpoint: endpoint, token: token, term: term, kind: kind, tag: nil, before: before)
+    }
+
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults {
+        try await search(endpoint: endpoint, token: token, term: term, kinds: kind == .all ? [] : [kind], tags: tag.map { [$0] } ?? [], before: before)
+    }
+
+    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
+        let term = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard term.utf8.count <= 256, !term.isEmpty || !kinds.isEmpty || !tags.isEmpty, before >= 0,
+              !kinds.contains(.all), Set(kinds).count == kinds.count, tags.count <= TagJSON.maxTags,
+              Set(tags).count == tags.count, tags.allSatisfy(ProfileIdentity.validID) else { throw TransferIssue("Choose valid filters and up to 256 UTF-8 bytes.") }
+        var query: [URLQueryItem] = term.isEmpty && !tags.isEmpty ? [] : [.init(name: "q", value: term)]
+        query += (kinds.isEmpty ? [.all] : kinds).map { .init(name: "kind", value: $0.rawValue) }
+        query += [.init(name: "before", value: String(before)), .init(name: "limit", value: String(HistoryResults.limit))]
+        query += tags.map { .init(name: "tag", value: $0) }
+        let result: HistoryResults = try await json(endpoint: endpoint, path: "/api/v1/search", token: token, query: query)
+        try result.validate(before: before)
+        return result
+    }
+
+    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String]) async throws -> TransferFile {
+        guard ProfileIdentity.validID(batch), !ids.isEmpty, ids.count <= 200, ids.allSatisfy(ProfileIdentity.validID), Set(ids).count == ids.count else { throw ClientError.invalidResponse }
+        let request = SmallJSON.request(endpoint.route(path: "/api/v1/export/group-zip-link"), method: "POST", token: token,
+            body: try JSONSerialization.data(withJSONObject: ["batch_id": batch, "message_ids": ids]))
+        let path = try ExportGrant.path(try await SmallJSON.exchange(request, session: session, expecting: 201))
+        guard !path.hasSuffix("/" + token) else { throw ClientError.invalidResponse }
+        let file = try await ForegroundHTTP.fetch(Self.zipDownloadRequest(endpoint, path: path), session: session,
+            name: "Ferry-group.zip", limit: TransferIO.fileLimit * 200 + (64 << 20))
+        try ExportGrant.requireSealed(file)
+        return file
+    }
+
+    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 {
+        let reply: FileLimitReply = try await json(endpoint: endpoint, path: "/api/v1/settings/file-limit", token: token, structuredError: true)
+        guard FileLimitFormat.valid(reply.max_file_bytes) else { throw ClientError.invalidResponse }
+        return reply.max_file_bytes
+    }
+
+    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
+        guard FileLimitFormat.valid(bytes), FileLimitFormat.valid(expected) else { throw TransferIssue(FileLimitFormat.rangeMessage) }
+        let reply: FileLimitReply = try await json(endpoint: endpoint, path: "/api/v1/settings/file-limit", method: "PUT", token: token,
+            body: try JSONSerialization.data(withJSONObject: ["max_file_bytes": bytes, "expected_max_file_bytes": expected]), structuredError: true)
+        guard reply.max_file_bytes == bytes else { throw ClientError.invalidResponse }
+        return reply.max_file_bytes
+    }
+    private struct FileLimitReply: Decodable { let max_file_bytes: Int64 }
+
+    /// The server-wide link preview switch.
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool {
+        let reply: LinkPreviewsReply = try await json(endpoint: endpoint, path: "/api/v1/settings/link-previews", token: token, structuredError: true)
+        return reply.enabled
+    }
+
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
+        let reply: LinkPreviewsReply = try await json(endpoint: endpoint, path: "/api/v1/settings/link-previews", method: "PUT", token: token,
+            body: try JSONSerialization.data(withJSONObject: ["enabled": enabled]), structuredError: true)
+        guard reply.enabled == enabled else { throw ClientError.invalidResponse }
+        return reply.enabled
+    }
+    private struct LinkPreviewsReply: Decodable { let enabled: Bool }
 
     private func json<T: Decodable>(endpoint: ServerEndpoint, path: String, method: String = "GET", token: String?,
                                     query: [URLQueryItem] = [], body: Data? = nil,
                                     contentType: String = "application/json",
-                                    deviceKind: String? = nil, batchID: String? = nil, content: Bool = false) async throws -> T {
-        // Content routes follow the endpoint's timeline; server-wide routes never do.
-        var request = URLRequest(url: content ? endpoint.content(path: path, queryItems: query) : endpoint.url(path: path, queryItems: query))
+                                    deviceKind: String? = nil, structuredError: Bool = false) async throws -> T {
+        var parts = URLComponents(url: endpoint.route(path: path, queryItems: query), resolvingAgainstBaseURL: false)!
+        parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        guard let url = parts.url else { throw ClientError.invalidResponse }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         request.httpBody = body
         request.cachePolicy = .reloadIgnoringLocalCacheData
         if body != nil { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        if let batchID { request.setValue(batchID, forHTTPHeaderField: "X-Ferry-Batch-ID") }
         if let deviceKind { request.setValue(deviceKind, forHTTPHeaderField: "X-Ferry-Device-Kind") }
         let (data, response) = try await session.data(for: request)
-        return try decode(data, response, authenticated: token != nil)
+        return try decode(data, response, authenticated: token != nil, structuredError: structuredError)
     }
 
-    private func decode<T: Decodable>(_ data: Data, _ response: URLResponse, authenticated: Bool) throws -> T {
+    private func decode<T: Decodable>(_ data: Data, _ response: URLResponse, authenticated: Bool, structuredError: Bool = false) throws -> T {
         guard let response = response as? HTTPURLResponse else { throw ClientError.invalidResponse }
         guard (200..<300).contains(response.statusCode) else {
             if response.statusCode == 401, authenticated { throw ClientError.unauthorized }
-            if let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data) { throw ClientError.rejected(envelope.error.message) }
+            if let envelope = try? JSONDecoder().decode(APIErrorEnvelope.self, from: data) {
+                if structuredError { throw FerryAPIError(status: response.statusCode, code: envelope.error.code, message: envelope.error.message) }
+                throw ClientError.rejected(envelope.error.message)
+            }
             throw ClientError.invalidResponse
         }
         do { return try JSONDecoder().decode(T.self, from: data) }
@@ -364,81 +448,119 @@ struct FerryClient: FerryServicing {
     }
 }
 
-// The server-wide maximum file size. Server-wide route: the open timeline's scope never prefixes it.
-extension FerryClient {
-    func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 {
-        let request = SmallJSON.request(endpoint.url(path: FileLimitJSON.path), method: "GET", token: token)
-        return try FileLimitJSON.value(try await SmallJSON.exchange(request, session: session, expecting: 200))
+// Existing service doubles and older integrations retain their feed implementation.
+extension FerryServicing {
+    func agentProgress(endpoint: ServerEndpoint, token: String, timeline: String, epoch: String?, after: Int64?) async throws -> AgentProgressView { throw FerryClient.ClientError.invalidResponse }
+    func submitInteraction(endpoint: ServerEndpoint, token: String, timeline: String, body: Data, id: String) async throws -> AIReceipt { throw TransferIssue("Agent interactions are unavailable.") }
+    func interactionReceipt(endpoint: ServerEndpoint, token: String, timeline: String, id: String) async throws -> AIReceipt { throw TransferIssue("Agent interactions are unavailable.") }
+    func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus { throw TransferIssue("AI compatibility is unavailable.") }
+    func notificationArrivals(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
+        throw TransferIssue("Notifications are unavailable.")
+    }
+    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?, replyTo: String, replyGroup: Bool) async throws -> MessagePayload {
+        throw TransferIssue("Replies are not supported by this client adapter.")
     }
 
-    func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
-        let request = SmallJSON.request(endpoint.url(path: FileLimitJSON.path), method: "PUT", token: token,
-                                        body: try FileLimitJSON.body(bytes: bytes, expected: expected))
-        let saved = try FileLimitJSON.value(try await SmallJSON.exchange(request, session: session, expecting: 200))
-        guard saved == bytes else { throw ClientError.invalidResponse } // The stored value must be the one that was sent.
-        return saved
+    func integrations(endpoint: ServerEndpoint, token: String) async throws -> [IntegrationToken] { throw TransferIssue("Tokens are unavailable on this server.") }
+    func createIntegration(endpoint: ServerEndpoint, token: String, name: String, scope: TokenScope, timeline: String?) async throws -> IssuedToken { throw TransferIssue("Tokens are unavailable on this server.") }
+    func regenerateIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws -> IssuedToken { throw TransferIssue("Tokens are unavailable on this server.") }
+    func revokeIntegration(endpoint: ServerEndpoint, token: String, id: String) async throws { throw TransferIssue("Tokens are unavailable on this server.") }
+
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile, progress: @escaping @Sendable (Int64, Int64) -> Void) async throws -> MessagePayload {
+        try await sendFile(endpoint: endpoint, token: token, file: file)
+    }
+
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool) async throws -> MessagesPage {
+        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction, afterEdit: afterEdit, afterFavorite: afterFavorite)
+    }
+    func message(endpoint: ServerEndpoint, token: String, sequence: Int64, liveOnly: Bool) async throws -> MessagePayload? {
+        try await message(endpoint: endpoint, token: token, sequence: sequence)
+    }
+    func playbackURL(endpoint: ServerEndpoint, token: String, id: String, file: FileInfo) async throws -> URL {
+        throw TransferIssue("Playback is unavailable on this server.")
+    }
+    func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
+        throw FerryClient.ClientError.invalidResponse
+    }
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool { false }
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
+        throw TransferIssue("This server does not offer link previews.")
+    }
+    func exportZip(endpoint: ServerEndpoint, token: String, name: String, progress: @escaping @Sendable (Int64) -> Void) async throws -> TransferFile {
+        throw TransferIssue("ZIP export is unavailable on this server.")
+    }
+    func manifest(endpoint: ServerEndpoint, token: String, after: Int64, revision: String?) async throws -> ArchivePage {
+        throw TransferIssue("Folder export is unavailable on this server.")
+    }
+    func history(endpoint: ServerEndpoint, token: String, favorites: Bool, before: Int64) async throws -> HistorySnapshot {
+        throw FerryClient.ClientError.plainFeedOnly
+    }
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults {
+        throw TransferIssue("Search is unavailable on this server.")
+    }
+    func groupZip(endpoint: ServerEndpoint, token: String, batch: String, ids: [String]) async throws -> TransferFile {
+        throw TransferIssue("Group ZIP is unavailable on this server.")
+    }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64) async throws -> MessagesPage {
+        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction, afterEdit: afterEdit)
+    }
+    func setFavorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange {
+        throw TransferIssue("This server does not support favorites yet.")
     }
 }
 
-nonisolated enum FileLimitJSON {
-    static let path = "/api/v1/settings/file-limit"
-
-    static func value(_ data: Data) throws -> Int64 {
-        struct Reply: Decodable { let max_file_bytes: Int64 }
-        guard let reply = try? JSONDecoder().decode(Reply.self, from: data), FileLimitFormat.valid(reply.max_file_bytes)
-        else { throw FerryClient.ClientError.invalidResponse }
-        return reply.max_file_bytes
-    }
-
-    /// Exactly `max_file_bytes` and `expected_max_file_bytes`, both in range.
-    static func body(bytes: Int64, expected: Int64) throws -> Data {
-        guard FileLimitFormat.valid(bytes), FileLimitFormat.valid(expected) else { throw TransferIssue(FileLimitFormat.rangeMessage) }
-        return try JSONSerialization.data(withJSONObject: ["max_file_bytes": bytes, "expected_max_file_bytes": expected])
-    }
+extension FerryServicing {
+    func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo] { throw FerryClient.ClientError.invalidResponse }
+    func timelineDetail(endpoint: ServerEndpoint, token: String, id: String) async throws -> TimelineDetail { throw FerryClient.ClientError.invalidResponse }
+    func clearTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64 { throw FerryClient.ClientError.invalidResponse }
+    func createTimeline(endpoint: ServerEndpoint, token: String, name: String) async throws -> TimelineInfo { throw FerryClient.ClientError.invalidResponse }
+    func renameTimeline(endpoint: ServerEndpoint, token: String, id: String, name: String, expectedName: String) async throws -> TimelineInfo { throw FerryClient.ClientError.invalidResponse }
+    func removeTimeline(endpoint: ServerEndpoint, token: String, id: String, revision: String) async throws -> Int64 { throw FerryClient.ClientError.invalidResponse }
 }
 
-// Joined identities (not presence) and their revocation. Server-wide routes only.
+extension FerryServicing {
+    func revokeDevice(endpoint: ServerEndpoint, token: String, id: String) async throws { throw FerryClient.ClientError.invalidResponse }
+}
+
 extension FerryClient {
-    func devices(endpoint: ServerEndpoint, token: String) async throws -> [ConnectedDevice] {
-        let request = SmallJSON.request(endpoint.url(path: "/api/v1/devices"), method: "GET", token: token)
-        return try DeviceJSON.list(try await SmallJSON.exchange(request, session: session, expecting: 200))
-    }
-
-    func setDeviceName(endpoint: ServerEndpoint, token: String, device: String, name: String?) async throws {
-        guard TimelineJSON.hex(device) else { throw ClientError.invalidResponse }
-        let url = endpoint.url(path: "/api/v1/devices/\(device)/name")
-        if let name {
-            let body = try JSONEncoder().encode(["name": name])
-            _ = try await SmallJSON.exchange(SmallJSON.request(url, method: "PUT", token: token, body: body), session: session, expecting: 200)
-        } else {
-            _ = try await SmallJSON.exchange(SmallJSON.request(url, method: "DELETE", token: token), session: session, expecting: 204)
-        }
-    }
-
-    /// Revokes another device and every integration token it owns. The server refuses the current or last device with 409.
     func revokeDevice(endpoint: ServerEndpoint, token: String, id: String) async throws {
-        guard TimelineJSON.hex(id) else { throw ClientError.invalidResponse }
+        guard ProfileIdentity.validID(id) else { throw ClientError.invalidResponse }
         let request = SmallJSON.request(endpoint.url(path: "/api/v1/devices/\(id)"), method: "DELETE", token: token)
         _ = try await SmallJSON.exchange(request, session: session, expecting: 204)
     }
 }
 
-// The shared preview policy is server-wide even when Settings opens in a named or Agent timeline.
-extension FerryClient {
-    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool {
-        let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/link-previews"), method: "GET", token: token)
-        let reply = try await SmallJSON.exchange(request, session: session, expecting: 200)
-        return try JSONDecoder().decode(LinkPreviewsReply.self, from: reply).enabled
+extension FerryServicing {
+    func retention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?) async throws -> RetentionPreview { throw FerryClient.ClientError.invalidResponse }
+    func setRetention(endpoint: ServerEndpoint, token: String, id: String, seconds: Int?, expected: Int?) async throws -> Int? { throw FerryClient.ClientError.invalidResponse }
+    func sendText(endpoint: ServerEndpoint, token: String, text: String, expiresIn: Int?) async throws -> MessagePayload {
+        try await sendText(endpoint: endpoint, token: token, text: text)
     }
+}
 
-    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
-        let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/link-previews"), method: "PUT", token: token,
-                                        body: try JSONEncoder().encode(["enabled": enabled]))
-        let reply = try await SmallJSON.exchange(request, session: session, expecting: 200)
-        let saved = try JSONDecoder().decode(LinkPreviewsReply.self, from: reply).enabled
-        guard saved == enabled else { throw ClientError.invalidResponse }
-        return saved
+extension FerryServicing {
+    func tags(endpoint: ServerEndpoint, token: String) async throws -> TagCatalog { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func createTag(endpoint: ServerEndpoint, token: String, draft: TagDraft) async throws -> TagInfo { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func updateTag(endpoint: ServerEndpoint, token: String, id: String, update: TagUpdate, expectedRevision: String) async throws -> TagSaved { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func deleteTag(endpoint: ServerEndpoint, token: String, id: String, expectedRevision: String) async throws -> Int64 { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func tagUsage(endpoint: ServerEndpoint, token: String, id: String) async throws -> TagUsage { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func setMessageTags(endpoint: ServerEndpoint, token: String, ids: [String], add: [String], remove: [String]) async throws -> [TagChange] { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func copyTags(endpoint: ServerEndpoint, token: String, expectedRevision: String, from: String, to: String, ids: [String]) async throws -> TagCopyResult { throw FerryAPIError(status: 404, code: "not_found", message: "Tags are unavailable on this server.") }
+    func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64, afterFavorite: Int64, liveOnly: Bool, afterTag: Int64?) async throws -> MessagesPage {
+        try await messages(endpoint: endpoint, token: token, after: after, afterRetraction: afterRetraction, afterEdit: afterEdit, afterFavorite: afterFavorite, liveOnly: liveOnly)
     }
+}
 
-    private struct LinkPreviewsReply: Decodable { let enabled: Bool }
+extension FerryServicing {
+    func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, tag: String?, before: Int64) async throws -> HistoryResults {
+        guard tag == nil else { throw TransferIssue("Tag search is unavailable.") }
+        return try await search(endpoint: endpoint, token: token, term: term, kind: kind, before: before)
+    }
+}
+
+extension FerryServicing {
+    func search(endpoint: ServerEndpoint, token: String, term: String, kinds: [HistoryFilter], tags: [String], before: Int64) async throws -> HistoryResults {
+        guard kinds.count <= 1, tags.count <= 1 else { throw TransferIssue("Several filters are unavailable.") }
+        return try await search(endpoint: endpoint, token: token, term: term, kind: kinds.first ?? .all, tag: tags.first, before: before)
+    }
 }

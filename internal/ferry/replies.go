@@ -13,9 +13,6 @@ import (
 // A reply stores only the original's ID. Everything a client renders is
 // resolved on every read, so recall, expiry or cleanup of the original leaves
 // the reply intact with an unavailable quote and no copied state to clean up.
-// Quote text the connector receives, as before this field existed.
-const replyPromptChars = 2000
-
 var errReplyUnavailable = errors.New("the quoted message is not available in this timeline")
 
 type ReplyFile struct {
@@ -45,8 +42,8 @@ type replyTarget struct {
 	Group bool
 }
 
-// replyGroupCount runs for every group reply on every read. Without this index
-// it walked the whole timeline once per such row.
+// Every group quote resolves this count on read. Index the live batch members
+// so a page of quotes does not repeatedly scan the whole timeline.
 const replyGroupSchema = `CREATE INDEX IF NOT EXISTS messages_live_batch ON messages(timeline_id, batch_id)
     WHERE batch_id IS NOT NULL AND history_starred IS NOT NULL`
 
@@ -167,6 +164,37 @@ func migrateReplies(ctx context.Context, tx *sql.Tx) error {
 	return nil
 }
 
+func (s *Store) messageByID(ctx context.Context, id string) (Message, error) {
+	message, _, err := scanModernMessage(s.db.QueryRowContext(ctx, selectModernMessage+`WHERE m.timeline_id = ? AND m.id = ?`, timelineID(ctx), id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return Message{}, ErrNotFound
+	}
+	return message, err
+}
+
+func writeReplyUnavailable(w http.ResponseWriter) {
+	writeError(w, http.StatusConflict, "reply_unavailable", errReplyUnavailable.Error())
+}
+
+// reply_to_group is a JSON boolean; anything else is malformed.
+func decodeReplyGroup(d *json.Decoder, dest *bool) error {
+	var raw json.RawMessage
+	if err := d.Decode(&raw); err != nil {
+		return err
+	}
+	switch string(raw) {
+	case "true":
+		*dest = true
+	case "false":
+		*dest = false
+	default:
+		return fmt.Errorf("%w: reply_to_group must be a boolean", ErrInvalid)
+	}
+	return nil
+}
+
+const replyPromptChars = 2000
+
 // The connector still receives the operator's words first, then the quoted
 // original explicitly labelled as reference text. Only the source message
 // shown in the timeline is the plain reply with a structured reply_to.
@@ -207,32 +235,3 @@ func aiReplyPrompt(ctx context.Context, tx *sql.Tx, timeline, replyTo, reply str
 
 // Prefix every line, keeping the original line separators.
 var replyQuoteLines = strings.NewReplacer("\r\n", "\r\n> ", "\n", "\n> ", "\r", "\r> ", "\u0085", "\u0085> ", " ", " > ", " ", " > ")
-
-func (s *Store) messageByID(ctx context.Context, id string) (Message, error) {
-	message, _, err := scanMessage(s.db.QueryRowContext(ctx, selectMessage+`WHERE m.timeline_id = ? AND m.id = ?`, timelineID(ctx), id))
-	if errors.Is(err, sql.ErrNoRows) {
-		return Message{}, ErrNotFound
-	}
-	return message, err
-}
-
-func writeReplyUnavailable(w http.ResponseWriter) {
-	writeError(w, http.StatusConflict, "reply_unavailable", errReplyUnavailable.Error())
-}
-
-// reply_to_group is a JSON boolean; anything else is malformed.
-func decodeReplyGroup(d *json.Decoder, dest *bool) error {
-	var raw json.RawMessage
-	if err := d.Decode(&raw); err != nil {
-		return err
-	}
-	switch string(raw) {
-	case "true":
-		*dest = true
-	case "false":
-		*dest = false
-	default:
-		return fmt.Errorf("%w: reply_to_group must be a boolean", ErrInvalid)
-	}
-	return nil
-}
