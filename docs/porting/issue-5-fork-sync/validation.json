@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "source": "89fb8d528312b63b51e9785cd55291f2385176a3",
+  "upstream": "e92ddece369ab871f1de1d08242be8852e18a3c0",
+  "series": "b1e08badcc93076d5c8107b299119b032876c79f",
+  "series_evidence": "d225b6b6310055f57bb2cc0d2f935e026106451e",
+  "main_code_snapshot": "44e80353bb043bc8c6897302d624cb91f98d1dcb",
+  "normal_merge_parents": [
+    "89fb8d528312b63b51e9785cd55291f2385176a3",
+    "b1e08badcc93076d5c8107b299119b032876c79f"
+  ],
+  "equivalence": {
+    "android_exact_snapshot": "6c9e22a044f57af4e083609d4fec1ad985e14a9a",
+    "android_tree": "e23f52f6ff66cbf64cc33ca7fe93b35e4faeba54",
+    "ios_exact_snapshot": "b1e08badcc93076d5c8107b299119b032876c79f",
+    "go_web_api_exact_snapshot": "b1e08badcc93076d5c8107b299119b032876c79f",
+    "workflow_exact_snapshot": "89fb8d528312b63b51e9785cd55291f2385176a3"
+  },
+  "gates": [
+    {
+      "name": "Fork-only Android",
+      "status": "passed",
+      "snapshot": "6c9e22a044f57af4e083609d4fec1ad985e14a9a",
+      "counts": {
+        "suites": 29,
+        "tests": 224,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "details": "android-validation.json"
+    },
+    {
+      "command": "python3 scripts/sync-file-limit.py --check",
+      "status": "passed",
+      "snapshot": "04648a3c62a9a07b36776a80d1eaff4400ffc1ad",
+      "scope": "Current Go/Web/Android/iOS numeric bindings, without rewriting production."
+    },
+    {
+      "name": "Binding-check drift guards",
+      "status": "passed",
+      "cases": [
+        "JS literal accepted",
+        "JS int32 shift rejected",
+        "wrong maximum rejected",
+        "Go integer shifts accepted"
+      ],
+      "scope": "Temporary copies; no production binding modified."
+    },
+    {
+      "command": "sh scripts/check-repo.sh",
+      "status": "passed",
+      "scope": "Static repository policy"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed",
+      "scope": "Through controle.sh; all final changes"
+    }
+  ],
+  "limits": [
+    "Android device/emulator UI and OS behavior remain pending; unit/compile evidence does not claim real-device UI validation.",
+    "No iOS code changes in the fork-only commits; Apple/Xcode compilation/runtime remains pending as documented for the series.",
+    "No workflow/Actions settings changes or manual dispatch, upstream merge or production deployment."
+  ],
+  "review": {
+    "status": "approved",
+    "reviewer": "Backend agent, independent static review",
+    "commits": [
+      "2a25de6a60e6aa3718521c6721e3ad59fc31ae22",
+      "6c9e22a044f57af4e083609d4fec1ad985e14a9a"
+    ],
+    "findings": [
+      "No blocking finding in uncertain ACK, delayed SessionInfo, close/reopen/lock/background/new-session paths.",
+      "Unconfirmed writes hide local enabled state and require a confirmed GET before a new PUT.",
+      "Download actions publish only after completion, clear on scope changes and resolve URI from live state."
+    ],
+    "execution": "No extra build/UI execution by reviewer; runtime proof is the native 224-test and APK gate."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "snapshot": "6c9e22a044f57af4e083609d4fec1ad985e14a9a",
+  "android_tree": "e23f52f6ff66cbf64cc33ca7fe93b35e4faeba54",
+  "ios_tree": "a5cd608996b2b8d25d3b011ba354709b4c7e64cd",
+  "series_base": "b1e08badcc93076d5c8107b299119b032876c79f",
+  "scope": "Fork main only; no changes to the 13 issue-5 branches",
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug"
+  ],
+  "counts": {
+    "suites": 29,
+    "tests": 224,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "apk_bytes": 14647538,
+  "apk_sha256": "f40d1b13555ac0f1fb1da0c205f5a41884fb1310bd175d1e76c7d68119b1ea44",
+  "limits": [
+    "No Android device/emulator UI validation",
+    "No iOS changes in these two fork-only commits"
+  ],
+  "commits": [
+    "2a25de6a60e6aa3718521c6721e3ad59fc31ae22",
+    "6c9e22a044f57af4e083609d4fec1ad985e14a9a"
+  ],
+  "includes": [
+    "per-file and group ZIP progress with session Saved/Open actions",
+    "guarded global link preview settings with read/retry and uncertain write outcomes"
+  ],
+  "log": "logs/android-fork-6c9e22a.log",
+  "log_normalization": "Only trailing spaces/tabs removed; outcomes and all text unchanged.",
+  "raw_log_sha256": "51d7fc60897acd2338bf9f73ff0f3fdf62584b3ff310a32c4aecaef397712c99",
+  "published_log_sha256": "300351e304f0ba67d4f976b6f57813c4f10da8d4960d9e2af03c319a01e88965"
+}

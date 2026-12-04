@@ -1,0 +1,97 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:compileDebugKotlin
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:525:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:608:147 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:752:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:959:83 Unnecessary safe call on a non-null receiver of type 'ExportPanel'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:1940:39 Cast is redundant.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2038:78 Unnecessary safe call on a non-null receiver of type 'QueuedFile'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2131:60 Unnecessary safe call on a non-null receiver of type 'LocalAiStatus'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:3536:87 Unnecessary safe call on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/DisplayOptions.kt:52:26 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/ExpiryUi.kt:124:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:525:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:608:147 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:752:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:959:83 Unnecessary safe call on a non-null receiver of type 'ExportPanel'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:1940:39 Cast is redundant.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2038:78 Unnecessary safe call on a non-null receiver of type 'QueuedFile'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2131:60 Unnecessary safe call on a non-null receiver of type 'LocalAiStatus'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:3536:87 Unnecessary safe call on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/FileLimitSettings.kt:54:71 Unnecessary safe call on a non-null receiver of type 'FerryDevice'.
+w: file:///root/ferry-native-check/android/app/src/main/java/com/max1874/ferry/TagsScreen.kt:122:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugJavaResource
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:88:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:93:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:1943:27 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:1948:18 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:50:18 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:64:22 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///root/ferry-native-check/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:64:62 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///root/ferry-native-check/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 15s
+42 actionable tasks: 26 executed, 16 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html

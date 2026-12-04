@@ -132,6 +132,19 @@
     "Session-persistent per-file/group download progress and Saved/Open state",
     "Reliable link-preview settings loaded/busy/error/retry and uncertain-write handling"
   ],
-  "generator_adaptation": "Retains --write generation; --check compares numeric bounds/defaults and accepts upstream Go shifts/formatting without rewriting production.",
-  "validation_scope": "Series gates remain separate. Fork native restoration requires its own Android validation before main push."
+  "generator_adaptation": "Supports current multiline OpenAPI FileLimitBytes and old inline schema; --check compares numeric values and accepts shifts only in Go. Explicit --write generation retained; production bindings unchanged.",
+  "validation_scope": "PR-series gate remains immutable and separate. Fork-only Android passed224/224 in29suites plus debug APK; iOS unchanged and still awaits Apple validation.",
+  "merge_commit": "3f8fa497aa9be666e4093baf09681536202bcec5",
+  "main_code_snapshot": "44e80353bb043bc8c6897302d624cb91f98d1dcb",
+  "fork_native_source_commits": [
+    "2a25de6a60e6aa3718521c6721e3ad59fc31ae22",
+    "6c9e22a044f57af4e083609d4fec1ad985e14a9a"
+  ],
+  "fork_native_integrated_commits": [
+    "7f792c7fa145ef2704681ff98f5ef1ba0db1c4ff",
+    "44e80353bb043bc8c6897302d624cb91f98d1dcb"
+  ],
+  "native_android_tree": "e23f52f6ff66cbf64cc33ca7fe93b35e4faeba54",
+  "native_gate": "android-validation.json",
+  "generator_guard_commit": "04648a3c62a9a07b36776a80d1eaff4400ffc1ad"
 }
