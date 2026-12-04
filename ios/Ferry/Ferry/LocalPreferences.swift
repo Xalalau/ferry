@@ -20,7 +20,7 @@ struct LocalPreferences: DynamicProperty {
     @AppStorage("ferry.display.serverStorageStyle") var storageStyle: StorageIndicatorStyle = .ring
     @AppStorage("ferry.display.autoImages") var autoImages = true
     @AppStorage("ferry.display.linkCards") var linkCards = true
-    @AppStorage("ferry.display.autoYouTubeThumbnails") var autoYouTubeThumbnails = true
+    @AppStorage("ferry.display.autoYouTubeThumbnails") var autoYouTubeThumbnails = false
     @AppStorage("ferry.display.groupFiles") var groupFiles = true
     @AppStorage("ferry.display.playBar") var playBar = true
     // Settings > Timeline features: each hides a feature on this device only and never reaches the server.

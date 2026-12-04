@@ -5,6 +5,7 @@ import (
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -72,6 +73,38 @@ func TestAssetsRevalidateInsteadOfDownloadingAgain(t *testing.T) {
 		handler.ServeHTTP(changed, request)
 		if changed.Code != http.StatusOK || changed.Body.Len() == 0 {
 			t.Fatalf("%s: a different build's tag answered %d", path, changed.Code)
+		}
+	}
+}
+
+// The embedded entry page is the complete application: merging independently
+// split modules must not duplicate controls or load a missing script.
+func TestEntryPageHasUniqueControlsAndServesItsScripts(t *testing.T) {
+	handler := Handler()
+	page := httptest.NewRecorder()
+	handler.ServeHTTP(page, httptest.NewRequest(http.MethodGet, "/", nil))
+	seen := make(map[string]bool)
+	for _, match := range regexp.MustCompile(`\sid="([^"]+)"`).FindAllStringSubmatch(page.Body.String(), -1) {
+		if seen[match[1]] {
+			t.Errorf("duplicate control ID %q", match[1])
+		}
+		seen[match[1]] = true
+	}
+	scripts := regexp.MustCompile(`<script[^>]+src="([^"]+)"`).FindAllStringSubmatch(page.Body.String(), -1)
+	if len(scripts) == 0 {
+		t.Fatal("entry page has no application scripts")
+	}
+	seen = make(map[string]bool)
+	for _, match := range scripts {
+		path := match[1]
+		if seen[path] {
+			t.Errorf("duplicate script %q", path)
+		}
+		seen[path] = true
+		asset := httptest.NewRecorder()
+		handler.ServeHTTP(asset, httptest.NewRequest(http.MethodGet, path, nil))
+		if asset.Code != http.StatusOK || asset.Body.Len() == 0 {
+			t.Errorf("script %s: status %d, bytes %d", path, asset.Code, asset.Body.Len())
 		}
 	}
 }

@@ -1,6 +1,6 @@
 // The live feed, a PUT acknowledgement and a history page have different scopes.
 // Only the opening chat snapshot and the ordered feed own the poll cursor.
-function createFavorites({rows, recalled, messagesElement, put, session, actionScope = session, reveal, fetchPage, latest, searchRow, checkOriginals}) {
+function createFavorites({rows, recalled, messagesElement, put, session, actionScope = session, reveal, fetchPage, latest, searchRow, checkOriginals, observeProfiles = () => {}}) {
   const page = document.querySelector('#favorites-page'), list = document.querySelector('#favorites-results');
   const status = document.querySelector('#favorites-status'), more = document.querySelector('#favorites-more');
   const versions = new Map(), pending = new Set(), results = createResultList(list);
@@ -158,6 +158,7 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
       if (![p.next_cursor, p.next_retraction_cursor, p.next_edit_cursor, p.next_favorite_cursor].every(n => Number.isSafeInteger(n) && n >= 0) ||
           (!boundary && p.next_favorite_cursor < needed)) throw new Error('Invalid favorites snapshot.');
       checkOriginals(p); // A poll can advance an edit floor even after the read resolved.
+      observeProfiles(p.messages);
       const restore = loaded ? resultAnchor(list) : null;
       if (!boundary) snapshot = p.next_favorite_cursor;
       if (append || !p.has_more) before = p.next_before;
@@ -267,7 +268,8 @@ function createFavorites({rows, recalled, messagesElement, put, session, actionS
       const scope = actionScope(row.article);
       if (!scope || await requestConfirmation({title: 'Remove from favorites?',
         message: 'The star will be removed for all devices. The message will stay in the timeline.',
-        action: 'Remove favorite', destructive: true, returnFocus: rows.get(id) === row ? row.article : button}) !== true ||
+        action: 'Remove favorite', destructive: true, returnFocus: rows.get(id) === row ? row.article : button,
+        isCurrent: () => current() && !button.disabled && versions.get(id) === before}) !== true ||
         actionScope(row.article) !== scope) return;
     }
     if (!current() || button.disabled || versions.get(id) !== before) return;

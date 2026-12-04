@@ -18,6 +18,12 @@ import (
 // URL and then hand it to the system browser, which requests it again.
 const downloadLinkLifetime = 5 * time.Minute
 
+// A playing or paused stream may renew admission, bounded from original issue.
+const (
+	playbackLinkIdle  = 30 * time.Minute
+	playbackLinkLimit = 12 * time.Hour
+)
+
 // A GET admitted before expiry may use the whole file transfer budget. Allow
 // one last poll after a late finish, without renewing the byte URL.
 const downloadResultGrace = time.Minute
@@ -34,7 +40,8 @@ type downloadLink struct {
 	messageID   string
 	deviceID    string
 	timelineID  string
-	expiresAt   time.Time // admission deadline, never extended
+	expiresAt   time.Time // admission deadline; only playback extends it
+	renewUntil  time.Time // hard playback limit from original issue
 	statusUntil time.Time
 	size        int64  // sets the transfer budget of a full GET
 	active      int    // full GETs only; HEAD and Range probes are not attempts
@@ -65,12 +72,19 @@ func (l *downloadLinks) retainedLocked(hash [32]byte, now time.Time) (downloadLi
 	return link, ok
 }
 
-func (l *downloadLinks) start(hash [32]byte, now time.Time, fullGET bool) (downloadLink, bool) {
+func (l *downloadLinks) start(hash [32]byte, now time.Time, fullGET, playback bool) (downloadLink, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	link, ok := l.retainedLocked(hash, now)
 	if !ok || !now.Before(link.expiresAt) {
 		return downloadLink{}, false
+	}
+	if playback && link.expiresAt.Before(link.renewUntil) {
+		link.expiresAt = minTime(now.Add(playbackLinkIdle), link.renewUntil)
+		if link.statusUntil.Before(link.expiresAt) {
+			link.statusUntil = link.expiresAt
+		}
+		l.entries[hash] = link
 	}
 	if fullGET {
 		link.active++
@@ -218,7 +232,7 @@ func (s *server) createDownloadLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now()
-	link.expiresAt = now.Add(downloadLinkLifetime)
+	link.expiresAt, link.renewUntil = now.Add(downloadLinkLifetime), now.Add(playbackLinkLimit)
 	s.links.add(hash, link, now)
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, map[string]string{
@@ -240,7 +254,7 @@ func (s *server) downloadByLink(w http.ResponseWriter, r *http.Request) {
 	playback := r.URL.Query().Get("play") == "1"
 	// Even a player that requests the whole file isn't a download attempt.
 	fullGET := !playback && r.Method == http.MethodGet && len(r.Header.Values("Range")) == 0
-	link, ok := s.links.start(hash, s.now(), fullGET)
+	link, ok := s.links.start(hash, s.now(), fullGET, playback)
 	if !ok {
 		s.downloadLinkNotFound(w)
 		return
@@ -279,6 +293,9 @@ func (s *server) downloadByLink(w http.ResponseWriter, r *http.Request) {
 // Only generic binary uploads use the filename fallback; a suffix must not
 // override an explicit media type. Never reflect upload MIME parameters.
 func playbackMediaType(file *FileInfo) string {
+	if strings.EqualFold(path.Ext(file.Name), ".mkv") {
+		return "" // Matroska remains download-only.
+	}
 	mediaType, _, err := mime.ParseMediaType(file.MediaType)
 	if err != nil {
 		return ""
@@ -286,63 +303,11 @@ func playbackMediaType(file *FileInfo) string {
 	if mediaType == "application/octet-stream" {
 		return playbackTypeByExt(strings.ToLower(path.Ext(file.Name)))
 	}
-	return canonicalPlaybackType(mediaType)
-}
-
-func canonicalPlaybackType(mediaType string) string {
-	switch mediaType {
-	case "audio/mp4", "audio/mpeg", "audio/aac", "audio/wav", "audio/ogg", "audio/flac", "audio/webm",
-		"video/mp4", "video/webm", "video/ogg", "video/quicktime", "video/x-matroska":
-		return mediaType
-	case "audio/m4a", "audio/x-m4a":
-		return "audio/mp4"
-	case "audio/mp3", "audio/x-mp3":
-		return "audio/mpeg"
-	case "audio/x-aac":
-		return "audio/aac"
-	case "audio/wave", "audio/x-wav", "audio/vnd.wave":
-		return "audio/wav"
-	case "audio/opus":
-		return "audio/ogg"
-	case "audio/x-flac":
-		return "audio/flac"
-	case "video/x-m4v":
-		return "video/mp4"
-	case "video/matroska":
-		// Keep the existing player-facing MIME for both spellings; downloads keep the upload type.
-		return "video/x-matroska"
+	canonical := canonicalPlaybackType(mediaType)
+	if canonical == "video/x-matroska" {
+		return ""
 	}
-	return ""
-}
-
-func playbackTypeByExt(ext string) string {
-	switch ext {
-	case ".m4a":
-		return "audio/mp4"
-	case ".mp3":
-		return "audio/mpeg"
-	case ".aac":
-		return "audio/aac"
-	case ".wav":
-		return "audio/wav"
-	case ".ogg", ".oga", ".opus":
-		return "audio/ogg"
-	case ".flac":
-		return "audio/flac"
-	case ".weba":
-		return "audio/webm"
-	case ".mp4", ".m4v":
-		return "video/mp4"
-	case ".webm":
-		return "video/webm"
-	case ".ogv":
-		return "video/ogg"
-	case ".mov", ".qt":
-		return "video/quicktime"
-	case ".mkv":
-		return "video/x-matroska"
-	}
-	return ""
+	return canonical
 }
 
 // ServeContent removes Cache-Control on range errors. No response to a
@@ -356,4 +321,11 @@ func (w playbackWriter) WriteHeader(code int) {
 
 func (s *server) downloadLinkNotFound(w http.ResponseWriter) {
 	writeError(w, http.StatusNotFound, "not_found", "download link is invalid or has expired")
+}
+
+func minTime(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return a
+	}
+	return b
 }

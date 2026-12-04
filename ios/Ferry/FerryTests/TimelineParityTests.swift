@@ -412,12 +412,14 @@ extension FerryTests {
     func testManagedTimelineReadsLinkPreviewsLikeAnyOtherTimeline() async throws {
         let service = TimelineService(), link = "https://example.com/harbor"
         service.aiStatus = try Parity.status()
+        service.previewsEnabled = true
         service.agentRows = [Parity.text(5, "Timetable: \(link)")]
         let model = try await openManagedTimeline(service)
         defer { model.setActive(false) }
         XCTAssertTrue(model.timeline.protected)
         let row = try XCTUnwrap(model.messages.first), text = try XCTUnwrap(row.text)
-        // The row shows cards by the device's link preview setting alone; the Agent timeline is no exception.
+        // The shared policy gates every timeline; the local preference can still opt this device out.
+        XCTAssertTrue(model.linkPreviews)
         XCTAssertEqual(LinkedMessageText(text, previews: true).cards.map(\.token), [link])
         XCTAssertTrue(LinkedMessageText(text, previews: false).cards.isEmpty, "Address only still makes no card")
         let payload = try await model.linkPreview(for: row, url: link, session: model.sessionID)
@@ -878,12 +880,16 @@ private final class TimelineService: ScriptedServiceAPI {
     private var uploadAttempts = 0
     private var uploaded = 10
     private(set) var previews: [(timeline: String, url: String)] = []
+    var previewsEnabled = false
 
     func releaseDefault() { held?.resume(); held = nil }
     func releaseInteraction() { interactionHold?.resume(); interactionHold = nil }
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
+    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
+        SessionInfo(device: device, features: ServerFeatures(), linkPreviews: previewsEnabled)
+    }
     func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
         if endpoint.timeline == Parity.agent, let page = nextPage { nextPage = nil; return page }
         return MessagesPage(messages: [], nextCursor: after)

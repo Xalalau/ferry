@@ -54,7 +54,7 @@ async function fixture(t, api) {
     if (url.origin === 'http://localhost') {
       if (req.method() === 'GET' && p === '/api/v1/server/storage') return route.fulfill({status:404});
       if (p === '/api/v1/access') return route.fulfill({json:{password_required:false}});
-      if (p === '/api/v1/access/join') return route.fulfill({headers:api.initial ? {'X-Ferry-History':'1'} : {},json:{token:'test', device:{name:'PC'}}});
+      if (p === '/api/v1/access/join') return route.fulfill({headers:api.initial ? {'X-Ferry-History':'1'} : {},json:{token:'test', device:{name:'PC'}, link_previews:true}});
       if (p === '/api/v1/messages') {
         assert.equal(req.headers().authorization, 'Bearer test');
         const history = url.searchParams.get('history');
@@ -63,6 +63,7 @@ async function fixture(t, api) {
         polls.push(Object.fromEntries(url.searchParams));
         return route.fulfill(await api.list(polls.length));
       }
+      if (p === '/api/v1/settings/link-previews') return route.fulfill({json:{enabled:true}});
       if (p === '/api/v1/messages/m251/link-preview') return route.fulfill({json:{description:'Repository notes'}});
       const match = p.match(/^\/api\/v1\/messages\/(\w+)\/favorite$/);
       if (match && req.method() === 'PUT') {
@@ -223,7 +224,7 @@ for (const view of ['favorites', 'search']) test(`${view}: only admitted origina
   const admitted = [text, big, broken, b, a], thumbnail = 'https://i.ytimg.com/vi/fixtureABCD/hqdefault.jpg';
   let feed = pageOf([a], 1, [], 0), jpeg;
   const files = [], thumbnails = [], sites = [], tickets = [];
-  const {page, writes} = await fixture(t, {list: () => feed, put: () => ({json:change(b.id,false,6)}), extra(req,url) {
+  const {page, writes} = await fixture(t, {before: () => localStorage.setItem('ferry.web.v1.auto-youtube-thumbnails', 'true'), list: () => feed, put: () => ({json:change(b.id,false,6)}), extra(req,url) {
     if (req.url() === thumbnail) {
       thumbnails.push(req.url());
       for (const key of ['authorization', 'cookie', 'referer']) assert.equal(req.headers()[key], undefined);

@@ -26,6 +26,8 @@ protocol FerryServicing: Sendable {
     /// device changed it is FerryAPIError 409 `file_limit_changed` and changes nothing.
     func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64
     func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool
     func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage
     func retract(endpoint: ServerEndpoint, token: String, id: String) async throws
     /// `expiresIn` (seconds) is sent only when set; a file's expiry travels on `SelectedFile.expiresIn`.
@@ -143,7 +145,8 @@ struct FerryClient: FerryServicing {
         // A server without the setting omits it and keeps the former fixed limit.
         let limit = payload.max_file_bytes ?? FerryFileLimit.defaultBytes
         guard FileLimitFormat.valid(limit) else { throw ClientError.invalidResponse }
-        return SessionInfo(device: payload.device, features: ServerFeatures(headers: response as? HTTPURLResponse), maxFileBytes: limit)
+        return SessionInfo(device: payload.device, features: ServerFeatures(headers: response as? HTTPURLResponse),
+                           maxFileBytes: limit, linkPreviews: payload.link_previews ?? false)
     }
 
     func devicePhoto(endpoint: ServerEndpoint, token: String, device: String) async throws -> DevicePhoto {
@@ -207,8 +210,12 @@ struct FerryClient: FerryServicing {
     }
 
     func favorite(endpoint: ServerEndpoint, token: String, id: String, value: Bool) async throws -> FavoriteChange {
-        try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)/favorite", method: "PUT", token: token,
-                       body: try JSONSerialization.data(withJSONObject: ["favorite": value]), content: true)
+        guard ArchivePage.validID(id) else { throw ClientError.invalidResponse }
+        let receipt: FavoriteChange = try await json(endpoint: endpoint, path: "/api/v1/messages/\(id)/favorite", method: "PUT", token: token,
+                                                      body: try JSONSerialization.data(withJSONObject: ["favorite": value]), content: true)
+        guard receipt.id == id, receipt.favorite == value, receipt.sequence >= 0,
+              !value || receipt.sequence > 0 else { throw ClientError.invalidResponse }
+        return receipt
     }
 
     func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload {
@@ -414,4 +421,24 @@ extension FerryClient {
         let request = SmallJSON.request(endpoint.url(path: "/api/v1/devices/\(id)"), method: "DELETE", token: token)
         _ = try await SmallJSON.exchange(request, session: session, expecting: 204)
     }
+}
+
+// The shared preview policy is server-wide even when Settings opens in a named or Agent timeline.
+extension FerryClient {
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool {
+        let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/link-previews"), method: "GET", token: token)
+        let reply = try await SmallJSON.exchange(request, session: session, expecting: 200)
+        return try JSONDecoder().decode(LinkPreviewsReply.self, from: reply).enabled
+    }
+
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
+        let request = SmallJSON.request(endpoint.url(path: "/api/v1/settings/link-previews"), method: "PUT", token: token,
+                                        body: try JSONEncoder().encode(["enabled": enabled]))
+        let reply = try await SmallJSON.exchange(request, session: session, expecting: 200)
+        let saved = try JSONDecoder().decode(LinkPreviewsReply.self, from: reply).enabled
+        guard saved == enabled else { throw ClientError.invalidResponse }
+        return saved
+    }
+
+    private struct LinkPreviewsReply: Decodable { let enabled: Bool }
 }

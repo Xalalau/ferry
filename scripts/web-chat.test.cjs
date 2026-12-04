@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const {decideConfirmation} = require('../internal/webui/confirmation-test.cjs');
 const {clickMessageAction, openMessageActions, clickChatAction, openChatView, openView} = require('../internal/webui/test-actions.cjs');
 const assert = require('node:assert/strict');
-const {startFixture, sendText, readZIPMembers} = require('./web-test-fixture.cjs');
+const {startFixture, sendText, readZIPMembers, enableLinkPreviews} = require('./web-test-fixture.cjs');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -514,6 +514,7 @@ test('sender and recipient see useful automatic metadata and one original link p
       body: Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCfAGqc/9k=', 'base64')
     });
   }, route => route.fulfill({json:{title:titles.get(route.request().postDataJSON().url)}}));
+  for (const client of [page, peer]) await enableLinkPreviews(client);
   const raw = `Day trip:\n${site}\n${repo}\n${video}`;
   await sendText(page, raw);
   for (const client of [page, peer]) {

@@ -9,7 +9,7 @@ import java.util.Base64
 enum class PreviewSurface { Timeline, Favorites, Search }
 
 internal val FerryUiState.activePreviewSurface: PreviewSurface? get() = when {
-    locked || access != null || currentDevice == null || export != null || edit != null ||
+    locked || access != null || devices != null || tagsPanel != null || changingServer || selectText != null || currentDevice == null || export != null || edit != null ||
         pasteOffer != null || bulkRecall?.phase == BulkRecallPhase.CONFIRMING -> null
     viewingFavorites -> PreviewSurface.Favorites
     search != null -> if (search.jump == null) PreviewSurface.Search else null

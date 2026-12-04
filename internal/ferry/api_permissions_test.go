@@ -64,10 +64,12 @@ func TestIntegrationPermissionsAndContentJourney(t *testing.T) {
 		}
 		call(writer.Token, "PUT", item+"/text", `{"text":"updated sample","expected_edit_sequence":0}`, 200)
 		call(writer.Token, "PUT", item+"/favorite", `{"favorite":true}`, 200)
+		assertBodyContains(t, call(reader.Token, "GET", base+"/favorites", "", 200), msg.ID)
 		call(writer.Token, "DELETE", item, "", 200)
 	}
 	for _, op := range []struct{ method, path string }{
 		{"GET", root + "/session"}, {"GET", root + "/devices"}, {"DELETE", root + "/devices/" + other.Device.ID},
+		{"GET", root + "/settings/link-previews"}, {"PUT", root + "/settings/link-previews"},
 		{"GET", root + "/settings/access"}, {"PUT", root + "/settings/access"}, {"GET", panel}, {"POST", panel},
 		{"POST", panel + "/" + reader.ID + "/regenerate"}, {"DELETE", panel + "/" + reader.ID},
 		{"POST", catalogPath}, {"POST", catalogPath + "/" + named.ID + "/clear"}, {"DELETE", catalogPath + "/" + named.ID},

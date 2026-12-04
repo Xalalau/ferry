@@ -52,7 +52,8 @@ async function fixture(t, holdRequests = false) {
     if (url.origin === 'http://localhost') {
       if (req.method() === 'GET' && p === '/api/v1/server/storage') return route.fulfill({status:404});
       if (p === '/api/v1/access') return route.fulfill({json: {password_required: false}});
-      if (p === '/api/v1/access/join') return route.fulfill({headers:{'X-Ferry-History':'1'}, json: {token: 'test', device: {name: 'PC'}}});
+      if (p === '/api/v1/access/join') return route.fulfill({headers:{'X-Ferry-History':'1'}, json: {token: 'test', device: {name: 'PC'}, link_previews: true}});
+      if (p === '/api/v1/settings/link-previews') return route.fulfill({json:{enabled:true}});
       if (p === '/api/v1/messages/m71/link-preview') return route.fulfill({json:{title:'Repository handbook'}});
       const q = Object.fromEntries(url.searchParams);
       if (p === '/api/v1/search' || p === '/api/v1/messages') {

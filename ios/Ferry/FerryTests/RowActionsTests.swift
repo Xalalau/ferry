@@ -11,11 +11,11 @@ private enum Row {
     static func message(_ row: [String: Any]) throws -> MessagePayload {
         try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: row))
     }
-    static func audio() throws -> MessagePayload {
-        let row: [String: Any] = ["id": id(3), "sequence": 3, "kind": "file", "sender_name": "Fixture", "created_at": "2026-08-30T00:00:00Z",
-                                  "file": ["name": "song.m4a", "media_type": "audio/mp4", "size": 10, "download_url": "/api/v1/files/\(id(3))"]]
-        return try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: row))
+    static func audioRow() -> [String: Any] {
+        ["id": id(3), "sequence": 3, "kind": "file", "sender_name": "Fixture", "created_at": "2026-08-30T00:00:00Z",
+         "file": ["name": "song.m4a", "media_type": "audio/mp4", "size": 10, "download_url": "/api/v1/files/\(id(3))"]]
     }
+    static func audio() throws -> MessagePayload { try message(audioRow()) }
 }
 
 extension FerryTests {
@@ -92,6 +92,33 @@ extension FerryTests {
         XCTAssertNil(model.favoriteRemoval(for: message))
         await model.confirmRemoval(current, of: message)
         XCTAssertEqual(service.requests.count, 1, "Confirming the same removal twice sends one request")
+    }
+
+    func testGroupFavoriteRemovalRejectsAStarReplacedWhileConfirming() async throws {
+        let service = StarService(), model = makeModel(client: service)
+        service.fileRow = true
+        await model.connect()
+        defer { model.setActive(false) }
+        let message = try XCTUnwrap(model.messages.first)
+        model.groups.start(.unfavorite, members: [message], surface: .timeline, shown: { model.messages }, model: model)
+        XCTAssertEqual(model.groups.action?.phase, .confirming)
+        XCTAssertEqual(model.groups.action?.targets.first?.favoriteSequence, 4)
+
+        // A fresh Favorites snapshot reflects an unstar and re-star on another device.
+        service.snapshotStarSequence = 7
+        _ = try await model.loadFavorites(before: 0)
+        XCTAssertEqual(model.favorites[message.id]?.sequence, 7)
+        model.groups.confirm(model: model)
+        XCTAssertEqual(model.groups.action?.phase, .done)
+        XCTAssertEqual(model.groups.action?.message, "The group changed. Review the remaining files before trying again.")
+        XCTAssertTrue(service.requests.isEmpty, "The confirmed group must not remove replacement stars")
+
+        // Reviewing the current group creates a new confirmation for its current star.
+        model.groups.start(.unfavorite, members: [message], surface: .timeline, shown: { model.messages }, model: model)
+        model.groups.confirm(model: model)
+        await waitUntil { model.groups.action?.phase == .done }
+        XCTAssertEqual(service.requests, [message.id + " false"])
+        XCTAssertEqual(model.groups.action?.confirmed, 1)
     }
 
     // MARK: Search types
@@ -228,6 +255,8 @@ extension FerryTests {
 private final class StarService: ScriptedServiceAPI {
     private let device = Device(id: "ios", name: "Test iPhone", createdAt: "2026-08-30T00:00:00Z")
     var stars: [[String: Any]] = []
+    var fileRow = false
+    var snapshotStarSequence = 4
     private(set) var requests: [String] = []
 
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
@@ -236,8 +265,11 @@ private final class StarService: ScriptedServiceAPI {
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { fatalError() }
 
     func history(endpoint: ServerEndpoint, token: String, source: HistorySource, before: Int64) async throws -> HistorySnapshot {
-        let object: [String: Any] = ["messages": [Row.text(1)], "has_more": false, "next_before": 0, "favorite_changes": [Row.star(1, true, 4)],
-                                     "next_cursor": 1, "next_retraction_cursor": 0, "next_edit_cursor": 0, "next_favorite_cursor": 4]
+        let sequence = fileRow ? 3 : 1
+        let object: [String: Any] = ["messages": [fileRow ? Row.audioRow() : Row.text(1)], "has_more": false, "next_before": 0,
+                                     "favorite_changes": [Row.star(sequence, true, snapshotStarSequence)],
+                                     "next_cursor": sequence, "next_retraction_cursor": 0, "next_edit_cursor": 0,
+                                     "next_favorite_cursor": snapshotStarSequence]
         return try JSONDecoder().decode(HistorySnapshot.self, from: JSONSerialization.data(withJSONObject: object))
     }
 

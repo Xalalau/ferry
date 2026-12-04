@@ -158,6 +158,7 @@ data class FerryUiState(
     /** The server-wide maximum file size as last read (session, or Settings); every pre-upload check uses it. */
     val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES,
     val fileLimit: FileLimitPanel = FileLimitPanel(),
+    val linkPreviewSettings: LinkPreviewPanel = LinkPreviewPanel(),
     /** Reply with a quote: the original chosen with Reply, until sent, cancelled or the chat changes. */
     val reply: PendingReply? = null,
     /** Select text: the chat message whose text is open for partial selection, until closed, locked or the chat changes. */
@@ -221,7 +222,7 @@ class FerryViewModel(
     private val initiallyLocked = hasOpeningLock()
     private val mutableState = MutableStateFlow(
         FerryUiState(
-            lockConfigured = initiallyLocked, locked = initiallyLocked, display = settings.display,
+            lockConfigured = initiallyLocked, locked = initiallyLocked, display = settings.display.copy(serverLinkPreviews = false),
             serverAddress = settings.origin.orEmpty(),
             deviceName = settings.deviceName?.takeIf { it.isNotBlank() } ?: defaultDeviceName,
         ),
@@ -1013,13 +1014,19 @@ class FerryViewModel(
         PreviewSurface.Search -> message in search?.hits.orEmpty() // Search already invalidates recalled and superseded versions.
     }
 
+    /** Playback and its failure feedback share the same session, foreground and message lifetime. */
+    internal fun playbackLifetime(id: String): (FerryUiState) -> Boolean {
+        val current = generation
+        return { s -> active && generation == current && !s.locked && id !in retracted && id !in s.recalling }
+    }
+
     /** Only a tap on a row of the shown [surface] enters this scope. The play bar then carries it across screens
      * and scrolling: only the foreground, session, timeline, lock or the message's recall dispose both the ticket
      * POST and native player. Neither the URL nor the player belongs in saved UI state. */
     internal suspend fun playAttachment(message: FerryMessage.File, surface: PreviewSurface, visible: () -> Boolean,
                                         play: suspend (String) -> Unit): Unit = coroutineScope {
         val current = generation
-        fun allowed(s: FerryUiState) = active && generation == current && !s.locked && message.id !in retracted && message.id !in s.recalling
+        val allowed = playbackLifetime(message.id)
         val tapped = state.value.let { it.bulkRecall == null && it.owns(surface, message) }
         if (!visible() || !tapped || !allowed(state.value) || message.file.playbackKind == null) return@coroutineScope
         val server = content ?: return@coroutineScope
@@ -1794,6 +1801,7 @@ class FerryViewModel(
         discardCamera(); discardVoice()
         playbackJob?.cancel()
         generation++; pollRevision++
+        cancelLinkPreviewRequest()
         metadata.clear(); videoImages.clear()
         auxiliary.toList().forEach { it.cancel() }; auxiliary.clear()
         cancelFavoriteWrites()
@@ -2360,7 +2368,7 @@ class FerryViewModel(
         if (!active || s.locked || !(seconds == 0L || Durations.valid(seconds))) return
         val display = s.display.copy(defaultExpiry = seconds)
         try {
-            settings.display = display
+            settings.display = display.copy(serverLinkPreviews = false)
             mutableState.update { it.copy(display = display) }
         } catch (error: Exception) {
             mutableState.update { it.copy(sendError = "Could not save the default expiry: ${readable(error)}") }
@@ -3174,6 +3182,7 @@ class FerryViewModel(
         if (!value) {
             stopStorageRead(clear = true); discardVoice(); playbackJob?.cancel()
             featuresJob?.cancel(); featuresJob = null
+            cancelLinkPreviewRequest()
         }
         if (value) {
             if (!state.value.lockConfigured && hasOpeningLock()) {
@@ -3228,6 +3237,7 @@ class FerryViewModel(
     private fun sealOpening(keepOpening: Boolean) {
         discardVoice()
         generation++; pollRevision++
+        cancelLinkPreviewRequest()
         stopStorageRead(clear = true)
         metadata.clear(); videoImages.clear()
         sessionJob?.cancel(); restoreJob?.cancel(); pollJob?.cancel(); sendJob?.cancel(); editJob?.cancel(); downloadJob?.cancel()
@@ -3248,6 +3258,7 @@ class FerryViewModel(
                 feedback = if (s.agent.pending?.busy == true) "Outcome unknown: interrupted. Check the receipt before starting another turn." else s.agent.feedback,
                 receipts = s.agent.receipts.map { it.copy(checking = false) }),
             favorites = s.favorites.copy(pending = emptySet()), access = s.access?.copy(busy = false, required = null), fileLimit = FileLimitPanel(),
+            linkPreviewSettings = LinkPreviewPanel(), display = s.display.copy(serverLinkPreviews = s.display.serverLinkPreviews && keepOpening),
             photoDraft = s.photoDraft.takeIf { !s.locked && keepOpening }, // locking discards the framing unsaved
             settingsMessage = null, isSending = false, stoppingUploads = false, upload = null, downloads = Downloads(),
             phase = if (s.currentDevice == null && token == null) ConnectionPhase.SETUP else s.phase,
@@ -3275,7 +3286,7 @@ class FerryViewModel(
                 if (!unlock) settings.replace(next)
                 mutableState.update { it.copy(locked = false, lockConfigured = next != null, lockBusy = false,
                     settingsMessage = if (!unlock) "Local opening password updated." else null) }
-                if (unlock) { start(); setActive(true); if (state.value.access != null) { requestAccess(); requestFileLimit() } }
+                if (unlock) { start(); setActive(true); if (state.value.access != null) { requestAccess(); requestFileLimit(); linkPreviews() } }
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) { mutableState.update { it.copy(lockBusy = false, lockError = readable(error)) } }
         }
@@ -3283,11 +3294,12 @@ class FerryViewModel(
 
     fun settingsNotice(message: String) = mutableState.update { it.copy(settingsMessage = message) }
 
-    fun updateDisplay(value: DisplayOptions) {
+    fun updateDisplay(requested: DisplayOptions) {
         if (state.value.locked || !active || state.value.access == null) return
         try {
             val old = state.value.display
-            settings.display = value
+            val value = requested.copy(serverLinkPreviews = old.serverLinkPreviews)
+            settings.display = value.copy(serverLinkPreviews = false)
             if (!value.showStorageIndicator) stopStorageRead(clear = true)
             mutableState.update { it.copy(display = value, settingsMessage = null) }
             if (old.alias != value.alias || old.photo != value.photo) shareProfile()
@@ -3415,13 +3427,15 @@ class FerryViewModel(
         mutableState.update { it.copy(access = AccessPanel(), settingsMessage = null, lockError = null) }
         requestAccess()
         requestFileLimit()
+        linkPreviews()
         refreshAi()
     }
     fun closeSettings() {
         accessJob?.cancel(); fileLimitJob?.cancel(); photoJob?.cancel(); lockJob?.cancel()
+        cancelLinkPreviewRequest()
         closeTokens(); aiJob?.cancel(); aiJob = null
         mutableState.update { it.copy(access = null, settingsMessage = null, lockBusy = false, lockError = null, photoDraft = null,
-            integrations = IntegrationsPanel(), fileLimit = FileLimitPanel()) }
+            integrations = IntegrationsPanel(), fileLimit = FileLimitPanel(), linkPreviewSettings = LinkPreviewPanel()) }
     }
 
     // ---- Integrations ----------------------------------------------------------------------------
@@ -3649,6 +3663,85 @@ class FerryViewModel(
         }
     }
 
+    // ---- Server-wide link previews ---------------------------------------------------------------
+    // Never persist consent on this device. A newer settings request wins over an older session read.
+    private var linkPreviewJob: Job? = null
+    private var linkPreviewRevision = 0L
+    private var linkPreviewWriting = false
+
+    fun linkPreviews(enabled: Boolean? = null) {
+        val server = endpoint ?: return
+        val credential = token ?: return
+        val s = state.value
+        val panel = s.linkPreviewSettings
+        if (!active || s.locked || s.access == null || s.currentDevice == null || panel.busy ||
+            (enabled != null && !panel.loaded)) return
+        val unsupported = "This server does not support managing link previews."
+        if (s.legacyFeed) { // Known without asking, including a retry from Settings.
+            applyLinkPreviews(false)
+            mutableState.update { it.copy(linkPreviewSettings = LinkPreviewPanel(error = unsupported)) }
+            return
+        }
+        val pending = LinkPreviewPanel(loaded = panel.loaded, busy = true)
+        val current = generation
+        linkPreviewWriting = enabled != null
+        if (linkPreviewWriting) linkPreviewRevision++
+        mutableState.update { it.copy(linkPreviewSettings = pending) }
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val owner = currentCoroutineContext()[Job]
+            fun live() = linkPreviewJob === owner && current == generation && active && !state.value.locked &&
+                state.value.access != null && state.value.linkPreviewSettings === pending
+            try {
+                val stored = service.linkPreviews(server, credential, enabled)
+                currentCoroutineContext().ensureActive()
+                if (!live()) return@launch
+                if (enabled != null && stored != enabled) throw FerryProtocolException("Link preview setting was not confirmed")
+                linkPreviewRevision++
+                applyLinkPreviews(stored)
+                mutableState.update { it.copy(linkPreviewSettings = LinkPreviewPanel(loaded = true)) }
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) {
+                if (!live()) return@launch
+                if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
+                // A dropped reply can follow a committed write. Never retry or claim it was unchanged.
+                linkPreviewRevision++
+                applyLinkPreviews(false)
+                val reason = if ((error as? FerryApiException)?.status == 404) unsupported else readable(error)
+                mutableState.update { it.copy(linkPreviewSettings = LinkPreviewPanel(error =
+                    (if (enabled == null) "Could not read link preview status. " else "Change not confirmed. Check the server status before changing it again. ") + reason)) }
+            } finally {
+                if (linkPreviewJob === owner) {
+                    linkPreviewJob = null
+                    linkPreviewWriting = false
+                    if (state.value.linkPreviewSettings === pending) mutableState.update { it.copy(linkPreviewSettings = LinkPreviewPanel()) }
+                }
+            }
+        }
+        linkPreviewJob = job
+        job.start()
+    }
+
+    private fun applyLinkPreviews(enabled: Boolean) {
+        if (state.value.display.serverLinkPreviews == enabled) return
+        metadata.clear(); videoImages.clear()
+        mutableState.update { it.copy(display = it.display.copy(serverLinkPreviews = enabled)) }
+    }
+
+    private fun cancelLinkPreviewRequest() {
+        val job = linkPreviewJob ?: return
+        linkPreviewJob = null
+        val writing = linkPreviewWriting
+        linkPreviewWriting = false
+        job.cancel()
+        if (writing) {
+            // A pending write may have committed: read the server before allowing new previews.
+            linkPreviewRevision++
+            applyLinkPreviews(false)
+            mutableState.update { it.copy(sessionInfoLoaded = false) }
+        }
+        mutableState.update { it.copy(linkPreviewSettings = LinkPreviewPanel()) }
+    }
+
     // ---- Maximum file size ----------------------------------------------------------------------
     // Server-wide. [FerryUiState.maxFileBytes] is the one copy: the session sets it, Settings reloads it, and a
     // save writes against it, the value this device last read and showed.
@@ -3761,6 +3854,8 @@ class FerryViewModel(
 
     private fun invalidateSession() {
         stopStorageRead(clear = true)
+        cancelLinkPreviewRequest()
+        applyLinkPreviews(false)
         nextStorageRead = 0L
         discardCamera(); discardVoice()
         playbackJob?.cancel()
@@ -3881,6 +3976,7 @@ class FerryViewModel(
         val server = endpoint ?: return
         val credential = token ?: return
         val revision = fileLimitRevision
+        val previews = linkPreviewRevision
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 while (current == generation && active && !state.value.locked) {
@@ -3890,6 +3986,7 @@ class FerryViewModel(
                         if (current != generation || !active || state.value.locked) return@launch
                         mutableState.update { it.copy(sessionInfoLoaded = true, features = session.features,
                             maxFileBytes = if (revision == fileLimitRevision) session.maxFileBytes else it.maxFileBytes) }
+                        if (previews == linkPreviewRevision) applyLinkPreviews(session.linkPreviews)
                         shareProfile()
                         return@launch
                     } catch (error: CancellationException) { throw error }
@@ -3920,11 +4017,13 @@ class FerryViewModel(
                     val parsed = endpoint ?: return@launch
                     val credential = token ?: return@launch
                     try {
+                        val previews = linkPreviewRevision
                         val session = service.sessionInfo(parsed, credential)
                         val device = session.device
                         if (current != generation) return@launch
                         mutableState.update { it.copy(phase = ConnectionPhase.CONNECTED, currentDevice = device, statusMessage = null,
                             sessionInfoLoaded = true, features = session.features, maxFileBytes = session.maxFileBytes, reply = it.reply?.takeIf { r -> session.features.replies && (r.group == 0 || session.features.replyGroups) }) }
+                        if (previews == linkPreviewRevision) applyLinkPreviews(session.linkPreviews)
                         shareProfile()
                         startPolling()
                         loadTimelines()

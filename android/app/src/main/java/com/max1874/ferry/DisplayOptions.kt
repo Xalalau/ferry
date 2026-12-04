@@ -17,7 +17,7 @@ data class DisplayOptions(
     val automaticImages: Boolean = true,
     val linkCards: Boolean = true, val groupFiles: Boolean = true, val offerTextFile: Boolean = true,
     val paste: PasteChoice = PasteChoice.Ask,
-    val automaticYouTubeThumbnails: Boolean = true,
+    val automaticYouTubeThumbnails: Boolean = false,
     val showStorageIndicator: Boolean = true, val storageStyle: StorageStyle = StorageStyle.Ring,
     val playBar: Boolean = true,
     // Settings > Timeline features: each hides a feature on this device only; the server's state is never changed.
@@ -25,6 +25,8 @@ data class DisplayOptions(
     val expiringMessages: Boolean = true, val autoCleanup: Boolean = true,
     /** Seconds a new message lives by default; 0 = Don't expire. */
     val defaultExpiry: Long = 0,
+    /** Read from the current server; never encoded in this device’s preferences. */
+    val serverLinkPreviews: Boolean = false,
 ) {
     fun encode(): String = JSONObject().put("alias", alias).put("photo", photo).put("theme", theme.name)
         .put("size", size.name).put("spacing", spacing.name)
@@ -44,7 +46,7 @@ data class DisplayOptions(
                 option("theme", ThemeChoice.System), option("size", MessageSize.Standard), option("spacing", Spacing.Comfortable),
                 optBoolean("autoImages", true), optBoolean("cards", true), optBoolean("group", true),
                 optBoolean("offerTextFile", true), option("paste", PasteChoice.Ask),
-                automaticYouTubeThumbnails = optBoolean("autoYouTubeThumbnails", true),
+                automaticYouTubeThumbnails = optBoolean("autoYouTubeThumbnails", false),
                 showStorageIndicator = optBoolean("showStorageIndicator", true), storageStyle = option("storageStyle", StorageStyle.Ring),
                 playBar = optBoolean("playBar", true),
                 // Settings saved before these switches read as on.

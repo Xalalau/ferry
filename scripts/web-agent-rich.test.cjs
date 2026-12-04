@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {randomBytes} = require('node:crypto');
 const {readFile} = require('node:fs/promises');
-const {startFixture, sendText} = require('./web-test-fixture.cjs');
+const {startFixture, sendText, enableLinkPreviews} = require('./web-test-fixture.cjs');
 const {clickMessageAction, openChatView} = require('../internal/webui/test-actions.cjs');
 
 const id = () => randomBytes(16).toString('hex');
@@ -15,6 +15,7 @@ test('only attributed final text gets rich display; chat, search, favorites and 
   const {page, peer, errors, previewRequests} = await startFixture(t,
     route => { external.push(route.request().url()); return route.fulfill({status:404}); },
     route => route.fulfill({json:{title}}));
+  for (const client of [page, peer]) await enableLinkPreviews(client);
   const origin = new URL(page.url()).origin;
   async function api(route, token, method = 'GET', body) {
     const r = await fetch(origin + '/api/v1' + route, {method, redirect:'error', headers:{Authorization:`Bearer ${token}`,

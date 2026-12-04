@@ -100,7 +100,8 @@ function createGroupActions(list) {
         const accepted = await requestConfirmation({title: deleting ? 'Delete group files?' : 'Remove group favorites?',
           message: deleting ? `This removes ${scope} in this group from all devices. Copies, downloads and backups outside Ferry will remain.` :
             `This removes ${scope} from favorites for all devices. The ${count === 1 ? 'file' : 'files'} will stay in the timeline.`,
-          action: deleting ? 'Delete files' : 'Remove favorites', destructive: true, returnFocus: retryButton || line.firstElementChild});
+          action: deleting ? 'Delete files' : 'Remove favorites', destructive: true, returnFocus: retryButton || line.firstElementChild,
+          isCurrent: () => current() && !busy && feedback === previousFeedback});
         if (accepted !== true || !eligible()) return;
         if (!sameTargets()) { start('The group changed. Review the remaining files before trying again.'); finish(); return; }
       }

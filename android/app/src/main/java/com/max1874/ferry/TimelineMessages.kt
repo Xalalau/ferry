@@ -1,6 +1,8 @@
 package com.max1874.ferry
 
 import android.graphics.Bitmap
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,6 +27,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -124,6 +127,7 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
     var tagMenu by remember(id, interactive) { mutableStateOf<Offset?>(null) }
     var confirm by remember(id) { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     val requester = remember { BringIntoViewRequester() }
     if (focused && onReveal != null) LaunchedEffect(id) {
         // The lazy list jumps to the album first; then reveal this specific member, only once.
@@ -214,7 +218,12 @@ internal fun MessageRow(message: FerryMessage, state: FerryUiState, model: Ferry
                     leadingIcon = { StrokeIcon(replyIconPaths, LocalContentColor.current, size = 18.dp) })
                 if (message is FerryMessage.Text) {
                     if (!state.legacyFeed) DropdownMenuItem({ Text("Edit") }, { menu = null; model.beginEdit(id) }, enabled = !recalling)
-                    DropdownMenuItem({ Text("Copy") }, { menu = null; clipboard.setText(AnnotatedString(message.text)) })
+                    DropdownMenuItem({ Text("Copy") }, {
+                        menu = null
+                        clipboard.setText(AnnotatedString(message.text))
+                        // Android 13+ confirms a clipboard write; older versions need a visible acknowledgement.
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                    })
                     // The long-press belongs to this menu, so part of the text is selected in a dialog of its own.
                     if (state.offersSelectText(message)) DropdownMenuItem({ Text("Select text") }, { menu = null; model.beginSelectText(id) })
                 } else if (message is FerryMessage.File) {

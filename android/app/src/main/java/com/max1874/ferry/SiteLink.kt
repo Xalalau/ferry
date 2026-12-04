@@ -11,7 +11,7 @@ internal data class YouTubeVideo(val id: String) {
 }
 
 internal data class MessageLink(val start: Int, val end: Int, val url: String, val video: YouTubeVideo?, val canRequestPreview: Boolean) {
-    fun enabled(display: DisplayOptions) = canRequestPreview && display.linkCards && (video == null || display.automaticYouTubeThumbnails)
+    fun enabled(display: DisplayOptions) = canRequestPreview && display.serverLinkPreviews && display.linkCards && (video == null || display.automaticYouTubeThumbnails)
 }
 private val token = Regex("[^\\s\\p{Z}\\uFEFF]+")
 private val wrappers = mapOf('(' to ')', '[' to ']', '{' to '}', '<' to '>', '"' to '"', '\'' to '\'', '“' to '”', '‘' to '’')

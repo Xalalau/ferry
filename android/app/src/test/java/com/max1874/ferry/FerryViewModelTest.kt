@@ -1142,7 +1142,9 @@ class FerryViewModelTest {
         peer.historyRows = listOf(a, b); model.requestTimeline(TimelineInfo("default", "Default")); runCurrent()
         bar.start(a, PlaybackKind.Audio, timeline, model) { false }; runCurrent(); assertNull(bar.current) // not in the foreground
         peer.playbackResult = { throw java.io.IOException("no ticket") }
-        play(b); assertNull(bar.current); assertEquals(b.id to timeline, bar.failed) // the row shows its error, not the bar
+        play(b); assertNull(bar.current); assertEquals(b.id to timeline, bar.failed)
+        assertEquals(b.file.name, bar.failedName) // The error stays visible after leaving the message's row.
+        bar.dismissFailure(); assertNull(bar.failedName); assertEquals(b.id to timeline, bar.failed)
         peer.playbackResult = { "stream-" + it.id }
         play(a); assertNull(bar.failed); model.setActive(false); runCurrent(); assertNull(bar.current); assertEquals(5, released)
         assertEquals(listOf("stream-m1", "stream-m2", "stream-m1", "stream-m1", "stream-m1"), streams)
@@ -1155,6 +1157,40 @@ class FerryViewModelTest {
         bar.showInline(false); runCurrent(); assertNull(bar.current); assertEquals(7, released)
         bar.showInline(false); bar.showInline(true); runCurrent(); assertNull(bar.current); assertEquals(7, released)
         model.disconnect()
+    }
+
+    @Test fun failedPlaybackFeedbackEndsWithItsTimelineRecallLockOrSession() = runTest {
+        val row = imageMessage().copy(file = FerryFile("private-song.mp3", "audio/mpeg", 8, "/api/v1/files/m1"))
+        for (boundary in listOf("timeline", "recall", "lock", "disconnect")) {
+            val peer = FakeService().apply {
+                playbackResult = { throw java.io.IOException("ticket unavailable") }
+                timelinesResult = { listOf(TimelineInfo("default", "Default"), work) }
+            }
+            val model = connectedTimeline(peer, row)
+            val bar = InlinePlaybackController(this) { _, _ -> error("No ticket was issued") }
+            bar.start(row, PlaybackKind.Audio, PreviewSurface.Timeline, model) { true }
+            runCurrent()
+            assertEquals(row.file.name, bar.failedName)
+            model.openSettings(); runCurrent()
+            assertEquals(row.file.name, bar.failedName) // Moving to another screen keeps the useful error.
+            model.closeSettings(); runCurrent()
+            when (boundary) {
+                "timeline" -> { model.loadTimelines(); runCurrent(); model.requestTimeline(work) }
+                "recall" -> {
+                    peer.messagesResult = { after, _, _ -> MessagesPage(emptyList(), after, listOf(row.id), 1) }
+                    advanceTimeBy(2_000)
+                }
+                "lock" -> {
+                    model.openSettings(); model.changeLock("", "local"); runCurrent()
+                    model.closeSettings(); model.setActive(false)
+                }
+                "disconnect" -> model.disconnect()
+            }
+            runCurrent()
+            assertNull("A failed filename crossed $boundary", bar.failedName)
+            assertNull("A failed row crossed $boundary", bar.failed)
+            bar.stop(); model.disconnect()
+        }
     }
 
     @Test fun menusDialogsOtherScreensAndSelectionKeepPlaybackUntilRecallOrSessionChanges() = runTest {
@@ -1641,7 +1677,7 @@ class FerryViewModelTest {
         val hidden = photo.copy(id = "m3", sequence = 3, file = photo.file.copy(name = "other.png", downloadUrl = "/api/v1/files/m3"))
         val url = "https://example.org/schedule"
         val old = textMessage(20).copy(text = "x".repeat(200) + " $url", editSequence = 3, editedBy = "Tablet")
-        val peer = FakeService().apply {
+        val peer = FakeService().apply { serverLinkPreviews = true;
             withFavorites = { p, cursor -> p.copy(nextFavoriteCursor = cursor) }
             favoriteResult = { id, value -> FavoriteChange(id, value, if (value) 1 else 2) }
             searchResult = { query, cursor ->
@@ -2212,7 +2248,7 @@ class FerryViewModelTest {
         val message = textMessage(1).copy(text = "See ($url).")
         val pending = CompletableDeferred<LinkPreview>()
         val calls = mutableListOf<Pair<String, String>>()
-        val peer = FakeService().apply { previewResult = { id, raw -> calls += id to raw; pending.await() } }
+        val peer = FakeService().apply { serverLinkPreviews = true; previewResult = { id, raw -> calls += id to raw; pending.await() } }
         val model = connectedTimeline(peer, message)
         assertTrue(calls.isEmpty())
         assertTrue(runCatching { model.loadLinkPreview(message, url.lowercase()) }.isFailure)
@@ -2234,10 +2270,11 @@ class FerryViewModelTest {
         val c = "https://example.org/empty"
         val row = textMessage(1).copy(text = "$a $b $c")
         val held = CompletableDeferred<LinkPreview>(); val calls = mutableListOf<String>()
-        val peer = FakeService().apply { previewResult = { _, raw ->
+        val peer = FakeService().apply { serverLinkPreviews = true; previewResult = { _, raw ->
             calls += raw; when (raw) { a -> held.await(); b -> error("no metadata"); else -> error("must not fetch") }
         } }
         val model = connectedTimeline(peer, row)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(automaticYouTubeThumbnails = true)); model.closeSettings()
         var visible = true
         val first = async { model.loadLinkPreview(row, a) }
         val hidden = async { runCatching { model.loadLinkPreview(row, c) { visible } } }
@@ -2251,8 +2288,80 @@ class FerryViewModelTest {
         assertTrue(runCatching { model.loadLinkPreview(row, a) }.isFailure); assertNull(model.loadLinkPreview(row, b))
         model.openSettings(); model.updateDisplay(DisplayOptions(linkCards = false)); model.closeSettings()
         assertTrue(runCatching { model.loadLinkPreview(row, b) }.isFailure); assertEquals(listOf(a,b), calls)
-        model.openSettings(); model.updateDisplay(DisplayOptions()); model.closeSettings(); model.disconnect(); model.connect(); runCurrent()
+        model.openSettings(); model.updateDisplay(DisplayOptions(automaticYouTubeThumbnails = true)); model.closeSettings(); model.disconnect(); model.connect(); runCurrent()
         model.loadLinkPreview(row, a); assertEquals(listOf(a,b,a), calls); model.disconnect()
+    }
+
+    @Test fun sharedPreviewConsentNeverComesFromLocalPreferencesAndPreservesAddressOnly() = runTest {
+        val url = "https://example.org/map"
+        val row = textMessage(1).copy(text = url)
+        var reads = 0
+        val peer = FakeService().apply { previewResult = { _, _ -> reads++; LinkPreview("Map", null, null) } }
+        val model = connectedTimeline(peer, row)
+        assertFalse(model.state.value.display.serverLinkPreviews)
+        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure); assertEquals(0, reads)
+        model.linkPreviews(true); runCurrent() // The setting is not writable outside its loaded Settings panel.
+        assertTrue(peer.linkPreviewSettingsCalls.isEmpty())
+        model.openSettings(); runCurrent()
+        model.updateDisplay(model.state.value.display.copy(linkCards = false, serverLinkPreviews = true))
+        assertFalse(model.state.value.display.serverLinkPreviews)
+        model.linkPreviews(true); model.linkPreviews(false); runCurrent() // One request owns the panel.
+        assertEquals(listOf(null, true), peer.linkPreviewSettingsCalls)
+        assertTrue(model.state.value.display.serverLinkPreviews); assertFalse(model.state.value.display.linkCards)
+        model.closeSettings()
+        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure)
+        model.openSettings(); runCurrent(); model.updateDisplay(model.state.value.display.copy(linkCards = true)); model.closeSettings()
+        assertEquals("Map", model.loadLinkPreview(row, url)?.title); assertEquals(1, reads)
+        model.openSettings(); runCurrent(); model.linkPreviews(false); runCurrent(); model.closeSettings()
+        assertTrue(runCatching { model.loadLinkPreview(row, url) }.isFailure); assertTrue(model.state.value.display.linkCards)
+        model.openSettings(); runCurrent(); model.linkPreviews(true); runCurrent(); model.closeSettings()
+        assertEquals("Map", model.loadLinkPreview(row, url)?.title); assertEquals(2, reads) // Disabling cleared cached metadata.
+        model.disconnect(); assertFalse(model.state.value.display.serverLinkPreviews)
+    }
+
+    @Test fun anOldSessionReadCannotOverwriteNewerServerPreviewSettings() = runTest {
+        val session = CompletableDeferred<SessionInfo>()
+        val peer = FakeService().apply { serverLinkPreviews = true; sessionInfoResult = { session.await() } }
+        val model = connectedComposer(MemoryContentStore(), peer)
+        assertFalse(model.state.value.display.serverLinkPreviews)
+        model.openSettings(); runCurrent()
+        assertTrue(model.state.value.display.serverLinkPreviews)
+        session.complete(SessionInfo(device(), linkPreviews = false)); runCurrent()
+        assertTrue(model.state.value.sessionInfoLoaded); assertTrue(model.state.value.display.serverLinkPreviews)
+        model.disconnect()
+    }
+
+    @Test fun aCancelledPreviewWriteNeedsAFreshReadAndCannotOverwriteItsReplacement() = runTest {
+        lateinit var old: Continuation<Boolean>
+        val peer = FakeService().apply { serverLinkPreviews = true }
+        val model = connectedTimeline(peer)
+        model.openSettings(); runCurrent()
+        peer.linkPreviewSettingsResult = { enabled -> if (enabled == null) false else suspendCoroutine { old = it } }
+        model.linkPreviews(false); runCurrent(); assertTrue(model.state.value.linkPreviewSettings.busy)
+        model.closeSettings()
+        assertFalse(model.state.value.display.serverLinkPreviews); assertFalse(model.state.value.sessionInfoLoaded)
+        model.openSettings(); runCurrent()
+        assertTrue(model.state.value.linkPreviewSettings.loaded); assertFalse(model.state.value.linkPreviewSettings.busy)
+        old.resume(true); runCurrent()
+        assertFalse(model.state.value.display.serverLinkPreviews)
+        assertEquals(listOf(null, false, null), peer.linkPreviewSettingsCalls)
+        model.disconnect()
+    }
+
+    @Test fun aFailedPreviewWriteIsUnknownAndCannotBeRetriedUntilStatusIsRead() = runTest {
+        val peer = FakeService()
+        val model = connectedTimeline(peer)
+        model.openSettings(); runCurrent()
+        peer.linkPreviewSettingsResult = { throw java.io.IOException("reply lost") }
+        model.linkPreviews(true); runCurrent()
+        val failed = model.state.value.linkPreviewSettings
+        assertFalse(failed.loaded); assertFalse(failed.busy); assertTrue(failed.error!!.contains("Change not confirmed"))
+        assertFalse(model.state.value.display.serverLinkPreviews)
+        model.linkPreviews(true); runCurrent(); assertEquals(listOf(null, true), peer.linkPreviewSettingsCalls)
+        peer.linkPreviewSettingsResult = { true }
+        model.linkPreviews(); runCurrent()
+        assertTrue(model.state.value.linkPreviewSettings.loaded); assertTrue(model.state.value.display.serverLinkPreviews)
+        model.disconnect()
     }
 
     @Test fun oversizedPasteModesPreserveDraftBytesAndNeverPublish() = runTest {
@@ -2801,10 +2910,19 @@ class FerryViewModelTest {
         }
         override suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String) { profileWrites += "name:-"; remoteName = null }
         var maxFileBytes = FerryFileLimit.DEFAULT_BYTES
+        var serverLinkPreviews = false
+        val linkPreviewSettingsCalls = mutableListOf<Boolean?>()
+        var linkPreviewSettingsResult: suspend (Boolean?) -> Boolean = { enabled ->
+            enabled?.let { serverLinkPreviews = it }; serverLinkPreviews
+        }
+        override suspend fun linkPreviews(endpoint: ServerEndpoint, token: String, enabled: Boolean?): Boolean {
+            linkPreviewSettingsCalls += enabled
+            return linkPreviewSettingsResult(enabled)
+        }
         var sessionInfoResult: (suspend () -> SessionInfo)? = null
         override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String): SessionInfo =
-            sessionInfoResult?.invoke() ?: features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes) }
-                ?: SessionInfo(session(endpoint, token), maxFileBytes = maxFileBytes)
+            sessionInfoResult?.invoke() ?: features?.let { SessionInfo(FerryDevice("0123456789abcdef0123456789abcdef", "Pixel", DeviceKind.ANDROID, "2026-08-30T10:00:00Z"), it, maxFileBytes, linkPreviews = serverLinkPreviews) }
+                ?: SessionInfo(session(endpoint, token), maxFileBytes = maxFileBytes, linkPreviews = serverLinkPreviews)
         var fileLimitResult: suspend () -> Long = { throw FerryApiException(404, "not_found", "old server") }
         override suspend fun fileLimit(endpoint: ServerEndpoint, token: String) = fileLimitResult()
         var setFileLimitResult: suspend (Long, Long) -> Long = { _, _ -> error("unexpected file limit write") }
@@ -3039,16 +3157,17 @@ class FerryViewModelTest {
         val video = "https://youtu.be/aB_c-123456"
         val row = textMessage(1).copy(text = "See $site and $video")
         val calls = mutableListOf<String>(); val thumbnails = mutableListOf<String>()
-        val peer = FakeService().apply {
+        val peer = FakeService().apply { serverLinkPreviews = true;
             timelinesResult = { listOf(TimelineInfo("default", "Default"), agent) }
             previewResult = { _, raw -> calls += raw; LinkPreview("Map", null, null) }
         }
         val model = connectedTimeline(peer, row)
+        model.openSettings(); model.updateDisplay(model.state.value.display.copy(automaticYouTubeThumbnails = true)); model.closeSettings()
         suspend fun thumbnail() = model.loadVideoThumbnail(row, video, PreviewSurface.Timeline, { true }) { thumbnails += it.id; error("no image") }
         model.requestTimeline(agent); runCurrent()
         assertTrue(model.state.value.timelineProtected)
         assertEquals(listOf(row), model.state.value.messages)
-        // Automatic previews (the default): the site card and the video thumbnail are read, as in any timeline.
+        // With server consent and local YouTube previews enabled: the site card and the video thumbnail are read, as in any timeline.
         assertEquals("Map", model.loadLinkPreview(row, site)?.title); assertEquals(listOf(site), calls)
         assertNull(thumbnail()); assertEquals(listOf("aB_c-123456"), thumbnails)
         // YouTube previews off: only the video is left as an address.

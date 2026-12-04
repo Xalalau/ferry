@@ -222,8 +222,18 @@ extension FerryClient {
 
     /// A ZIP that was not sealed ends before its 22-byte end-of-central-directory record.
     private static func requireSealedZIP(_ file: TransferFile, label: String) throws {
-        let size = (try FileManager.default.attributesOfItem(atPath: file.url.path)[.size] as? NSNumber)?.int64Value ?? 0
-        guard size >= 22 else { throw TransferIssue("The \(label) ended early.") }
+        let input = try TransferIO.regularFile(file.url)
+        defer { try? input.close() }
+        let length = try input.seekToEnd()
+        guard length >= 22 else { throw TransferIssue("The \(label) ended early.") }
+        try input.seek(toOffset: length > 65_557 ? length - 65_557 : 0)
+        let tail = [UInt8](try input.readToEnd() ?? Data())
+        for index in stride(from: tail.count - 22, through: 0, by: -1) {
+            guard Array(tail[index..<(index + 4)]) == [0x50, 0x4b, 0x05, 0x06] else { continue }
+            let comment = Int(tail[index + 20]) | (Int(tail[index + 21]) << 8)
+            if index + 22 + comment == tail.count { return }
+        }
+        throw TransferIssue("The \(label) ended early. Retry the export.")
     }
 }
 

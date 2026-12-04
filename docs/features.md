@@ -1,0 +1,145 @@
+# Ferry history, files and media
+
+> English | [简体中文](features.zh-Hans.md)
+
+This guide describes the current source, not the features of an already installed release. Upgrade the server before the clients. Follow the [README](../README.md) to run the intended source revision and back up the server before upgrading. Presentation switches in Settings apply only to this installation; shared actions affect the server and its connected devices. Chat, Search, Favorites and exports in Web and the current native clients use the selected timeline. Timelines share joined devices; they are not private rooms.
+
+## Shared favorites
+
+Choose **Add to favorites** on a message to keep it in the shared **Favorites** view. Any connected device can add or remove a star. The message keeps its original sender, creation time and position; starring does not create another copy.
+
+Removing a star asks for confirmation and keeps the message. **Delete** removes the message and its star for every connected device when they next synchronize. Copies already saved elsewhere remain independent. If a request fails, check the visible result before trying again; an unconfirmed change is not a saved star.
+
+**Settings → Timeline features → Favorites** is on by default. Turning it off hides the controls and view on this device without removing shared stars. It becomes available again when turned back on. Update an older server if the client reports that favorites are unavailable.
+
+## Message menus and selection
+
+On Web, right-click or long-press a message to open its menu; with the message focused, **Shift+F10** provides the keyboard route. Native apps offer the same relevant actions from the message menu. The highlighted message is the target. Text actions include **Edit**, **Copy**, adding or removing a favorite, and **Delete**. On Android and iOS, **Select text** opens the full text so you can select a substring without changing the posted message.
+
+Use **Select messages** (or **Select**) to enter bulk selection. Opening a context menu does not enter selection mode. Select the intended originals, review the count, and confirm Delete once. Cancel changes nothing. After a partial failure, only failed or unsent items remain selected for Retry; successful deletions are not repeated. Entering or leaving selection preserves your reading position. See [Message recall](message-recall.md) for the existing deletion boundaries.
+
+## Files sent together
+
+**Group files sent together** is on by default in Settings. Files queued for the same Send can appear in one expandable group, with a photo mosaic where eligible. A group still consists of separate original messages. Turning grouping off changes this device's layout, without altering files or their shared state.
+
+Open the group header or background menu for a group action; open a file's own menu to act on only that file. The group action applies to the members represented in that view when you open it, including the represented members of a collapsed group. It does not silently add newly arrived files or hidden siblings.
+
+**Save group** downloads one ZIP of those originals, up to 200 files, without a chat transcript. **Favorite group** adds missing stars. **Unfavorite group** and **Delete group** ask once with the affected count. Cancelling changes nothing; removing stars keeps the files. In bulk selection, the group checkbox indicates none, some or all selected, and individual checkboxes let you adjust the set. If an operation is incomplete, review the reported files before retrying.
+
+## Save one file and preview images
+
+Use a file's download/save action to keep its original bytes and filename. On Web, the browser handles the download; on iOS, use the system save flow to choose where the original goes. An image preview and its Save action have different purposes: saving always uses the original, including HEIC/HEIF, rather than the displayed JPEG rendering.
+
+**Inline images** can preview automatically or wait for **Tap to preview**. Previewing is limited to eligible images up to 8 MiB; larger or unsupported images stay available as downloads. The Web app uses a server-rendered JPEG to display HEIC/HEIF, while the uploaded file remains unchanged. Native image support depends on the device. Loading and failure are visible; use Retry or download the original if a preview cannot be shown.
+
+A browser download starting does not prove it reached disk. Check the browser or system download result. Keep the page or app open while a foreground save is being prepared; cancelling or a session change must not turn a partial transfer into a reported success.
+
+## Browse the image gallery
+
+Open an eligible image to browse the images already listed in the current view. The gallery follows their display order. It does not search the full archive, expand a collapsed group or add hidden members just because one image was opened.
+
+Use the arrows or, on touch devices, swipe between images. Web also supports the left/right arrow keys and a nearby thumbnail strip. Navigation wraps from the last image to the first and back; with only one image, there is no previous or next. The viewer loads the selected image and a bounded set of nearby thumbnails, not every original at once.
+
+In tap-to-preview mode, selecting an image authorizes that image to load, not unseen neighbors. **Save** keeps the current original. A failed image offers Retry. Close the viewer to return to the same place; on Web, **Escape** closes it. Gallery images follow the same 8 MiB preview limit.
+
+## Search the full history
+
+Open **Search** from the chat's magnifier and enter part of a message, URL or filename. The server searches all current history in the selected timeline, including messages older than the loaded chat. Matching is a literal, case-insensitive substring comparison; punctuation such as percent signs is ordinary text. It searches current edited text and filenames, not file contents. Search text is sent to your Ferry server.
+
+Results are newest first and load in pages. **Go to message** opens the exact original, fetching older chat pages when needed. It does not navigate to a merely similar message. Deleted originals become unavailable rather than reappearing from a stale result.
+
+Returning to chat preserves the draft and reading position. Search results can change as peers edit or delete content, so run the search again to refresh them. On a server without search support, upgrade the server instead of treating loaded bubbles as a complete search.
+
+## Read older messages on demand
+
+With a current server, chat opens at the latest 50 messages. Scroll upward to load earlier pages while keeping the message you were reading in place. Favorites and Search have their own pages; browsing one does not reset another view's progress.
+
+New messages, edits, deletions and favorite changes arrive independently of older-page loading. If you are reading above the bottom, incoming content and your own sends do not pull you away. Use the down-arrow above the composer to return to the latest message; it does not send the draft.
+
+An older server may only provide the original forward feed. Web then offers **Load next page** to catch up before live updates resume; the native apps use their compatible feed fallback. A missing newer feature is not an empty archive. Upgrade the server and reconnect for paged history.
+
+## Filter by content type
+
+The chat filter searches the whole history. Choose one or more types: **Media**, **Files**, **Links**, **Music**, **Voice** or **GIFs**; **All** clears the content-type filter. Search offers the same choices and can browse a chosen type with an empty search field.
+
+| Type | Included content |
+| --- | --- |
+| Media | Images and videos, except GIFs |
+| Files | Other attachments outside the media and audio categories |
+| Links | Text containing an HTTP or HTTPS URL |
+| Music | Audio not recognized as a Ferry voice recording |
+| Voice | Audio with a matching Ferry recorder filename and compatible type |
+| GIFs | GIF attachments |
+
+Ferry classifies from text, names and file types. It does not listen to recordings, inspect attachment contents or visit links to choose a category. A renamed or imported recording may appear under Music.
+
+Filtered results are individual matching messages, newest first. Nonmatching files from the same send are not included. Use **Show more** for older results and **Go to message** for the original. Clearing both filters restores the ordinary chat, its draft and reading place. Multiple types match any selected category. Timeline tags are an additional filter: a message must match a selected type and at least one selected tag. **All** and **All tags** clear their respective filters; **Reset filters** clears both.
+
+## Export a readable folder
+
+Open **Export** on Web or **Export chat** in the native app menu, then choose the folder/file export option. Pick a parent folder and keep the page or app in the foreground. Ferry exports the selected timeline into a `Ferry-<archive_id>` folder containing `conversation.txt` and original attachments under `files/`. The English transcript includes timestamps, sending device names, current text, shared stars and relative file paths.
+
+Reuse the same exporter, destination and browser/app profile to resume an export. Keep its receipts and exported files intact: they let Ferry recognize completed originals without overwriting unrelated files. A changed or missing receipt, changed saved file or filename collision may require a fresh destination. If shared history changes during export, Ferry stops rather than claiming a mixed copy is complete; run it again when the content is stable.
+
+This is a readable copy, **not a restorable server backup**. It excludes device credentials and the server database. Keep using the [backup procedure](../README.md#upgrade-and-back-up) for restoration.
+
+Web folder export needs a secure browser context, a writable directory picker and the required storage/locking APIs. To export **Default** on plain LAN HTTP or an unsupported browser, the destination computer can use the CLI from the same source checkout (Go 1.26.3 or newer and a filesystem that supports hard links):
+
+```sh
+go build -o ferry-export ./cmd/ferry-export
+./ferry-export -server http://192.168.1.20:42817 -dest ./MyExports
+```
+
+The CLI exports only **Default**, regardless of the timeline open in an app. It joins as **Ferry Export** and stores its device token in a private user configuration directory, outside the export. If joining needs a password, supply it through `FERRY_ACCESS_PASSWORD`; an existing device token can be supplied through `FERRY_DEVICE_TOKEN` to skip joining and token storage. Keep credentials out of command arguments, URLs and the exported folder. Stop with Ctrl+C and rerun against the same destination to resume verified completed files.
+
+## Download an export as ZIP or individual files
+
+On Web, **Download all (.zip)** starts one standard ZIP containing `conversation.txt` and the matching original files. Native **Export chat → One ZIP** offers the same complete export through the system save flow. This is separate from **Save group**, which includes only the represented group members and has no transcript.
+
+A ZIP is streamed as it is downloaded; Ferry does not keep an archive on the server. Its short-lived download link must start within two minutes. The transfer may then continue within the server's transfer budget. It holds the messages that existed when its link was issued, so messages sent meanwhile from other devices do not stop it; editing, starring or deleting an included message does, and the partial file never opens as a complete ZIP. Each full ZIP is a new complete copy, not an incremental folder update.
+
+Keep the native app in the foreground. If you stop a save, included content changes, or the connection fails, treat the partial output as incomplete and request a fresh export. A browser handing a download to its download manager cannot tell Ferry whether the file reached disk. Check the browser/system result before relying on the archive.
+
+The Web individual-download list shows 25 attachments per page, with Previous/Next and the transcript listed separately. Paging does not limit a full export. Hovering an eligible small PNG/JPEG may show a bounded thumbnail; saving still returns the original. The separately prepared browser transcript is limited to 32 MiB. Full ZIP supports up to 100,000 attachments and the server's 40-minute transfer limit; use incremental folder export or, for **Default**, the CLI for larger work.
+
+## Optional link previews
+
+Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and devices can show cards unless their local **Address only** preference suppresses them. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
+
+Cards use published titles, descriptions and, where eligible, a small same-site image. Unsupported pages, redirects, unavailable sites or unhelpful metadata can leave only the original address. Ferry does not invent a title to make a failed preview look complete.
+
+YouTube video previews are a separate choice on each device, also off, and available only while the server switch is on. When enabled, the server can fetch public video details and the client can fetch the thumbnail directly from YouTube; the thumbnail request reveals the viewer's IP address and video ID. On Web, **only activating the thumbnail** loads the embedded privacy-enhanced player. That player contacts YouTube and may receive the Ferry origin according to its request/referrer policy. A video that works on YouTube may still refuse embedded playback.
+
+Switching back to Address only stops preview requests and removes the current preview/player. Leaving the view, locking or hiding the client retires its active preview work. The server switch is shared; Address only and YouTube thumbnails are additional choices on this device. Local Address only cannot stop another device from requesting a preview. Previews can fetch links that other devices sent, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request. See [Privacy](../PRIVACY.md) for the distinction between shared Ferry content and optional requests to publishers.
+
+## Play attached audio and video
+
+**Inline audio and video** is on by default. Listing a file does not start playback. Choose **Play** on a supported attachment to stream it from your Ferry server, then use the player's pause and seek controls. Seeking requests the needed original byte range; the server does not re-encode the file.
+
+Supported containers still depend on the codecs your browser or phone can decode. MP4, WebM and MOV can therefore behave differently between devices. MKV stays download-only. If playback is unsupported or fails, save the original and use a compatible player.
+
+Playback and saving are separate actions. Listening to a complete file is not reported as a completed download. Turning off Inline audio and video stops the player and leaves ordinary file save actions. Native compact media controls are a local presentation preference; they do not change the attachment.
+
+## Keep playback in the play bar
+
+**Play bar** is on by default. After you start an attachment, a blue bar above the main toolbar shows its filename, Play/Pause, seek and elapsed time. You can keep reading, scroll the file off screen or open another in-app view such as Settings or Favorites while playback continues. A video outside the visible message can continue as audio.
+
+**Close** stops playback and removes the bar; the bar also goes away when playback finishes. Starting another file replaces the current player. Locking, disconnecting, leaving the app, hiding the Web page or deleting the playing original ends the session.
+
+Turning Play bar off stops the persistent player. Subsequent inline playback stops when you leave its view; on Android and iOS it also stops when that message leaves the screen. This is a foreground playback feature, not a background media service.
+
+## Return to the playing message
+
+Choose **Go to message** in the play bar to return from the current in-app view to the exact attachment being played. It loads earlier chat pages when necessary and reveals the original without restarting the player. The target is the stored message, not a filename match, so two files with the same name remain distinct.
+
+Navigation keeps the active playback position and does not send or replace your draft. If the original is no longer available, Ferry reports that outcome instead of jumping to another item. Changes of session or a stopped player cancel an outstanding jump.
+
+## Record or capture before sending
+
+Use the microphone to record a voice message and grant access when the system asks. **Stop** finishes the take and places it in the outgoing queue; **Discard** removes it. The built-in recorder stops after ten minutes. Review the queued recording, remove it if unwanted, and press **Send** only when ready. Recording, stopping, permission approval and camera confirmation never send your text or other queued files.
+
+Web offers a local preview of the queued recording. Live browser recording requires microphone access, MediaRecorder support and a secure context such as loopback or HTTPS. On an unsupported or plain HTTP LAN origin, the audio picker is used instead; the device may offer a recording option or existing files. Web **Photos** accepts images and videos through the operating system picker, which may offer capture. Ferry does not add a custom Web camera or video recorder.
+
+On Android and iOS, use the camera control, choose photo or video, and confirm the capture in the system camera. Back in Ferry, it is still an unsent queued file. Cancel or denied permission keeps the text draft and other attachments. iOS video capture is capped at ten minutes. The server's ordinary per-file size limit applies to every capture; record a shorter clip if it is too large.
+
+Capture is foreground-only. Leaving its flow, locking, changing session or moving the app to the background retires the pending capture instead of publishing a late result. Ferry does not add captured files to your photo library; camera output may contain metadata. Existing files chosen for upload retain their original bytes, and the server does not transcribe or convert recordings. See [Privacy](../PRIVACY.md).

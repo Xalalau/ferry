@@ -426,6 +426,11 @@ func TestAIArtifactsByteLimits(t *testing.T) {
 		want  int
 	}{{[]int64{aiMediaMaxFileBytes + 1}, 413}, {[]int64{32 << 20, (32 << 20) + 1}, 413}, {[]int64{aiMediaMaxFileBytes, aiMediaMaxTotalBytes - aiMediaMaxFileBytes}, 200}} {
 		t.Run(fmt.Sprint(tc.sizes), func(t *testing.T) {
+			// Multiple large uploads can outlast the 15-second heartbeat under -race.
+			// Keep the connector alive between uploads, as a real connector does.
+			f.req("POST", "/api/v1/ai/claim", f.token, map[string]any{
+				"client_id": f.client, "busy": true, "controls_version": 2, "media_version": 1,
+			}, 200)
 			parts := []io.Reader{strings.NewReader(prefix)}
 			for _, size := range tc.sizes {
 				parts = append(parts, strings.NewReader(head), io.LimitReader(zeroReader{}, size))

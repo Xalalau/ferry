@@ -82,6 +82,8 @@ async function fixture(t, {texts=[mixed], before, onPreview, onExternal, origin=
   const page = await browser.newPage({viewport, hasTouch}), previews = [], external = [], errors = [];
   page.setDefaultTimeout(6000); page.on('pageerror',e=>errors.push(e.message)); t.after(()=>assert.deepEqual(errors,[]));
   await page.addInitScript(() => {
+    // This renderer fixture explicitly opts into thumbnails; fresh browsers default off.
+    if (!localStorage.getItem('ferry_device_token') && localStorage.getItem('ferry.web.v1.auto-youtube-thumbnails') === null) localStorage.setItem('ferry.web.v1.auto-youtube-thumbnails', 'true');
     document.execCommand = cmd => { if (cmd !== 'copy') return false; document.body.dataset.copied=document.activeElement.value; return true; };
     const record = (key, value) => { document.body.dataset[key] = JSON.stringify([...JSON.parse(document.body.dataset[key] || '[]'), value]); };
     const revoke=URL.revokeObjectURL; URL.revokeObjectURL=url=>{ record('revoked',url); revoke.call(URL,url); };
@@ -106,7 +108,7 @@ async function fixture(t, {texts=[mixed], before, onPreview, onExternal, origin=
     }
     if (p==='/api/v1/server/storage' && req.method()==='GET') return route.fulfill({status:404});
     if (p==='/api/v1/access') return route.fulfill({json:{password_required:false}});
-    if (p==='/api/v1/access/join' || p==='/api/v1/session') return route.fulfill({json:{token:'test-secret',device:{name:'PC'}}});
+    if (p==='/api/v1/access/join' || p==='/api/v1/session') return route.fulfill({json:{token:'test-secret',device:{name:'PC'},link_previews:true}});
     if (p==='/api/v1/messages') {
       const messages=texts.map((text,i)=>({kind:'text',id:String(i),sequence:i+1,text,sender_name:'Peer',created_at:'2026-11-01T12:00:00Z'}));
       return route.fulfill({json:{messages:url.searchParams.get('after')==='0'?messages:[],next_cursor:messages.length,next_edit_cursor:0}});
@@ -118,6 +120,7 @@ async function fixture(t, {texts=[mixed], before, onPreview, onExternal, origin=
     }
     if (p==='/api/v1/messages/0/text' && req.method()==='PUT') return route.fulfill({json:{kind:'text',id:'0',edit_sequence:1,text:req.postDataJSON().text}});
     if (p==='/api/v1/messages/0' && req.method()==='DELETE') return route.fulfill({json:{retracted_id:'0'}});
+    if (p==='/api/v1/settings/link-previews') return route.fulfill({json:{enabled:true}});
     if (p==='/api/v1/settings/access') return route.fulfill({json:{password_required:false}});
     if (p==='/api/v1/settings/file-limit') return route.fulfill({json:{max_file_bytes:536870912}});
     if (p.startsWith('/api/')) { errors.push(p); return route.abort(); }

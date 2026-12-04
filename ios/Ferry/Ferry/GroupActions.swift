@@ -5,7 +5,7 @@ nonisolated enum GroupMode: Sendable { case save, favorite, unfavorite, delete }
 nonisolated enum GroupPhase: Sendable { case confirming, running, done }
 /// The view whose rows a group action was frozen from. Its feedback is shown only there.
 nonisolated enum GroupSurface: Sendable { case timeline, search, favorites }
-nonisolated struct GroupTarget: Equatable, Sendable { let id: String; let name: String; let sequence: Int64 }
+nonisolated struct GroupTarget: Equatable, Sendable { let id: String; let name: String; let sequence: Int64; var favoriteSequence: Int64? = nil }
 
 /// One group action, frozen to the exact file IDs shown in the originating view.
 nonisolated struct GroupAction: Identifiable, Sendable {
@@ -57,7 +57,7 @@ nonisolated struct GroupAction: Identifiable, Sendable {
         let targets = members.filter { member in
             member.file != nil && visible.contains(member.id) && !model.isRecalled(member.id) && !model.retracting.contains(member.id)
                 && (mode == .delete || (model.favorites[member.id]?.favorite == true) != (mode == .favorite))
-        }.map { GroupTarget(id: $0.id, name: $0.file?.name ?? "file", sequence: $0.sequence) }
+        }.map { GroupTarget(id: $0.id, name: $0.file?.name ?? "file", sequence: $0.sequence, favoriteSequence: model.favorites[$0.id]?.sequence) }
         var next = GroupAction(mode: mode, surface: surface, targets: targets, phase: mode == .favorite ? .running : .confirming)
         if targets.isEmpty {
             next.phase = .done; next.message = "No remaining files need this change."
@@ -72,7 +72,7 @@ nonisolated struct GroupAction: Identifiable, Sendable {
         // The confirmed count must still describe exactly the same files.
         let same = current.targets.allSatisfy { target in
             shows(target.id, model: model) && !model.retracting.contains(target.id)
-                && (current.mode == .delete || model.favorites[target.id]?.favorite == true)
+                && (current.mode == .delete || (model.favorites[target.id]?.favorite == true && model.favorites[target.id]?.sequence == target.favoriteSequence))
         }
         guard same else {
             current.phase = .done; current.message = "The group changed. Review the remaining files before trying again."
@@ -120,6 +120,9 @@ nonisolated struct GroupAction: Identifiable, Sendable {
                         try await model.recallOne(target.id)
                     } else {
                         let value = running.mode == .favorite
+                        if !value, model.favorites[target.id]?.sequence != target.favoriteSequence {
+                            throw TransferIssue("The favorite changed. Review this file before removing its star.")
+                        }
                         try await model.setFavorite(target.id, value: value)
                         if model.isRecalled(target.id) { skipped += 1; continue }
                         guard model.favorites[target.id]?.favorite == value else { throw TransferIssue("The favorite changed again.") }
@@ -254,7 +257,7 @@ struct GroupActionPresentation: ViewModifier {
         // Buttons change the phase themselves; the binding never cancels a confirmation it did not see.
         let presented = Binding(get: { confirming != nil }, set: { _ in })
         let document = Binding(get: { groups.showing(surface) != nil ? groups.document : nil },
-                               set: { if $0 == nil { groups.finishSave(saved: false) } })
+                               set: { if $0 == nil { Task { groups.finishSave(saved: false) } } })
         return content
             .alert(confirming?.mode == .delete ? "Delete group files?" : "Remove group favorites?",
                    isPresented: presented, presenting: confirming) { action in
@@ -266,7 +269,7 @@ struct GroupActionPresentation: ViewModifier {
                      : "This removes \(action.scope) from favorites for all devices. The \(action.targets.count == 1 ? "file" : "files") will stay in the timeline.")
             }
             .sheet(item: document) { file in
-                DocumentSavePicker(file: file) { saved in groups.finishSave(saved: saved) }
+                DocumentSavePicker(file: file) { saved in groups.finishSave(saved: saved) }.playbackBar(model.playback)
             }
     }
 }

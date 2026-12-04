@@ -46,6 +46,48 @@ test('a single latest page seeds four independent live marks; idle polls do not 
   assert.equal(f.pager.before, 9951); assert.deepEqual(f.anchors, []);
 });
 
+test('send refresh waits for a read begun after the send while timer polls remain coalesced', async () => {
+  const f = fixture(); await opened(f);
+  const stale = f.pager.poll(), previous = f.requests.at(-1);
+  await f.pager.poll();
+  assert.equal(f.requests.length, 2, 'a timer during a read must not schedule another read');
+  let settled = false;
+  const refresh = f.pager.refresh().then(() => { settled = true; });
+  await Promise.resolve();
+  assert.equal(settled, false);
+  previous.resolve(feed()); await stale;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.requests.length, 3, 'the send needs its own later read');
+  assert.equal(settled, false);
+  f.requests.at(-1).resolve(feed({messages: [message(10001)], next_cursor: 10001}));
+  await refresh;
+  assert.equal(f.feeds.at(-1).messages[0].sequence, 10001);
+});
+
+test('send refresh waits for every live catch-up page', async () => {
+  const f = fixture(); await opened(f);
+  let settled = false;
+  const refreshed = f.pager.refresh().then(() => { settled = true; });
+  await new Promise(resolve => setImmediate(resolve));
+  f.requests.at(-1).resolve(feed({messages: Array.from({length: 200}, (_, i) => message(10001 + i)), next_cursor: 10200}));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.requests.length, 3); assert.equal(settled, false);
+  assert.match(f.requests.at(-1).url, /after=10200&/);
+  f.requests.at(-1).resolve(feed({messages: [message(10201)], next_cursor: 10201}));
+  await refreshed;
+  assert.equal(f.feeds.length, 2); assert.deepEqual(f.errors, []);
+});
+
+test('a send refresh abandoned with its session cannot read into the replacement session', async () => {
+  const f = fixture(); await opened(f);
+  const prior = f.pager.poll(), held = f.requests.at(-1);
+  const refreshed = f.pager.refresh();
+  f.switchSession();
+  held.resolve(feed()); await prior; await refreshed;
+  assert.equal(f.requests.length, 2, 'an old send must not start a new session read');
+  assert.equal(f.pager.opening, true);
+});
+
 test('older and live replies may cross; only a live reply advances live marks', async () => {
   const f = fixture(); await opened(f);
   const loading = f.pager.more(), back = f.requests.at(-1);

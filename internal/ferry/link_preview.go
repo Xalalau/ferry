@@ -109,6 +109,14 @@ func (s *server) linkPreview(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 415, "unsupported_media_type", "Content-Type must be application/json")
 		return
 	}
+	switch enabled, err := s.store.linkPreviewsEnabled(r.Context()); {
+	case err != nil:
+		s.internalError(w, err)
+		return
+	case !enabled:
+		writeError(w, http.StatusForbidden, "link_previews_off", "link previews are off on this server")
+		return
+	}
 	device, id := currentDevice(r).ID, r.PathValue("message_id")
 	if !s.previews.acquire(device) {
 		writeError(w, 429, "preview_busy", "another preview is in progress")
@@ -143,6 +151,15 @@ func (s *server) linkPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	allowed := func() bool {
+		enabled, settingErr := s.store.linkPreviewsEnabled(ctx)
+		if settingErr != nil {
+			s.internalError(w, settingErr)
+			return false
+		}
+		if !enabled {
+			writeError(w, http.StatusForbidden, "link_previews_off", "link previews are off on this server")
+			return false
+		}
 		err := s.store.checkPreviewLink(ctx, device, id, raw)
 		switch {
 		case errors.Is(err, ErrUnauthorized):

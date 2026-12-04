@@ -92,7 +92,7 @@ function resultAnchor(list) {
   }
 }
 
-function createMessageSearch({isActive, fetchPage, isStale, goToMessage, hydrate, addStar, tagName}) {
+function createMessageSearch({isActive, fetchPage, isStale, goToMessage, hydrate, addStar, tagName, observeProfiles = () => {}}) {
   const form = document.querySelector("#search-form");
   const query = document.querySelector("#search-query"), kind = document.querySelector("#search-kind");
   const tagSelect = document.querySelector("#search-tag");
@@ -148,6 +148,7 @@ function createMessageSearch({isActive, fetchPage, isStale, goToMessage, hydrate
       const page = await fetchPage({q: s.q, kind: s.kind, ...(s.tag && {tag: s.tag}), before, limit: RESULT_PAGE_SIZE}, signal);
       if (signal.aborted || !isActive()) return;
       validateResultPage(page, before, 'search');
+      observeProfiles(page.messages);
       const restore = before ? resultAnchor(list) : null;
       hydrate(page); // Hit versions, not a poll checkpoint.
       for (const m of page.messages) {

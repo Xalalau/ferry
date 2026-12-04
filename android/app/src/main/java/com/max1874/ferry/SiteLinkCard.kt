@@ -59,7 +59,7 @@ private fun linkedBody(text: String, links: List<MessageLink>, interactive: Bool
 
 /** The Agent's live answer in the Working… bubble, drawn as its reply will be in the timeline: the same text size
  * and tappable links. No link cards here: a preview is read for a posted message, which this text is not yet. The
- * reply gets them once it is posted, under this device's link preview setting like any other message. */
+ * reply gets them once it is posted, under this server's link preview setting like any other message. */
 @Composable
 internal fun AgentLiveText(text: String, display: DisplayOptions) {
     val links = remember(text) { messageLinks(text) }
@@ -77,7 +77,7 @@ internal fun MessageText(message: FerryMessage.Text, display: DisplayOptions, vi
     val links = remember(message.text) { messageLinks(message.text) }
     var openFailed by remember(message.text) { mutableStateOf(false) }
     val body = linkedBody(message.text, links, interactive) { openFailed = it }
-    val candidates = remember(links, display.linkCards, display.automaticYouTubeThumbnails) {
+    val candidates = remember(links, display.serverLinkPreviews, display.linkCards, display.automaticYouTubeThumbnails) {
         links.filter { it.enabled(display) }.groupBy { it.url }.values.take(3)
     }
     Column(modifier) {
@@ -118,7 +118,9 @@ private fun LinkDetails(message: FerryMessage.Text, link: MessageLink, ranges: L
     var details by remember { mutableStateOf<LinkPreview?>(null) }
     var thumbnail by remember { mutableStateOf<Bitmap?>(null) }
     val load = LocalThumbnailLoader.current
-    if (visible) LaunchedEffect(lifecycle, model) {
+    val state by model.state.collectAsState()
+    val allowed = state.activePreviewSurface == surface && link.enabled(state.display)
+    if (visible && allowed) LaunchedEffect(lifecycle, model) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             launch { details = model.loadLinkPreview(message, link.url, surface) { live() } }
             if (link.video != null) launch { thumbnail = model.loadVideoThumbnail(message, link.url, surface, { live() }, load) }

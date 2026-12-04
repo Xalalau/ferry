@@ -4,7 +4,7 @@ function fileBatchLayout(timeline, grouping, {newestFirst = false, selectable = 
   const groups = new Map();
   const actions = createGroupActions(timeline);
   const context = messageContext(timeline, () => currentDevice && localGate.open && !timeline.closest('[hidden], fieldset:disabled') &&
-    !(selectable && selectingMessages), line => {
+    !(selectable && selectingMessages) && !editor, line => {
     const group = groups.get(line.dataset.batchId);
     if (group?.view?.line !== line) return null;
     // History pages and live stars can mount out of order. Freeze the action
@@ -98,7 +98,31 @@ function fileBatchLayout(timeline, grouping, {newestFirst = false, selectable = 
       sizeMosaic(photos);
       restoreFocus(active);
     });
-    const view = {line, choice, count, meta, photos, files, observer};
+    // The first member remains the owner of the rendered sender metadata.
+    // Follow later name changes and asynchronous photo replacements as well.
+    let metadataHead = null;
+    function syncMetadata() {
+      meta.replaceChildren(...Array.from(metadataHead?.children || [])
+        .filter(node => node.matches('.message-source-icon, .sender, .time, .expiry-badge'))
+        .map(node => node.cloneNode(true)));
+    }
+    const metadataObserver = new MutationObserver(syncMetadata);
+    function followMetadata(article) {
+      const head = article.querySelector(':scope > .message-head');
+      if (head !== metadataHead) {
+        metadataObserver.disconnect();
+        metadataHead = head;
+        if (head) metadataObserver.observe(head, {subtree: true, childList: true, characterData: true, attributes: true});
+      }
+      syncMetadata();
+    }
+    const view = {line, choice, count, meta, photos, files, followMetadata,
+      disconnect() {
+        observer.disconnect();
+        metadataObserver.disconnect();
+        metadataHead = null;
+      },
+    };
     for (const {article} of group.rows) place(view, article);
     observer.observe(members, {subtree: true, attributeFilter: ['class']});
     return view;
@@ -109,7 +133,7 @@ function fileBatchLayout(timeline, grouping, {newestFirst = false, selectable = 
     if (group.view) context.removed(group.view.line);
     if (group.rows.size < 2 || !grouping()) {
       if (group.view) {
-        group.view.observer.disconnect();
+        group.view.disconnect();
         group.view.line.remove();
         group.view = null;
         for (const {article} of group.rows) insert(timeline, article);
@@ -133,8 +157,8 @@ function fileBatchLayout(timeline, grouping, {newestFirst = false, selectable = 
           if (outgoing) meta.after(group.view.choice);
           else meta.before(group.view.choice);
         }
-        meta.replaceChildren(...Array.from(first.querySelectorAll('.message-head > .message-source-icon, .message-head > .time, .message-head > .expiry-badge'), node => node.cloneNode(true)));
       }
+      group.view.followMetadata(first);
       count.textContent = `${group.rows.size} files`;
       syncChoice(group);
       messageTags.paintGroup(line);
@@ -167,7 +191,7 @@ function fileBatchLayout(timeline, grouping, {newestFirst = false, selectable = 
     expandAll() { for (const {view} of groups.values()) if (view) setOpen(view.line, true); },
     reset() {
       context.close(); actions.reset();
-      for (const {view} of groups.values()) view?.observer.disconnect();
+      for (const {view} of groups.values()) view?.disconnect();
       groups.clear();
     },
   };

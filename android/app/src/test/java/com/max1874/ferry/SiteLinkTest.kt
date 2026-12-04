@@ -14,8 +14,26 @@ class SiteLinkTest {
         assertEquals(listOf("https://example.org/", "HTTPS://GITHUB.COM:443/Harbor/notes/?s=1#here", "http://lan:42817/map?q=private#here"), urls)
         assertEquals(urls, links.map { it.url })
         assertTrue(links.all { it.video == null })
-        assertEquals(listOf(true, true, false), links.map { it.enabled(DisplayOptions(automaticYouTubeThumbnails = false)) })
+        assertEquals(listOf(true, true, false), links.map { it.enabled(DisplayOptions(serverLinkPreviews = true, linkCards = true, automaticYouTubeThumbnails = false)) })
         assertTrue(messageLinks("https://user@github.com/a/b javascript:alert(1) file:///path https://foo\\\\bar/a https://bad.test/\u202eevil").isEmpty())
+    }
+
+    @Test fun previewsNeedServerConsentAndKeepTheDevicesAdditionalOptOut() {
+        val link = messageLinks("https://example.org/").single()
+        assertFalse(DisplayOptions().serverLinkPreviews)
+        assertFalse(DisplayOptions.decode("{}").serverLinkPreviews)
+        assertFalse(link.enabled(DisplayOptions()))
+        assertFalse(DisplayOptions.decode(DisplayOptions(serverLinkPreviews = true).encode()).serverLinkPreviews)
+        assertFalse(DisplayOptions.decode("""{"serverLinkPreviews":true,"link_previews":true}""").serverLinkPreviews)
+        assertTrue(link.enabled(DisplayOptions(serverLinkPreviews = true)))
+        assertFalse(link.enabled(DisplayOptions(serverLinkPreviews = true, linkCards = false)))
+        assertFalse(DisplayOptions.decode(DisplayOptions(linkCards = false).encode()).linkCards)
+        assertFalse(DisplayOptions().automaticYouTubeThumbnails)
+        assertTrue(FerryJson.sessionLinkPreviews("""{"link_previews":true}""".toByteArray()))
+        assertFalse(FerryJson.sessionLinkPreviews("{}".toByteArray()))
+        for (bad in listOf("null", "1", "\"true\"")) {
+            assertThrows(FerryProtocolException::class.java) { FerryJson.sessionLinkPreviews("{\"link_previews\":$bad}".toByteArray()) }
+        }
     }
 
     @Test fun boundsSpanCountAndTokenLength() {
@@ -27,8 +45,8 @@ class SiteLinkTest {
         for (url in listOf("https://youtu.be/$id?si=secret", "https://M.YOUTUBE.COM:443/shorts/$id#tracking",
             "https://www.youtube.com/watch?t=5&v=$id&tracking=yes", "https://youtube.com/watch?other=%2Fgo&v=$id")) {
             val link = messageLinks("see\t$url\u00a0later").single()
-            assertEquals(url, link.url); assertEquals(video, link.video); assertTrue(link.enabled(DisplayOptions()))
-            assertFalse(link.enabled(DisplayOptions(linkCards = false))); assertFalse(link.enabled(DisplayOptions(automaticYouTubeThumbnails = false)))
+            assertEquals(url, link.url); assertEquals(video, link.video); assertTrue(link.enabled(DisplayOptions(serverLinkPreviews = true, linkCards = true, automaticYouTubeThumbnails = true)))
+            assertFalse(link.enabled(DisplayOptions(linkCards = false))); assertFalse(link.enabled(DisplayOptions(serverLinkPreviews = true, linkCards = true, automaticYouTubeThumbnails = false)))
         }
         assertEquals("https://i.ytimg.com/vi/$id/hqdefault.jpg", video.thumbnailUrl)
     }

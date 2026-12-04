@@ -83,10 +83,10 @@ class DeviceSettingsTest {
         }
     }
 
-    @Test fun legacySettingsDefaultYouTubeOnAndPersistOptOutSeparatelyFromLanPreviews() {
+    @Test fun legacySettingsDefaultYouTubeOffAndPersistOptInSeparatelyFromLanPreviews() {
         val legacy = DisplayOptions.decode("""{"autoImages":false}""")
-        assertTrue(legacy.automaticYouTubeThumbnails); assertFalse(legacy.automaticImages)
-        val mixed = legacy.copy(automaticYouTubeThumbnails = false, automaticImages = true)
+        assertFalse(legacy.automaticYouTubeThumbnails); assertFalse(legacy.automaticImages)
+        val mixed = legacy.copy(automaticYouTubeThumbnails = true, automaticImages = true)
         assertEquals(mixed, DisplayOptions.decode(mixed.encode()))
     }
 

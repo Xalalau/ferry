@@ -168,6 +168,12 @@ extension FerryTests {
         catch { XCTAssertEqual(error as? FerryClient.ClientError, .plainFeedOnly) }
         do { _ = try await model.loadFavorites(before: 0); XCTFail("No favorites on this server") }
         catch { XCTAssertEqual(error as? FerryClient.ClientError, .plainFeedOnly) }
+        let previewSettings: [Bool?] = [nil, false, true]
+        for setting in previewSettings {
+            do { try await model.refreshLinkPreviews(set: setting); XCTFail("No shared preview setting on this server") }
+            catch { XCTAssertEqual(error as? FerryClient.ClientError, .plainFeedOnly) }
+        }
+        XCTAssertFalse(model.linkPreviews)
         XCTAssertEqual(service.unsupported, [], "Nothing the server would answer 404 to")
         XCTAssertEqual(service.historyReads, 1)
     }
@@ -339,6 +345,8 @@ private final class ReleasedServer: ScriptedServiceAPI {
     func serverStorage(endpoint: ServerEndpoint, token: String) async throws -> ServerStorage { throw missing("server/storage") }
     func fileLimit(endpoint: ServerEndpoint, token: String) async throws -> Int64 { throw missing("settings/file-limit") }
     func timelineDetail(endpoint: ServerEndpoint, token: String, id: String) async throws -> TimelineDetail { throw missing("timelines/\(id)") }
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool { throw missing("GET settings/link-previews") }
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool { throw missing("PUT settings/link-previews") }
     func linkPreview(endpoint: ServerEndpoint, token: String, id: String, url: String) async throws -> LinkPreviewPayload { throw missing("link-preview") }
     func search(endpoint: ServerEndpoint, token: String, term: String, kind: HistoryFilter, before: Int64) async throws -> HistoryResults { throw missing("search") }
     func localAI(endpoint: ServerEndpoint, token: String, enabled: Bool?, revision: String?) async throws -> LocalAIStatus { throw missing("settings/local-ai") }

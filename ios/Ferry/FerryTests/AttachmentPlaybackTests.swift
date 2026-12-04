@@ -148,10 +148,14 @@ extension FerryTests {
         try Data("not a movie".utf8).write(to: url); defer { try? FileManager.default.removeItem(at: url) }
         let playback = AttachmentPlayback(), source = AttachmentPlayback.Owner(messageID: "bad")
         defer { playback.stop() }
-        playback.open(source) { url }
+        playback.open(source, title: "Broken clip.mp4") { url }
         await waitUntil(timeout: .seconds(5)) { if case .failed = playback.phase { return true }; return false }
         guard case .failed = playback.phase else { return XCTFail("Unsupported media did not surface a failure") }
         XCTAssertEqual(playback.owner, source)
+        XCTAssertTrue(playback.showsBar, "A failure stays visible even after its row scrolls away")
+        XCTAssertEqual(playback.title, "Broken clip.mp4")
+        playback.stop()
+        XCTAssertFalse(playback.showsBar)
     }
 
     func testLateTicketCannotReplaceNewSurfaceAndOnlyExplicitRetryOpensAgain() async throws {

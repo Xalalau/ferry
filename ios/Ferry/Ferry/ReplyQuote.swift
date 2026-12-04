@@ -39,6 +39,8 @@ struct SessionInfo: Sendable {
     let features: ServerFeatures
     /// The server's maximum file size; the former fixed default on a server without the setting.
     var maxFileBytes = FerryFileLimit.defaultBytes
+    /// Shared server policy; an omitted field from an older server means off.
+    var linkPreviews = false
 }
 
 /// The message a text replies to, resolved by the server on every read. A recalled, expired or

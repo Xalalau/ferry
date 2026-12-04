@@ -29,6 +29,8 @@ struct MessageRow: View {
     /// The session reads the plain feed of a server without paged history: no Edit, no Favorite, links stay
     /// addresses and media stays files to save, because that server has none of those routes.
     var plainFeed = false
+    /// Shared server switch; Address only remains an additional local opt-out.
+    var linkPreviews = false
     /// Where a tap may start the player when it differs from `active`: transient in-app chrome over the
     /// list (menus, the navigation menu, popovers, confirmation dialogs) doesn't disable Play.
     var playerActive: Bool?
@@ -91,7 +93,7 @@ struct MessageRow: View {
                     // One body: the quote sits above the reply inside the same bubble.
                     VStack(alignment: .leading, spacing: 6) {
                         if let quote = message.replyTo { ReplyQuoteBlock(ref: quote) }
-                        let linked = previewMemory.linked(text, previews: prefs.linkCards && !plainFeed, videos: prefs.autoYouTubeThumbnails)
+                        let linked = previewMemory.linked(text, previews: linkPreviews && prefs.linkCards && !plainFeed, videos: prefs.autoYouTubeThumbnails)
                         LinkedChatText(linked: linked, mine: mine, message: message, memory: previewMemory,
                                        active: active && !recalling, loadPreview: loadPreview)
                             .id(message.editSequence)
@@ -326,7 +328,7 @@ extension MessageRow {
                   },
                   edit: { try await model.edit($0, text: $1) },
                   selection: selection, history: history, inBatch: inBatch, highlighted: highlighted,
-                  plainFeed: model.plainFeed, playerActive: playable.map { $0 && foreground },
+                  plainFeed: model.plainFeed, linkPreviews: model.linkPreviews, playerActive: playable.map { $0 && foreground },
                   reply: history == nil ? model.replyMenu(for: message) : nil,
                   tagPills: model.tags.shown(message, in: model.timeline.id),
                   tagMenu: history == nil ? TagMenuContext(model: model, members: [message], key: message.id) : nil,
@@ -430,14 +432,16 @@ private struct RowBubble: ViewModifier {
             if let file = await load(), !Task.isCancelled { document = file }
         }
     }
-    func cancel() { fetch?.cancel() }
+    func cancel() { fetch?.cancel(); document = nil }
 }
 
 // Present from the owning row/viewer, not from an ephemeral menu button.
 struct FileSavePresentation: ViewModifier {
     @Bindable var save: FileSave
+    @Environment(\.scenePhase) private var scenePhase
     func body(content: Content) -> some View {
         content.onDisappear { save.cancel() }
+            .onChange(of: scenePhase) { _, phase in if phase == .background { save.cancel() } }
             .sheet(item: $save.document) { file in DocumentSavePicker(file: file) { _ in save.document = nil } }
     }
 }
@@ -456,11 +460,13 @@ struct SaveControl: View {
 
 struct DocumentSavePicker: UIViewControllerRepresentable {
     let file: TransferFile
-    /// True only when the system picker reports an exported copy.
+    /// Large temporary ZIPs can move into place without requiring a second copy.
+    var move = false
+    /// True only when the system picker reports an exported copy or move.
     let finish: (_ saved: Bool) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(finish) }
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let picker = UIDocumentPickerViewController(forExporting: [file.url], asCopy: true)
+        let picker = UIDocumentPickerViewController(forExporting: [file.url], asCopy: !move)
         picker.delegate = context.coordinator; return picker
     }
     func updateUIViewController(_ picker: UIDocumentPickerViewController, context: Context) {}

@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.*
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
 import java.io.FileDescriptor
 import java.io.IOException
 
@@ -85,6 +86,10 @@ internal class InlinePlaybackController(private val scope: CoroutineScope, priva
     var current by mutableStateOf<ActivePlayback?>(null); private set
     /** The message ID and surface of the row whose last attempt failed, until the next start. */
     var failed by mutableStateOf<Pair<String, PreviewSurface>?>(null); private set
+    /** Keep a failure visible when the row that started it is on another screen. */
+    var failedName by mutableStateOf<String?>(null); private set
+    private var failureWatch: Job? = null
+    fun dismissFailure() { failedName = null }
 
     /** The play bar preference. Off, playback stays with the row that started it, as before the bar. Turning it off
      * ends playback, since it is changed on a screen where no row shows it. */
@@ -105,17 +110,34 @@ internal class InlinePlaybackController(private val scope: CoroutineScope, priva
         if (session(message, surface) != null || !foreground()) return
         stop()
         val session = ActivePlayback(message, kind, surface)
-        current = session; failed = null
+        val live = model.playbackLifetime(message.id)
+        current = session; failed = null; failedName = null
         session.job = scope.launch {
             try {
                 model.playAttachment(message, surface, foreground) { play(session, it) }
             } catch (error: CancellationException) { throw error }
-            catch (_: Exception) { currentCoroutineContext().ensureActive(); failed = message.id to surface } // Never display capability URLs or transport errors.
+            catch (_: Exception) {
+                currentCoroutineContext().ensureActive()
+                if (current === session && live(model.state.value)) {
+                    // Never display capability URLs or transport errors. Keep the failure across screens,
+                    // but release it when the session, lock or message would have ended the player.
+                    failed = message.id to surface
+                    if (bar) failedName = message.file.name
+                    failureWatch = scope.launch {
+                        model.state.first { !live(it) }
+                        failed = null; failedName = null
+                    }
+                }
+            }
             finally { if (current === session) current = null }
         }
     }
 
-    fun stop() { current?.let { current = null; it.job?.cancel() } }
+    fun stop() {
+        failureWatch?.cancel(); failureWatch = null
+        failed = null; failedName = null
+        current?.let { current = null; it.job?.cancel() }
+    }
     fun stop(session: ActivePlayback) { if (current === session) stop() }
 }
 
@@ -149,7 +171,8 @@ private val playBarBlue = Color(0xFF0066CC)
 @Composable
 internal fun NowPlayingBar(model: FerryViewModel) {
     val controller = LocalInlinePlayback.current?.takeIf { it.bar } ?: return
-    val active = controller.current ?: return
+    val active = controller.current
+    if (active == null) { controller.failedName?.let { FailedPlayBar(it, controller::dismissFailure) }; return }
     val name = active.message.file.name
     val white = Color.White
     val scope = rememberCoroutineScope()
@@ -168,7 +191,7 @@ internal fun NowPlayingBar(model: FerryViewModel) {
             // Back to the playing message in the chat, from any screen.
             IconButton({
                 if (!revealing) { revealing = true; issue = null; scope.launch {
-                    try { model.revealMessage(active.message) }
+                    try { if (!model.revealMessage(active.message)) issue = "The message is unavailable in this session." }
                     catch (error: CancellationException) { throw error }
                     catch (error: Exception) { issue = error.message ?: "Could not open the message." }
                     finally { revealing = false }
@@ -178,6 +201,23 @@ internal fun NowPlayingBar(model: FerryViewModel) {
             }
             IconButton({ controller.stop(active) }, modifier = Modifier.semantics { contentDescription = "Close $name" }) {
                 StrokeIcon(closeIconPaths, white, size = 22.dp)
+            }
+        }
+    }
+}
+
+/** The bar after playback failed on another screen: the file and a Close, until the next start. */
+@Composable
+private fun FailedPlayBar(name: String, close: () -> Unit) {
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
+        Row(Modifier.fillMaxWidth().background(playBarBlue).padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+                Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
+                Text("Cannot play this file. Try again from the message or save the original.", style = MaterialTheme.typography.bodySmall)
+            }
+            IconButton(close, modifier = Modifier.semantics { contentDescription = "Close $name" }) {
+                StrokeIcon(closeIconPaths, Color.White, size = 22.dp)
             }
         }
     }

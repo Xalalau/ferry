@@ -52,7 +52,8 @@ data class ServerFeatures(val replies: Boolean = false, val senderPhotos: Boolea
                           /** X-Ferry-Reply-Groups: a reply may quote a file group's whole send (reply_to_group). */
                           val replyGroups: Boolean = false)
 /** [maxFileBytes]: the server-wide maximum file size; an older server omits it and keeps the former fixed default. */
-data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = ServerFeatures(), val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES)
+data class SessionInfo(val device: FerryDevice, val features: ServerFeatures = ServerFeatures(), val maxFileBytes: Long = FerryFileLimit.DEFAULT_BYTES,
+                       val linkPreviews: Boolean = false)
 
 /** A reply's quoted original. When it was recalled, expired or cleaned up only [id] remains, with [available] false. */
 data class ReplyRef(val id: String, val available: Boolean, val sequence: Long? = null, val kind: String? = null,
@@ -212,6 +213,18 @@ object FerryJson {
     /** The session's max_file_bytes, or the default from a server that predates the setting. */
     fun sessionFileLimit(bytes: ByteArray): Long = decode(bytes) { if (it.has("max_file_bytes")) fileLimit(it) else FerryFileLimit.DEFAULT_BYTES }
 
+    /** An older server without the shared switch leaves previews off. */
+    fun sessionLinkPreviews(bytes: ByteArray): Boolean = decode(bytes) {
+        if (!it.has("link_previews")) false else it.get("link_previews") as? Boolean
+            ?: throw FerryProtocolException("Invalid link_previews")
+    }
+
+    fun linkPreviews(bytes: ByteArray): Boolean = decode(bytes) {
+        it.opt("enabled") as? Boolean ?: throw FerryProtocolException("Invalid enabled")
+    }
+
+    fun linkPreviewsBody(enabled: Boolean): ByteArray = JSONObject().put("enabled", enabled).toString().toByteArray(Charsets.UTF_8)
+
     fun fileLimit(bytes: ByteArray): Long = decode(bytes, ::fileLimit)
 
     private fun fileLimit(root: JSONObject): Long =
@@ -312,7 +325,9 @@ object FerryJson {
     private fun descendingPage(root: JSONObject, before: Long): SearchPage {
         // Old servers may ignore history= and return a perfectly valid *forward* page.
         if (!root.has("has_more") || !root.has("next_before") || !root.has("favorite_changes")) {
-            throw PagingUnavailable(plainFeed = root.has("messages") && root.has("next_cursor") && !root.has("has_more") && !root.has("next_before"))
+            val plain = root.has("messages") && root.has("next_cursor") && !root.has("has_more") && !root.has("next_before")
+            if (plain) messages(root.toString().toByteArray(Charsets.UTF_8)) // Validate before falling back to the old feed.
+            throw PagingUnavailable(plainFeed = plain)
         }
         val rows = root.getJSONArray("messages")
         if (rows.length() > HISTORY_LIMIT) throw FerryProtocolException("Oversized history page")

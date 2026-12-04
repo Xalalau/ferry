@@ -104,6 +104,8 @@ func (s *server) routes(boundary boundaryPolicy) http.Handler {
 	// Integrations that may send files may read the limit they are held to.
 	api.route("GET /api/v1/settings/file-limit", writeContent, s.fileLimitSettings)
 	api.HandleFunc("PUT /api/v1/settings/file-limit", s.updateFileLimitSettings)
+	api.HandleFunc("GET /api/v1/settings/link-previews", s.linkPreviewSettings)
+	api.HandleFunc("PUT /api/v1/settings/link-previews", s.updateLinkPreviewSettings)
 	api.HandleFunc("GET /api/v1/settings/integrations", s.listIntegrations)
 	api.HandleFunc("POST /api/v1/settings/integrations", s.createIntegration)
 	api.HandleFunc("POST /api/v1/settings/integrations/{integration_id}/regenerate", s.regenerateIntegration)
@@ -328,6 +330,11 @@ func (s *server) unauthorized(w http.ResponseWriter) {
 }
 
 func setCapabilityHeaders(w http.ResponseWriter) {
+	w.Header().Set("X-Ferry-Link-Previews", "1")
+	w.Header().Set("X-Ferry-File-Groups", "1")
+	w.Header().Set("X-Ferry-Export", "1")
+	w.Header().Set("X-Ferry-Search", "1")
+	w.Header().Set("X-Ferry-Favorites", "1")
 	w.Header().Set("X-Ferry-Timelines", "1")
 	w.Header().Set("X-Ferry-History", "1")
 	w.Header().Set("X-Ferry-Local-AI", "1")
@@ -343,8 +350,13 @@ func (s *server) session(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
+	previews, err := s.store.linkPreviewsEnabled(r.Context())
+	if err != nil {
+		s.internalError(w, err)
+		return
+	}
 	setCapabilityHeaders(w)
-	writeJSON(w, http.StatusOK, map[string]any{"device": currentDevice(r), "max_file_bytes": limit})
+	writeJSON(w, http.StatusOK, map[string]any{"device": currentDevice(r), "max_file_bytes": limit, "link_previews": previews})
 }
 
 type accessJoinRequest struct {

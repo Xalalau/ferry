@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -211,7 +212,7 @@ func TestGroupZIPRejectsSiblingFileEvenWithSameBatch(t *testing.T) {
 }
 
 func TestGroupZIPAbortsWithoutSeal(t *testing.T) {
-	for _, mode := range []string{"next source missing", "next source recalled", "unrelated favorite", "revoked at seal"} {
+	for _, mode := range []string{"next source missing", "next source recalled", "revoked at seal", "member recalled at seal"} {
 		t.Run(mode, func(t *testing.T) {
 			d := newDownloadTest(t, "not selected")
 			first := addBatchFile(t, d, d.owner.Device, "first", strings.Repeat("data", zipBufferSize))
@@ -228,26 +229,217 @@ func TestGroupZIPAbortsWithoutSeal(t *testing.T) {
 					err = os.Remove(filepath.Join(d.store.blobsDir, last.ID+".blob"))
 				case "next source recalled":
 					err = d.store.RetractMessage(t.Context(), d.owner.Device.ID, last.ID)
-				case "unrelated favorite":
-					_, err = d.store.setFavorite(t.Context(), d.owner.Device.ID, d.file.ID, true)
 				}
 				if err != nil {
 					t.Fatal(err)
 				}
 			}
 			hook.onFlush = func() error {
-				if mode != "revoked at seal" {
+				switch mode {
+				case "revoked at seal":
+					return d.store.DeleteDevice(t.Context(), d.owner.Device.ID, d.phone.Device.ID)
+				case "member recalled at seal":
+					if !bytes.Contains(w.Body.Bytes(), []byte("PK\x01\x02")) ||
+						!bytes.Contains(w.Body.Bytes(), []byte("datadata")) {
+						t.Fatal("expected the selected original to have already been copied")
+					}
+					return d.store.RetractMessage(t.Context(), d.owner.Device.ID, first.ID)
+				default:
 					t.Fatal("reached final flush after source or revision failure")
+					return nil
 				}
-				return d.store.DeleteDevice(t.Context(), d.owner.Device.ID, d.phone.Device.ID)
 			}
 			serveAborted(t, d, hook, httptest.NewRequest("GET", "http://localhost"+u, nil))
-			if hook.afterWrite != nil || bytes.Contains(w.Body.Bytes(), []byte(marker)) != (mode == "revoked at seal") {
+			reachedSeal := mode == "revoked at seal" || mode == "member recalled at seal"
+			if hook.afterWrite != nil || bytes.Contains(w.Body.Bytes(), []byte(marker)) != reachedSeal {
 				t.Fatal("failed to stop before the next original")
 			}
 			if _, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len())); err == nil {
 				t.Fatal("sealed after failed group export")
 			}
 		})
+	}
+}
+
+// Activity outside the frozen selection may advance the same timeline's
+// revision repeatedly; each successful revalidation still exports exactly it.
+func TestGroupZIPSurvivesExternalSendsAndFavorites(t *testing.T) {
+	d := newDownloadTest(t, "unselected original")
+	firstBody, lastBody := strings.Repeat("selected", zipBufferSize), "last selected original"
+	first := addBatchFile(t, d, d.owner.Device, "first.bin", firstBody)
+	last := addBatchFile(t, d, d.owner.Device, "last.bin", lastBody)
+	u, _ := postZIPLink(t, d, d.phone.Token, groupZIPLinkPath, groupBody(t, first.BatchID, first.ID, last.ID))
+	// A same-batch sibling sent after issuance is still outside the selection.
+	hidden := addBatchFile(t, d, d.owner.Device, "hidden.bin", "not selected after issuance")
+	w := httptest.NewRecorder()
+	hook := &zipTestWriter{ResponseWriter: w}
+	hook.afterWrite = func(_ []byte) {
+		hook.afterWrite = nil
+		if _, err := d.store.setFavorite(t.Context(), d.phone.Device.ID, d.file.ID, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var late Message
+	hook.onFlush = func() error {
+		var err error
+		late, err = d.store.CreateTextForDevice(t.Context(), d.owner.Device, "sent at the seal")
+		return err
+	}
+	d.ServeHTTP(hook, httptest.NewRequest("GET", "http://localhost"+u, nil))
+	assertStatus(t, w, http.StatusOK)
+	z, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+	if hook.afterWrite != nil || late.ID == "" || err != nil || len(z.File) != 2 {
+		t.Fatalf("unrelated activity interrupted the selected group: %v", err)
+	}
+	for i, want := range []struct {
+		file Message
+		body string
+	}{{first, firstBody}, {last, lastBody}} {
+		f := z.File[i]
+		if f.Name != "files/"+want.file.ID+"-"+want.file.File.Name {
+			t.Fatalf("unexpected selected original: %s", f.Name)
+		}
+		reader, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(reader)
+		reader.Close()
+		if err != nil || string(body) != want.body {
+			t.Fatalf("selected original changed: %v", err)
+		}
+	}
+	for _, excluded := range []string{hidden.ID, d.file.ID, late.ID, "conversation.txt"} {
+		if bytes.Contains(w.Body.Bytes(), []byte(excluded)) {
+			t.Fatalf("unselected content reached the group ZIP: %s", excluded)
+		}
+	}
+}
+
+func TestBatchIdentityAndExactGroupZIP(t *testing.T) {
+	h, s := newRawTestApp(t, false)
+	a, b := joinEditDevice(t, h, "A"), joinEditDevice(t, h, "B")
+	const key = "1234567890abcdef1234567890abcdef"
+	upload := func(d claimResponse, name, body string) Message {
+		t.Helper()
+		m, e := s.createBatchFileForDevice(t.Context(), d.Device, name, "application/octet-stream", key, strings.NewReader(body))
+		if e != nil {
+			t.Fatal(e)
+		}
+		return m
+	}
+	first := upload(a, "one.txt", "first")
+	hidden := upload(a, "hidden.txt", "hidden")
+	last := upload(a, "相片.jpg", "\x00\xfflast")
+	other := upload(b, "other.txt", "other")
+	if first.BatchID != last.BatchID || first.BatchID == other.BatchID || first.BatchID == key {
+		t.Fatal("batch namespace was not device-qualified")
+	}
+	body := func(batch string, ids ...string) string {
+		v, _ := json.Marshal(map[string]any{"batch_id": batch, "message_ids": ids})
+		return string(v)
+	}
+	post := func(v string) *httptest.ResponseRecorder {
+		return authenticatedRequest(t, h, http.MethodPost, "/api/v1/export/group-zip-link", v, b.Token)
+	}
+	r := post(body(first.BatchID, last.ID, first.ID))
+	assertStatus(t, r, 201)
+	var link struct {
+		URL string `json:"url"`
+	}
+	decodeResponse(t, r, &link)
+	r = authenticatedRequest(t, h, http.MethodGet, link.URL, "", "")
+	assertStatus(t, r, 200)
+	z, e := zip.NewReader(bytes.NewReader(r.Body.Bytes()), int64(r.Body.Len()))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(z.File) != 2 {
+		t.Fatalf("got %d entries", len(z.File))
+	}
+	for i, want := range []string{"first", "\x00\xfflast"} {
+		f, e := z.File[i].Open()
+		if e != nil {
+			t.Fatal(e)
+		}
+		got, e := io.ReadAll(f)
+		f.Close()
+		if e != nil || string(got) != want || z.File[i].Method != zip.Store {
+			t.Fatal("original changed", e)
+		}
+	}
+	if bytes.Contains(r.Body.Bytes(), []byte(hidden.ID)) || bytes.Contains(r.Body.Bytes(), []byte(other.ID)) || bytes.Contains(r.Body.Bytes(), []byte("conversation.txt")) {
+		t.Fatal("included unselected data")
+	}
+	for _, v := range []string{body(first.BatchID, first.ID, other.ID), body(key, first.ID)} {
+		assertStatus(t, post(v), 404)
+	}
+	for _, v := range []string{body(first.BatchID, first.ID, first.ID), body(first.BatchID), `{"batch_id":null,"message_ids":[]}`} {
+		assertStatus(t, post(v), 400)
+	}
+	// A content change after issuance cannot produce a successful stale archive.
+	r = post(body(first.BatchID, first.ID))
+	assertStatus(t, r, 201)
+	decodeResponse(t, r, &link)
+	if err := s.RetractMessage(t.Context(), b.Device.ID, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertStatus(t, authenticatedRequest(t, h, http.MethodGet, link.URL, "", ""), 404)
+}
+
+func TestBatchHeaderRejectsAmbiguityAndPersists(t *testing.T) {
+	h, s := newRawTestApp(t, false)
+	d := joinEditDevice(t, h, "A")
+	post := func(headers []string, status int) Message {
+		t.Helper()
+		r := httptest.NewRequest("POST", "http://localhost/api/v1/messages/file", strings.NewReader(uploadHeader+"body\r\n--test--\r\n"))
+		r.Header.Set("Authorization", "Bearer "+d.Token)
+		r.Header.Set("Content-Type", "multipart/form-data; boundary=test")
+		for _, v := range headers {
+			r.Header.Add("X-Ferry-Batch-ID", v)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		assertStatus(t, w, status)
+		var m Message
+		if status == 201 {
+			decodeResponse(t, w, &m)
+		}
+		return m
+	}
+	key := strings.Repeat("a", 32)
+	a := post([]string{key}, 201)
+	b := post([]string{key}, 201)
+	if a.BatchID == "" || a.BatchID != b.BatchID || a.ID == b.ID {
+		t.Fatal("batch must group sends without replacing item identity")
+	}
+	for _, v := range [][]string{{""}, {strings.Repeat("A", 32)}, {key, key}, {"short"}} {
+		post(v, 400)
+	}
+	rows, _, err := s.ListMessages(t.Context(), 0, 10)
+	if err != nil || len(rows) != 2 || rows[0].BatchID != a.BatchID {
+		t.Fatal(rows, err)
+	}
+	// Selection crosses the reader page boundary without broadening membership.
+	ids := []string{a.ID, b.ID}
+	for i := 0; i < zipFilePage; i++ {
+		m, err := s.createBatchFileForDevice(t.Context(), d.Device, fmt.Sprint(i)+".txt", "text/plain", key, strings.NewReader("x"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, m.ID)
+	}
+	data, _ := json.Marshal(map[string]any{"batch_id": a.BatchID, "message_ids": ids})
+	r := authenticatedRequest(t, h, "POST", "/api/v1/export/group-zip-link", string(data), d.Token)
+	assertStatus(t, r, 201)
+	var link struct {
+		URL string `json:"url"`
+	}
+	decodeResponse(t, r, &link)
+	r = authenticatedRequest(t, h, "GET", link.URL, "", "")
+	assertStatus(t, r, 200)
+	z, err := zip.NewReader(bytes.NewReader(r.Body.Bytes()), int64(r.Body.Len()))
+	if err != nil || len(z.File) != len(ids) {
+		t.Fatalf("paged zip %v", err)
 	}
 }

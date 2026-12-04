@@ -30,6 +30,27 @@ const attachmentQueue = document.querySelector("#attachment-queue");
 const attachmentTemplate = document.querySelector("#attachment-template");
 const composerControls = document.querySelector("#composer-controls");
 const statusElement = document.querySelector("#status");
+const actionNotice = document.querySelector('#action-notice');
+const actionNoticeText = document.querySelector('#action-notice-text');
+let actionNoticeOwner = null, actionNoticeFocus = null;
+function clearActionNotice(owner) {
+  if (owner !== undefined && owner !== actionNoticeOwner) return;
+  actionNoticeOwner = actionNoticeFocus = null;
+  actionNotice.hidden = true;
+  actionNoticeText.textContent = '';
+}
+function showActionNotice(message) {
+  actionNoticeOwner = Symbol();
+  actionNoticeFocus = document.activeElement;
+  actionNoticeText.textContent = message;
+  actionNotice.hidden = false;
+  return actionNoticeOwner;
+}
+document.querySelector('#action-notice-close').addEventListener('click', () => {
+  const focus = actionNoticeFocus;
+  clearActionNotice();
+  if (focus?.isConnected && !focus.closest('[hidden]')) focus.focus({preventScroll: true});
+});
 const connectionElement = document.querySelector("#connection");
 const accessElement = document.querySelector("#access");
 const accessForm = document.querySelector("#access-form");
@@ -75,6 +96,16 @@ const fileLimitSettings = createFileLimitSettings({
   session: () => authGeneration, writeSignal: () => authController.signal,
   lostSession: () => showAccess('This device is no longer connected.'),
   applied: bytes => { serverFileLimit = bytes; },
+});
+const linkPreviewSettings = createLinkPreviewSettings({
+  toggle: document.querySelector('#link-previews'), status: document.querySelector('#link-previews-status'), request: authenticatedFetch,
+  active: () => supportsLinkPreviews && localGate.open && currentDevice && !settingsPage.hidden && !document.hidden,
+  session: () => authGeneration, writeSignal: () => authController.signal,
+  lostSession: () => showAccess('This device is no longer connected.'),
+  applied: enabled => {
+    if (serverLinkPreviews === enabled) return;
+    serverLinkPreviews = enabled; linkPreviewsChanged();
+  },
 });
 const integrations = createIntegrations({
   bridgeBinding: () => localAI.bridgeBinding, bridgeTimeline: () => localAI.bridgeTimeline,
@@ -137,6 +168,8 @@ let sessionLoading = null;
 let currentDevice = null;
 // The server-wide maximum file size from this session (or Settings); older servers omit it.
 let serverFileLimit = FerryFileLimit.defaultBytes;
+// The session confirms the shared switch. Absence on an older server is off.
+let serverLinkPreviews = false, supportsLinkPreviews = false;
 let deviceToken = "";
 let authGeneration = 0;
 let authController = new AbortController();
@@ -195,10 +228,16 @@ const senderRuns = createSenderRuns(messagesElement, {request: authenticatedFetc
   agentIcon: () => createIcon(AGENT_ICON_PATHS, 'device-icon agent-icon'), ownDevice: () => currentDevice, localPhoto: () => preferences['profile-photo'],
   localName: () => preferences['profile-name'], capabilities: () => ({photos: supportsSenderPhotos, names: supportsSenderNames}),
   notice: text => { document.querySelector('#preferences-status').textContent = text; }});
+// Only newly admitted server pages may advance a sender profile. Cached result
+// redraws use the latest profile instead of restoring an old name.
+function followSenderProfiles(messages) {
+  for (const message of messages) senderRuns.note(message);
+  senderRuns.refresh();
+}
 const favorites = createFavorites({rows: rendered, recalled: retracted, messagesElement,
   session: () => currentDevice && authController.signal, actionScope: confirmationScope, put: putFavorite, reveal: openFavoriteMessage,
   latest: id => rendered.get(id)?.message || timelineEdits.pending(id), searchRow: id => messageSearch.row(id),
-  checkOriginals: timelineEdits.commit,
+  checkOriginals: timelineEdits.commit, observeProfiles: followSenderProfiles,
   fetchPage: (before, signal) => readCurrentOriginals(`/api/v1/messages?history=favorites&limit=${RESULT_PAGE_SIZE}${before ? `&before=${before}` : ''}`, signal),
 });
 const messageTags = createTags({session: () => currentDevice && timelines.ready && authController.signal,
@@ -231,7 +270,7 @@ const timelineFilter = createTimelineFilter({
   // Repeated kind and tag: any listed type AND any listed tag. One value reads as before.
   fetchPage: ({kinds, tags, ...params}, signal) => fetchSearchPage([...(kinds.length ? kinds : ['all']).map(kind => ['kind', kind]),
     ...tags.map(tag => ['tag', tag]), ...Object.entries(params)], signal),
-  hydrate: hydrateSearchPage, isStale: staleSearchHit, reveal: openTimelineOriginal,
+  hydrate: hydrateSearchPage, isStale: staleSearchHit, reveal: openTimelineOriginal, observeProfiles: followSenderProfiles,
   describe: ({kinds, tags}) => [kinds.length ? kinds.map(kind => TYPE_FILTERS[kind]).join(' or ') : 'All',
     ...(tags.length ? [`${tags.length > 1 ? 'Tags' : 'Tag'}: ${tags.map(id => messageTags.tagName(id)).join(' or ')}`] : [])].join(' · '),
   focusTarget: () => typeFilterButton,
@@ -262,7 +301,7 @@ const messageSearch = createMessageSearch({
   isActive: () => currentDevice && activeView === 'search' && !searchPage.hidden,
   fetchPage: fetchSearchPage, hydrate: hydrateSearchPage,
   addStar: favorites.addStar, isStale: staleSearchHit,
-  goToMessage: openSearchMessage, tagName: id => messageTags.tagName(id),
+  goToMessage: openSearchMessage, tagName: id => messageTags.tagName(id), observeProfiles: followSenderProfiles,
 });
 
 const activeWrites = new Set(), recoveryURLs = [];
@@ -630,11 +669,19 @@ function syncLinkPreviews() {
     else if (!favoritesPage.hidden) root = document.querySelector('#favorites-results');
   }
   FerryMedia.check();
-  FerryLinkPreview.setActiveView(preferences.links === 'card' ? root : null);
+  FerryLinkPreview.setActiveView(serverLinkPreviews && preferences.links === 'card' ? root : null);
+}
+function linkPreviewsChanged() {
+  browserSettings.setLinkPreviewAvailability(serverLinkPreviews);
+  FerryLinkPreview.reset();
+  for (const {message, body} of rendered.values()) if (message.kind === 'text') renderPreviewText(body, message);
+  favorites.preferenceChanged('links'); messageSearch.preferenceChanged('links'); timelineFilter.preferenceChanged('links');
+  syncLinkPreviews();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { invalidateConfirmation(); localAI.invalidate(); interactions.closeMenu(); imageGallery?.close(); }
   else { resumeUncoveredFigures(); if (currentDevice && (!localAI.ordinary || activeView === 'settings')) void localAI.refresh(); }
+  if (!document.hidden && currentDevice && supportsLinkPreviews) void linkPreviewSettings.poll(true);
   updateComposer(); syncLinkPreviews();
 });
 
@@ -655,6 +702,7 @@ function confirmationScope(origin) {
 }
 
 function showAccess(message = "", clearCredential = true, passwordRequired = false) {
+  clearActionNotice();
   invalidateConfirmation();
   resetTimelineFilter(); restoreChatPosition = null;
   timelines.disconnect(); discardRecovery(); activeWrites.clear();
@@ -665,6 +713,9 @@ function showAccess(message = "", clearCredential = true, passwordRequired = fal
   localGate.clearPasswords();
   sharedAccess.disconnect();
   fileLimitSettings.disconnect();
+  linkPreviewSettings.disconnect();
+  serverLinkPreviews = supportsLinkPreviews = false;
+  browserSettings.setLinkPreviewAvailability(false);
   serverFileLimit = FerryFileLimit.defaultBytes;
   accessPasswordInput.value = "";
   document.querySelectorAll('.viewer').forEach(viewer => viewer.click());
@@ -800,6 +851,7 @@ function selectView(view) {
     localGate.clearPasswords();
     sharedAccess.clear();
     fileLimitSettings.clear();
+    linkPreviewSettings.clear();
   }
   if (activeView === 'timeline' && view !== 'timeline') {
     touchY = null; pager.leave(); batches.clearActions();
@@ -852,14 +904,14 @@ function selectView(view) {
   else deviceButton.removeAttribute("aria-current");
   if (settingsActive) {
     localGate.settings();
-    void sharedAccess.load(); void fileLimitSettings.load(); void localAI.refresh();
+    void sharedAccess.load(); void fileLimitSettings.load(); void linkPreviewSettings.load(); void localAI.refresh();
   }
   syncTimelineSurface();
   if (chatVisible() && restoreChatPosition) { restoreChatPosition(); restoreChatPosition = null; }
   historyMotion.sync(); // A view switch can change the document's offset without a scroll gesture.
 }
 
-async function showApp(device, headers, maxFileBytes) {
+async function showApp(device, headers, maxFileBytes, linkPreviews) {
   if (!localGate.open) return;
   invalidateConfirmation();
   imageGallery?.close();
@@ -875,6 +927,9 @@ async function showApp(device, headers, maxFileBytes) {
   authGeneration += 1;
   currentDevice = device;
   serverFileLimit = FileLimitFormat.valid(maxFileBytes) ? maxFileBytes : FerryFileLimit.defaultBytes;
+  supportsLinkPreviews = typeof linkPreviews === 'boolean' || headers.get('X-Ferry-Link-Previews') === '1';
+  serverLinkPreviews = linkPreviews === true;
+  browserSettings.setLinkPreviewAvailability(serverLinkPreviews);
   resetTimeline(headers.get('X-Ferry-History') === '1'); // Reset the rows and all four cursors together.
   supportsSenderPhotos = headers.get('X-Ferry-Sender-Photos') === '1';
   supportsSenderNames = headers.get('X-Ferry-Sender-Names') === '1';
@@ -984,6 +1039,7 @@ async function openTimelineOriginal(id, sequence, signal, admitted, minVersion =
   // Filter hits contain no interactive markup. Never patch a stale original
   // with that partial snapshot merely to make its edit version look current.
   if (editVersion(page.messages[0]) < minVersion) throw new Error('The message changed. Try opening it again.');
+  followSenderProfiles(page.messages);
   renderMessage(page.messages[0]);
   senderRuns.refresh(); // Settle run spacing before measuring or scrolling.
   focusTimelineMessage(id);
@@ -1176,9 +1232,11 @@ function updateComposer() {
   attachmentQueue.hidden = !count;
   composer.classList.toggle("has-attachment", count > 0);
   syncFilterDisabled();
-  composerControls.disabled = Boolean(sendProgress) || !timelines.ready || messagesElement.hidden;
+  // Uploads lock the queue; a text send keeps focus and the next draft editable.
+  // Send itself and attachment staging remain fenced by sendProgress.
+  composerControls.disabled = Boolean(sendProgress && count) || !timelines.ready || messagesElement.hidden;
   textInput.disabled = (count > 0 && localAI.ordinary) || voice.busy;
-  attachButton.disabled = interactions.attachmentsLocked;
+  attachButton.disabled = Boolean(sendProgress) || interactions.attachmentsLocked;
   for (const button of attachmentQueue.querySelectorAll('.remove-file')) button.disabled = interactions.attachmentsLocked;
   sendButton.disabled = Boolean(sendProgress) || voice.busy || (!count && !textInput.value.trim());
   conversationElement.classList.toggle('interactive-chat', !localAI.ordinary);
@@ -1231,12 +1289,16 @@ function receiveEdit(message, creationCursor = Infinity) {
 // Shared by message rows and active result views. Pass the original message text,
 // not a truncated search snippet: the server authorizes the exact source token.
 function renderPreviewText(body, message) {
-  renderMessageLinks(body, message, preferences, async (url, signal) => {
+  renderMessageLinks(body, message, {...preferences, links: serverLinkPreviews ? preferences.links : 'address'}, async (url, signal) => {
     const response = await authenticatedFetch(`/api/v1/messages/${encodeURIComponent(message.id)}/link-preview`, {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}), cache: 'no-store', signal,
     });
     signal.throwIfAborted();
     if (response.status === 401) showAccess('This device is no longer connected.');
+    if (response.status === 403 && serverLinkPreviews) {
+      serverLinkPreviews = false; linkPreviewsChanged();
+      if (supportsLinkPreviews) void linkPreviewSettings.poll(true);
+    }
     return response;
   });
   // Progressive display only: the answer reuses the anchors painted above, and their cards follow the same setting.
@@ -1316,12 +1378,12 @@ function messageFrame(message) {
     time.before(marker);
   } else if (message.kind === 'file') displayFile(body, message);
   article.append(head, body);
+  senderRuns.frame(article, message);
   return {article, message, head, body};
 }
 
 function renderMessage(message) {
   if (retracted.has(message.id)) return;
-  senderRuns.note(message);
   if (rendered.has(message.id)) { receiveEdit(message); return; }
   welcome.hidden = true;
   const row = messageFrame(message);
@@ -1975,10 +2037,17 @@ function setActionLabel(button, label) {
 }
 
 function copyControl(row) {
+  let noticeOwner;
   const button = actionButton("Copy", ACTION_ICON_PATHS.copy);
-  const show = (label, paths) => {
+  const show = (label, paths, report = '') => {
     button.replaceChildren(createIcon(paths, "action-icon"));
     setActionLabel(button, label);
+    if (report || activityStatus === button.dataset.report) {
+      activityStatus = button.dataset.report = report;
+      renderStatus();
+    }
+    if (report && composerShell.hidden) noticeOwner = showActionNotice(report);
+    else if (!report && noticeOwner) { clearActionNotice(noticeOwner); noticeOwner = null; }
   };
   button.addEventListener("click", () => {
     const textElement = row.body.querySelector('.message-text');
@@ -1987,12 +2056,12 @@ function copyControl(row) {
     // message as the keyboard location before making any manual selection.
     textElement.closest('article').focus({preventScroll: true});
     if (copied) {
-      show("Copied", ACTION_ICON_PATHS.copied);
+      show("Copied", ACTION_ICON_PATHS.copied, 'Copied.');
     } else {
       // Leave the text selected so the platform's copy shortcut still works.
       textElement.showSourceForSelection?.(row.message.text);
       getSelection().selectAllChildren(textElement);
-      show("Text selected; press your copy shortcut", ACTION_ICON_PATHS.copy);
+      show("Text selected; press your copy shortcut", ACTION_ICON_PATHS.copy, 'Text selected; press your copy shortcut.');
     }
     setRecallResult(button.getAttribute('aria-label'));
     renderRecallToolbar();
@@ -2101,6 +2170,7 @@ function confirmFeed(payload) {
 
 function applyHistory(page, initial) {
   timelineEdits.commit(page); // Recheck at synchronous admission, before changing any cursor.
+  followSenderProfiles(page.messages);
   messageTags.seedHistory(page, initial);
   favorites.seedHistory(page, initial);
   // fileBatchLayout inserts by creation sequence (including the earliest member
@@ -2160,13 +2230,14 @@ function rememberSent(place, message) {
   else place.afterRead = Math.max(place.afterRead, pager.readSerial + 1);
 }
 
-async function showSent() { await loadMessages(); }
+async function showSent() { await pager.refresh(); }
 
 function applyFeed(page, limit, more) {
   const follow = followsNewest();
   const restore = !follow && chatVisible() && (page.edited_messages || []).some(m =>
     rendered.has(m.id) && (m.reply_markup || rendered.get(m.id).message.reply_markup)) ? resultAnchor(messagesElement) : null;
   timelineEdits.commit(page);
+  followSenderProfiles([...page.messages, ...(page.edited_messages || [])]);
   for (const id of page.retracted_ids || []) removeMessage(id);
   for (const message of page.edited_messages || []) receiveEdit(message, page.next_cursor);
   for (const message of page.messages) renderMessage(message);
@@ -2174,6 +2245,7 @@ function applyFeed(page, limit, more) {
   if (pager.liveOnly) notifications.openFeed(page.messages);
   timelineEdits.advanced(page.next_cursor);
   timelineFilter.feedChanged(page);
+  if (page.messages.length || page.edited_messages?.length || page.retracted_ids?.length) messageSearch.markChanged();
   const moreStars = favorites.readPage(page, limit, more);
   const moreTags = messageTags.readPage(page, limit);
   confirmFeed(page);
@@ -2382,7 +2454,7 @@ async function loadSession() {
     if (!response.ok) throw new Error(await readError(response));
     const payload = await response.json();
     if (generation !== authGeneration || token !== deviceToken || !localGate.open) return;
-    await showApp(payload.device, response.headers, payload.max_file_bytes);
+    await showApp(payload.device, response.headers, payload.max_file_bytes, payload.link_previews);
   } catch (error) {
     if (generation !== authGeneration || token !== deviceToken || error.name === "AbortError") return;
     showAccess(error.message, false);
@@ -2441,13 +2513,14 @@ async function joinAccess(password) {
   accessPasswordInput.value = "";
   deviceToken = payload.token;
   storageError = storeToken(payload.token) ? "" : "Browser storage is unavailable. Keep this tab open until you reconnect.";
-  await showApp(payload.device, response.headers, payload.max_file_bytes);
+  await showApp(payload.device, response.headers, payload.max_file_bytes, payload.link_previews);
 }
 
 function pollServer() {
   if (!localGate.open) return;
   notifications.tick();
   if (currentDevice) {
+    if (!document.hidden && supportsLinkPreviews) void linkPreviewSettings.poll();
     void sidebarUI.sync();
     if (!document.hidden || notifications.followsOpen) loadMessages();
     void timelines.refresh();

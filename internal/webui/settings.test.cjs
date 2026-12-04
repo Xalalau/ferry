@@ -30,7 +30,7 @@ async function fixture(t, before, messages = [text], site = origin) {
       const json = body => route.fulfill({json:body});
       if (method === 'GET' && p === '/api/v1/server/storage') return route.fulfill({status:404});
       if (p === '/api/v1/access') return json({password_required:false});
-      if (p === '/api/v1/access/join' || p === '/api/v1/session') return json({token:'device-token',device:{id:'me',name:'Joined browser'}});
+      if (p === '/api/v1/access/join' || p === '/api/v1/session') return json({token:'device-token',device:{id:'me',name:'Joined browser'},link_previews:true});
       if (p === '/api/v1/messages') {
         const after = Number(url.searchParams.get('after'));
         const favorite = Number(url.searchParams.get('after_favorite'));
@@ -45,6 +45,8 @@ async function fixture(t, before, messages = [text], site = origin) {
         const f = form.get('file'); files.push([f.name, await f.text(), req.headers()['x-ferry-batch-id']]); return json({});
       }
       if (p === '/api/v1/devices') return json({devices:[{id:'me',name:'Joined browser',kind:'browser'}]});
+      // The appearance fixture models a server whose owner explicitly enabled previews.
+      if (p === '/api/v1/settings/link-previews') return json({enabled:true});
       if (p === '/api/v1/settings/file-limit') return json({max_file_bytes:536870912});
       if (p === '/api/v1/settings/access') {
         if (method === 'PUT') state.password = req.postDataJSON().password === 'shared';

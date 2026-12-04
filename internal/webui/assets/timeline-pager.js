@@ -168,7 +168,22 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
         changed(); restore?.();
       }
     }
-    if (drain && current()) void load(false, false);
+    if (drain && current()) await load(false, false);
+  }
+
+  // Timers join nothing. A confirmed send waits for the read already in flight
+  // and then for one that starts afterwards, including its catch-up pages.
+  let reading = null;
+  function poll() {
+    const idle = !feed, pending = load(false, false);
+    if (idle && feed) reading = pending;
+    return pending;
+  }
+  async function refresh() {
+    const owner = session();
+    await reading;
+    if (!owner || owner.aborted || session() !== owner) return;
+    await poll(); await reading;
   }
 
   function leave() {
@@ -178,7 +193,7 @@ function createTimelinePager({session, read, favoriteQuery, applyHistory, applyF
   }
   function invalidate() { feed?.abort(); feed = null; before = 0; paused = false; leave(); }
   return {
-    poll: () => load(false, false), more: () => paused ? load(false, true) : load(true, true),
+    poll, refresh, more: () => paused ? load(false, true) : load(true, true),
     leave, cleared() { if (mode === 'legacy') mode = 'legacy-live'; invalidate(); },
     reset(supportsHistory = true) { initialized = false; mode = supportsHistory ? 'opening' : 'legacy'; creation = recall = edit = 0; invalidate(); },
     get before() { return before; }, get paused() { return paused; }, get busy() { return paused ? !!feed : !!older; },

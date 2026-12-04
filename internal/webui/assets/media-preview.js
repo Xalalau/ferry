@@ -202,7 +202,21 @@ const FerryMedia = (() => {
         await started.catch(() => { s.view?.say('Press play to start.'); s.view?.sync(); });
       } else { media.pause(); s.view?.sync(); }
     }
-    const failed = () => { const shown = s.view; stop(); shown?.say(`Cannot play this ${kind}. Try again or download the original.`); };
+    const failed = () => {
+      if (active !== s) return;
+      const shown = s.view;
+      const box = s.root?.getBoundingClientRect();
+      const visible = s.root?.isConnected && !s.root.closest('[hidden], details:not([open])') && box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+      stop();
+      shown?.say(`Cannot play this ${kind}. Try again or download the original.`);
+      // A hidden chat row is still mounted after navigating to Settings.
+      // Its private status cannot report failure to the user on that page.
+      if (!visible) {
+        const message = `Cannot play “${s.name}”. Try again or download the original.`;
+        setAttachmentError(message);
+        if (composerShell.hidden) showActionNotice(message);
+      }
+    };
     active = s; session.addEventListener('abort', stop, {once: true});
     bind(s);
     view.say(`Opening ${kind}…`); view.sync();

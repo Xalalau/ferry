@@ -22,6 +22,7 @@
     <script src="/site-preview.js" defer></script>
     <script src="/file-limit.js" defer></script>
     <script src="/file-limit-settings.js" defer></script>
+    <script src="/link-preview-settings.js" defer></script>
     <script src="/export.js" defer></script>
     <script src="/media-preview.js" defer></script>
     <script src="/voice-recorder.js" defer></script>
@@ -68,6 +69,10 @@
       </form>
     </section>
     <div id="app-shell" hidden>
+      <div id="action-notice" hidden>
+        <span id="action-notice-text" role="status"></span>
+        <button id="action-notice-close" type="button" aria-label="Dismiss message">×</button>
+      </div>
     <aside class="sidebar" id="sidebar" aria-label="Ferry navigation" hidden>
       <div class="sidebar-top">
         <div class="sidebar-header">
@@ -739,13 +744,13 @@
               <div class="settings-checks"><label><input type="checkbox" id="group-files" checked>Group files from the same send</label></div>
               <label class="settings-choice">Inline images<select id="images" aria-describedby="images-hint"><option value="auto">Preview automatically</option><option value="tap">Tap to preview</option></select></label>
               <label class="settings-choice">Supported links<select id="links" aria-describedby="preview-note"><option value="card">Automatic previews</option><option value="address">Address only</option></select></label>
-              <div class="settings-checks"><label><input type="checkbox" id="auto-youtube-thumbnails" aria-describedby="preview-note" checked>Show YouTube video previews</label></div>
+              <div class="settings-checks"><label><input type="checkbox" id="auto-youtube-thumbnails" aria-describedby="preview-note" disabled>Show YouTube video previews</label></div>
               <div class="panel-copy">
-                <p id="preview-note">Ferry contacts linked sites for previews; your browser loads YouTube thumbnails.</p>
+                <p id="preview-note">Available only when link previews are enabled under This server. Address only hides cards in this browser; it does not prevent other devices from requesting previews.</p>
                 <details class="settings-detail">
                   <summary>Preview limits &amp; privacy</summary>
                   <p id="images-hint">Images over 8 MiB are download-only.</p>
-                  <p>For a visible link, the site sees your server’s IP address and the requested path and query. Choose Address only to skip preview requests.</p>
+                  <p>When the server switch is on, a visible link can make the server contact its site, including links sent from another device. The site sees your server’s IP address and the requested path and query. A preview may use up a one-time sign-in or password-reset link. Turn link previews off under This server to stop requests from every device.</p>
                   <p>Ferry asks YouTube for video details. Your browser loads thumbnails from i.ytimg.com; the player loads only when you play a video. YouTube sees your IP address and the video ID. The referrer can identify your Ferry origin, not the page path or query.</p>
                 </details>
               </div>
@@ -868,6 +873,16 @@
           </section>
           <section class="access-settings" id="server-settings" aria-labelledby="server-settings-title">
             <h3 id="server-settings-title">This server</h3>
+            <div class="settings-split" aria-labelledby="link-previews-title">
+              <div class="panel-copy">
+                <h4 id="link-previews-title">Link previews</h4>
+                <p id="server-preview-note">Applies to every device on this server. Off by default. Turning this on lets the server contact sites linked from any device, exposing its IP address and the requested path and query. Previewing a one-time sign-in or password-reset link may use it up.</p>
+              </div>
+              <div class="settings-fields">
+                <div class="settings-checks"><label><input type="checkbox" id="link-previews" aria-describedby="server-preview-note" disabled>Show link previews</label></div>
+                <output id="link-previews-status" role="status"></output>
+              </div>
+            </div>
             <form class="settings-split" id="file-limit-settings" aria-labelledby="file-limit-title" novalidate>
               <div class="panel-copy">
                 <h4 id="file-limit-title">Maximum file size</h4>

@@ -30,6 +30,8 @@ Ferry 是自己设备之间的聊天工具，运行在**可信私网**中。从�
 
 [使用指南](docs/user-guide.zh-Hans.md)介绍具体操作和各平台限制。以上介绍的是当前源码；要了解某个正式版包含的功能，请查看其[发布说明](https://github.com/max1874/ferry/releases)。
 
+当前源码集成的历史、文件和媒体流程另见[功能指南](docs/features.zh-Hans.md)。链接预览须先在 **Settings → This server** 中查看外站访问提示并启用；YouTube 预览还需本机单独选择。
+
 ## 快速开始
 
 以下两种 Docker 安装方式**任选一种**。都需要一台保持开机、装有 Docker 和 Compose v2 的电脑，同时运行服务端和 Web 应用。全新安装请从空目录开始。**已有部署？** 升级或切换到源码构建前，请[先备份](#升级与备份)。
@@ -109,7 +111,7 @@ scripts/ferry-data.sh backup ../ferry-before-upgrade.tar.gz
 
 ## 安全
 
-Ferry 在**可信私网**中使用明文 HTTP，不要将服务暴露到公网。加入的设备互相信任：任何一台都能删除消息，或让时间线自动清理旧消息，但已下载的副本和备份不受影响。当前源码中的链接卡片默认开启；若要避免预览向外部发起请求，请选 **Settings → Timeline content → Supported links → Address only**。参见[安全说明](SECURITY.zh-Hans.md)与[隐私政策](PRIVACY.zh-Hans.md)。
+Ferry 在**可信私网**中使用明文 HTTP，不要将服务暴露到公网。加入的设备互相信任：任何一台都能删除消息，或让时间线自动清理旧消息，但已下载的副本和备份不受影响。链接预览在整个服务器上默认关闭。启用后，服务器可能访问任何设备发送的链接，包括一次性登录链接。每台设备还可选择 **Settings → Timeline content → Supported links → Address only**，独立拒绝预览。参见[安全说明](SECURITY.zh-Hans.md)与[隐私政策](PRIVACY.zh-Hans.md)。
 
 ## 许可证
 

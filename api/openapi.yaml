@@ -6,7 +6,7 @@ info:
     A timeline is shared history, not an access-control boundary. The catalog,
     device sessions, Devices and access settings are server-wide. Joined devices
     can act on any timeline. Existing content paths always mean `default`;
-    older clients, the native apps and ferry-export use only that timeline.
+    older clients and ferry-export use only that timeline.
 
     Use the explicitly listed /api/v1/timelines/{timeline_id}/… content paths
     for the chosen timeline. With timeline_id=default they address the same
@@ -166,6 +166,11 @@ paths:
         "200":
           description: Current authenticated device.
           headers:
+            X-Ferry-Favorites: { schema: { const: "1" }, description: Shared favorites and independent change cursors. }
+            X-Ferry-File-Groups: { schema: { const: "1" }, description: Explicit upload batches and exact-member ZIP exports. }
+            X-Ferry-Search: { schema: { const: "1" }, description: Full-history search and content categories. }
+            X-Ferry-Export: { schema: { const: "1" }, description: Folder export pages and streamed snapshot ZIPs. }
+            X-Ferry-Link-Previews: { schema: { const: "1" }, description: Preview POST supported behind the shared switch, initially off. }
             X-Ferry-Local-AI: { $ref: '#/components/headers/LocalAICapability' }
             X-Ferry-Timelines: { $ref: '#/components/headers/TimelinesCapability' }
             X-Ferry-History: { $ref: '#/components/headers/HistoryCapability' }
@@ -177,8 +182,9 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [device]
+                required: [device, max_file_bytes, link_previews]
                 properties:
+                  link_previews: { type: boolean, description: Server-wide preview setting; absent on older servers, which clients treat as off. }
                   device: { $ref: "#/components/schemas/Device" }
                   max_file_bytes: { $ref: '#/components/schemas/FileLimitBytes', description: "The server's current maximum file size, for validating files before an upload. Older servers omit it; assume FileLimitBytes.default then. The upload route stays authoritative." }
                 additionalProperties: false
@@ -612,7 +618,7 @@ paths:
         Compare expected_name with the stored name exactly, then apply the trimmed name. Case-only
         changes are allowed. Renaming preserves history, timeline and file URLs, and the export archive ID.
         A changed name advances the revision, invalidating earlier clear/delete confirmations and
-        revision-bound export requests or ZIP tickets. An unchanged name keeps the revision.
+        revision-bound folder export requests. ZIP tickets keep their issued content snapshot. An unchanged name keeps the revision.
       requestBody:
         required: true
         description: One JSON object, at most 2048 bytes. No extra or duplicate fields.
@@ -656,7 +662,7 @@ paths:
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
     post:
       summary: Recall the entire confirmed history but keep the timeline
-      description: The same confirmation is required for every timeline, including Default and the managed timeline. Recalls every live message, including unloaded items, removes their stars and deletes stored attachments. Does not affect another timeline or sends committed after the clear. New reads of recalled files fail and the old ZIP revision expires; bytes already copied outside Ferry, completed exports and backups cannot be recalled. Even an empty clear consumes the confirmed revision.
+      description: The same confirmation is required for every timeline, including Default and the managed timeline. Recalls every live message, including unloaded items, removes their stars and deletes stored attachments. Does not affect another timeline or sends committed after the clear. New reads of recalled files fail and ZIPs covering those messages become invalid; bytes already copied outside Ferry, completed exports and backups cannot be recalled. Even an empty clear consumes the confirmed revision.
       requestBody: { $ref: '#/components/requestBodies/TimelineConfirmation' }
       responses:
         "200": { $ref: '#/components/responses/TimelineCleared' }
@@ -940,7 +946,7 @@ paths:
   /api/v1/search:
     get:
       security: [{ deviceBearer: [] }, { integrationBearer: [] }]
-      description: Search current message text or original filenames across the full timeline. Matching is a literal Unicode case-insensitive substring; no file contents or recalled items are included. Results use descending creation sequence. Only the five listed parameters are accepted. q, before and limit appear at most once; kind and tag may repeat (explode form, e.g. kind=media&kind=link&tag=A&tag=B) without repeating a value. Repeated values of one parameter are alternatives (any may match); q, the kinds and the tags combine (all must match). A single kind or tag behaves exactly as before. Subsequent pages reflect the current history, not a snapshot.
+      description: Search current message text or original filenames across the full timeline. Matching is a literal Unicode case-insensitive substring; no file contents or recalled items are included. Results use descending creation sequence. Only the five listed parameters are accepted. q, before and limit appear at most once; kind and tag may repeat (explode form, e.g. kind=media&kind=link&tag=A&tag=B) without repeating a value. Repeated values of one parameter are alternatives (any may match); q, the kinds and the tags combine (all must match). A single kind or tag behaves exactly as before. Each page and its change-feed watermarks share one read snapshot; subsequent pages reflect the then-current history.
       parameters:
         - name: q
           in: query
@@ -1036,7 +1042,7 @@ paths:
     post:
       description: |
         Send an empty authenticated POST (no JSON). Issues an uncached, in-memory
-        ticket bound to this device, archive and live timeline revision. Its two
+        ticket bound to this device, timeline, archive and the last message sequence at issuance. Its two
         minutes are an admission window, not retention of ZIP bytes: Ferry never
         builds or stores an archive on disk. Restart invalidates outstanding links.
       responses:
@@ -1053,8 +1059,9 @@ paths:
         the transcript or other batch members. Send their IDs and the canonical
         batch_id returned on the file messages (not the client's upload key).
         The entire selection must still be live in that batch. Request body limit:
-        16384 bytes. Uses the same device/archive/revision binding, two-minute
-        admission window and pool of 64 outstanding tickets as full ZIP links.
+        16384 bytes. Bound to this device, timeline, archive and the exact selected
+        message IDs. Uses the same two-minute admission window and pool of 64
+        outstanding tickets as full ZIP links.
       requestBody:
         required: true
         content:
@@ -1090,7 +1097,7 @@ paths:
       security: []
       description: |
         Use the unprefixed URL from the grant, including for named timelines.
-        The ticket selects the timeline and revision, not a header or bearer.
+        The ticket selects the timeline and issuance snapshot, not a header or bearer. Later messages are excluded and do not invalidate it.
         A full ZIP streams conversation.txt and each original attachment at its
         directory export path. A group ZIP streams only the exact selected files
         in increasing creation sequence, at portable paths prefixed with the file's
@@ -1098,8 +1105,7 @@ paths:
         as needed. No folder picker, intermediate archive, resume, or completion receipt. A GET
         admitted before expiry may continue for up to 40 minutes. Only one GET
         per ticket and two archive readers per server can run concurrently.
-        After output begins, a changed timeline, revoked issuer, missing/short
-        blob or interrupted transfer aborts the response without sealing the ZIP.
+        After output begins, editing, starring or recalling covered content ends a full ZIP; a group ZIP ends when a selected original is recalled. Revoking the issuer, removing the timeline, a missing/short blob or an interrupted transfer aborts either response without sealing the ZIP.
       responses:
         "200":
           description: Uncompressed ZIP attachment named Ferry-<archive_id>.zip.
@@ -1115,7 +1121,7 @@ paths:
         "500": { $ref: "#/components/responses/Error" }
     head:
       security: []
-      description: Validate the grant and return attachment headers only. Does not enumerate history, open blobs or start a reader.
+      description: Validate the grant and return attachment headers only. Checks covered membership and current authorization without opening blobs or starting a reader.
       responses:
         "200": { description: Current grant; archive length is not precomputed. }
         "404": { description: 'Invalid, expired, stale or revoked grant.' }
@@ -1216,7 +1222,9 @@ paths:
   /api/v1/messages/{message_id}/link-preview:
     post:
       description: |
-        Clients may request a visible link in the active view when link cards are enabled.
+        Clients may request a visible link in the active view only when the server-wide
+        link preview switch and this client's link-card preference are both enabled.
+        The server switch starts off; a local preference cannot enable it.
         The server verifies the exact original token in the live message before fetching
         and before returning results. For a recognized literal HTTPS YouTube watch,
         shorts or youtu.be link, it requests the public oEmbed title, then may read
@@ -1269,7 +1277,7 @@ paths:
                           data: { type: string, contentEncoding: base64, maxLength: 349528 }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error", description: "link_previews_off — the server-wide switch is off; integration bearers are also denied." }
         "404": { $ref: "#/components/responses/Error", description: No such timeline or no such link in a live text message here. }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
@@ -2019,6 +2027,60 @@ paths:
   /api/v1/timelines/{timeline_id}/export/group-zip-link:
     $ref: '#/paths/~1api~1v1~1export~1group-zip-link'
     parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+  /api/v1/settings/link-previews:
+    get:
+      responses:
+        "200":
+          description: Server-wide link preview switch. Off until a device turns it on.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error", description: Integration tokens cannot access server settings. }
+    put:
+      description: |
+        Any connected device can turn link previews on or off for every device. While on,
+        the server fetches visible links sent from any device; clients confirm that with
+        the user before turning it on.
+      requestBody:
+        required: true
+        description: One JSON object, at most 1024 bytes. No extra or duplicate fields.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+      responses:
+        "200":
+          description: The stored switch.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LinkPreviewSetting" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error", description: Integration tokens cannot access server settings. }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/favorites:
+    get:
+      security: [{ deviceBearer: [] }, { integrationBearer: [] }]
+      description: Live starred messages in descending creation order, including current edit and favorite state. A page excludes pending deletion intents. Only before and limit are accepted, each at most once with a nonempty value.
+      parameters:
+        - { name: before, in: query, description: Exclusive creation sequence; zero starts with the newest., schema: { type: integer, format: int64, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: Requested favorite page and four content change-feed watermarks and timeline tag marks from the same read snapshot, plus an exclusive older-page cursor.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SnapshotMessagePage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: '#/components/responses/TimelineNotFound' }
+
+  /api/v1/timelines/{timeline_id}/favorites:
+    $ref: '#/paths/~1api~1v1~1favorites'
+    parameters: [{ $ref: '#/components/parameters/TimelineID' }]
+
 components:
   headers:
     LocalAICapability:
@@ -2110,6 +2172,16 @@ components:
       scheme: bearer
       description: Dedicated AI token for a compatible connector (scope ai_bridge), bound to the immutable ID of the managed timeline. Only claim, attachment, attachment/check, result, progress and menu operations accept this token; no device or API token qualifies for them.
   schemas:
+    LinkPreviewSetting:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+      additionalProperties: false
+    SnapshotMessagePage:
+      description: Original messages and current stars with timeline content and tag watermarks from the same read snapshot.
+      allOf:
+        - $ref: '#/components/schemas/HistoryPage'
     AIID:
       type: string
       minLength: 32
@@ -2676,11 +2748,9 @@ components:
         next_tag_cursor: { type: integer, format: int64, minimum: 0, description: Timeline-wide tag high-water mark of this snapshot; start after_tag polling from it. Older servers omit it. }
         tags_revision: { $ref: '#/components/schemas/TagsRevision', description: Catalog revision of this snapshot. Older servers omit it. }
     ResultPage:
-      description: Search results include page-local star states and omit reply menus, as does history=favorites. Older servers may omit favorite_changes.
-      required: [favorite_changes]
+      description: Search originals omit reply menus and include page-local star state plus content and tag watermarks from one read snapshot. Older servers may omit these watermarks.
       allOf:
-        - $ref: '#/components/schemas/BackwardPageFields'
-      unevaluatedProperties: false
+        - $ref: '#/components/schemas/HistoryPage'
     BackwardPageFields:
       type: object
       required: [messages, has_more, next_before]
@@ -2815,7 +2885,7 @@ components:
       required: [url, expires_at]
       properties:
         url: { type: string, description: "Same-origin path of the form /api/v1/downloads/{ticket}." }
-        expires_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, description: Initial admission deadline. Playback requests may renew it to 30 minutes idle, capped at 12 hours from issuance; ordinary downloads never renew it. }
       additionalProperties: false
     FileMessage:
       type: object

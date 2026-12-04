@@ -25,6 +25,7 @@ func (s *server) registerTimelineRoutes(api *protectedAPI) {
 	}{
 		{"GET", "/messages", readContent, s.listMessages},
 		{"GET", "/search", readContent, s.searchMessages},
+		{"GET", "/favorites", readContent, s.listFavorites},
 		{"GET", "/export", readContent, s.exportTimeline},
 		{"POST", "/export/zip-link", deviceOnly, s.createZIPLink},
 		{"POST", "/export/group-zip-link", deviceOnly, s.createGroupZIPLink},

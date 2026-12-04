@@ -131,6 +131,7 @@ class LegacyServerTest {
         model.beginEdit(row.id); model.setFavorite(row.id, true); model.setStorageHeaderVisible(true)
         assertNull(model.loadLinkPreview(row, "https://example.com/page"))
         model.openSettings(); runCurrent()
+        model.linkPreviews(); runCurrent() // Retry must also stay local once the server is known to be old.
         advanceTimeBy(120_000); runCurrent()
 
         val s = model.state.value
@@ -139,6 +140,8 @@ class LegacyServerTest {
         assertFalse(s.canReadStorage); assertEquals(PagePosition(0), s.timelinePage)
         // Settings says what this server cannot do, without asking it; the access setting it does have is read.
         assertEquals("This server does not support changing the maximum file size.", s.fileLimit.error)
+        assertEquals("This server does not support managing link previews.", s.linkPreviewSettings.error)
+        assertFalse(s.linkPreviewSettings.loaded); assertFalse(s.display.serverLinkPreviews)
         assertFalse(s.integrations.aiSupported); assertEquals(false, s.access?.required)
         assertEquals(ConnectionPhase.CONNECTED, s.phase); assertNull(s.statusMessage); assertNull(s.sendError)
 

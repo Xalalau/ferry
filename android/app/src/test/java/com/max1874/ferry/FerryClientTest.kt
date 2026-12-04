@@ -324,6 +324,11 @@ class FerryClientTest {
         })
         fun refusal() = runBlocking { runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() } as PagingUnavailable
         assertTrue(refusal().plainFeed)
+        // Invalid JSON shaped like an old feed must not opt the session into legacy mode.
+        for (invalid in listOf("{\"messages\":\"bad\",\"next_cursor\":0}", "{\"messages\":[],\"next_cursor\":-1}")) {
+            bytes = invalid.toByteArray()
+            assertTrue(runBlocking { runCatching { client.history(endpoint, "token", History.TIMELINE) }.exceptionOrNull() } is FerryProtocolException)
+        }
         // A refused read, or a paged page without its watermarks, offers no feed to fall back to.
         bytes = "404 page not found\n".toByteArray()
         for (code in listOf(400, 404, 405)) { status = code; assertTrue(!refusal().plainFeed) }
@@ -506,6 +511,35 @@ class FerryClientTest {
         }
         response = " ".repeat(4096) + """{"available_bytes":1,"total_bytes":1}"""
         assertTrue(runCatching { client.serverStorage(server, "device") }.exceptionOrNull() is FerryProtocolException)
+    }
+
+    @Test fun linkPreviewSettingsUseTheServerOriginAndRequireAnExactBooleanAcknowledgment() = runBlocking {
+        val server = ServerEndpoint.parse("https://ferry.local:42817").scoped("ab".repeat(16))
+        for (enabled in listOf(null, false, true)) {
+            val connection = FakeConnection(200, "{\"enabled\":${enabled ?: false}}".toByteArray(), "application/json")
+            val client = FerryClient(MemoryContentStore(), openConnection = {
+                assertEquals("https://ferry.local:42817/api/v1/settings/link-previews", it.toString()); connection
+            })
+            assertEquals(enabled ?: false, client.linkPreviews(server, "device-token", enabled))
+            assertEquals(if (enabled == null) "GET" else "PUT", connection.requestMethod)
+            assertEquals("Bearer device-token", connection.getRequestProperty("Authorization"))
+            assertTrue(!connection.instanceFollowRedirects)
+            if (enabled == null) assertEquals(0, connection.sent.size())
+            else {
+                val body = JSONObject(connection.sent.toString(Charsets.UTF_8))
+                assertEquals(setOf("enabled"), body.keys().asSequence().toSet()); assertEquals(enabled, body.get("enabled"))
+            }
+        }
+        for (body in listOf("{}", "{\"enabled\":\"true\"}", "{\"enabled\":null}", "{\"enabled\":1}", "{\"enabled\":false}")) {
+            val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, body.toByteArray(), "application/json") })
+            assertTrue(runCatching { client.linkPreviews(server, "token", true) }.exceptionOrNull() is FerryProtocolException)
+        }
+        val device = "\"device\":{\"id\":\"$id\",\"name\":\"Pixel\",\"kind\":\"android\",\"created_at\":\"2026-08-30T10:00:00Z\"}"
+        for (enabled in listOf(false, true)) {
+            val body = "{$device,\"link_previews\":$enabled}"
+            val client = FerryClient(MemoryContentStore(), openConnection = { FakeConnection(200, body.toByteArray(), "application/json") })
+            assertEquals(enabled, client.sessionInfo(server, "token").linkPreviews)
+        }
     }
 
     @Test fun sharedAccessUsesAuthenticatedExistingEndpointAndStrictStatus() = runBlocking {
@@ -863,7 +897,7 @@ class FerryClientTest {
         var url = ""
         val client = FerryClient(MemoryContentStore(), openConnection = { url = it.toString(); page })
         assertEquals("Ferry-$archive.zip", client.exportZipName(ServerEndpoint.parse("http://10.0.0.2:42817").scoped("ef".repeat(16)), "device-token"))
-        assertEquals("http://10.0.0.2:42817/api/v1/timelines/${"ef".repeat(16)}/export?after=0&limit=2", url)
+        assertEquals("http://10.0.0.2:42817/api/v1/timelines/${"ef".repeat(16)}/export?after=0&limit=25", url)
         assertEquals("Bearer device-token", page.getRequestProperty("Authorization"))
     }
 

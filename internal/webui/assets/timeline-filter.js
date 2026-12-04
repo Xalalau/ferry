@@ -1,7 +1,7 @@
 // An in-place filter is a server search, not a predicate on loaded chat rows.
 // Each visit owns its query ({kinds, tags}), exclusive cursor, reads and mounted
 // previews. Only an explicit filter change/refresh, More or user scroll starts a page read.
-function createTimelineFilter({isActive, fetchPage, isStale, hydrate, reveal, describe, focusTarget}) {
+function createTimelineFilter({isActive, fetchPage, isStale, hydrate, reveal, describe, focusTarget, observeProfiles = () => {}}) {
   const panel = document.getElementById('timeline-filter-panel'), list = document.getElementById('timeline-filter-results');
   const heading = document.getElementById('timeline-filter-heading');
   const status = document.getElementById('timeline-filter-status'), more = document.getElementById('timeline-filter-more');
@@ -45,6 +45,7 @@ function createTimelineFilter({isActive, fetchPage, isStale, hydrate, reveal, de
       const page = await FerryExport.bounded(s.controller.signal, signal => fetchPage({kinds: s.kinds, tags: s.tags, limit: RESULT_PAGE_SIZE, before: s.next}, signal));
       if (!current(s)) return;
       validateResultPage(page, s.next, 'filtered timeline');
+      observeProfiles(page.messages);
       hydrate(page);
       for (const m of page.messages) {
         if (isStale(m)) { s.changed = true; continue; }

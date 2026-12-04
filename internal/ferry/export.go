@@ -4,10 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 	"net/http"
 	"net/url"
-	"path"
-	"strings"
 )
 
 var errExportChanged = errors.New("the timeline changed during export")
@@ -74,6 +73,11 @@ func (s *server) exportTimeline(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Store) exportPage(ctx context.Context, deviceID string, after int64, limit int, revision string) (exportPage, error) {
+	return s.exportPageThrough(ctx, deviceID, after, math.MaxInt64, limit, revision)
+}
+
+// A ZIP bounds every transcript page to the messages present at issuance.
+func (s *Store) exportPageThrough(ctx context.Context, deviceID string, after, through int64, limit int, revision string) (exportPage, error) {
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return exportPage{}, err
@@ -97,9 +101,9 @@ func (s *Store) exportPage(ctx context.Context, deviceID string, after int64, li
 	}
 
 	rows, err := tx.QueryContext(ctx, `SELECT `+messageColumns+`, COALESCE(f.favorite,0)`+messageFrom+`
-		LEFT JOIN message_favorites f ON f.message_id = m.id WHERE m.timeline_id = ? AND m.sequence > ?
+		LEFT JOIN message_favorites f ON f.message_id = m.id WHERE m.timeline_id = ? AND m.sequence > ? AND m.sequence <= ?
 		AND NOT EXISTS (SELECT 1 FROM retractions WHERE message_id = m.id)
-		ORDER BY m.sequence LIMIT ?`, timelineID(ctx), after, limit+1)
+		ORDER BY m.sequence LIMIT ?`, timelineID(ctx), after, through, limit+1)
 	if err != nil {
 		return exportPage{}, err
 	}
@@ -140,29 +144,4 @@ func transcriptItem(m Message, favorite bool) exportItem {
 		item.Entry = header + "\nFile: " + f.Name + "\n" + item.File.Path + "\n\n"
 	}
 	return item
-}
-
-// The original name belongs in the transcript, not in a filesystem path.
-// ASCII avoids provider-specific Unicode normalization and byte truncation;
-// the mandatory ID prefix prevents case collisions and Windows device names.
-func exportBasename(original string) string {
-	const maxBytes = 120 // whole component <= 153 bytes including ID + hyphen
-	name := strings.Map(func(r rune) rune {
-		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '.' || r == '-' || r == '_' {
-			return r
-		}
-		return '_'
-	}, original)
-	name = strings.Trim(name, ".")
-	if len(name) > maxBytes {
-		ext := path.Ext(name)
-		if len(ext) > 16 {
-			ext = "" // not a short, useful extension
-		}
-		name = strings.TrimRight(name[:maxBytes-len(ext)], ".") + ext
-	}
-	if name == "" {
-		return "file"
-	}
-	return name
 }

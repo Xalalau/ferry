@@ -3,14 +3,18 @@
 const browserSettings = (() => {
   const prefix = 'ferry.web.v1.';
   const defaults = {'profile-name': '', 'profile-photo': '', theme: 'system', 'text-size': 'standard', density: 'comfortable',
-    'storage-enabled': true, 'storage-style': 'ring', images: 'auto', links: 'card', 'auto-youtube-thumbnails': true, 'group-files': true,
+    'storage-enabled': true, 'storage-style': 'ring', images: 'auto', links: 'card', 'auto-youtube-thumbnails': false, 'group-files': true,
     'show-favorites': true, 'show-tags': true, 'show-media-players': true, 'play-bar': true, 'show-expiry': true, 'show-auto-cleanup': true,
     'offer-long-paste': true, 'long-paste': 'ask', 'enter-mode': 'enter'};
   const values = {...defaults};
   const $ = id => document.getElementById(id);
   const notice = text => { $('preferences-status').textContent = text; };
   const pngPrefix = 'data:image/png;base64,';
-  let onChange, crop;
+  let onChange, crop, previewsAvailable = false;
+  function previewAvailability() {
+    $('auto-youtube-thumbnails').disabled = !previewsAvailable || values.links === 'address';
+    renderTimelineExample({...values, links: previewsAvailable ? values.links : 'address'});
+  }
 
   function valid(id, value) {
     if (typeof defaults[id] === 'boolean') return typeof value === 'boolean';
@@ -48,13 +52,12 @@ const browserSettings = (() => {
     }
     if (id === 'theme') document.documentElement.dataset.theme = value === 'system' ? (dark.matches ? 'dark' : 'light') : value;
     if (id === 'storage-enabled') $('storage-style').disabled = !value;
-    if (id === 'links') $('auto-youtube-thumbnails').disabled = value === 'address';
     if (id === 'offer-long-paste') $('long-paste').disabled = !value;
     if (id === 'text-size') document.documentElement.dataset.textSize = value;
     if (id === 'density') document.documentElement.dataset.density = value;
     // Stars already mounted in rows follow this class; app.js handles the rest.
     if (id === 'show-favorites') document.documentElement.classList.toggle('no-favorites', !value);
-    if (['images', 'group-files', 'links', 'auto-youtube-thumbnails'].includes(id)) renderTimelineExample(values);
+    if (['images', 'group-files', 'links', 'auto-youtube-thumbnails'].includes(id)) previewAvailability();
     if (old !== value) onChange?.(id);
   }
   function load(id) {
@@ -123,5 +126,6 @@ const browserSettings = (() => {
     });
   }
   function reload() { Object.keys(defaults).forEach(load); }
-  return {values, bind, reload, suspend() { crop.discard(); }};
+  return {values, bind, reload, suspend() { crop.discard(); },
+    setLinkPreviewAvailability(enabled) { previewsAvailable = enabled === true; previewAvailability(); }};
 })();

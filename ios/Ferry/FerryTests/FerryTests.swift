@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Ferry
 
@@ -206,6 +207,52 @@ final class FerryTests: XCTestCase {
         XCTAssertThrowsError(try decodeMessage(kind: "text", text: "hello", file: fileJSON))
         XCTAssertThrowsError(try decodeMessage(kind: "file", text: "hello", file: fileJSON))
         XCTAssertEqual(try decodeMessage(kind: "text", text: "hello", file: "null").text, "hello")
+    }
+
+    func testFavoriteReceiptAllowsOnlyAnUnstarAtSequenceZero() async throws {
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        let endpoint = try ServerEndpoint("http://127.0.0.1:8080"), id = String(repeating: "a", count: 32)
+        for value in [false, true] {
+            URLStub.handler = { request in
+                let receipt = try JSONSerialization.data(withJSONObject: ["id": id, "favorite": value, "sequence": 0])
+                return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, receipt)
+            }
+            do {
+                let receipt = try await client.favorite(endpoint: endpoint, token: "token", id: id, value: value)
+                XCTAssertFalse(value, "A star requires a positive shared version")
+                XCTAssertEqual(receipt.sequence, 0)
+                XCTAssertFalse(receipt.favorite)
+            } catch {
+                XCTAssertTrue(value, "Idempotent removal of a never-starred message is valid")
+                XCTAssertEqual(error as? FerryClient.ClientError, .invalidResponse)
+            }
+        }
+    }
+
+    func testModernReadsUseLiveOnlyWhileLegacyKeepsThePlainFeed() async throws {
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        let endpoint = try ServerEndpoint("http://127.0.0.1:8080")
+        for liveOnly in [false, true] {
+            // The stub runs on URLSession's thread. A plain closure that captures from this @MainActor test
+            // inherits its isolation and traps there; @Sendable keeps it nonisolated. It only records.
+            nonisolated(unsafe) var marks: [String?] = []
+            URLStub.handler = { @Sendable request in
+                marks.append(URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "live_only" }?.value)
+                let body = Data(#"{"messages":[],"next_cursor":4}"#.utf8)
+                return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+            for _ in 0..<2 {
+                let rows: [MessagePayload]
+                if liveOnly {
+                    rows = try await client.messages(endpoint: endpoint, token: "token", after: 0, afterRetraction: 0,
+                                                     afterEdit: 0, afterFavorite: 0, limit: 1).messages
+                } else {
+                    rows = try await client.plainFeed(endpoint: endpoint, token: "token", after: 0, afterRetraction: 0).messages
+                }
+                XCTAssertTrue(rows.isEmpty, "A pending recall hidden by the live snapshot must not be revealed")
+            }
+            XCTAssertEqual(marks, [liveOnly ? "1" : nil, liveOnly ? "1" : nil])
+        }
     }
 
     func testClientBuildsAuthenticatedRequestAndMapsUnauthorized() async throws {
@@ -838,6 +885,10 @@ extension ScriptedServiceAPI {
     func setFileLimit(endpoint: ServerEndpoint, token: String, bytes: Int64, expected: Int64) async throws -> Int64 {
         throw FerryClient.ClientError.invalidResponse
     }
+    func linkPreviews(endpoint: ServerEndpoint, token: String) async throws -> Bool { false }
+    func setLinkPreviews(endpoint: ServerEndpoint, token: String, enabled: Bool) async throws -> Bool {
+        throw FerryClient.ClientError.invalidResponse
+    }
     func retract(endpoint: ServerEndpoint, token: String, id: String) async throws {
         throw FerryClient.ClientError.invalidResponse
     }
@@ -943,6 +994,9 @@ private class BaseService: ScriptedServiceAPI {
         AccessClaim(device: device, token: "token")
     }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
+    func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
+        SessionInfo(device: device, features: ServerFeatures())
+    }
     func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64) async throws -> MessagesPage {
         MessagesPage(messages: [], nextCursor: after)
     }
@@ -961,6 +1015,12 @@ private class BaseService: ScriptedServiceAPI {
 @MainActor
 private final class HoldingPreviewService: BaseService {
     var tokens: [String] = []
+    var previewsEnabled = true
+    override func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionInfo {
+        var info = try await super.sessionInfo(endpoint: endpoint, token: token)
+        info.linkPreviews = previewsEnabled
+        return info
+    }
     private var waiter: CheckedContinuation<Void, Never>?
     var holding: Bool { waiter != nil }
     private var released = false
@@ -1262,4 +1322,65 @@ final class MemoryCredentials: CredentialStoring {
 private enum TestError: LocalizedError {
     case keychain
     var errorDescription: String? { "Test Keychain failure" }
+}
+
+extension FerryTests {
+    func testCapturePermissionCallbacksCannotCrossBackgroundOrAReplacementAttempt() async throws {
+        let microphone = PendingMicrophone(), cameraAccess = PendingCameraAccess()
+        let model = AppModel(client: BaseService(), credentials: MemoryCredentials(),
+                             defaults: UserDefaults(suiteName: UUID().uuidString)!,
+                             voice: VoiceRecording(input: microphone), camera: CameraCapture(access: cameraAccess))
+        await model.connect()
+        defer { model.setActive(false) }
+        model.draft = "keep draft"; model.queueTextFile("keep attachment")
+        let queued = model.files
+
+        model.voice.begin(in: model) { true }
+        let staleVoice = try XCTUnwrap(microphone.reply)
+        model.enterBackground(); model.setActive(true)
+        model.voice.begin(in: model) { true }
+        staleVoice(true)
+        XCTAssertEqual(model.voice.phase, .requesting)
+        XCTAssertEqual(microphone.starts, 0)
+        model.setActive(false); microphone.reply?(true)
+        XCTAssertEqual(model.voice.phase, .authorized)
+        model.setActive(true)
+        XCTAssertEqual(model.voice.phase, .recording)
+        XCTAssertFalse(model.canSend)
+        await model.send() // Must not reach the service's sending methods.
+        model.enterBackground(); model.setActive(true)
+        XCTAssertFalse(model.voice.busy)
+
+        model.camera.begin(.photo, in: model) { true }
+        let staleCamera = try XCTUnwrap(cameraAccess.reply)
+        model.enterBackground(); model.setActive(true)
+        model.camera.begin(.photo, in: model) { true }
+        staleCamera(true)
+        XCTAssertNil(model.camera.picker)
+        cameraAccess.reply?(true)
+        XCTAssertNotNil(model.camera.picker)
+        XCTAssertFalse(model.canSend)
+        XCTAssertTrue(cameraAccess.media.allSatisfy { $0 == .video }, "Still photography never asks for audio")
+        model.camera.cancel()
+        XCTAssertEqual(model.files, queued)
+        XCTAssertEqual(model.draft, "keep draft")
+    }
+}
+
+@MainActor private final class PendingMicrophone: VoiceInput {
+    var reply: (@MainActor @Sendable (Bool) -> Void)?
+    var starts = 0
+    func permission(_ reply: @escaping @MainActor @Sendable (Bool) -> Void) { self.reply = reply }
+    func start(at url: URL, limit: TimeInterval, finished: @escaping @MainActor @Sendable (Result<Void, TransferIssue>) -> Void) throws { starts += 1 }
+    func stop() {}
+    func close() {}
+}
+
+@MainActor private final class PendingCameraAccess: CameraAccess {
+    var reply: (@MainActor @Sendable (Bool) -> Void)?
+    var media: [AVMediaType] = []
+    func available(_ kind: CameraKind) -> Bool { true }
+    func request(_ media: AVMediaType, reply: @escaping @MainActor @Sendable (Bool) -> Void) {
+        self.media.append(media); self.reply = reply
+    }
 }

@@ -50,7 +50,9 @@ extension FerryTests {
         XCTAssertEqual(read.value(forHTTPHeaderField: "Accept"), "application/zip")
         XCTAssertFalse(read.httpShouldHandleCookies)
 
-        let zip = Data((0..<600_000).map { UInt8($0 % 251) })
+        // A completed streaming response has its end-of-central-directory record.
+        let zip = Data((0..<599_978).map { UInt8($0 % 251) })
+            + Data([0x50, 0x4b, 0x05, 0x06] + Array(repeating: UInt8(0), count: 18))
         defer { URLStub.handler = nil }
         URLStub.handler = { request in
             let path = request.url?.path ?? ""
@@ -76,6 +78,30 @@ extension FerryTests {
         XCTAssertEqual(reported.last, 600_000, "The exact total at the end")
         XCTAssertEqual(reported, reported.sorted())
         XCTAssertEqual(Set(reported).count, reported.count)
+    }
+
+    func testZIPDownloadRequiresItsCompleteEndRecordBeforeOfferingASave() async throws {
+        let ticket = String(repeating: "A", count: 43), endpoint = try ServerEndpoint("http://127.0.0.1:8080")
+        let client = FerryClient(session: URLSession(configuration: configuration()))
+        let sealed = Data([0x50, 0x4b, 0x05, 0x06] + Array(repeating: UInt8(0), count: 16) + [3, 0, 65, 66, 67])
+        defer { URLStub.handler = nil }
+        for (bytes, valid) in [(Data(repeating: 0x2a, count: 100), false), (Data(sealed.dropLast()), false), (sealed, true)] {
+            URLStub.handler = { request in
+                if request.httpMethod == "POST" {
+                    let reply = Data(#"{"url":"/api/v1/export/downloads/\#(ticket)","expires_at":"2026-12-04T12:00:00Z"}"#.utf8)
+                    return (HTTPURLResponse(url: request.url!, statusCode: 201, httpVersion: nil, headerFields: nil)!, reply)
+                }
+                return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil,
+                                        headerFields: ["Content-Type": "application/zip"])!, Data(bytes))
+            }
+            do {
+                _ = try await client.exportZip(endpoint: endpoint, token: "device", name: "archive.zip") { _ in }
+                XCTAssertTrue(valid, "Enough bytes without a complete footer must not count as a ZIP")
+            } catch {
+                XCTAssertFalse(valid, "A complete footer with its comment is accepted")
+                XCTAssertTrue(error is TransferIssue)
+            }
+        }
     }
 
     // MARK: The model: name, progress, cancellation

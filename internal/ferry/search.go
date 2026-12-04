@@ -197,7 +197,7 @@ func parseSearchQuery(rawQuery string) (searchQuery, error) {
 	return query, nil
 }
 
-func (s *Store) search(ctx context.Context, q searchQuery) (messagePage, error) {
+func (s *Store) search(ctx context.Context, q searchQuery) (snapshotMessagePage, error) {
 	var filter string
 	if len(q.kinds) > 0 {
 		alternatives := make([]string, len(q.kinds))
@@ -216,16 +216,16 @@ func (s *Store) search(ctx context.Context, q searchQuery) (messagePage, error) 
 		for _, tag := range q.tags {
 			exists, err := s.tagExists(ctx, tag)
 			if err != nil {
-				return messagePage{}, err
+				return snapshotMessagePage{}, err
 			}
 			if !exists {
-				return messagePage{}, errTagNotFound
+				return snapshotMessagePage{}, errTagNotFound
 			}
 			args = append(args, tag)
 		}
 		filter += ` AND EXISTS (SELECT 1 FROM message_tags mt WHERE mt.message_id = m.id AND mt.tag_id IN (?` + strings.Repeat(",?", len(q.tags)-1) + `))`
 	}
-	return readMessagePage(ctx, s.db, q.before, q.limit, false, filter, args...)
+	return s.snapshotMessagePage(ctx, q.before, q.limit, false, filter, args...)
 }
 
 func (s *server) searchMessages(w http.ResponseWriter, r *http.Request) {
@@ -241,7 +241,7 @@ func (s *server) searchMessages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		s.internalError(w, err)
+		s.domainError(w, err)
 		return
 	}
 	markCurrentSender(page.Messages, currentDevice(r).ID)

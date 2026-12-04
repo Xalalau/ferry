@@ -8,6 +8,7 @@
 function createSenderRuns(list, {request, message, agentIcon, ownDevice, localPhoto, localName, capabilities, notice}) {
   const photos = new Map(); // `${device}:${revision}` -> {url, failed, waiting: Set<img>}
   const latest = new Map(); // device id -> {photo, name} newest seen on a read ('' = none)
+  let frames = new WeakMap(); // Metadata on every surface, without retaining removed result rows.
   let controller = new AbortController(), generation = 0, sharing = Promise.resolve(), queued = null, refreshQueued = false;
   new MutationObserver(() => refresh()).observe(list, {childList: true});
 
@@ -24,6 +25,10 @@ function createSenderRuns(list, {request, message, agentIcon, ownDevice, localPh
 
   function refresh() {
     refreshQueued = false;
+    for (const article of document.querySelectorAll('article.message')) {
+      const m = frames.get(article);
+      if (m) paintFrame(article, m);
+    }
     const used = new Set();
     let previous = null;
     for (const node of list.children) {
@@ -118,6 +123,15 @@ function createSenderRuns(list, {request, message, agentIcon, ownDevice, localPh
     return {photo: typeof m.sender_photo === 'string' ? m.sender_photo : '',
       name: typeof m.sender_display_name === 'string' ? m.sender_display_name.trim() : ''};
   }
+  function paintFrame(article, m) {
+    if (m.agent === true) return;
+    const profile = latest.get(m.sender_id) || profileOf(m);
+    const title = profile.name ? `${profile.name} · ${m.sender_name || 'Unknown device'}` : m.sender_name || 'Unknown device';
+    const icon = article.querySelector('.message-source-icon'), label = icon?.querySelector('.sender');
+    if (icon && icon.title !== title) icon.title = title;
+    if (label && label.textContent !== title) label.textContent = title;
+  }
+  function frame(article, m) { frames.set(article, m); paintFrame(article, m); }
   // Every read returns the sender's current photo revision and name, so the newest one read wins.
   function note(m) {
     if (!m || m.agent === true || typeof m.sender_id !== 'string') return;
@@ -212,10 +226,11 @@ function createSenderRuns(list, {request, message, agentIcon, ownDevice, localPh
     for (const entry of photos.values()) if (entry.url) URL.revokeObjectURL(entry.url);
     photos.clear();
     latest.clear();
+    frames = new WeakMap();
     sharing = Promise.resolve();
     queued = null;
     for (const mark of list.querySelectorAll('.sender-mark')) mark.remove();
   }
 
-  return {note, share, reset, refresh};
+  return {note, share, reset, refresh, frame};
 }

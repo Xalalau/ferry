@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPlaybackMediaType(t *testing.T) {
@@ -21,7 +22,6 @@ func TestPlaybackMediaType(t *testing.T) {
 		{"video/webm", "", ".webm"},
 		{"video/ogg", "", ".ogv"},
 		{"video/quicktime", "", ".mov .qt"},
-		{"video/x-matroska", "video/matroska", ".mkv"},
 	} {
 		for _, mediaType := range strings.Fields(tc.canonical + " " + tc.aliases) {
 			file := FileInfo{Name: "misleading.weba", MediaType: strings.ToUpper(mediaType) + "; codecs=custom"}
@@ -154,7 +154,7 @@ func TestDownloadLinkPlaybackRechecksAdmission(t *testing.T) {
 			case "recall":
 				assertStatus(t, authenticatedRequest(t, d, "DELETE", base+"/messages/"+m.ID, "", d.owner.Token), 200)
 			case "expiry":
-				d.now = d.now.Add(downloadLinkLifetime)
+				d.now = d.now.Add(playbackLinkIdle)
 			case "issuer":
 				assertStatus(t, authenticatedRequest(t, d, "DELETE", "/api/v1/devices/"+d.phone.Device.ID, "", d.owner.Token), 204)
 			case "timeline":
@@ -166,4 +166,47 @@ func TestDownloadLinkPlaybackRechecksAdmission(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMatroskaRemainsOriginalDownloadOnly(t *testing.T) {
+	d := newDownloadTest(t, "ordinary")
+	m, err := d.store.CreateFileForDevice(t.Context(), d.owner.Device, "original.mkv", "video/x-matroska", strings.NewReader("original bytes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := d.linkAt(t, m.File.DownloadURL+"/link")
+	assertStatus(t, d.byteRequest(t, "GET", u+"?play=1", "bytes=0-"), http.StatusUnsupportedMediaType)
+	d.state(t, u, "pending")
+	w := d.byteRequest(t, "GET", u, "")
+	assertStatus(t, w, 200)
+	if w.Body.String() != "original bytes" || w.Header().Get("Content-Type") != "video/x-matroska" {
+		t.Fatal("changed original")
+	}
+	d.state(t, u, "sent")
+}
+
+// A player keeps reading ranges long after the five-minute admission window.
+
+func TestDownloadLinkPlaybackKeepsLinkWhilePlaying(t *testing.T) {
+	d := newDownloadTest(t, "unrelated")
+	m, err := d.store.CreateFileForDevice(t.Context(), d.owner.Device, "voice.m4a", "audio/mp4", strings.NewReader("voice note"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := d.linkAt(t, "/api/v1/files/"+m.ID+"/link")
+	play := u + "?play=1"
+	assertStatus(t, d.byteRequest(t, "GET", play, "bytes=0-1"), http.StatusPartialContent)
+	for elapsed := time.Duration(0); elapsed+playbackLinkIdle-time.Minute < playbackLinkLimit; elapsed += playbackLinkIdle - time.Minute {
+		d.now = d.now.Add(playbackLinkIdle - time.Minute)
+		assertStatus(t, d.byteRequest(t, "GET", play, "bytes=2-3"), http.StatusPartialContent)
+	}
+	d.now = d.now.Add(playbackLinkIdle)
+	assertStatus(t, d.byteRequest(t, "GET", play, "bytes=2-3"), http.StatusNotFound)
+
+	// Ordinary downloads never extend a link.
+	u = d.linkAt(t, "/api/v1/files/"+m.ID+"/link")
+	d.now = d.now.Add(downloadLinkLifetime - time.Minute)
+	assertStatus(t, d.byteRequest(t, "GET", u, "bytes=0-1"), http.StatusOK)
+	d.now = d.now.Add(time.Minute)
+	assertStatus(t, d.byteRequest(t, "GET", u, "bytes=0-1"), http.StatusNotFound)
 }

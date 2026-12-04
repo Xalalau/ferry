@@ -50,10 +50,11 @@ func (g *groupZIPSelection) filePath(m Message) string {
 			return "files/" + m.ID + "-" + name
 		}
 	}
-	return transcriptItem(m, false).File.Path
+	return "files/" + m.ID + "-" + exportBasename(m.File.Name)
 }
 
 func (s *server) createGroupZIPLink(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	if !hasMediaType(r.Header.Get("Content-Type"), "application/json") {
 		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Content-Type must be application/json")
 		return

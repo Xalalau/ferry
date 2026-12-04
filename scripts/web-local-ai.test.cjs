@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {randomBytes} = require('node:crypto');
 const path = require('node:path');
-const {startFixture, sendText} = require('./web-test-fixture.cjs');
+const {startFixture, sendText, enableLinkPreviews} = require('./web-test-fixture.cjs');
 const {clickChatAction} = require('../internal/webui/test-actions.cjs');
 
 require('./web-reply-quote-cases.cjs')({enable, call, ok});
@@ -169,10 +169,11 @@ async function sendTurn(page, root, text) {
 }
 
 test('Agent on desktop and phone Web: explicit turns, command, inline keyboard, one-shot click, literal Default', async t => {
-  // Link cards are on by default and apply in the Agent timeline too; the fixture stands in for the thumbnail host.
+  // The owner explicitly enables cards for this journey, including the Agent timeline.
   const external = [];
   const {page,peer,root,revision,origin,other,id,claim,result,previewRequests,errors} = await enable(t, false,
     route => { external.push(route.request().url()); return route.fulfill({status:404}); });
+  for (const client of [page, peer]) await enableLinkPreviews(client);
   // Ordinary rooms and deliberate plain-message writes (including old clients) are not AI submissions.
   await sendText(peer,'/status'); assert.equal((await claim()).job,null);
   ok(await call(origin,other,root+'/messages/text','POST',{text:'/stop'}),201); assert.equal((await claim()).job,null);

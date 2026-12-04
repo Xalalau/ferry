@@ -59,16 +59,18 @@ struct SettingsView: View {
             Section {
                 Toggle("Group files from the same send", isOn: prefs.$groupFiles)
                 Picker("Inline images", selection: prefs.$autoImages) { Text("Preview automatically").tag(true); Text("Tap to preview").tag(false) }
-                Picker("Supported links", selection: prefs.$linkCards) { Text("Automatic previews").tag(true); Text("Address only").tag(false) }
+                Picker("Supported links on this device", selection: prefs.$linkCards) { Text("Automatic previews").tag(true); Text("Address only").tag(false) }
+                    .disabled(!model.linkPreviews)
                 Toggle("Show YouTube video previews", isOn: prefs.$autoYouTubeThumbnails)
-                    .disabled(!prefs.linkCards)
-                Text("Ferry contacts linked sites for previews; this device loads YouTube thumbnails.").font(.footnote).foregroundStyle(.secondary)
+                    .disabled(!model.linkPreviews || !prefs.linkCards)
+                Text("Needs link previews on for this server. Address only hides previews on this device; it cannot change what other devices request.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 DisclosureGroup("Preview limits & privacy", isExpanded: $previewLimits) {
-                    Text("Images over 8 MiB remain downloads. For visible links, your Ferry server fetches website previews and YouTube video titles. Video thumbnails load directly from i.ytimg.com, sharing your IP address and the video ID. Turn off YouTube video previews to skip both titles and thumbnails. Address only makes no preview requests.")
+                    Text("Images over 8 MiB remain downloads. When link previews are enabled for this server, it fetches website previews and YouTube video titles for visible links sent from any device. Video thumbnails load directly from i.ytimg.com, sharing this device’s IP address and the video ID. Turn off YouTube video previews to skip both titles and thumbnails here.")
                         .font(.footnote)
                 }
                 TimelineContentPreview(automaticImages: prefs.autoImages, groupFiles: prefs.groupFiles,
-                                       linkCards: prefs.linkCards, videoPreviews: prefs.autoYouTubeThumbnails)
+                                       linkCards: model.linkPreviews && prefs.linkCards, videoPreviews: prefs.autoYouTubeThumbnails)
             } header: {
                 SettingsGroupHeader(group: "Timeline & sending", scope: "This device · All timelines", section: "Timeline content")
             }
@@ -110,6 +112,13 @@ struct SettingsView: View {
                 AuthenticationGroup(title: "Shared access password", purpose: "Server setting for new devices, separate from this device’s local lock.") {
                     if model.currentDevice != nil { SharedAccessControls(model: model, session: model.sessionID) }
                     else { Text("Connect to a server to manage access.").font(.footnote) }
+                }
+                AuthenticationGroup(title: "Link previews", purpose: "Applies to every device on this server") {
+                    if model.plainFeed { Text("This server does not support managing link previews.").font(.footnote) }
+                    else if model.currentDevice != nil { LinkPreviewControls(model: model, session: model.sessionID) }
+                    else { Text("Connect to a server to manage link previews.").font(.footnote) }
+                    Text("Off by default. Turning this on allows the server to contact sites linked in messages from any device.")
+                        .font(.footnote)
                 }
                 AuthenticationGroup(title: "Maximum file size", purpose: "Applies to every device on this server") {
                     if model.plainFeed {
@@ -347,6 +356,68 @@ private struct SharedAccessControls: View {
                 required = nil; password = ""; feedback = error.localizedDescription
             }
             operation = nil
+        }
+    }
+}
+
+/// Reads and writes the shared policy through the session gate. Leaving cancels the operation and any consent.
+private struct LinkPreviewControls: View {
+    let model: AppModel
+    let session: UUID
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var confirming = false
+    @State private var ready = false
+    @State private var issue: String?
+    @State private var operation: Task<Void, Never>?
+    @State private var generation = UUID()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Link previews", isOn: Binding(get: { model.linkPreviews }, set: { enabled in
+                if enabled { confirming = true } else { request(false) }
+            })).disabled(!ready || operation != nil)
+            if operation != nil { ProgressView("Updating link preview setting…") }
+            else if !ready { Button("Read link preview setting") { request(nil) } }
+            if let issue { Text(issue).font(.footnote).foregroundStyle(.red) }
+        }
+        .confirmationDialog("Turn on link previews for this server?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Turn On for Every Device") { if ready { request(true) } }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Your Ferry server will contact the sites that visible links point to, for links sent from any device on this server. Those sites receive your server’s IP address and the requested path and query, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request.")
+        }
+        .onAppear { request(nil) }
+        .onDisappear { reset() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { reset() }
+            else if phase == .active && !ready { request(nil) }
+        }
+        .onChange(of: model.sessionID) { reset() }
+        .onChange(of: model.localLock.locked) { _, locked in if locked { reset() } }
+    }
+
+    private func reset() {
+        generation = UUID(); operation?.cancel(); operation = nil
+        confirming = false; ready = false; issue = nil
+    }
+
+    private func request(_ enabled: Bool?) {
+        guard operation == nil, enabled == nil || ready else { return }
+        let ticket = UUID()
+        generation = ticket; issue = nil
+        operation = Task {
+            defer { if generation == ticket { operation = nil } }
+            do {
+                guard session == model.sessionID else { throw CancellationError() }
+                try await model.refreshLinkPreviews(set: enabled)
+                guard generation == ticket, !Task.isCancelled else { return }
+                ready = true
+            } catch {
+                guard generation == ticket, !Task.isCancelled else { return }
+                ready = false
+                issue = enabled == nil ? "Could not read link previews. \(error.localizedDescription)"
+                    : "The change could not be confirmed and may have been applied on the server. Read the setting before trying again. \(error.localizedDescription)"
+            }
         }
     }
 }

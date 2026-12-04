@@ -34,6 +34,12 @@ final class AppModel {
     /// The server's maximum file size, which every pre-upload check uses: from the join and the session, refreshed
     /// whenever Settings reads or saves it. A server without the setting keeps the former fixed default.
     private(set) var maxFileBytes = FerryFileLimit.defaultBytes
+    /// Shared server policy: local display preferences cannot turn it on.
+    /// An unconfirmed write suspends previews until an explicit read resolves its outcome.
+    private(set) var linkPreviews = false
+    private var previewPolicyGeneration = UUID()
+    private var previewPolicyWrite: UUID?
+    private var previewPolicyNeedsRead = false
     /// The pending reply of the next text send or prompt. Cleared by a timeline switch, the lock or a new session.
     private(set) var replyDraft: ReplyDraft?
     // A search, favorite or edit may supply a newer payload without loading the
@@ -206,9 +212,15 @@ final class AppModel {
             changingServer = false
             phase = .connected
             // Join does not advertise features; the session read does. A failed probe leaves them off, as on an older server.
+            // Settings can already open while this probe is in flight.
+            let previewGeneration = previewPolicyGeneration
+            let canReadPreviews = previewPolicyWrite == nil && !previewPolicyNeedsRead
             if let info = try? await client.sessionInfo(endpoint: endpoint, token: claim.token), current == generation, info.device.id == claim.device.id {
                 serverFeatures = info.features
                 maxFileBytes = info.maxFileBytes
+                if canReadPreviews, previewGeneration == previewPolicyGeneration, !Task.isCancelled {
+                    linkPreviews = info.linkPreviews
+                }
                 shareProfile()
             }
             guard current == generation else { return }
@@ -799,7 +811,8 @@ final class AppModel {
         self.endpoint = endpoint
         self.token = token
         currentDevice = nil
-        serverFeatures = ServerFeatures(); replyDraft = nil; maxFileBytes = FerryFileLimit.defaultBytes
+        serverFeatures = ServerFeatures(); replyDraft = nil; maxFileBytes = FerryFileLimit.defaultBytes; linkPreviews = false
+        previewPolicyGeneration = UUID(); previewPolicyWrite = nil; previewPolicyNeedsRead = false
         senderPhotos.reset(); photoShare?.cancel(); photoShare = nil; profileQueued = nil; photoShareIssue = nil; nameShareIssue = nil
         timelineIDs = []; records = [:]; editVersions = [:]; pageReads = []; overlappingEdits = [:]
         images = [:]
@@ -826,12 +839,17 @@ final class AppModel {
 
     private func authenticate(generation current: UUID) async {
         guard let endpoint, let token else { return }
+        let previewGeneration = previewPolicyGeneration
+        let canReadPreviews = previewPolicyWrite == nil && !previewPolicyNeedsRead
         do {
             let info = try await client.sessionInfo(endpoint: endpoint, token: token)
             guard current == generation else { return }
             currentDevice = info.device
             serverFeatures = info.features
             maxFileBytes = info.maxFileBytes
+            if canReadPreviews, previewGeneration == previewPolicyGeneration, !Task.isCancelled {
+                linkPreviews = info.linkPreviews
+            }
             shareProfile()
             phase = .connected
             statusMessage = nil
@@ -1218,17 +1236,17 @@ final class AppModel {
     func linkPreview(for message: MessagePayload, url: String, session: UUID) async throws -> LinkPreviewPayload {
         // A search hit may predate the loaded timeline. Reject known edits/recalls;
         // the server checks that the exact token still belongs to the live message.
-        // Every timeline reads previews alike, the managed Agent one included: only the device's
-        // link preview setting, applied by the row, decides whether a card (and so this read) exists.
+        // Every timeline follows the shared server policy, the managed Agent one included.
+        // The local Address only preference is an additional opt-out applied by the row.
         let result = try await foreground { client, endpoint, token in
             try await self.previewReads.read {
                 // Eligibility may have changed while waiting behind another visible row.
-                guard session == self.generation, self.isActive, !self.localLock.locked, !self.plainFeed,
+                guard session == self.generation, self.isActive, !self.localLock.locked, !self.plainFeed, self.linkPreviews,
                       !self.retracting.contains(message.id), self.isCurrentHit(message) else { throw CancellationError() }
                 return try await client.linkPreview(endpoint: endpoint, token: token, id: message.id, url: url)
             }
         }
-        guard session == generation, !retracting.contains(message.id), isCurrentHit(message) else { throw CancellationError() }
+        guard session == generation, linkPreviews, !retracting.contains(message.id), isCurrentHit(message) else { throw CancellationError() }
         return result
     }
 
@@ -1266,6 +1284,36 @@ final class AppModel {
     func sharedAccess(password: String?) async throws -> Bool {
         let policy = try await foreground { try await $0.accessPolicy(endpoint: $1, token: $2, password: password) }
         return policy.password_required
+    }
+
+    /// Only the latest read or write may settle the policy. A cancelled/lost PUT may still
+    /// have reached the server, so another write needs a fresh read of the actual setting.
+    func refreshLinkPreviews(set enabled: Bool? = nil) async throws {
+        try Task.checkCancellation()
+        guard !plainFeed else { throw FerryClient.ClientError.plainFeedOnly }
+        guard previewPolicyWrite == nil else {
+            throw TransferIssue("A link preview change is still in progress. Wait for it to finish, then read the setting.")
+        }
+        guard enabled == nil || !previewPolicyNeedsRead else {
+            throw TransferIssue("Read the link preview setting before trying another change.")
+        }
+        let current = generation, ticket = UUID()
+        previewPolicyGeneration = ticket // Invalidates older settings reads and session probes, even on failure.
+        if enabled != nil {
+            previewPolicyWrite = ticket
+            previewPolicyNeedsRead = true
+            linkPreviews = false
+            previewMemory = LinkPreviewMemory()
+        }
+        defer { if previewPolicyWrite == ticket { previewPolicyWrite = nil } }
+        let value = try await foreground { client, endpoint, token in
+            if let enabled { return try await client.setLinkPreviews(endpoint: endpoint, token: token, enabled: enabled) }
+            return try await client.linkPreviews(endpoint: endpoint, token: token)
+        }
+        guard current == generation, previewPolicyGeneration == ticket else { throw CancellationError() }
+        linkPreviews = value
+        previewPolicyNeedsRead = false
+        if !value { previewMemory = LinkPreviewMemory() }
     }
 
     /// Settings' read of the server's maximum file size; it becomes the limit of every pre-upload check.

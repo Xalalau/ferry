@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const {webcrypto} = require('node:crypto');
 const source = name => readFileSync(join(__dirname,'assets',name),'utf8');
 // Shipped modules in index.html order; the rest are synthetic stand-ins below.
-const loaded = new Set(['file-limit','file-limit-settings','voice-recorder','link-preview','message-results','timeline-filter','timelines','integrations','local-ai','turn-activity',
+const loaded = new Set(['file-limit','file-limit-settings','link-preview-settings','voice-recorder','link-preview','message-results','timeline-filter','timelines','integrations','local-ai','turn-activity',
   'reply-quote','timeline-interactions','sender-runs','agent-progress','expiry','auto-cleanup','tags','app']);
 const order = [...source('index.html').matchAll(/<script src="\/([\w.-]+)\.js"/g)].map(m=>m[1]);
 for (const name of loaded) assert.ok(order.includes(name), name+' is no longer shipped');
@@ -78,11 +78,11 @@ function fixture({room=A, capability=true, timers={}} = {}) {
   const f={requests:[],watches:[],navigation:[],previewCards:[],state:descriptor(),confirm:false,prompts:[],get,document,
     rooms:[{id:'default',name:'Default'},{id:B,name:'Agent'},{id:A,name:'Agent (2)'}]};
   const storage=new Map([['ferry_device_token','test-device']]);
-  const ctx=vm.createContext({document,window,location,URL,URLSearchParams,crypto:webcrypto,AbortController,Headers,Response,DOMException,Blob,FormData,navigator:{},
+  const ctx=vm.createContext({document,window,location,URL,URLSearchParams,crypto:webcrypto,AbortController,AbortSignal,Headers,Response,DOMException,Blob,FormData,navigator:{},
     requestConfirmation:async options=>{f.prompts.push(options); return f.confirm;},cancelConfirmation:noop,
     devicePixelRatio:1,...ownedTimers(),...timers,queueMicrotask,Option,IntersectionObserver:class{},MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}},localStorage:{getItem:k=>storage.get(k)??null},
     FerryMedia:{check:noop,kind:()=>null},FerryLocalLock:{key:'fixture-lock',verify:p=>f.verify(p)},FerryExport:{bounded:(s,fn)=>fn(s),manager:()=>idle},FerryLinkPreview:{reset:noop,forget:noop,setActiveView:noop,
-      forLink:(a,link)=>{f.previewCards.push(link.href);return new Element('ferry-link-preview');}},browserSettings:{bind:noop,suspend:noop,values:{links:'card','auto-youtube-thumbnails':true}},
+      forLink:(a,link)=>{f.previewCards.push(link.href);return new Element('ferry-link-preview');}},browserSettings:{bind:noop,suspend:noop,setLinkPreviewAvailability:noop,values:{links:'card','auto-youtube-thumbnails':true}},
     createLocalGate:()=>({open:true,check:noop,settings:noop,clearPasswords:noop}),createTimelineEdits:()=>idle,createTimelinePager:()=>idle,
     createHistoryPrefetch:()=>idle,createSidebar:()=>idle,createMenuButton:button=>({button,sync:noop,close:noop}),createMessageSearch:()=>idle,createFavorites:()=>idle,
     createNotifications:()=>({...idle,tick:noop,openFeed:noop,agentTurn:noop,catalogChanged:noop,followsOpen:false}),
@@ -103,6 +103,7 @@ function fixture({room=A, capability=true, timers={}} = {}) {
       if(p===base+'/settings/integrations' && r.method==='GET') return Response.json({tokens:f.tokens || []});
       if(p===base+'/timelines') return Response.json({timelines:f.rooms});
       if(p===base+'/settings/file-limit') return Response.json({max_file_bytes:536870912}); // Settings reads the server's limit.
+      if(p===base+'/settings/link-previews') return Response.json({enabled:true}); // This fixture explicitly opts in to preview rendering.
       if(p.endsWith('/interactions')) return Response.json({id:body.id,state:'queued'},{status:201});
       if(p.endsWith('/messages/text')) return Response.json({},{status:201});
       throw Error('Unexpected fixture path: '+p);
@@ -112,7 +113,7 @@ function fixture({room=A, capability=true, timers={}} = {}) {
   ctx.createTimelineFilter=()=>({...idle,kinds:[],tags:[],feedChanged:noop});
   vm.runInContext(app,ctx);
   const run=code=>vm.runInContext(code,ctx);
-  return Object.assign(f,{run,storage,open:()=>run(`deviceToken='test-device'; showApp({id:'operator-42',name:'Phone'}, new Headers(${JSON.stringify({'X-Ferry-Timelines':'1','X-Ferry-Replies':'1',...(capability?{'X-Ferry-Local-AI':'1'}:{})})}))`),
+  return Object.assign(f,{run,storage,open:()=>run(`deviceToken='test-device'; showApp({id:'operator-42',name:'Phone'}, new Headers(${JSON.stringify({'X-Ferry-Timelines':'1','X-Ferry-Replies':'1',...(capability?{'X-Ferry-Local-AI':'1'}:{})})}), undefined, true)`),
     status:()=>run('localAI.refresh()'),send:()=>get('composer').fire('submit'),type:async text=>{get('text').value=text;await get('text').fire('input');},
     row(message) { ctx.testMessage=message; run('renderMessage(testMessage)'); return get('messages').children.at(-1); },
   });

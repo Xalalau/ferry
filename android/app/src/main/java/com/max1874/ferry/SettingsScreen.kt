@@ -286,6 +286,8 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
         if (state.currentDevice != null && panel.required == null && !panel.busy && panel.error == null) model.requestAccess()
         val limit = state.fileLimit
         if (state.currentDevice != null && !limit.loaded && !limit.busy && limit.error == null) model.requestFileLimit()
+        val previews = state.linkPreviewSettings
+        if (state.currentDevice != null && !previews.loaded && !previews.busy && previews.error == null) model.linkPreviews()
     }
     BackHandler(onBack = model::closeSettings)
     state.integrations.manager?.let { TokenDialog(it, state, model) }
@@ -328,17 +330,21 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
                 Choice("Inline images", if (display.automaticImages) "Preview automatically" else "Tap to preview", listOf("Preview automatically", "Tap to preview")) {
                     model.updateDisplay(display.copy(automaticImages = it == 0))
                 }
-                Choice("Supported links", if (display.linkCards) "Automatic previews" else "Address only", listOf("Automatic previews", "Address only")) {
+                Choice("Supported links on this device", if (display.linkCards) "Automatic previews" else "Address only",
+                    listOf("Automatic previews", "Address only")) {
                     model.updateDisplay(display.copy(linkCards = it == 0))
                 }
-                CheckOption("Show YouTube video previews", display.automaticYouTubeThumbnails) {
-                    model.updateDisplay(display.copy(automaticYouTubeThumbnails = it))
+                if (display.serverLinkPreviews && display.linkCards) {
+                    CheckOption("Load YouTube thumbnails on this device", display.automaticYouTubeThumbnails) {
+                        model.updateDisplay(display.copy(automaticYouTubeThumbnails = it))
+                    }
+                    Text("Thumbnails load from i.ytimg.com, which receives this device’s network address and the video ID.", style = MaterialTheme.typography.bodySmall)
                 }
-                Text("Ferry contacts linked sites for previews; this device loads YouTube thumbnails.", style = MaterialTheme.typography.bodySmall)
+                Text("Link previews are controlled for every device under This server.", style = MaterialTheme.typography.bodySmall)
                 var limits by remember { mutableStateOf(false) }
                 TextButton({ limits = !limits }) { Text(if (limits) "Hide preview limits & privacy" else "Preview limits & privacy") }
                 if (limits) Text("Images over 8 MiB are download-only. For a visible link, the site sees your server’s IP address and the requested path and query. " +
-                    "Choose Address only to skip preview requests. For YouTube videos, Ferry looks up the title and this device requests the thumbnail from Google, " +
+                    "Turn off link previews under This server to stop preview requests from every device. For YouTube videos, Ferry looks up the title and this device requests the thumbnail from Google, " +
                     "sharing your IP address and the video ID.", style = MaterialTheme.typography.bodySmall)
                 TimelineContentPreview(display)
                 HorizontalDivider()
@@ -354,6 +360,9 @@ internal fun SettingsScreen(state: FerryUiState, model: FerryViewModel, pickPhot
                 HorizontalDivider()
                 SectionTitle("Notifications")
                 NotificationSettings(state, model)
+            }
+            SettingsGroup("Link previews", "This server") {
+                LinkPreviewSettings(state, model)
             }
             SettingsGroup("Access & integrations", null) {
                 SectionTitle("Authentication")
