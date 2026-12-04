@@ -91,6 +91,8 @@ def matches_values(path, limit, default):
         parts = re.split(r"\s*<<\s*", matches[0])
         value = int(parts[0])
         if len(parts) == 2:
+            if path.as_posix() != "internal/limits/file_size.go":
+                return False  # JavaScript shifts coerce to int32; only Go uses shifts here.
             shift = int(parts[1])
             if shift > 63:
                 return False
