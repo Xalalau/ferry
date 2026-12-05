@@ -1,0 +1,54 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:38:39.355468+00:00",
+  "files": [
+    {
+      "bytes": 42546,
+      "git_blob_sha": "39ea8263e72edd1a36920e3c773e3d71272186ee",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/pr81-01-mute-menu-light.png",
+      "sha256": "280bf6df0fe69c913359fa26573acf3ccf79c71c66c8eb4906f83bfb34c3e566"
+    },
+    {
+      "bytes": 39212,
+      "git_blob_sha": "f508953dc979823fec21cae00fcf799381a57884",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/pr81-02-unmute-after-reload-dark.png",
+      "sha256": "591b023ffa7e235c8d6b72a0831a6cb2a1289ddf94c51074091e79ece485c309"
+    },
+    {
+      "bytes": 28847,
+      "git_blob_sha": "0087e6d8bb131e31d6d59bfdc878ac4e862af25e",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/pr81-03-unmuted-menu-narrow.png",
+      "sha256": "271915c13315d82bd4cbe9d35eef47a7691fffaa515b8bdf629b59310ebaf694"
+    },
+    {
+      "bytes": 5759,
+      "git_blob_sha": "56d63679280c37915edbf42bfaa83d4dd175ca27",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/browser-manifest.json",
+      "sha256": "2a35ae1fbd715fb2dd7111d39f861a624eaaa4aedb1533dc37eb8432526168cb"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "fd6ed5ad416483468b63a96bc0d5c6ee7981c680",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/build.json",
+      "sha256": "99195c6c72de00bf6435d1f7aae17351ba31055328101ada82c5935665937f2d"
+    },
+    {
+      "bytes": 190,
+      "git_blob_sha": "eea288d87ba3c65a9b3e5fc6989f405f994ac907",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/capture.log",
+      "sha256": "0ff3e133a7eaa297f3f480d5f4ab3155b018ccea7da32caeb96553acb62d85c8"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "901deab7061eb7c7aa190c29d0ef55c133a64775",
+      "path": "fixes/pr81-timeline-mute-images/6acca35d720b6b9559136dda673cb301db5c7781/validation.json",
+      "sha256": "9d6b5db8e01578e753806736d1c0b17c1cbd78a7d25ba638d987145b36c3920c"
+    }
+  ],
+  "fix_id": "pr81-timeline-mute-images",
+  "pr_head_sha": "6acca35d720b6b9559136dda673cb301db5c7781",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "6acca35d720b6b9559136dda673cb301db5c7781",
+  "upstream_repository": "max1874/ferry"
+}

@@ -1,0 +1,140 @@
+{
+  "pull_request": 81,
+  "repository": "Xalalau/ferry",
+  "head": "6acca35d720b6b9559136dda673cb301db5c7781",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/mute-timeline",
+  "binary_sha256": "e7231f5767ff92c53364145665b645f26ee1b5ac91ed25a61efaf3d51cd629cf",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:33:58.356Z",
+  "screenshots": [
+    {
+      "file": "pr81-01-mute-menu-light.png",
+      "selector": "viewport",
+      "caption": "With New messages enabled, the Work timeline offers Mute timeline immediately before Auto-cleanup.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:02.068Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Work",
+        "new_messages": true,
+        "menu_action": "Mute timeline",
+        "immediately_before": "Auto-cleanup"
+      },
+      "sha256": "280bf6df0fe69c913359fa26573acf3ccf79c71c66c8eb4906f83bfb34c3e566",
+      "captured_original_path": "captures/01-mute-menu-light.png"
+    },
+    {
+      "file": "pr81-02-unmute-after-reload-dark.png",
+      "selector": "viewport",
+      "caption": "After a reload, the dark-theme menu shows Unmute timeline and its corresponding bell icon, reflecting the saved local mute.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:03.062Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Work",
+        "menu_action": "Unmute timeline",
+        "mute_persisted_after_reload": true
+      },
+      "sha256": "591b023ffa7e235c8d6b72a0831a6cb2a1289ddf94c51074091e79ece485c309",
+      "captured_original_path": "captures/02-unmute-after-reload-dark.png"
+    },
+    {
+      "file": "pr81-03-unmuted-menu-narrow.png",
+      "selector": "viewport",
+      "caption": "Unmuting in the narrow Web view includes Work in the selected notification scope and returns the menu to Mute timeline.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:04.072Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Work",
+        "menu_action": "Mute timeline",
+        "selected_timeline_included": true,
+        "locally_muted": false
+      },
+      "sha256": "271915c13315d82bd4cbe9d35eef47a7691fffaa515b8bdf629b59310ebaf694",
+      "captured_original_path": "captures/03-unmuted-menu-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Mute is available in the menu only after explicit notification opt-in",
+      "observed": {
+        "timeline": "Work",
+        "locally_muted": true,
+        "before_auto_cleanup": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "The local mute survives reload and changes the menu label",
+      "observed": {
+        "mute_persisted": true,
+        "menu_action": "Unmute timeline"
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Turning notifications off hides the shortcut; unmuting includes an excluded selected timeline",
+      "observed": {
+        "hidden_when_off": true,
+        "selected_timeline_included": true,
+        "locally_muted": false
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "The captures verify controls, local persistence and selection. They do not claim operating-system notification delivery or an Android/iOS notification journey."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "70b72f4193bac4afe0241bfff1076b2f983af6305495bc7ca199e1518d492c2a"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "The actual packaged Go app and the mute menu path from internal/webui/notifications.test.cjs.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:34:04.091Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-mute-menu-light.png",
+      "02-unmute-after-reload-dark.png",
+      "03-unmuted-menu-narrow.png"
+    ],
+    "observation": "The light Work menu clearly places Mute timeline before Auto-cleanup. The dark reloaded menu shows Unmute timeline with a bell icon. The narrow light viewport again shows Mute timeline after unmuting, and the Work label remains visible near the composer. The menu's labels and destructive action are readable and stay inside each viewport.",
+    "limit": "The screenshots establish the Web menu states only. Notification opt-in, local persistence and selected-scope inclusion are asserted separately; no operating-system notification delivery or native-device acceptance is claimed."
+  },
+  "original_pr_body_sha256": "dc0f3ae93de06a765e0843441e29e8097badb2c3177066056514d18823558cca"
+}
