@@ -92,6 +92,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    // Exercise actual Bitmap decoding and EXIF transforms; android.jar unit-test stubs have no pixels.
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("org.json:json:20260814")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }
