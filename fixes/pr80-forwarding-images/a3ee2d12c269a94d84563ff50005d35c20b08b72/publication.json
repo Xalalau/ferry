@@ -1,0 +1,54 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:37:40.875400+00:00",
+  "files": [
+    {
+      "bytes": 18584,
+      "git_blob_sha": "970671b015aeb6f917a1a10918c7f6fedc6a5034",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/pr80-01-forward-destination-light.png",
+      "sha256": "9fbef0e8f3a4dc538ab38654266bc2ba693dc96d6aaf96d263fa667672568fd2"
+    },
+    {
+      "bytes": 36734,
+      "git_blob_sha": "025ca502f72af59576eda2f9a23f7541870067ba",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/pr80-02-source-and-unsent-draft-dark.png",
+      "sha256": "8cbc28ba40a5bf03acec28d59c8897768ab429e3cf6a024b097d540964ac906a"
+    },
+    {
+      "bytes": 25615,
+      "git_blob_sha": "2bf334c6e8df08eba8817d19c4a9137c6aaac419",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/pr80-03-destination-copy-narrow.png",
+      "sha256": "e30e9ea9f0c505810b3a15b3c8e2327992923a2c9de5eb8f9db4dd2b75075a4f"
+    },
+    {
+      "bytes": 5760,
+      "git_blob_sha": "43db17f3c46ccdba8c78e81a1e2a0f5073d8268e",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/browser-manifest.json",
+      "sha256": "184093b1f672b0dc74be98329c95891b31b872029c4bd16fde354116af7af627"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "8b00f9a7e3e2a9ea354a6565e4de11647210e1af",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/build.json",
+      "sha256": "c9329103197997280b07063f9e7574e756238ea4837335dcb061881e3c14931b"
+    },
+    {
+      "bytes": 190,
+      "git_blob_sha": "5c20f9656a6bc172e4019f5ffc6e34adb96c35ec",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/capture.log",
+      "sha256": "81755cdbd4ee8dd02a4433602da6e87e3e71cdd3eebb2f87821cff5d5a73c5e1"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "5a87b437dc70330330617bab71af8b1cf585c15a",
+      "path": "fixes/pr80-forwarding-images/a3ee2d12c269a94d84563ff50005d35c20b08b72/validation.json",
+      "sha256": "f705768715ccd69eb2a24f8c354081d6e3d306f3ada3cb8a5c2715fbfcf647a8"
+    }
+  ],
+  "fix_id": "pr80-forwarding-images",
+  "pr_head_sha": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "upstream_repository": "max1874/ferry"
+}

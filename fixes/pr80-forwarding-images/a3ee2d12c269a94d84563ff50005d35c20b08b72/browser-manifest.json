@@ -1,0 +1,137 @@
+{
+  "pull_request": 80,
+  "repository": "Xalalau/ferry",
+  "head": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/forward-to-timeline",
+  "binary_sha256": "8c4d23591392beb36e2e95e06d95755fc6e06aa4f92ad5c4e594695b758384f3",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:33:38.087Z",
+  "screenshots": [
+    {
+      "file": "pr80-01-forward-destination-light.png",
+      "selector": "#forward-dialog",
+      "caption": "Forward selects another active timeline and requires its own confirmation. The dialog explains that a new copy is sent while the current draft stays here.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": {
+        "x": 440,
+        "y": 286,
+        "width": 400,
+        "height": 328
+      },
+      "captured_at": "2026-12-05T14:33:41.569Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "source_timeline": "Default",
+        "destination": "Weekend plans",
+        "source_text": "Take the train itinerary to Weekend plans.",
+        "explicit_send_pending": true,
+        "draft_preserved": true
+      },
+      "sha256": "9fbef0e8f3a4dc538ab38654266bc2ba693dc96d6aaf96d263fa667672568fd2",
+      "captured_original_path": "captures/01-forward-destination-light.png"
+    },
+    {
+      "file": "pr80-02-source-and-unsent-draft-dark.png",
+      "selector": "viewport",
+      "caption": "After forwarding, the original remains in Default and the independent composer draft is unchanged.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:33:42.271Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Default",
+        "source_text": "Take the train itinerary to Weekend plans.",
+        "unsent_draft": "Keep this unsent draft.",
+        "destination_count": 1
+      },
+      "sha256": "8cbc28ba40a5bf03acec28d59c8897768ab429e3cf6a024b097d540964ac906a",
+      "captured_original_path": "captures/02-source-and-unsent-draft-dark.png"
+    },
+    {
+      "file": "pr80-03-destination-copy-narrow.png",
+      "selector": "viewport",
+      "caption": "Another browser reads the copied text in Weekend plans in a narrow Web view. Forwarding did not move or delete the source.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:33:43.415Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Weekend plans",
+        "copied_text": "Take the train itinerary to Weekend plans.",
+        "source_timeline_unchanged": true
+      },
+      "sha256": "e30e9ea9f0c505810b3a15b3c8e2327992923a2c9de5eb8f9db4dd2b75075a4f",
+      "captured_original_path": "captures/03-destination-copy-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Forward creates one copy only in the chosen timeline",
+      "observed": {
+        "source_still_present": true,
+        "destination_count": 1,
+        "draft_preserved": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "A peer reads the destination copy while the source draft remains intact",
+      "observed": {
+        "peer_copy_visible": true,
+        "draft_preserved": true
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "These images cover ordinary timeline forwarding. Agent admission, consent and uncertain receipt behavior remain covered by the PR tests, not by these screenshots."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "70b72f4193bac4afe0241bfff1076b2f983af6305495bc7ca199e1518d492c2a"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-message-forward.test.cjs; actual ordinary-timeline copy and draft preservation.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:33:43.441Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-forward-destination-light.png",
+      "02-source-and-unsent-draft-dark.png",
+      "03-destination-copy-narrow.png"
+    ],
+    "observation": "The light dialog visibly identifies the copied text, Weekend plans destination and explicit Forward/Cancel controls. The dark source viewport retains the original text and independent unsent composer draft. The narrow peer viewport clearly shows the copied text and Weekend plans timeline label. Text and relevant controls are readable in all three original screenshots.",
+    "limit": "The screenshots show ordinary Web timeline forwarding only. Agent admission, consent, uncertain receipts and native-client behavior are not pictured."
+  },
+  "original_pr_body_sha256": "0e8e299d0370e95969bc336820136e5e3c4387d7fe00930312c9eb7e0e7fb886"
+}
