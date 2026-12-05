@@ -1,0 +1,138 @@
+{
+  "fix_id": "youtube-preview-dependency",
+  "source_sha": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+  "pr_head_sha": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "prior_pr_head_sha": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+  "notice": "YouTube video previews are disabled while “Show link previews” is off.",
+  "change_scope": "Shorten the existing Web warning and its existing assertion; the dependency behavior and preference are unchanged.",
+  "apk_built": false,
+  "delivered_apk_revision_retained": "1114084aebde58afc882f266c225286cd4d4da9f",
+  "revisions": {
+    "source": {
+      "build": {
+        "repository": "Xalalau/ferry",
+        "role": "source",
+        "scope": "source-reference",
+        "commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+        "source_commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+        "base_commit": null,
+        "worktree": "/root/ferry-main-short-copy",
+        "command": [
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-o",
+          "/root/pr-work/bin/ferry-youtube-short-source",
+          "./cmd/ferry"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 7.163,
+        "binary": "/root/pr-work/bin/ferry-youtube-short-source",
+        "binary_sha256": "e6d7f2327f9a957f594047dd2256418c751a3871be23050ccaa2e908d749f992"
+      },
+      "tests": {
+        "role": "source",
+        "commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "scripts/web-link-preview.test.cjs"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 9.601,
+        "binary": "/root/pr-work/bin/ferry-youtube-short-source",
+        "observed_summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reported_duration_ms": 9434.430658
+      },
+      "git_gates": {
+        "role": "source",
+        "commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+        "parent": "f0afe6c2f0e23b98ceb23031d60c0d8e7eeacba2",
+        "compared_to": "f0afe6c2f0e23b98ceb23031d60c0d8e7eeacba2",
+        "clean_worktree": true,
+        "diff_check": true,
+        "only_notice_and_existing_assert_changed": true,
+        "android_tree_unchanged": true,
+        "compose_and_workflows_unchanged": true,
+        "tests": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "apk_built": false
+      }
+    },
+    "head": {
+      "build": {
+        "repository": "Xalalau/ferry",
+        "role": "head",
+        "scope": "isolated-pr-head",
+        "commit": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+        "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+        "worktree": "/root/pr-youtube-warning",
+        "command": [
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-o",
+          "/root/pr-work/bin/ferry-youtube-short-head",
+          "./cmd/ferry"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 4.695,
+        "binary": "/root/pr-work/bin/ferry-youtube-short-head",
+        "binary_sha256": "f7b7ed45825ba0000cf577043a24de3c9cac72cc80195a53c5e1f526f64b5fbc"
+      },
+      "tests": {
+        "role": "head",
+        "commit": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "scripts/web-link-preview.test.cjs"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 11.537,
+        "binary": "/root/pr-work/bin/ferry-youtube-short-head",
+        "observed_summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reported_duration_ms": 11375.553678
+      },
+      "git_gates": {
+        "role": "head",
+        "commit": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+        "parent": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+        "compared_to": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+        "clean_worktree": true,
+        "diff_check": true,
+        "only_notice_and_existing_assert_changed": true,
+        "android_tree_unchanged": true,
+        "compose_and_workflows_unchanged": true,
+        "tests": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "apk_built": false
+      }
+    }
+  }
+}

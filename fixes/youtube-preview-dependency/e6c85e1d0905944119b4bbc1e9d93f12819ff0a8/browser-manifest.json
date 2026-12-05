@@ -1,0 +1,495 @@
+{
+  "fix_id": "youtube-preview-dependency",
+  "source_sha": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+  "pr_head_sha": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "notice": "YouTube video previews are disabled while “Show link previews” is off.",
+  "revisions": {
+    "source": {
+      "fix": "web-youtube-preview-short-notice",
+      "repository": "Xalalau/ferry",
+      "commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+      "role": "source",
+      "scope": "source-reference",
+      "base_commit": null,
+      "source_commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+      "binary_sha256": "e6d7f2327f9a957f594047dd2256418c751a3871be23050ccaa2e908d749f992",
+      "platform": "Chromium headless on Alpine Linux",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh local server with no messages. Enable server previews, enable the local YouTube choice, disable server previews for the capture, then enable them again through Settings.",
+      "started_at": "2026-12-05T14:16:59.233Z",
+      "screenshots": [
+        {
+          "state": "desktop-light-youtube-global-off",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "source-desktop-light-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 716.453125,
+            "y": 294.6875,
+            "width": 408.25,
+            "height": 311.125
+          },
+          "original_file": "desktop-light-youtube-global-off.png",
+          "sha256": "0c732dacff078b18a8715cd2cce7cb7f6547d54e0ff8f57195603ded0711ea12",
+          "bytes": 22252,
+          "image_pixels": {
+            "width": 409,
+            "height": 312
+          }
+        },
+        {
+          "state": "desktop-dark-youtube-global-off",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "source-desktop-dark-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 716.453125,
+            "y": 294.6875,
+            "width": 408.25,
+            "height": 311.125
+          },
+          "original_file": "desktop-dark-youtube-global-off.png",
+          "sha256": "7f590eceb7e207f3faa25d357a493025771f1275599bb2d50d738780448ca5fd",
+          "bytes": 22334,
+          "image_pixels": {
+            "width": 409,
+            "height": 312
+          }
+        },
+        {
+          "state": "mobile-light-youtube-global-off",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "source-mobile-light-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 85,
+            "y": 222.40625,
+            "width": 206,
+            "height": 395.875
+          },
+          "original_file": "mobile-light-youtube-global-off.png",
+          "sha256": "246953d747c0ce8db640fc15fcd533bf34ff5233423e52a37446362394fc464a",
+          "bytes": 22846,
+          "image_pixels": {
+            "width": 206,
+            "height": 397
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "desktop-light: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "limits": [
+        "The source and isolated head are the exact freshly built short-copy commits declared in their build manifests.",
+        "The dependency state is captured in desktop light, desktop dark and narrow light. No publisher or YouTube content is loaded.",
+        "The global preview policy and saved local preference are unchanged; this evidence is scoped to the explanatory notice."
+      ],
+      "browser_version": "158.0.8127.107",
+      "result": "passed",
+      "finished_at": "2026-12-05T14:17:02.862Z",
+      "original_manifest_path": "/root/pr-evidence/youtube-short-copy/captures/source-8732dda0c00e4d1fd44e125fd81bcdee8da472e2/manifest.json",
+      "original_manifest_sha256": "e4c73db2a842d9b8974a227264ffd09f67b6c5e95cff995b55b8eae58fdf3581"
+    },
+    "head": {
+      "fix": "web-youtube-preview-short-notice",
+      "repository": "Xalalau/ferry",
+      "commit": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+      "role": "head",
+      "scope": "isolated-pr-head",
+      "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+      "source_commit": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+      "binary_sha256": "f7b7ed45825ba0000cf577043a24de3c9cac72cc80195a53c5e1f526f64b5fbc",
+      "platform": "Chromium headless on Alpine Linux",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh local server with no messages. Enable server previews, enable the local YouTube choice, disable server previews for the capture, then enable them again through Settings.",
+      "started_at": "2026-12-05T14:17:27.035Z",
+      "screenshots": [
+        {
+          "state": "desktop-light-youtube-global-off",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "head-desktop-light-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 716.453125,
+            "y": 294.6875,
+            "width": 408.25,
+            "height": 311.125
+          },
+          "original_file": "desktop-light-youtube-global-off.png",
+          "sha256": "0c732dacff078b18a8715cd2cce7cb7f6547d54e0ff8f57195603ded0711ea12",
+          "bytes": 22252,
+          "image_pixels": {
+            "width": 409,
+            "height": 312
+          }
+        },
+        {
+          "state": "desktop-dark-youtube-global-off",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "head-desktop-dark-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 716.453125,
+            "y": 294.6875,
+            "width": 408.25,
+            "height": 311.125
+          },
+          "original_file": "desktop-dark-youtube-global-off.png",
+          "sha256": "7f590eceb7e207f3faa25d357a493025771f1275599bb2d50d738780448ca5fd",
+          "bytes": 22334,
+          "image_pixels": {
+            "width": 409,
+            "height": 312
+          }
+        },
+        {
+          "state": "mobile-light-youtube-global-off",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "section[aria-labelledby=\"display-title\"] > .settings-fields",
+          "file": "head-mobile-light-youtube-global-off.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off."
+          },
+          "geometry": {
+            "x": 85,
+            "y": 222.40625,
+            "width": 206,
+            "height": 395.875
+          },
+          "original_file": "mobile-light-youtube-global-off.png",
+          "sha256": "246953d747c0ce8db640fc15fcd533bf34ff5233423e52a37446362394fc464a",
+          "bytes": 22846,
+          "image_pixels": {
+            "width": 206,
+            "height": 397
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "desktop-light: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: server previews on permits the local YouTube choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_enabled": true,
+            "youtube_checked": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: global off explains the disabled YouTube choice",
+          "observed": {
+            "global_enabled": false,
+            "youtube_checked": true,
+            "youtube_disabled": true,
+            "notice_visible": true,
+            "notice_text": "YouTube video previews are disabled while “Show link previews” is off.",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: global on hides the notice and retains the local choice",
+          "observed": {
+            "global_enabled": true,
+            "youtube_checked": true,
+            "youtube_enabled": true,
+            "notice_visible": false
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "limits": [
+        "The source and isolated head are the exact freshly built short-copy commits declared in their build manifests.",
+        "The dependency state is captured in desktop light, desktop dark and narrow light. No publisher or YouTube content is loaded.",
+        "The global preview policy and saved local preference are unchanged; this evidence is scoped to the explanatory notice."
+      ],
+      "browser_version": "158.0.8127.107",
+      "result": "passed",
+      "finished_at": "2026-12-05T14:17:30.708Z",
+      "original_manifest_path": "/root/pr-evidence/youtube-short-copy/captures/head-e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/manifest.json",
+      "original_manifest_sha256": "f1642f8fe76bfc49d86b62e94ed44bc2b51c19c477808265ac5e8906fa8e5cdf"
+    }
+  },
+  "pairs": [
+    {
+      "state": "desktop-light-youtube-global-off",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "source_file": "source-desktop-light-youtube-global-off.png",
+      "head_file": "head-desktop-light-youtube-global-off.png",
+      "byte_identical": true,
+      "sha256": "0c732dacff078b18a8715cd2cce7cb7f6547d54e0ff8f57195603ded0711ea12"
+    },
+    {
+      "state": "desktop-dark-youtube-global-off",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "source_file": "source-desktop-dark-youtube-global-off.png",
+      "head_file": "head-desktop-dark-youtube-global-off.png",
+      "byte_identical": true,
+      "sha256": "7f590eceb7e207f3faa25d357a493025771f1275599bb2d50d738780448ca5fd"
+    },
+    {
+      "state": "mobile-light-youtube-global-off",
+      "theme": "light",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "source_file": "source-mobile-light-youtube-global-off.png",
+      "head_file": "head-mobile-light-youtube-global-off.png",
+      "byte_identical": true,
+      "sha256": "246953d747c0ce8db640fc15fcd533bf34ff5233423e52a37446362394fc464a"
+    }
+  ],
+  "visual_review": {
+    "reviewed": "All three unique original PNGs were displayed and inspected; each head PNG is byte-identical to its source pair.",
+    "result": "Readable single-sentence status, disabled checked YouTube choice and intact surrounding controls in desktop light/dark and narrow light. No clipping or actionable source/head discrepancy.",
+    "scope": "Only the affected Settings controls; region screenshots at recorded full-page viewports.",
+    "native_acceptance_claimed": false
+  }
+}

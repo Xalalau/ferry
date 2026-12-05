@@ -1,0 +1,84 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:25:37.356685+00:00",
+  "files": [
+    {
+      "bytes": 22252,
+      "git_blob_sha": "7cfc2f9f8705d1914d304fa788760b1ed25b39eb",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/source-desktop-light-youtube-global-off.png",
+      "sha256": "0c732dacff078b18a8715cd2cce7cb7f6547d54e0ff8f57195603ded0711ea12"
+    },
+    {
+      "bytes": 22334,
+      "git_blob_sha": "3b96df517f439622f70808a4c062ba5b527acd22",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/source-desktop-dark-youtube-global-off.png",
+      "sha256": "7f590eceb7e207f3faa25d357a493025771f1275599bb2d50d738780448ca5fd"
+    },
+    {
+      "bytes": 22846,
+      "git_blob_sha": "5af3e77be414a596f160b033123efad891adcf17",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/source-mobile-light-youtube-global-off.png",
+      "sha256": "246953d747c0ce8db640fc15fcd533bf34ff5233423e52a37446362394fc464a"
+    },
+    {
+      "bytes": 22252,
+      "git_blob_sha": "7cfc2f9f8705d1914d304fa788760b1ed25b39eb",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/head-desktop-light-youtube-global-off.png",
+      "sha256": "0c732dacff078b18a8715cd2cce7cb7f6547d54e0ff8f57195603ded0711ea12"
+    },
+    {
+      "bytes": 22334,
+      "git_blob_sha": "3b96df517f439622f70808a4c062ba5b527acd22",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/head-desktop-dark-youtube-global-off.png",
+      "sha256": "7f590eceb7e207f3faa25d357a493025771f1275599bb2d50d738780448ca5fd"
+    },
+    {
+      "bytes": 22846,
+      "git_blob_sha": "5af3e77be414a596f160b033123efad891adcf17",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/head-mobile-light-youtube-global-off.png",
+      "sha256": "246953d747c0ce8db640fc15fcd533bf34ff5233423e52a37446362394fc464a"
+    },
+    {
+      "bytes": 18874,
+      "git_blob_sha": "47b0ca2ba7e3df137609bc65e72785f754e60984",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/browser-manifest.json",
+      "sha256": "0fbe7d50ff1788111bbdffe714c3d7d5db85898145dc4008b791a95deaf8750b"
+    },
+    {
+      "bytes": 4517,
+      "git_blob_sha": "30e6abf41b4ba23151e634e71e5831211778301d",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/validation.json",
+      "sha256": "11e17b610cb0da9e6dac957883253d75376640ba6369e9242ce3321a4fa05541"
+    },
+    {
+      "bytes": 114,
+      "git_blob_sha": "96580c36e5b2806f7618757226c137e3256c3268",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/source-build.log",
+      "sha256": "6ad5ebc1a2abf96ee1dd4a45105c0f246f8983c8824f8bcc84a7de1886d9077f"
+    },
+    {
+      "bytes": 426,
+      "git_blob_sha": "42ea2d72ab1b23a035e5bcc96d1d73ee96f9d6c6",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/source-tests.log",
+      "sha256": "a94ff241e7beb5f6eecce2685f23e43985e455f50ee6cb1754c5ee813950ec90"
+    },
+    {
+      "bytes": 112,
+      "git_blob_sha": "4c299f28d0a3e0a12a9eab9b6804df75efe78a52",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/head-build.log",
+      "sha256": "972f971477758c06fb2e03d272191f480cdb5c58c694fd238c6d98d31c0e6cbf"
+    },
+    {
+      "bytes": 427,
+      "git_blob_sha": "b1775e78fa23bf27ec761c7a951e4a3bc5358717",
+      "path": "fixes/youtube-preview-dependency/e6c85e1d0905944119b4bbc1e9d93f12819ff0a8/head-tests.log",
+      "sha256": "c3e12f032fd715c6b0e55c148e9919a75e42d6d0936c32f855a5c0d0b8893c32"
+    }
+  ],
+  "fix_id": "youtube-preview-dependency",
+  "pr_head_sha": "e6c85e1d0905944119b4bbc1e9d93f12819ff0a8",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "8732dda0c00e4d1fd44e125fd81bcdee8da472e2",
+  "upstream_repository": "max1874/ferry"
+}

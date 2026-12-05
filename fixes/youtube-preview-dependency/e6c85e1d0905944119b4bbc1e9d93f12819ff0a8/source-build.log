@@ -1,0 +1,3 @@
+Command: ["go", "build", "-p", "2", "-o", "/root/pr-work/bin/ferry-youtube-short-source", "./cmd/ferry"]
+
+Exit: 0
