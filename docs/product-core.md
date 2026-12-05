@@ -153,6 +153,10 @@ Current-source user behavior and feature boundaries are recorded in the [history
 
 - **Current source ([issue #5](https://github.com/max1874/ferry/issues/5))**: Live Agent activity is transient, visible to authorized timeline operators, and never a durable message or a source of job authority.
 
+## Message refinement and timeline delivery
+
+- **Decided (Xalalau, 2026-12-05)**: Web, Android and iOS make preview titles clickable.
+
 ## Explicitly not doing now
 
 - Friends, contacts, group management, live online indicators, read receipts and "typing" indicators.
