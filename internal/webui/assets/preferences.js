@@ -58,3 +58,11 @@ const browserSettings = (() => {
   }
   return {values, bind};
 })();
+
+// Availability follows the confirmed server switch; the browser's opt-in is kept.
+function renderYouTubeAvailability(enabled) {
+  document.getElementById('auto-youtube-thumbnails').disabled = !enabled;
+  const status = document.getElementById('youtube-preview-status');
+  const message = enabled ? '' : 'YouTube video previews are completely disabled here. They require “Show link previews” to be enabled under This server. Your YouTube preference is kept.';
+  if (status.textContent !== message) status.textContent = message;
+}
