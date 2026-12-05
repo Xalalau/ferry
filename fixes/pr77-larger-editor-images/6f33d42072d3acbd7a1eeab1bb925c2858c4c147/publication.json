@@ -1,0 +1,48 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:33:23.278425+00:00",
+  "files": [
+    {
+      "bytes": 63547,
+      "git_blob_sha": "dd4783d96f29e34543d1d8843387da2ccb620f10",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/pr77-01-resized-editor-desktop-light.png",
+      "sha256": "f1f01dc4fdabc3773aef79525ad9758117624803164c277df33ed756ba42968c"
+    },
+    {
+      "bytes": 44959,
+      "git_blob_sha": "3767d6677e82f014309092344f3b96a466869d3c",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/pr77-02-resized-editor-narrow-dark.png",
+      "sha256": "8c30eff6f2ebbdc3e8d84e83d8306296407915deeec20d7ba1bd3693f82f9dad"
+    },
+    {
+      "bytes": 4873,
+      "git_blob_sha": "19eab9a39576da25b3747737594ff6ec4adb3844",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/browser-manifest.json",
+      "sha256": "d41024f8c7f0b356244c2e194e2243a6d3cb2dade9c13db9bd5a898dd746af0a"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "7816b5a22b64fa440aa06fb16c7078c6108b52f0",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/build.json",
+      "sha256": "12bb7f0d36e26a1107e69f75f7ae9415aa844a1e96e170e8da235eb83d4f6bfa"
+    },
+    {
+      "bytes": 190,
+      "git_blob_sha": "49d3ca2453dbc7f5055bbaa0a05f9bef4a3e5620",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/capture.log",
+      "sha256": "bc9f4067c990be6f4d1415c7d3be97ba17d70f12abe12f164565bbb3084036c0"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "79248a1d9bc1359d226d5b850f83bd3451baf154",
+      "path": "fixes/pr77-larger-editor-images/6f33d42072d3acbd7a1eeab1bb925c2858c4c147/validation.json",
+      "sha256": "8a213462e312882bde9f45fad345a8a58de511f864636e6588e1c740b97cb60a"
+    }
+  ],
+  "fix_id": "pr77-larger-editor-images",
+  "pr_head_sha": "6f33d42072d3acbd7a1eeab1bb925c2858c4c147",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "6f33d42072d3acbd7a1eeab1bb925c2858c4c147",
+  "upstream_repository": "max1874/ferry"
+}

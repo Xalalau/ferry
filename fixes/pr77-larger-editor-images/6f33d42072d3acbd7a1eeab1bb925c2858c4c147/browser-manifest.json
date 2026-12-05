@@ -1,0 +1,123 @@
+{
+  "pull_request": 77,
+  "repository": "Xalalau/ferry",
+  "head": "6f33d42072d3acbd7a1eeab1bb925c2858c4c147",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/larger-message-editor",
+  "binary_sha256": "1a4cb0f3abb998a54f26701263aacd7b54f2e5f69684dd26e6e9f8cdb9683b1b",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:29:06.083Z",
+  "screenshots": [
+    {
+      "file": "pr77-01-resized-editor-desktop-light.png",
+      "selector": "viewport",
+      "caption": "The native textarea handle has enlarged the unsaved editor beyond the previous 50vh maximum. Save and Cancel remain part of the same editor.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:29:11.193Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "textarea_height": 580,
+        "previous_maximum": 450,
+        "current_maximum": 1350,
+        "native_resize": true,
+        "published_edits": 0,
+        "save_cancel_uncovered": true
+      },
+      "sha256": "f1f01dc4fdabc3773aef79525ad9758117624803164c277df33ed756ba42968c",
+      "captured_original_path": "captures/01-resized-editor-desktop-light.png"
+    },
+    {
+      "file": "pr77-02-resized-editor-narrow-dark.png",
+      "selector": "viewport",
+      "caption": "The native textarea handle has enlarged the unsaved editor beyond the previous 50vh maximum. Save and Cancel remain part of the same editor.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:29:14.211Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "textarea_height": 490,
+        "previous_maximum": 420,
+        "current_maximum": 1260,
+        "native_resize": true,
+        "published_edits": 0,
+        "save_cancel_uncovered": true
+      },
+      "sha256": "8c30eff6f2ebbdc3e8d84e83d8306296407915deeec20d7ba1bd3693f82f9dad",
+      "captured_original_path": "captures/02-resized-editor-narrow-dark.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "01-resized-editor-desktop-light: native resize exceeds the old limit without publishing",
+      "observed": {
+        "textarea_height": 580,
+        "previous_maximum": 450,
+        "current_maximum": 1350,
+        "published_edits": 0
+      },
+      "result": "passed"
+    },
+    {
+      "name": "02-resized-editor-narrow-dark: native resize exceeds the old limit without publishing",
+      "observed": {
+        "textarea_height": 490,
+        "previous_maximum": 420,
+        "current_maximum": 1260,
+        "published_edits": 0
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Only the explicit final Save publishes one edit",
+      "observed": {
+        "published_edits": 1
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "09b6c2c8d6d4dbbda3e9f44e206dd94457290294b9dbb4360b7b97d4718e2cf0"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "Existing Web editor and native resize handle; focused geometry and draft/Save/Cancel assertions.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:29:14.303Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-resized-editor-desktop-light.png",
+      "02-resized-editor-narrow-dark.png"
+    ],
+    "observation": "Both original viewport captures visibly show the edited multiline text inside an enlarged textarea and the native resize handle. Desktop light and 320-pixel dark views retain legible, uncovered Save and Cancel buttons above the fixed composer; no product overlay obscures these controls in the captured states.",
+    "limit": "Visual review is confined to these exact captured states; no whole-app or native-device equivalence is claimed."
+  },
+  "original_pr_body_sha256": "bebee7b08e5b4079904a564f6850b76ca9f459841fe042dedc5248ecb3030da5"
+}
