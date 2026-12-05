@@ -1,0 +1,13 @@
+Command: ["node", "--test", "--test-concurrency=1", "scripts/web-link-preview.test.cjs"]
+✔ link previews stay off until explicit opt-in and retain one original link per token (5490.141254ms)
+✔ YouTube dependency warning preserves browser opt-in through pending writes and recovery (2856.599518ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9281.497672
+
+Exit: 0
