@@ -1,0 +1,112 @@
+{
+  "pull_request": 75,
+  "repository": "Xalalau/ferry",
+  "head": "f3790dd7ecc6afe2a9d5436e0cc5953ea2216621",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/clickable-preview-titles",
+  "binary_sha256": "30885472765fdf07e219330ab55a3ad860b1391d3d9ffc386769aebfe1949c05",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:19:50.207Z",
+  "screenshots": [
+    {
+      "file": "pr75-link-titles-original-urls.png",
+      "selector": "viewport",
+      "caption": "The website, repository and video titles are links to their exact original URLs; the YouTube timestamp and fragment are preserved. Preview metadata and the tiny thumbnail are local fixtures.",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:19:55.535Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "titles": [
+          {
+            "title": "Visitor guide",
+            "url": "https://example.org/pier"
+          },
+          {
+            "title": "Harbor notebook",
+            "url": "https://github.com/example/harbor#readme"
+          },
+          {
+            "title": "Sunrise at the pier",
+            "url": "https://youtu.be/jNQXAC9IVRw?t=12#pier"
+          }
+        ],
+        "global_previews": true,
+        "youtube_opt_in": true
+      },
+      "sha256": "333b133c0e86e02e4a61d5b2926ee5a7e3f02b4e2542a5e05d3676b0380b0c13",
+      "captured_original_path": "captures/link-titles-original-urls.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Website, repository and YouTube titles preserve the exact original URLs",
+      "observed": {
+        "titles": [
+          {
+            "title": "Visitor guide",
+            "url": "https://example.org/pier"
+          },
+          {
+            "title": "Harbor notebook",
+            "url": "https://github.com/example/harbor#readme"
+          },
+          {
+            "title": "Sunrise at the pier",
+            "url": "https://youtu.be/jNQXAC9IVRw?t=12#pier"
+          }
+        ],
+        "raw_message": "Day trip:\nhttps://example.org/pier\nhttps://github.com/example/harbor#readme\nhttps://youtu.be/jNQXAC9IVRw?t=12#pier"
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Thumbnail playback remains separate from title links",
+      "observed": {
+        "inline_player_on_sender": true,
+        "inline_player_on_peer": false
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh packaged server; exact sample website, GitHub and YouTube links from the existing journey. Publisher metadata, a 2x2 thumbnail and the inline-player response are intercepted locally.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "This proves Web title anchors and the existing separate playback control. It does not demonstrate an external publisher, Android or iOS."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-pr75.test.cjs",
+      "sha256": "f4b756412b05d140364db8827ecf0d8e0011f77b03b3ba939fcf879a26310708"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-link-preview.test.cjs (same assertions with its screenshot checkpoint instrumented outside the PR)",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:19:55.672Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "link-titles-original-urls.png"
+    ],
+    "observation": "The three generated titles are legible blue links beneath the unmodified original URLs; the separate video play control is visible. The solid thumbnail is the existing local 2x2 fixture, identified in the caption. No crop hides the relevant controls.",
+    "limit": "Visual review is confined to these exact captured states; no whole-app or native-device equivalence is claimed."
+  },
+  "original_pr_body_sha256": "9f88d2c6d44fb4e19a711ccbe77a7a6866b189dce68978548edb3dc7d84eedd8"
+}

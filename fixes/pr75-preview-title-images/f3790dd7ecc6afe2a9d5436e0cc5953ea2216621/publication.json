@@ -1,0 +1,42 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:28:06.303216+00:00",
+  "files": [
+    {
+      "bytes": 53128,
+      "git_blob_sha": "f664448b7b007cf0722fbb559158dd0bf7d902cb",
+      "path": "fixes/pr75-preview-title-images/f3790dd7ecc6afe2a9d5436e0cc5953ea2216621/pr75-link-titles-original-urls.png",
+      "sha256": "333b133c0e86e02e4a61d5b2926ee5a7e3f02b4e2542a5e05d3676b0380b0c13"
+    },
+    {
+      "bytes": 4576,
+      "git_blob_sha": "226a8d890af31a69beca26d3419628ea747c08a3",
+      "path": "fixes/pr75-preview-title-images/f3790dd7ecc6afe2a9d5436e0cc5953ea2216621/browser-manifest.json",
+      "sha256": "1c3dbaf9c04f717ac8fe0b7b083a30e1f71adce960e117aed406bab9519f6ea0"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "e687de33735d49342157aa94a7902495c33730d5",
+      "path": "fixes/pr75-preview-title-images/f3790dd7ecc6afe2a9d5436e0cc5953ea2216621/build.json",
+      "sha256": "553d367b67ae982be8827564989e51ab299d49a388fd1f048136c697bf2ee631"
+    },
+    {
+      "bytes": 410,
+      "git_blob_sha": "9c2c36d7d434703adebd9c3ce30d11f21e34a8ba",
+      "path": "fixes/pr75-preview-title-images/f3790dd7ecc6afe2a9d5436e0cc5953ea2216621/capture.log",
+      "sha256": "7265cf9398389ae2db8755be91e026797de95ed391f67dfa921b4e3c99b843fe"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "6c246d5a0b787ba0d721ebc9f21a6ecbe965a565",
+      "path": "fixes/pr75-preview-title-images/f3790dd7ecc6afe2a9d5436e0cc5953ea2216621/validation.json",
+      "sha256": "8b22f0669a3884a61f436591c42db78fc3c6031b7df8284564f191b465255c0f"
+    }
+  ],
+  "fix_id": "pr75-preview-title-images",
+  "pr_head_sha": "f3790dd7ecc6afe2a9d5436e0cc5953ea2216621",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "f3790dd7ecc6afe2a9d5436e0cc5953ea2216621",
+  "upstream_repository": "max1874/ferry"
+}

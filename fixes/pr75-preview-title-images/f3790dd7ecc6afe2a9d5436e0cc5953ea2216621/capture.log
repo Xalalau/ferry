@@ -1,0 +1,10 @@
+{"pull_request":75,"head":"f3790dd7ecc6afe2a9d5436e0cc5953ea2216621","result":"passed","screenshots":1,"checks":2,"manifest":"/root/pr-evidence/feature-images/pr-75/captures/manifest.json"}
+✔ link previews stay off until explicit opt-in and retain one original link per token (5758.531069ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6811.011139
