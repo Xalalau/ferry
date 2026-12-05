@@ -1,0 +1,637 @@
+{
+  "fix": "web-notification-checklist",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "frozen_source_reference": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "isolated_head": "3d99793c09107abf51084b358dc148f37a0b6181",
+  "scope": "Frozen reviewed source versus one independent upstream PR head, restricted to the notification checklist.",
+  "publication_files": [
+    "source-desktop-light-notification-checklist.png",
+    "source-desktop-dark-notification-checklist.png",
+    "source-mobile-light-notification-checklist.png",
+    "head-desktop-light-notification-checklist.png",
+    "head-desktop-dark-notification-checklist.png",
+    "head-mobile-light-notification-checklist.png"
+  ],
+  "revisions": {
+    "source": {
+      "repository": "Xalalau/ferry",
+      "commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "role": "source",
+      "scope": "source-reference",
+      "base_commit": null,
+      "binary_sha256": "edd43e0cc9cc537b2f03c5d6c5a47740f73c989b7c16251e22fafdc55a169fd0",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh server with exactly four timelines: Default, Archive, Travel, Work. No messages or Agent connector.",
+      "started_at": "2026-12-05T13:32:47.261Z",
+      "finished_at": "2026-12-05T13:32:50.549Z",
+      "checks": [
+        {
+          "name": "desktop-light: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 743.640625,
+                "y": 583.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 615.4375
+              },
+              {
+                "name": "Archive",
+                "x": 743.640625,
+                "y": 619.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 651.4375
+              },
+              {
+                "name": "Travel",
+                "x": 743.640625,
+                "y": 655.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 687.4375
+              },
+              {
+                "name": "Work",
+                "x": 743.640625,
+                "y": 691.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 723.4375
+              }
+            ],
+            "list_geometry": {
+              "x": 716.453125,
+              "y": 583.4375,
+              "width": 408.25,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 743.640625,
+                "y": 583.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 615.4375
+              },
+              {
+                "name": "Archive",
+                "x": 743.640625,
+                "y": 619.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 651.4375
+              },
+              {
+                "name": "Travel",
+                "x": 743.640625,
+                "y": 655.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 687.4375
+              },
+              {
+                "name": "Work",
+                "x": 743.640625,
+                "y": 691.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 723.4375
+              }
+            ],
+            "list_geometry": {
+              "x": 716.453125,
+              "y": 583.4375,
+              "width": 408.25,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 112.1875,
+                "y": 461.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 493.0625
+              },
+              {
+                "name": "Archive",
+                "x": 112.1875,
+                "y": 497.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 529.0625
+              },
+              {
+                "name": "Travel",
+                "x": 112.1875,
+                "y": 533.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 565.0625
+              },
+              {
+                "name": "Work",
+                "x": 112.1875,
+                "y": 569.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 601.0625
+              }
+            ],
+            "list_geometry": {
+              "x": 85,
+              "y": 461.0625,
+              "width": 206,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Only the shared Notifications Settings section is captured.",
+        "The current source includes a separate per-timeline mute shortcut, outside this panel and outside this PR.",
+        "The fixture grants browser notification permission; this evidence tests checklist presentation and selection, not OS notification delivery."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-notification-checklist",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#notification-settings",
+          "file": "source-desktop-light-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 389.5,
+            "y": 347.0625,
+            "width": 758,
+            "height": 545.5625
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-light-notification-checklist.png",
+          "sha256": "e34320d45103ab6ee4332b67acc8ea3ac507e6e91e80810b01eeefdbc3b2fcb2"
+        },
+        {
+          "state": "desktop-dark-notification-checklist",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#notification-settings",
+          "file": "source-desktop-dark-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 389.5,
+            "y": 347.0625,
+            "width": 758,
+            "height": 545.5625
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-dark-notification-checklist.png",
+          "sha256": "a0eb2ef9da246bcbc7464df626521c301f9ebd8fbf20d6fcdea3f2a8adc9b980"
+        },
+        {
+          "state": "mobile-light-notification-checklist",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#notification-settings",
+          "file": "source-mobile-light-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 73,
+            "y": 52.4375,
+            "width": 230,
+            "height": 736
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/mobile-light-notification-checklist.png",
+          "sha256": "2ec70aecaa1ffe79b78fc5c1b54184443267126426d2a413b4cf6d9a85972fef"
+        }
+      ]
+    },
+    "head": {
+      "repository": "Xalalau/ferry",
+      "commit": "3d99793c09107abf51084b358dc148f37a0b6181",
+      "role": "head",
+      "scope": "isolated-pr-head",
+      "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+      "binary_sha256": "04fb169be86d5d733b17885f5c804fafdbc09b410b25cb5cea27796088bad78b",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh server with exactly four timelines: Default, Archive, Travel, Work. No messages or Agent connector.",
+      "started_at": "2026-12-05T13:32:54.038Z",
+      "finished_at": "2026-12-05T13:32:57.432Z",
+      "checks": [
+        {
+          "name": "desktop-light: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 743.640625,
+                "y": 583.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 615.4375
+              },
+              {
+                "name": "Archive",
+                "x": 743.640625,
+                "y": 619.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 651.4375
+              },
+              {
+                "name": "Travel",
+                "x": 743.640625,
+                "y": 655.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 687.4375
+              },
+              {
+                "name": "Work",
+                "x": 743.640625,
+                "y": 691.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 723.4375
+              }
+            ],
+            "list_geometry": {
+              "x": 716.453125,
+              "y": 583.4375,
+              "width": 408.25,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 743.640625,
+                "y": 583.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 615.4375
+              },
+              {
+                "name": "Archive",
+                "x": 743.640625,
+                "y": 619.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 651.4375
+              },
+              {
+                "name": "Travel",
+                "x": 743.640625,
+                "y": 655.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 687.4375
+              },
+              {
+                "name": "Work",
+                "x": 743.640625,
+                "y": 691.4375,
+                "width": 381.0625,
+                "height": 32,
+                "bottom": 723.4375
+              }
+            ],
+            "list_geometry": {
+              "x": 716.453125,
+              "y": 583.4375,
+              "width": 408.25,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: notification choices form an indented vertical checklist",
+          "observed": {
+            "names": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "geometry": [
+              {
+                "name": "Default",
+                "x": 112.1875,
+                "y": 461.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 493.0625
+              },
+              {
+                "name": "Archive",
+                "x": 112.1875,
+                "y": 497.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 529.0625
+              },
+              {
+                "name": "Travel",
+                "x": 112.1875,
+                "y": 533.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 565.0625
+              },
+              {
+                "name": "Work",
+                "x": 112.1875,
+                "y": 569.0625,
+                "width": 178.8125,
+                "height": 32,
+                "bottom": 601.0625
+              }
+            ],
+            "list_geometry": {
+              "x": 85,
+              "y": 461.0625,
+              "width": 206,
+              "height": 140
+            },
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files",
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Only the shared Notifications Settings section is captured.",
+        "The current source includes a separate per-timeline mute shortcut, outside this panel and outside this PR.",
+        "The fixture grants browser notification permission; this evidence tests checklist presentation and selection, not OS notification delivery."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-notification-checklist",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#notification-settings",
+          "file": "head-desktop-light-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 389.5,
+            "y": 347.0625,
+            "width": 758,
+            "height": 545.5625
+          },
+          "captured_original_path": "head-3d99793c09107abf51084b358dc148f37a0b6181/desktop-light-notification-checklist.png",
+          "sha256": "e34320d45103ab6ee4332b67acc8ea3ac507e6e91e80810b01eeefdbc3b2fcb2"
+        },
+        {
+          "state": "desktop-dark-notification-checklist",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#notification-settings",
+          "file": "head-desktop-dark-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 389.5,
+            "y": 347.0625,
+            "width": 758,
+            "height": 545.5625
+          },
+          "captured_original_path": "head-3d99793c09107abf51084b358dc148f37a0b6181/desktop-dark-notification-checklist.png",
+          "sha256": "47ad52948f6bb56136e6b0a0d213553e20d27c05cec25f97269c8e9f291b98ec"
+        },
+        {
+          "state": "mobile-light-notification-checklist",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#notification-settings",
+          "file": "head-mobile-light-notification-checklist.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "timelines": [
+              "Default",
+              "Archive",
+              "Travel",
+              "Work"
+            ],
+            "new_messages": true,
+            "selection_mode": "selected",
+            "selected": [
+              "Travel"
+            ],
+            "notify_for": "files"
+          },
+          "geometry": {
+            "x": 73,
+            "y": 52.4375,
+            "width": 230,
+            "height": 736
+          },
+          "captured_original_path": "head-3d99793c09107abf51084b358dc148f37a0b6181/mobile-light-notification-checklist.png",
+          "sha256": "2ec70aecaa1ffe79b78fc5c1b54184443267126426d2a413b4cf6d9a85972fef"
+        }
+      ]
+    }
+  },
+  "visual_review": {
+    "result": "All four choices are distinct indented rows, with Travel selected and Files only, in light, dark and narrow source/head pairs; no actionable discrepancy found.",
+    "limit": "This does not establish whole-app equivalence or OS notification delivery."
+  },
+  "capture_scripts": [
+    {
+      "name": "capture-fixture.cjs",
+      "sha256": "aabfc6b1c45b0b6546d8764229319bfb70fbaae796f09191dc82655e27bd89ff"
+    },
+    {
+      "name": "capture-notification-checklist.cjs",
+      "sha256": "81aa48e5ccc36b2057a22b9a3dfa9fb5bac6e78d2bf3fa3a3bcddb25ef20893f"
+    }
+  ],
+  "regression_gate": {
+    "command": "node --test --test-concurrency=1 internal/webui/notifications.test.cjs",
+    "tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "build": "Packaged isolated head built; binary hash verified before capture"
+  },
+  "notification_suite_scope": "The existing 11-test browser suite uses controlled API/Notification fixtures. The separate captured UI geometry checks run against the actual packaged Go app for each revision."
+}

@@ -1,0 +1,19 @@
+✔ defaults: Agent replies on, everything else off; the section follows Writing and sending and keeps local choices (2061.58902ms)
+✔ an Agent reply notifies while another timeline is open; history, own messages and other devices’ prompts do not (1022.453159ms)
+✔ the viewed timeline never notifies; unfocused or hidden it does through its own feed; edits and recalls never; Settings → chat on click (1351.048473ms)
+✔ a hidden tab stops reading the open feed unless a notification needs it (1360.55235ms)
+✔ New messages: selected timelines only, files only, and never a recalled or own file (1009.856011ms)
+✔ preview is off by default; on it shows sender and 100 characters or the filename; a local lock hides it (1339.473454ms)
+✔ clicking a notification opens its timeline through the switch review, never discarding the draft silently (1541.891717ms)
+✔ lock and session loss close notifications and stop every read (1591.891894ms)
+✔ another focused tab viewing the timeline suppresses the notification until it looks away (1423.594701ms)
+✔ permission is requested only by turning an option on or by the first Agent turn; a denial is shown, never nagged (2932.123826ms)
+✔ without a secure context or the Notification API the options stay visible, disabled and explained (2286.608619ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18896.392811

@@ -1,0 +1,72 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T13:35:14.159937+00:00",
+  "files": [
+    {
+      "bytes": 37619,
+      "git_blob_sha": "cebb15f3987f84b1851293c50a2d40968a7e4bfc",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/source-desktop-light-notification-checklist.png",
+      "sha256": "e34320d45103ab6ee4332b67acc8ea3ac507e6e91e80810b01eeefdbc3b2fcb2"
+    },
+    {
+      "bytes": 37619,
+      "git_blob_sha": "cebb15f3987f84b1851293c50a2d40968a7e4bfc",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/head-desktop-light-notification-checklist.png",
+      "sha256": "e34320d45103ab6ee4332b67acc8ea3ac507e6e91e80810b01eeefdbc3b2fcb2"
+    },
+    {
+      "bytes": 37684,
+      "git_blob_sha": "115de95e94282e74c9ee5d593e83ca3d0176e03f",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/source-desktop-dark-notification-checklist.png",
+      "sha256": "a0eb2ef9da246bcbc7464df626521c301f9ebd8fbf20d6fcdea3f2a8adc9b980"
+    },
+    {
+      "bytes": 37695,
+      "git_blob_sha": "a9b8aec7a811bf0ac10787063dda17cdfdd78111",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/head-desktop-dark-notification-checklist.png",
+      "sha256": "47ad52948f6bb56136e6b0a0d213553e20d27c05cec25f97269c8e9f291b98ec"
+    },
+    {
+      "bytes": 33498,
+      "git_blob_sha": "d31c8aba1bc532396a89c6518618800d7d6c6f1b",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/source-mobile-light-notification-checklist.png",
+      "sha256": "2ec70aecaa1ffe79b78fc5c1b54184443267126426d2a413b4cf6d9a85972fef"
+    },
+    {
+      "bytes": 33498,
+      "git_blob_sha": "d31c8aba1bc532396a89c6518618800d7d6c6f1b",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/head-mobile-light-notification-checklist.png",
+      "sha256": "2ec70aecaa1ffe79b78fc5c1b54184443267126426d2a413b4cf6d9a85972fef"
+    },
+    {
+      "bytes": 20268,
+      "git_blob_sha": "80fd6c2ec3ec5f5fded1d3171e8dc5688b1ef82f",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/browser-manifest.json",
+      "sha256": "32f3737a13a90719064011cd889864b7081042fd442df5d15f49f8f461f1555d"
+    },
+    {
+      "bytes": 1430,
+      "git_blob_sha": "f300d4fa4831d68a2b84c5225deeb11e21725547",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/browser-tests.log",
+      "sha256": "ac9db9b4e8f5ca572ac44d8594ca61436fb2932232d549cf5bdcd5ddb7052daf"
+    },
+    {
+      "bytes": 32,
+      "git_blob_sha": "f6314d532f30e3f5b6af772ca0c10ba4e9f698cf",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/repository-policy.log",
+      "sha256": "f2f1fdca841fef93c82c39c10c2ab30321f9aac9e10e700f66352d18ba2ca7ff"
+    },
+    {
+      "bytes": 271,
+      "git_blob_sha": "bdc15f555bca6633a9fe1ad501755555b1fecc59",
+      "path": "fixes/notification-checklist/3d99793c09107abf51084b358dc148f37a0b6181/head-build.json",
+      "sha256": "dab9de4298f54954acbd46375d0ab4e938f4076ed8d66eae8b1569cbdb6491a7"
+    }
+  ],
+  "fix_id": "notification-checklist",
+  "pr_head_sha": "3d99793c09107abf51084b358dc148f37a0b6181",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "upstream_repository": "max1874/ferry"
+}
