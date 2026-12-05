@@ -66,3 +66,25 @@ test('theme is resolved before the application script loads, including saved ove
   }
   assert.deepEqual(errors, []);
 });
+
+test('dismissing a repository preview hides equivalent tokens while a distinct page keeps its own preview', async t => {
+  const original = 'https://github.com/Example/notes', variant = 'https://github.com/example/notes/?tab=readme';
+  const distinct = 'https://github.com/example/notes/issues/5';
+  const raw = [original,variant,distinct].join('\n');
+  const {page, errors} = await startFixture(t, undefined, route => route.fulfill({json:{title:'Project notes',description:'Keep useful project material together.'}}));
+  await enableLinkPreviews(page);
+  await sendText(page, raw);
+  await row(page,original).locator('ferry-link-preview strong').first().waitFor();
+  assert.equal(await row(page,original).locator('ferry-link-preview').count(), 2);
+  await clickMessageAction(row(page,original), 'Edit');
+  await page.getByRole('button', {name:'Remove preview for ' + original, exact:true}).click();
+  assert.equal(await page.locator('.edit-preview').count(), 1);
+  await page.locator('.edit-save').click();
+  await page.locator('.message-editor').waitFor({state:'detached'});
+  await page.reload();
+  await row(page,original).waitFor();
+  assert.equal(await row(page,original).locator('ferry-link-preview').count(), 1);
+  await row(page,original).locator('ferry-link-preview strong a').waitFor();
+  assert.equal(await row(page,original).locator('ferry-link-preview strong a').getAttribute('href'), distinct);
+  assert.deepEqual(errors, []);
+});

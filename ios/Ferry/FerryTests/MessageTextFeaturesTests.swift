@@ -2,6 +2,46 @@ import XCTest
 @testable import Ferry
 
 @MainActor final class MessageTextFeaturesTests: XCTestCase {
+    func testDismissedPreviewsSurviveDecodingAndNeverRemoveTheClickableSourceText() throws {
+        let urls = ["https://github.com/max1874/ferry", "https://youtu.be/abcdefghijk", "https://www.swift.org/documentation"]
+        let text = urls.joined(separator: "\n")
+        let old = try TextFeatureFixture.message(text: text)
+        XCTAssertTrue(old.dismissedPreviews.isEmpty)
+        let hidden = try TextFeatureFixture.message(text: text, dismissed: urls)
+        XCTAssertEqual(hidden.dismissedPreviews, urls)
+        let linked = LinkedMessageText(text, dismissed: Set(hidden.dismissedPreviews))
+        XCTAssertTrue(linked.cards.isEmpty)
+        XCTAssertEqual(String(linked.body.characters), text)
+        XCTAssertEqual(linked.body.runs.compactMap(\.link).count, 3, "Removing cards does not remove the links")
+        XCTAssertThrowsError(try TextFeatureFixture.message(text: text, dismissed: [urls[0], urls[0]]))
+        XCTAssertFalse(DismissedPreviews.valid([String(repeating: "x", count: 4097)]))
+        XCTAssertEqual(DismissedPreviews.adding([urls[0], urls[1]], to: [urls[0]]), [urls[0], urls[1]])
+        let roundTrip = try JSONDecoder().decode(MessagePayload.self, from: JSONEncoder().encode(hidden))
+        XCTAssertEqual(roundTrip.dismissedPreviews, urls)
+    }
+
+    func testPreviewCacheIncludesRemovalStateAndKeepsRemainingProviders() {
+        let text = "https://github.com/max1874/ferry https://www.swift.org/documentation"
+        let memory = LinkPreviewMemory()
+        let normal = memory.linked(text, previews: true, videos: true)
+        XCTAssertEqual(normal.cards.count, 2)
+        let hidden = memory.linked(text, previews: true, videos: true, dismissed: ["https://github.com/max1874/ferry"])
+        XCTAssertEqual(hidden.cards.map(\.token), ["https://www.swift.org/documentation"])
+        XCTAssertEqual(memory.linked(text, previews: true, videos: true).cards.count, 2)
+        XCTAssertEqual(memory.linkedCount, 2)
+    }
+
+    func testEquivalentProviderLinksCannotBringBackARemovedCardAndKeepTheirTapURL() throws {
+        let first = "https://youtu.be/abcdefghijk?t=20"
+        let second = "https://www.youtube.com/watch?v=abcdefghijk&t=20"
+        let original = LinkedMessageText(first + " " + second)
+        XCTAssertEqual(original.cards.count, 1)
+        XCTAssertEqual(original.cards.first?.destination.absoluteString, first)
+        XCTAssertTrue(LinkedMessageText(first + " " + second, dismissed: [first]).cards.isEmpty)
+        let repository = try XCTUnwrap(LocalSiteLink.describe(Substring("https://github.com/max1874/ferry?tab=readme-ov-file#start"))?.card)
+        XCTAssertEqual(repository.destination.absoluteString, "https://github.com/max1874/ferry?tab=readme-ov-file#start")
+    }
+
     func testMutesAreScopedToOneOriginAndSuppressAgentRepliesToo() throws {
         let origin = "http://127.0.0.1:8080", another = "http://127.0.0.1:9090"
         let stored = NotifyMuteStore.storing(["default", TextFeatureFixture.agent], origin: origin, in: "")
@@ -165,7 +205,7 @@ private enum TextFeatureFixture {
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
     func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionPayload {
         var info = SessionPayload(device: device)
-        info.supportsHistory = true
+        info.supportsHistory = true; info.supportsPreviewDismissal = true
         return info
     }
     func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo] { catalog }
@@ -179,6 +219,12 @@ private enum TextFeatureFixture {
         MessagesPage(messages: [], nextCursor: max(after, 1), supportsEdits: true)
     }
     func message(endpoint: ServerEndpoint, token: String, sequence: Int64, liveOnly: Bool) async throws -> MessagePayload? { current }
+    func editText(endpoint: ServerEndpoint, token: String, original: MessagePayload, text: String, dismissedPreviews: [String]) async throws -> MessagePayload {
+        expectedVersions.append(original.editSequence)
+        current = try TextFeatureFixture.message(text: text, edit: current.editSequence + 1,
+                                                 dismissed: DismissedPreviews.adding(dismissedPreviews, to: current.dismissedPreviews))
+        return current
+    }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }
     func forwardText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload {

@@ -112,7 +112,7 @@ The Web individual-download list shows 25 attachments per page, with Previous/Ne
 
 Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
 
-Card titles are clickable links to the original page.
+Card titles are clickable links to the original page. The editor offers **×** controls to permanently remove individual website or YouTube previews when saved; removal is shared across updated clients and survives later edits and history restoration. Cancel leaves the message unchanged. See [Text editing](text-editing.md).
 
 Cards use published titles, descriptions and, where eligible, a small same-site image. Unsupported pages, redirects, unavailable sites or unhelpful metadata can leave only the original address. Ferry does not invent a title to make a failed preview look complete.
 

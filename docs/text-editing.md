@@ -10,10 +10,16 @@ Each save includes the exact version that was opened or explicitly reviewed. If 
 
 Clients poll edits independently from newly posted messages and deletions. They apply only newer versions, so a delayed successful response cannot replace a newer edit. Deleted messages do not reappear. Deletion while editing reports that the message was deleted and keeps the draft readable for copying, without replacing the unsent composer draft.
 
+## Remove a preview
+
+The editor lists the message's eligible website and YouTube cards below the text. Use a card's **×** to remove its preview, then **Save**. A preview-only change can be saved without changing the text. **Cancel** discards these removals. The original URL stays clickable.
+
+Dismissal belongs to the shared message and its exact original URL token. Once saved, that token's card stays hidden on updated clients after reload, later edits and restoring older text. An older client editing the text without the new field cannot clear the dismissal. Other URLs keep their cards. The server also rejects metadata requests for a dismissed URL. This does not delete a file attachment or its original bytes.
+
 The Web editor can be resized up to 150 vh, three times its earlier 50 vh ceiling. Android allows up to 18 visible editor lines instead of 6. iOS offers an adjustable height up to 660 pt instead of 220 pt; scrolling keeps the editing controls reachable on smaller displays.
 
 ## Compatibility and acceptance
 
-`after_edit=0` opts in to the modern feed. The presence of `next_edit_cursor` and `edited_messages` announces editing; older servers leave Edit unavailable. A save uses `PUT /api/v1/messages/{id}/text` with `text` and `expected_edit_sequence`. Legacy message projections retain their original fields.
+`after_edit=0` opts in to the modern feed. The presence of `next_edit_cursor` and `edited_messages` announces editing; older servers leave Edit unavailable. A save uses `PUT /api/v1/messages/{id}/text` with `text` and `expected_edit_sequence`. The optional `dismissed_previews` array adds exact URL tokens permanently; omitting it or sending `[]` preserves earlier removals. Up to 128 tokens of at most 4096 UTF-8 bytes are retained per message. `X-Ferry-Preview-Dismissal: 1` advertises this addition on join and session responses; clients keep ordinary editing usable against earlier servers. Legacy message projections retain their original fields.
 
 Verify two clients editing the same row, Cancel without a request, a rejected stale version, explicit review followed by Save, independent edit pagination, deletion during editing and a late response after another edit or session change. Copy must use the current posted text. Edits should preserve the position of a reader browsing older messages, while a reader at the bottom continues following the latest content.

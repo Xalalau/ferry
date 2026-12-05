@@ -2468,6 +2468,12 @@ class FerryViewModelTest {
             editWrites += text to expectedEditSequence
             return editTextResult(id, text, expectedEditSequence)
         }
+        val previewWrites = mutableListOf<Set<String>>()
+        var editPreviewResult: suspend (String, String, Long, Set<String>) -> FerryMessage.Text = { _, _, _, _ -> error("unexpected preview edit") }
+        override suspend fun editText(endpoint: ServerEndpoint, token: String, id: String, text: String, expectedEditSequence: Long, dismissedPreviews: Set<String>): FerryMessage.Text {
+            previewWrites += dismissedPreviews
+            return editPreviewResult(id, text, expectedEditSequence, dismissedPreviews)
+        }
         var messagesWithEditsResult: (suspend (Long, Long, Long) -> MessagesPage)? = null
         val messageCursors = mutableListOf<Long>()
         var messagesResult: suspend (Long, Long) -> MessagesPage = { after, retraction ->
