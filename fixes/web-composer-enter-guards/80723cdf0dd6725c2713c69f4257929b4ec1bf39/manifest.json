@@ -1,0 +1,483 @@
+{
+  "fix": "web-composer-enter-guards",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "source_reference": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "isolated_head": "80723cdf0dd6725c2713c69f4257929b4ec1bf39",
+  "scope": "Composer shortcut correction on an independent upstream base. The nonempty fixture excludes the separate empty-timeline layout correction.",
+  "publication_files": [
+    "source-desktop-light-alt-enter-draft.png",
+    "source-mobile-light-alt-enter-draft.png",
+    "head-desktop-light-alt-enter-draft.png",
+    "head-mobile-light-alt-enter-draft.png"
+  ],
+  "revisions": {
+    "source": {
+      "repository": "Xalalau/ferry",
+      "commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "role": "source",
+      "scope": "source-reference",
+      "base_commit": null,
+      "binary_sha256": "edd43e0cc9cc537b2f03c5d6c5a47740f73c989b7c16251e22fafdc55a169fd0",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh disposable local server; one fixture seed message and three explicit test sends in a nonempty ordinary timeline.",
+      "started_at": "2026-12-05T13:20:51.452Z",
+      "finished_at": "2026-12-05T13:20:55.138Z",
+      "checks": [
+        {
+          "name": "desktop-light: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Only the composer region after Alt+Enter is captured, at desktop and narrow widths.",
+        "The isolated keyboard PR does not contain the separate empty-timeline layout correction. Its empty page may differ from the source; this fixture uses a nonempty timeline.",
+        "IME confirmation coverage uses browser KeyboardEvents with isComposing and keyCode 229; native OS/hardware IME acceptance is not claimed.",
+        "Source-only edit-history, forwarding, notification and launch-theme additions are not exercised."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-alt-enter-draft",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#composer-shell",
+          "file": "source-desktop-light-alt-enter-draft.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "draft": "Keep this draft while confirming input.",
+            "submissions": 0,
+            "posts": 0,
+            "ordinary_timeline_nonempty": true,
+            "enter_mode": "enter"
+          },
+          "geometry": {
+            "x": 257,
+            "y": 820,
+            "width": 1023,
+            "height": 80
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-light-alt-enter-draft.png",
+          "sha256": "558fa06ff7a5e97c2f270c1855c01f1d36bba1b4753011f4252b0e5fa08f785e"
+        },
+        {
+          "state": "mobile-light-alt-enter-draft",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#composer-shell",
+          "file": "source-mobile-light-alt-enter-draft.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "draft": "Keep this draft while confirming input.",
+            "submissions": 0,
+            "posts": 0,
+            "ordinary_timeline_nonempty": true,
+            "enter_mode": "enter"
+          },
+          "geometry": {
+            "x": 56,
+            "y": 606,
+            "width": 264,
+            "height": 234
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/mobile-light-alt-enter-draft.png",
+          "sha256": "d1ee139d7094d5963f4de76b480015d5c346dff603ea2dc84a18f5cd4b28d130"
+        }
+      ]
+    },
+    "head": {
+      "repository": "Xalalau/ferry",
+      "commit": "80723cdf0dd6725c2713c69f4257929b4ec1bf39",
+      "role": "head",
+      "scope": "isolated-pr-head",
+      "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+      "binary_sha256": "41544ed52be80bffd297782071bdc3e673db3b1a4623a4d14e25fb339cc2c855",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh disposable local server; one fixture seed message and three explicit test sends in a nonempty ordinary timeline.",
+      "started_at": "2026-12-05T13:20:58.817Z",
+      "finished_at": "2026-12-05T13:21:03.502Z",
+      "checks": [
+        {
+          "name": "desktop-light: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Alt+Enter retains draft",
+          "observed": {
+            "submissions": 0,
+            "posts": 0,
+            "draft": "Keep this draft while confirming input."
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": true
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: IME confirmation guard",
+          "observed": {
+            "event": {
+              "isComposing": false,
+              "keyCode": 229
+            },
+            "submissions": 0,
+            "posts": 0,
+            "draft_retained": true,
+            "scope": "Synthetic browser keydown; not a native OS IME session"
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: ordinary Enter sends once",
+          "observed": {
+            "submissions": 1,
+            "posts": 1,
+            "http_status": 201,
+            "server_message_visible": true,
+            "draft_cleared": true
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Only the composer region after Alt+Enter is captured, at desktop and narrow widths.",
+        "The isolated keyboard PR does not contain the separate empty-timeline layout correction. Its empty page may differ from the source; this fixture uses a nonempty timeline.",
+        "IME confirmation coverage uses browser KeyboardEvents with isComposing and keyCode 229; native OS/hardware IME acceptance is not claimed.",
+        "Source-only edit-history, forwarding, notification and launch-theme additions are not exercised."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-alt-enter-draft",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#composer-shell",
+          "file": "head-desktop-light-alt-enter-draft.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "draft": "Keep this draft while confirming input.",
+            "submissions": 0,
+            "posts": 0,
+            "ordinary_timeline_nonempty": true,
+            "enter_mode": "enter"
+          },
+          "geometry": {
+            "x": 257,
+            "y": 820,
+            "width": 1023,
+            "height": 80
+          },
+          "captured_original_path": "head-80723cdf0dd6725c2713c69f4257929b4ec1bf39/desktop-light-alt-enter-draft.png",
+          "sha256": "558fa06ff7a5e97c2f270c1855c01f1d36bba1b4753011f4252b0e5fa08f785e"
+        },
+        {
+          "state": "mobile-light-alt-enter-draft",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#composer-shell",
+          "file": "head-mobile-light-alt-enter-draft.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "observed": {
+            "draft": "Keep this draft while confirming input.",
+            "submissions": 0,
+            "posts": 0,
+            "ordinary_timeline_nonempty": true,
+            "enter_mode": "enter"
+          },
+          "geometry": {
+            "x": 56,
+            "y": 606,
+            "width": 264,
+            "height": 234
+          },
+          "captured_original_path": "head-80723cdf0dd6725c2713c69f4257929b4ec1bf39/mobile-light-alt-enter-draft.png",
+          "sha256": "d1ee139d7094d5963f4de76b480015d5c346dff603ea2dc84a18f5cd4b28d130"
+        }
+      ]
+    }
+  },
+  "visual_review": {
+    "result": "No actionable discrepancy found in the two captured composer-region pairs.",
+    "limit": "Scoped composer comparison, not whole-page equivalence; native OS IME behavior is not established by synthetic key events."
+  },
+  "capture_scripts": [
+    {
+      "name": "capture-fixture.cjs",
+      "sha256": "aabfc6b1c45b0b6546d8764229319bfb70fbaae796f09191dc82655e27bd89ff"
+    },
+    {
+      "name": "capture-composer-enter.cjs",
+      "sha256": "9ce75c001f762cf259cadd83af08eb7aebdfabccafae839af43e96771cb5fd49"
+    }
+  ],
+  "regression_gate": {
+    "command": "node --test --test-concurrency=1 scripts/web-chat.test.cjs (FERRY_BIN points to the packaged isolated-head binary)",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "policy": "passed",
+    "build": "source and isolated-head packaged binaries built; SHA-256 verified before capture"
+  }
+}

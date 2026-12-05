@@ -1,0 +1,60 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T13:22:55.863687+00:00",
+  "files": [
+    {
+      "bytes": 8325,
+      "git_blob_sha": "584eaffe2eb4c390f0bd5abfe1b00b71eaef32a8",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/head-desktop-light-alt-enter-draft.png",
+      "sha256": "558fa06ff7a5e97c2f270c1855c01f1d36bba1b4753011f4252b0e5fa08f785e"
+    },
+    {
+      "bytes": 13240,
+      "git_blob_sha": "d1fd6d8af00d9b41860f3bdc6ecc4f1bc8d4cc86",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/head-mobile-light-alt-enter-draft.png",
+      "sha256": "d1ee139d7094d5963f4de76b480015d5c346dff603ea2dc84a18f5cd4b28d130"
+    },
+    {
+      "bytes": 16446,
+      "git_blob_sha": "f8fd9644d6f262abdd9d861871278c734a600171",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/manifest.json",
+      "sha256": "9ad39bf178fe60b1b741d76402bf84c9031ff9f1bca15d049a9c26496786efaa"
+    },
+    {
+      "bytes": 8325,
+      "git_blob_sha": "584eaffe2eb4c390f0bd5abfe1b00b71eaef32a8",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/source-desktop-light-alt-enter-draft.png",
+      "sha256": "558fa06ff7a5e97c2f270c1855c01f1d36bba1b4753011f4252b0e5fa08f785e"
+    },
+    {
+      "bytes": 13240,
+      "git_blob_sha": "d1fd6d8af00d9b41860f3bdc6ecc4f1bc8d4cc86",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/source-mobile-light-alt-enter-draft.png",
+      "sha256": "d1ee139d7094d5963f4de76b480015d5c346dff603ea2dc84a18f5cd4b28d130"
+    },
+    {
+      "bytes": 616,
+      "git_blob_sha": "38d5346a9f33cb2865c792b05e06bdf97c853d69",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/keyboard-browser-tests.log",
+      "sha256": "9a4908f270fd92ae6c9c829bd9ee7cd5eb673beefb637d3064990efb6684fc2c"
+    },
+    {
+      "bytes": 0,
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/keyboard-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "git_blob_sha": "f6314d532f30e3f5b6af772ca0c10ba4e9f698cf",
+      "path": "fixes/web-composer-enter-guards/80723cdf0dd6725c2713c69f4257929b4ec1bf39/keyboard-policy.log",
+      "sha256": "f2f1fdca841fef93c82c39c10c2ab30321f9aac9e10e700f66352d18ba2ca7ff"
+    }
+  ],
+  "fix_id": "web-composer-enter-guards",
+  "pr_head_sha": "80723cdf0dd6725c2713c69f4257929b4ec1bf39",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "upstream_repository": "max1874/ferry"
+}

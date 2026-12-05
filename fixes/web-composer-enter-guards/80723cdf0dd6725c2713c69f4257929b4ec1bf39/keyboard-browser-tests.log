@@ -1,0 +1,14 @@
+2026/12/05 13:17:04 listening on 127.0.0.1:44941
+2026/12/05 13:17:04 open Ferry at http://127.0.0.1:44941 on this computer only; other devices need the server's LAN IP
+✔ recall a selection once, preserve the rest on both clients (5081.284261ms)
+2026/12/05 13:17:09 listening on 127.0.0.1:43097
+2026/12/05 13:17:09 open Ferry at http://127.0.0.1:43097 on this computer only; other devices need the server's LAN IP
+✔ Enter sends only after keyboard composition ends and without Alt (2792.325596ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8894.935393
