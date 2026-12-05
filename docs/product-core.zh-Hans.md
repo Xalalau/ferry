@@ -157,6 +157,7 @@
 
 - **Decided（Xalalau，2026-12-05）**：Web、Android 和 iOS 的预览标题可以点击，并允许原先三倍的编辑器高度。
 - **Decided（Xalalau，2026-12-05）**：存在多条活动时间线时，Forward 明确把文本复制到另一条活动时间线，包括 Agent。原消息和草稿保留；Agent 提交遵循现有连接器告知与权限边界。
+- **Decided（Xalalau，2026-12-05）**：启用 New messages 后，在 Auto-cleanup 前提供当前时间线的静音/取消静音快捷操作。图标和文案反映通知状态；静音会阻止本设备上的普通与 Agent 通知。
 - **Decided（Xalalau，2026-12-05）**：Web 在主程序加载前按已保存的外观或系统设置显示启动背景。
 
 ## 当前明确不做

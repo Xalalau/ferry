@@ -2,6 +2,46 @@ import XCTest
 @testable import Ferry
 
 @MainActor final class MessageTextFeaturesTests: XCTestCase {
+    func testMutesAreScopedToOneOriginAndSuppressAgentRepliesToo() throws {
+        let origin = "http://127.0.0.1:8080", another = "http://127.0.0.1:9090"
+        let stored = NotifyMuteStore.storing(["default", TextFeatureFixture.agent], origin: origin, in: "")
+        XCTAssertEqual(NotifyMuteStore.ids(stored, origin: origin), ["default", TextFeatureFixture.agent])
+        XCTAssertTrue(NotifyMuteStore.ids(stored, origin: another).isEmpty)
+        let both = NotifyMuteStore.storing([TextFeatureFixture.work], origin: another, in: stored)
+        XCTAssertEqual(NotifyMuteStore.ids(both, origin: origin), ["default", TextFeatureFixture.agent])
+        XCTAssertEqual(NotifyMuteStore.ids(both, origin: another), [TextFeatureFixture.work])
+        var settings = NotifySettings()
+        settings.newMessages = true
+        settings.muted = ["default", TextFeatureFixture.agent]
+        let agent = TimelineInfo(id: TextFeatureFixture.agent, name: "Agent", protected: true)
+        XCTAssertFalse(settings.tracks(agent))
+        XCTAssertFalse(settings.tracks(.defaultTimeline))
+        let reply = try TextFeatureFixture.message(text: "done", agent: true)
+        XCTAssertNil(NotifyRules.kind(of: reply, in: agent, settings: settings, viewing: false))
+        XCTAssertNil(NotifyRules.kind(of: try TextFeatureFixture.message(), in: .defaultTimeline, settings: settings, viewing: false))
+        settings.muted = []
+        XCTAssertEqual(NotifyRules.kind(of: reply, in: agent, settings: settings, viewing: false), .agentReply)
+    }
+
+    func testHeaderUnmuteAddsTheTimelineToSelectedNotifications() async throws {
+        let service = try TextFeatureService()
+        let (model, defaults, suite) = try await connected(service)
+        defer { model.setActive(false); defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: NotifySettings.Key.newMessages)
+        defaults.set(false, forKey: NotifySettings.Key.allTimelines)
+        defaults.set(false, forKey: NotifySettings.Key.agentReplies)
+        XCTAssertFalse(NotifySettings(defaults: defaults).tracks(.defaultTimeline))
+        model.toggleTimelineMute()
+        XCTAssertTrue(NotifySettings(defaults: defaults).selected.contains("default"))
+        XCTAssertTrue(NotifySettings(defaults: defaults).tracks(.defaultTimeline))
+        model.toggleTimelineMute()
+        XCTAssertTrue(NotifySettings(defaults: defaults).muted.contains("default"))
+        XCTAssertFalse(NotifySettings(defaults: defaults).tracks(.defaultTimeline))
+        model.toggleTimelineMute()
+        XCTAssertFalse(NotifySettings(defaults: defaults).muted.contains("default"))
+        XCTAssertTrue(NotifySettings(defaults: defaults).tracks(.defaultTimeline))
+    }
+
     func testForwardingCreatesACopyWithoutSwitchingOrClearingDraftsAndFiles() async throws {
         let service = try TextFeatureService()
         let (model, defaults, suite) = try await connected(service)

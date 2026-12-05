@@ -320,6 +320,7 @@ const autoCleanup = createAutoCleanup({
 });
 function syncAutoCleanup() {
   autoCleanup.sync(!messagesElement.hidden && timelines.managed && !selectingMessages, selectingMessages);
+  notifications.syncMenu();
   chatMenu.sync();
 }
 
@@ -383,6 +384,8 @@ const interactions = createTimelineInteractions({
 const notifications = createNotifications({
   session: () => currentDevice && localGate.open && timelines.ready && authController.signal,
   room: () => timelines.id, rooms: () => timelines.rooms, managed: () => localAI.bridgeTimeline,
+  menuVisible: () => activeView === 'timeline' && !messagesElement.hidden && !selectingMessages,
+  menuChanged: () => chatMenu.sync(),
   request: authenticatedFetch, lostSession: () => showAccess('This device is no longer connected.'),
   open(target) {
     if (document.querySelector('dialog[open]')) return; // Never act under a modal.
@@ -863,6 +866,7 @@ function selectView(view) {
   updateComposer();
   syncLinkPreviews();
   syncFilterControls();
+  notifications.syncMenu();
   historyMotion.sync();
   updateJumpToBottom();
 }
@@ -1540,6 +1544,7 @@ function renderRecallToolbar() {
   selectMessagesButton.disabled = Boolean(editor) || Boolean(messagesElement.querySelector(".message-action:disabled"));
   selectionCount.hidden = cancelSelectionButton.hidden = recallSelectedButton.hidden = !selectingMessages;
   autoCleanup.sync(!messagesElement.hidden && timelines.managed && !selectingMessages, selectingMessages);
+  notifications.syncMenu();
   chatMenu.sync();
   if (!selectingMessages) return;
   const count = checkedMessages().length;
