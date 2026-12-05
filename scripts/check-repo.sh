@@ -30,9 +30,9 @@ oversized=$(git ls-files -z \
     | sort)
 [ -z "$oversized" ] || fail "tracked file is larger than 3 MiB:\n$oversized"
 
-grep -Fq 'Android App' README.md || fail "README must describe Android"
+grep -Eq '(Android App|\*\*Android [0-9]+\+:\*\*)' README.md || fail "README must describe Android"
 grep -Fq 'Superseded on 2026-08-30' docs/four-digit-pairing.md || fail "pairing document must stay historical"
-grep -Fq 'licensed under the [MIT License](LICENSE)' README.md || fail "README license statement is missing"
+grep -Eq '\[(MIT License|MIT licensed)\]\(LICENSE\)' README.md || fail "README license statement is missing"
 
 # The deployment bundle ships both files; a user who copies .env.example must
 # get the same image that compose.yaml would choose without it.
