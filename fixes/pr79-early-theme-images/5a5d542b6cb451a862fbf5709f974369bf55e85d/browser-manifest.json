@@ -1,0 +1,185 @@
+{
+  "pull_request": 79,
+  "repository": "Xalalau/ferry",
+  "head": "5a5d542b6cb451a862fbf5709f974369bf55e85d",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/early-web-theme",
+  "binary_sha256": "1f83f36727df6788b81a339e985a06807be77f9054977ff1b4d8ff350c5f4092",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:32:20.828Z",
+  "screenshots": [
+    {
+      "file": "pr79-01-dark-background-before-app.png",
+      "selector": "viewport",
+      "caption": "The application script is deliberately held: the document already uses the saved dark background even though the system is light. An empty canvas is expected before Ferry renders its interface.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:32:24.268Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "os": "light",
+        "saved": "dark",
+        "expected": "dark",
+        "theme": "dark",
+        "background": "rgb(5, 5, 5)",
+        "color_scheme": "dark",
+        "theme_color": "#050505",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "sha256": "a1372f5309d7b3177ec1e0ffacc2ac3066932c121ab6fc5214eb35966d846e1f",
+      "captured_original_path": "captures/01-dark-background-before-app.png"
+    },
+    {
+      "file": "pr79-02-loaded-dark-interface.png",
+      "selector": "viewport",
+      "caption": "After releasing app.js under the same saved-dark/system-light condition, Ferry loads in dark mode. The pre-render and loaded document use the same theme.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:32:24.571Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "os": "light",
+        "saved": "dark",
+        "expected": "dark",
+        "app_script_held": false
+      },
+      "sha256": "6b8630a4eff371f4df2b4b1f10e8d76f4afeff5e3fe00f0441a4bc832fd4b03c",
+      "captured_original_path": "captures/02-loaded-dark-interface.png"
+    },
+    {
+      "file": "pr79-03-light-background-before-app.png",
+      "selector": "viewport",
+      "caption": "With a dark system and a saved light override, the document is already light before the application script executes. This is the actual pre-render canvas.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:32:24.867Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "os": "dark",
+        "saved": "light",
+        "expected": "light",
+        "theme": "light",
+        "background": "rgb(255, 255, 255)",
+        "color_scheme": "light",
+        "theme_color": "#ffffff",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "sha256": "57f45d88e654eeca054ff1cc37c39a437cb6e4b6ea2a6f59cf08a6228670107a",
+      "captured_original_path": "captures/03-light-background-before-app.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Before app.js: system dark, saved null",
+      "observed": {
+        "os": "dark",
+        "saved": null,
+        "expected": "dark",
+        "theme": "dark",
+        "background": "rgb(5, 5, 5)",
+        "color_scheme": "dark",
+        "theme_color": "#050505",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Before app.js: system light, saved dark",
+      "observed": {
+        "os": "light",
+        "saved": "dark",
+        "expected": "dark",
+        "theme": "dark",
+        "background": "rgb(5, 5, 5)",
+        "color_scheme": "dark",
+        "theme_color": "#050505",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Before app.js: system dark, saved light",
+      "observed": {
+        "os": "dark",
+        "saved": "light",
+        "expected": "light",
+        "theme": "light",
+        "background": "rgb(255, 255, 255)",
+        "color_scheme": "light",
+        "theme_color": "#ffffff",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Before app.js: system light, saved null",
+      "observed": {
+        "os": "light",
+        "saved": null,
+        "expected": "light",
+        "theme": "light",
+        "background": "rgb(255, 255, 255)",
+        "color_scheme": "light",
+        "theme_color": "#ffffff",
+        "app_shell_hidden": true,
+        "app_script_held": true
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "The pre-render captures are intentionally empty because app.js has not run. They demonstrate the document canvas and metadata, not operating-system window chrome or an app-wide performance benchmark."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "09b6c2c8d6d4dbbda3e9f44e206dd94457290294b9dbb4360b7b97d4718e2cf0"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-theme-startup.test.cjs; all four existing system/saved-theme combinations, with three original checkpoints.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:32:25.268Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-dark-background-before-app.png",
+      "02-loaded-dark-interface.png",
+      "03-light-background-before-app.png"
+    ],
+    "observation": "The original pre-app screenshots are uniform dark and light canvases, matching the deliberately held script and verified document theme. The released saved-dark/system-light capture shows Ferry's loaded dark interface with legible navigation, welcome text and composer. The empty pre-render canvases are explicitly labeled in the captions and are not presented as a loaded app.",
+    "limit": "Visual review is confined to these exact captured states; the four theme combinations are verified by document assertions. No claim about operating-system window chrome, flash duration, whole-app parity or native devices is made."
+  },
+  "original_pr_body_sha256": "bc63e550728951c9ea351486215de967f02c5d144db0ed578411c1855f14fb4f"
+}

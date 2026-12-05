@@ -1,0 +1,54 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:36:11.253917+00:00",
+  "files": [
+    {
+      "bytes": 5289,
+      "git_blob_sha": "12b8aa8a885e66c3ae7cd971d1dd4c774a0c9ffa",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/pr79-01-dark-background-before-app.png",
+      "sha256": "a1372f5309d7b3177ec1e0ffacc2ac3066932c121ab6fc5214eb35966d846e1f"
+    },
+    {
+      "bytes": 41755,
+      "git_blob_sha": "4a99d3bc11afe36e2c22aac0f4fadbe837fa65e6",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/pr79-02-loaded-dark-interface.png",
+      "sha256": "6b8630a4eff371f4df2b4b1f10e8d76f4afeff5e3fe00f0441a4bc832fd4b03c"
+    },
+    {
+      "bytes": 5289,
+      "git_blob_sha": "5dca003fbe4390ac70e11a3dc058ff46012a9b94",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/pr79-03-light-background-before-app.png",
+      "sha256": "57f45d88e654eeca054ff1cc37c39a437cb6e4b6ea2a6f59cf08a6228670107a"
+    },
+    {
+      "bytes": 7178,
+      "git_blob_sha": "7484e1fb3f413dbceaea42141270b36a5d07d926",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/browser-manifest.json",
+      "sha256": "1e8200ae5343bb2ee4216ddb86d885ca98a9523085db686616596a5c263d7fb7"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "7cc49f7b33a8b10b4a95da011823541b0f6436bf",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/build.json",
+      "sha256": "268e16fb307a816bc15bc04479e8b0a1ce58e75ab1e98a9a3759c1c6376b5c07"
+    },
+    {
+      "bytes": 190,
+      "git_blob_sha": "c83110273562052e6e3799e8b4c9f5e26714ee51",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/capture.log",
+      "sha256": "d49e3b5c829abf02157fba2cd5d316fd19513bb6ec27224ad4cf30f1c9743994"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "9a2dfb9c09527bbc17d4a20a7609563de20615f1",
+      "path": "fixes/pr79-early-theme-images/5a5d542b6cb451a862fbf5709f974369bf55e85d/validation.json",
+      "sha256": "6d514edcadfea681168cc68467211b814f812e57f860d98edeee460e0ccdb99d"
+    }
+  ],
+  "fix_id": "pr79-early-theme-images",
+  "pr_head_sha": "5a5d542b6cb451a862fbf5709f974369bf55e85d",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "5a5d542b6cb451a862fbf5709f974369bf55e85d",
+  "upstream_repository": "max1874/ferry"
+}
