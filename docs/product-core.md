@@ -155,7 +155,7 @@ Current-source user behavior and feature boundaries are recorded in the [history
 
 ## Message refinement and timeline delivery
 
-- **Decided (Xalalau, 2026-12-05)**: Web, Android and iOS make preview titles clickable.
+- **Decided (Xalalau, 2026-12-05)**: Web, Android and iOS make preview titles clickable and allow three times the previous editor height.
 
 ## Explicitly not doing now
 

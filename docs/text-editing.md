@@ -10,6 +10,8 @@ Each save includes the exact version that was opened or explicitly reviewed. If 
 
 Clients poll edits independently from newly posted messages and deletions. They apply only newer versions, so a delayed successful response cannot replace a newer edit. Deleted messages do not reappear. Deletion while editing reports that the message was deleted and keeps the draft readable for copying, without replacing the unsent composer draft.
 
+The Web editor can be resized up to 150 vh, three times its earlier 50 vh ceiling. Android allows up to 18 visible editor lines instead of 6. iOS offers an adjustable height up to 660 pt instead of 220 pt; scrolling keeps the editing controls reachable on smaller displays.
+
 ## Compatibility and acceptance
 
 `after_edit=0` opts in to the modern feed. The presence of `next_edit_cursor` and `edited_messages` announces editing; older servers leave Edit unavailable. A save uses `PUT /api/v1/messages/{id}/text` with `text` and `expected_edit_sequence`. Legacy message projections retain their original fields.

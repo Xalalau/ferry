@@ -155,7 +155,7 @@
 
 ## 消息完善与时间线投递
 
-- **Decided（Xalalau，2026-12-05）**：Web、Android 和 iOS 的预览标题可以点击。
+- **Decided（Xalalau，2026-12-05）**：Web、Android 和 iOS 的预览标题可以点击，并允许原先三倍的编辑器高度。
 
 ## 当前明确不做
 
