@@ -1,0 +1,7 @@
+{
+  "repository": "Xalalau/ferry",
+  "commit": "5c116e05989cdbb56749406cd42b98d94f9fe6ac",
+  "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "scope": "isolated-pr-head",
+  "binary_sha256": "e781d0352983dda1dd841ba1e8c082eae804447e744f6ccad2b013b24cd9cebb"
+}

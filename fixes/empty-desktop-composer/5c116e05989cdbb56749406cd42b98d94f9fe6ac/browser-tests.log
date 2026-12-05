@@ -1,0 +1,10 @@
+✔ Empty timelines keep the source guide and bottom composer across ordinary, Agent and mobile views (5169.253478ms)
+ℹ {"viewport":{"width":1280,"height":840},"theme":"light","ordinary":{"logo":{"x":680.40625,"y":295,"width":64,"height":64},"guide":{"x":518.359375,"y":373,"width":500.28125,"height":73.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"agent":{"logo":{"x":680.40625,"y":295,"width":64,"height":64},"guide":{"x":495.484375,"y":373,"width":546.015625,"height":21.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"commands":{"logo":{"x":680.40625,"y":295,"width":64,"height":64},"guide":{"x":495.484375,"y":373,"width":546.015625,"height":21.75},"composer":{"x":392.5,"y":772,"width":752,"height":60},"menu":{"x":398.5,"y":590,"width":740,"height":176}},"restored":{"logo":{"x":680.40625,"y":295,"width":64,"height":64},"guide":{"x":518.359375,"y":373,"width":500.28125,"height":73.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"mobile":{"viewport":{"width":320,"height":840},"ordinary":{"logo":{"x":121.71875,"y":250,"width":44,"height":44},"guide":{"x":56,"y":308,"width":264,"height":117.25},"composer":{"x":64,"y":662,"width":248,"height":169}},"agent":{"logo":{"x":121.71875,"y":250,"width":44,"height":44},"guide":{"x":56,"y":308,"width":264,"height":65.25},"composer":{"x":64,"y":729,"width":248,"height":102}}}}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6120.619086

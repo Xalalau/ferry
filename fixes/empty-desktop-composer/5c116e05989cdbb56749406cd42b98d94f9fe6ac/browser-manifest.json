@@ -1,0 +1,898 @@
+{
+  "fix": "web-empty-desktop-composer",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "frozen_source_reference": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "isolated_head": "5c116e05989cdbb56749406cd42b98d94f9fe6ac",
+  "scope": "Frozen reviewed source versus one independent upstream PR head, restricted to empty ordinary timeline placement and preservation of existing Agent and narrow layouts.",
+  "publication_files": [
+    "source-desktop-light-ordinary-empty.png",
+    "head-desktop-light-ordinary-empty.png",
+    "source-desktop-dark-ordinary-empty.png",
+    "head-desktop-dark-ordinary-empty.png",
+    "source-mobile-light-ordinary-empty.png",
+    "head-mobile-light-ordinary-empty.png",
+    "source-desktop-light-agent-commands.png",
+    "head-desktop-light-agent-commands.png"
+  ],
+  "revisions": {
+    "source": {
+      "repository": "Xalalau/ferry",
+      "commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "role": "source",
+      "scope": "source-reference",
+      "base_commit": null,
+      "source_commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "binary_sha256": "edd43e0cc9cc537b2f03c5d6c5a47740f73c989b7c16251e22fafdc55a169fd0",
+      "platform": "Chromium headless on Alpine Linux",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh local server, empty ordinary Work timeline and empty managed Agent timeline; one disposable connector with serialized 5-second claims only for the existing Commands UI.",
+      "started_at": "2026-12-05T13:36:51.084Z",
+      "checks": [
+        {
+          "name": "desktop-light: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 117.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 683,
+              "width": 248,
+              "height": 148
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 65.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 728,
+              "width": 248,
+              "height": 103
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 65.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 728,
+              "width": 248,
+              "height": 103
+            },
+            "menu": {
+              "x": 70,
+              "y": 546,
+              "width": 236,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "limits": [
+        "The temporary local connector credential stayed in memory and was never written to logs, captures or manifests.",
+        "Full viewport captures show ordinary placement in light, dark and narrow views, plus the representative Agent Commands state.",
+        "The fixture makes no AI job, network publisher request or message send. Unrelated reviewed-source additions are outside this correction."
+      ],
+      "browser_version": "158.0.8127.107",
+      "result": "passed",
+      "finished_at": "2026-12-05T13:36:59.075Z",
+      "captured_manifest_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/manifest.json",
+      "captured_manifest_sha256": "8d742574aea894718f3c7a6001d4d8051b79b6a20e2d4e1cfd471f02a2a0acf9",
+      "screenshots": [
+        {
+          "state": "desktop-light-ordinary-empty",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "source-desktop-light-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            }
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-light-ordinary-empty.png",
+          "sha256": "460f3821a8e336a7fe79d64438ea6b501ee6cb5d2ec7a3141b95c6df4b078183"
+        },
+        {
+          "state": "desktop-dark-ordinary-empty",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "source-desktop-dark-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            }
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-dark-ordinary-empty.png",
+          "sha256": "3d7a12a749be416146a84ba275dc6d172223c72f060cf431f2e0ee8664060711"
+        },
+        {
+          "state": "mobile-light-ordinary-empty",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "viewport",
+          "file": "source-mobile-light-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 117.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 683,
+              "width": 248,
+              "height": 148
+            }
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/mobile-light-ordinary-empty.png",
+          "sha256": "b739ae687fb98506fa5aa5571afce7fba9a5bf658de451494db6af395316e81d"
+        },
+        {
+          "state": "desktop-light-agent-commands",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "source-desktop-light-agent-commands.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Agent",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "captured_original_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-light-agent-commands.png",
+          "sha256": "a64a741fe96dc6b487a959b53d0d0190cac5c63f056919150bdb2491c98cd704"
+        }
+      ]
+    },
+    "head": {
+      "repository": "Xalalau/ferry",
+      "commit": "5c116e05989cdbb56749406cd42b98d94f9fe6ac",
+      "role": "head",
+      "scope": "isolated-pr-head",
+      "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+      "source_commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "binary_sha256": "e781d0352983dda1dd841ba1e8c082eae804447e744f6ccad2b013b24cd9cebb",
+      "platform": "Chromium headless on Alpine Linux",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh local server, empty ordinary Work timeline and empty managed Agent timeline; one disposable connector with serialized 5-second claims only for the existing Commands UI.",
+      "started_at": "2026-12-05T13:37:06.551Z",
+      "checks": [
+        {
+          "name": "desktop-light: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: empty ordinary timeline placement",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 117.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 683,
+              "width": 248,
+              "height": 148
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Agent layout retained",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 65.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 728,
+              "width": 248,
+              "height": 103
+            },
+            "horizontal_overflow": false
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: Agent Commands fit above composer",
+          "observed": {
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 65.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 728,
+              "width": 248,
+              "height": 103
+            },
+            "menu": {
+              "x": 70,
+              "y": 546,
+              "width": 236,
+              "height": 176
+            }
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "limits": [
+        "The temporary local connector credential stayed in memory and was never written to logs, captures or manifests.",
+        "Full viewport captures show ordinary placement in light, dark and narrow views, plus the representative Agent Commands state.",
+        "The fixture makes no AI job, network publisher request or message send. Unrelated reviewed-source additions are outside this correction."
+      ],
+      "browser_version": "158.0.8127.107",
+      "result": "passed",
+      "finished_at": "2026-12-05T13:37:14.414Z",
+      "captured_manifest_path": "head-5c116e05989cdbb56749406cd42b98d94f9fe6ac/manifest.json",
+      "captured_manifest_sha256": "6e5b612daa3eb0da924a732bc912a63aecd523ca606ef8abef648a1afc68bb64",
+      "screenshots": [
+        {
+          "state": "desktop-light-ordinary-empty",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "head-desktop-light-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            }
+          },
+          "captured_original_path": "head-5c116e05989cdbb56749406cd42b98d94f9fe6ac/desktop-light-ordinary-empty.png",
+          "sha256": "460f3821a8e336a7fe79d64438ea6b501ee6cb5d2ec7a3141b95c6df4b078183"
+        },
+        {
+          "state": "desktop-dark-ordinary-empty",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "head-desktop-dark-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 518.359375,
+              "y": 403,
+              "width": 500.28125,
+              "height": 73.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            }
+          },
+          "captured_original_path": "head-5c116e05989cdbb56749406cd42b98d94f9fe6ac/desktop-dark-ordinary-empty.png",
+          "sha256": "a391fbc8bed0053bb930e082289434cc06cbc5d5e03d319c3af4282cef427d6a"
+        },
+        {
+          "state": "mobile-light-ordinary-empty",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "viewport",
+          "file": "head-mobile-light-ordinary-empty.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Work",
+            "messages": 0,
+            "logo": {
+              "x": 121.71875,
+              "y": 250,
+              "width": 44,
+              "height": 44
+            },
+            "guide": {
+              "x": 56,
+              "y": 308,
+              "width": 264,
+              "height": 117.25
+            },
+            "composer": {
+              "x": 64,
+              "y": 683,
+              "width": 248,
+              "height": 148
+            }
+          },
+          "captured_original_path": "head-5c116e05989cdbb56749406cd42b98d94f9fe6ac/mobile-light-ordinary-empty.png",
+          "sha256": "b739ae687fb98506fa5aa5571afce7fba9a5bf658de451494db6af395316e81d"
+        },
+        {
+          "state": "desktop-light-agent-commands",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "viewport",
+          "file": "head-desktop-light-agent-commands.png",
+          "capture_kind": "Original viewport screenshot; unmodified PNG",
+          "observed": {
+            "timeline": "Agent",
+            "messages": 0,
+            "logo": {
+              "x": 680.40625,
+              "y": 325,
+              "width": 64,
+              "height": 64
+            },
+            "guide": {
+              "x": 495.484375,
+              "y": 403,
+              "width": 546.015625,
+              "height": 21.75
+            },
+            "composer": {
+              "x": 392.5,
+              "y": 832,
+              "width": 752,
+              "height": 60
+            },
+            "menu": {
+              "x": 398.5,
+              "y": 650,
+              "width": 740,
+              "height": 176
+            }
+          },
+          "captured_original_path": "head-5c116e05989cdbb56749406cd42b98d94f9fe6ac/desktop-light-agent-commands.png",
+          "sha256": "a64a741fe96dc6b487a959b53d0d0190cac5c63f056919150bdb2491c98cd704"
+        }
+      ]
+    }
+  },
+  "visual_review": {
+    "reviewed_states": [
+      "desktop-light-ordinary-empty.png",
+      "desktop-dark-ordinary-empty.png",
+      "mobile-light-ordinary-empty.png",
+      "desktop-light-agent-commands.png"
+    ],
+    "result": "The ordinary desktop welcome and bottom composer have the expected placement in both light and dark pairs. The narrow pair retains the bottom composer, and the representative Agent Commands pair places the menu above it. No actionable discrepancy was found in these eight originals.",
+    "limit": "This review is limited to the captured empty states and the recorded geometry checks; it does not establish whole-app or pixel-perfect equivalence.",
+    "narrow_observation": "The narrow ordinary placeholder wraps into a tall composer in both revisions; this existing appearance is outside the desktop placement correction."
+  },
+  "capture_scripts": [
+    {
+      "name": "capture-fixture.cjs",
+      "sha256": "aabfc6b1c45b0b6546d8764229319bfb70fbaae796f09191dc82655e27bd89ff"
+    },
+    {
+      "name": "capture-empty-composer.cjs",
+      "sha256": "0e2c87174f308320644d38ffecb43a09b419b9f3ac8d0fd9a892f8110664ac74"
+    }
+  ],
+  "regression_gate": {
+    "command": "node --test --test-concurrency=1 scripts/web-agent-layout.test.cjs",
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Existing journey against the packaged Go app at 1280x840 and 320x840, light theme; ordinary, Agent, Commands, and return to ordinary.",
+    "build": "go build -p 2 -o /root/pr-work/ferry-empty-composer ./cmd/ferry",
+    "build_result": "passed",
+    "binary_verification": "Both binary SHA256 values were recorded and verified before their capture runs.",
+    "repository_policy": {
+      "command": "sh scripts/check-repo.sh",
+      "result": "passed"
+    },
+    "gate_log": "EMPTY_COMPOSER_GATE_OK"
+  },
+  "capture_check_totals": {
+    "source": 9,
+    "head": 9,
+    "passed": 18,
+    "failed": 0
+  },
+  "capture_scope": "Separate matched captures run against each actual packaged Go app. Fresh empty Work and Agent timelines use one temporary local connector solely to enable the existing Commands UI. No AI job or message is sent."
+}

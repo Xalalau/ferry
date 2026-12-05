@@ -1,0 +1,84 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T13:41:56.421815+00:00",
+  "files": [
+    {
+      "bytes": 42446,
+      "git_blob_sha": "1872d5cfee387cae59c2399212acebfa2ea39673",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/source-desktop-light-ordinary-empty.png",
+      "sha256": "460f3821a8e336a7fe79d64438ea6b501ee6cb5d2ec7a3141b95c6df4b078183"
+    },
+    {
+      "bytes": 42446,
+      "git_blob_sha": "1872d5cfee387cae59c2399212acebfa2ea39673",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/head-desktop-light-ordinary-empty.png",
+      "sha256": "460f3821a8e336a7fe79d64438ea6b501ee6cb5d2ec7a3141b95c6df4b078183"
+    },
+    {
+      "bytes": 41714,
+      "git_blob_sha": "58c37ca4b3aaba301c014e6a9b0bc181f765abc1",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/source-desktop-dark-ordinary-empty.png",
+      "sha256": "3d7a12a749be416146a84ba275dc6d172223c72f060cf431f2e0ee8664060711"
+    },
+    {
+      "bytes": 41780,
+      "git_blob_sha": "8f6e9a02bccc0ea8a78d3b04f987c3803db45e25",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/head-desktop-dark-ordinary-empty.png",
+      "sha256": "a391fbc8bed0053bb930e082289434cc06cbc5d5e03d319c3af4282cef427d6a"
+    },
+    {
+      "bytes": 28921,
+      "git_blob_sha": "4c3d6e8338eada755e57014b377209428d7cab6f",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/source-mobile-light-ordinary-empty.png",
+      "sha256": "b739ae687fb98506fa5aa5571afce7fba9a5bf658de451494db6af395316e81d"
+    },
+    {
+      "bytes": 28921,
+      "git_blob_sha": "4c3d6e8338eada755e57014b377209428d7cab6f",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/head-mobile-light-ordinary-empty.png",
+      "sha256": "b739ae687fb98506fa5aa5571afce7fba9a5bf658de451494db6af395316e81d"
+    },
+    {
+      "bytes": 67044,
+      "git_blob_sha": "510d48a763f4863e6648345274d6c4fbd3d8c2ed",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/source-desktop-light-agent-commands.png",
+      "sha256": "a64a741fe96dc6b487a959b53d0d0190cac5c63f056919150bdb2491c98cd704"
+    },
+    {
+      "bytes": 67044,
+      "git_blob_sha": "510d48a763f4863e6648345274d6c4fbd3d8c2ed",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/head-desktop-light-agent-commands.png",
+      "sha256": "a64a741fe96dc6b487a959b53d0d0190cac5c63f056919150bdb2491c98cd704"
+    },
+    {
+      "bytes": 27467,
+      "git_blob_sha": "8c295ab9e037a8daabd5ab25a0ed142972b9ca40",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/browser-manifest.json",
+      "sha256": "d6109d188260e8da119f79e5c35ddca8cc69ed91bf61b71954fede845c0237c3"
+    },
+    {
+      "bytes": 1489,
+      "git_blob_sha": "b493b221111d84cd6f50a5ccca29cc8c42da4b73",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/browser-tests.log",
+      "sha256": "3b902c841898cea3fb51f9f71cf4fd171ae4bd2a4b503713d77ca11d475cb028"
+    },
+    {
+      "bytes": 32,
+      "git_blob_sha": "f6314d532f30e3f5b6af772ca0c10ba4e9f698cf",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/repository-policy.log",
+      "sha256": "f2f1fdca841fef93c82c39c10c2ab30321f9aac9e10e700f66352d18ba2ca7ff"
+    },
+    {
+      "bytes": 271,
+      "git_blob_sha": "591cbccfa9b7f28984d0a53c8ed6be6bb0eba9db",
+      "path": "fixes/empty-desktop-composer/5c116e05989cdbb56749406cd42b98d94f9fe6ac/head-build.json",
+      "sha256": "d92f90011abde8c409c11365b19acb63fcebc8b18aa2935bceb2e3fd2551a053"
+    }
+  ],
+  "fix_id": "empty-desktop-composer",
+  "pr_head_sha": "5c116e05989cdbb56749406cd42b98d94f9fe6ac",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "upstream_repository": "max1874/ferry"
+}
