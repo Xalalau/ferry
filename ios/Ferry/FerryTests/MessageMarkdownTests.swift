@@ -265,6 +265,67 @@ import UIKit
         XCTAssertEqual(alsoVisible.cards.map(\.token), ["https://www.swift.org/same"])
     }
 
+    func testEditorPreviewResourcesKeepNewCardsVisibleWithoutFetchingUntilSaved() {
+        let website = "https://www.swift.org/posted"
+        let video = "https://www.youtube.com/watch?v=abcdefghijk"
+        let newVideo = "https://www.youtube.com/watch?v=lmnopqrstuv"
+        let posted = LinkedMessageText(website + "\n" + video)
+        let draft = LinkedMessageText(website + "\n" + video + "\n" + newVideo)
+        let beforeSave = PreviewResourcePolicy(draft, posted: posted)
+
+        XCTAssertEqual(draft.cards.map(\.token), [website, video, newVideo], "The new address and remove button remain available")
+        XCTAssertEqual(draft.cards.filter { beforeSave.allows($0.token) }.map(\.token), [website, video])
+        XCTAssertEqual(draft.cards.filter { $0.videoID != nil && beforeSave.allows($0.token) }.map(\.token), [video])
+        XCTAssertFalse(beforeSave.allows(newVideo), "Neither metadata nor a direct thumbnail may fetch a draft-only URL")
+
+        let afterSave = PreviewResourcePolicy(draft, posted: draft)
+        XCTAssertTrue(afterSave.allows(newVideo))
+        XCTAssertNotEqual(beforeSave, afterSave)
+        XCTAssertEqual(PreviewResourcePolicy(draft), afterSave, "Posted message display uses its own eligible cards")
+    }
+
+    func testEditorPreviewResourcesCannotPromoteCodeHTMLOrImagesBeforeSave() {
+        let video = "https://www.youtube.com/watch?v=abcdefghijk"
+        let draft = LinkedMessageText(video)
+        let hiddenSources = [
+            "```\n" + video + "\n```",
+            "<div>\n" + video + "\n</div>",
+            "![image](" + video + ")"
+        ]
+        for source in hiddenSources {
+            let posted = LinkedMessageText(source)
+            XCTAssertTrue(posted.cards.isEmpty)
+            let beforeSave = PreviewResourcePolicy(draft, posted: posted)
+            XCTAssertFalse(beforeSave.allows(video), "Taking a URL out of hidden source cannot authorize any resource before Save")
+            XCTAssertEqual(draft.cards.count, 1, "The draft still has a removable placeholder")
+            XCTAssertTrue(PreviewResourcePolicy(draft, posted: draft).allows(video))
+        }
+
+        let allowed = PreviewResourcePolicy(draft, posted: draft)
+        let backInCode = LinkedMessageText("```\n" + video + "\n```")
+        let denied = PreviewResourcePolicy(backInCode, posted: draft)
+        XCTAssertNotEqual(allowed.tokens, denied.tokens, "Losing eligibility changes the task's authorized-token identity")
+        XCTAssertTrue(denied.tokens.isEmpty)
+    }
+
+    func testEditorPreviewResourcesRespectFallbackDismissalsAndExactTokens() {
+        let video = "https://www.youtube.com/watch?v=abcdefghijk"
+        let shortVideo = "https://youtu.be/abcdefghijk"
+        let posted = LinkedMessageText(video)
+        let draft = LinkedMessageText(video)
+        let dismissed = LinkedMessageText(video, dismissed: [shortVideo])
+        XCTAssertTrue(dismissed.cards.isEmpty)
+        XCTAssertFalse(PreviewResourcePolicy(draft, posted: dismissed).allows(video))
+        XCTAssertFalse(PreviewResourcePolicy(dismissed, posted: posted).allows(video))
+        XCTAssertFalse(PreviewResourcePolicy(LinkedMessageText(shortVideo), posted: posted).allows(shortVideo),
+                       "A provider-equivalent URL does not replace the exact posted authorization token")
+
+        let fallback = LinkedMessageText(String(repeating: "a", count: MessageMarkdown.maximumBytes) + "\n" + video)
+        XCTAssertTrue(fallback.markdown.literalFallback)
+        XCTAssertFalse(PreviewResourcePolicy(draft, posted: fallback).allows(video))
+        XCTAssertFalse(PreviewResourcePolicy(fallback, posted: posted).allows(video))
+    }
+
     func testByteNodeAndDepthLimitsFallBackToTheCompleteSourceWithoutCards() {
         let exactly = String(repeating: "é", count: MessageMarkdown.maximumBytes / 2)
         XCTAssertFalse(MessageMarkdown(exactly).literalFallback)

@@ -18,6 +18,8 @@ A Markdown link is active only when its destination passes Ferry's existing HTTP
 
 Generated preview cards retain the existing server/device consent, dismissal and lifecycle controls. Rendering does not broaden the server's URL scanner: only a URL accepted by that scanner and also rendered as an ordinary safe link may produce a card. A URL that appears solely inside code, raw HTML or Markdown image syntax cannot cause a preview request. Reference or escaped destinations can be clickable without becoming a new reason to fetch a preview.
 
+Draft preview rows can keep their removal control, but metadata and thumbnails may load only for links that are also eligible in the posted message. Editing never authorizes a new preview request before Save.
+
 ## Implementation boundary
 
 The old Web-only Agent formatter was a partial custom parser; Android and iOS only detected literal links. Completing block and inline syntax requires a parser with a defined dialect. For this requested feature, use pinned parser dependencies with native platform rendering: vendored Marked 18.4.0 on Web, commonmark-java 0.33.0 and its GFM extensions on Android, and the Swift project's swift-cmark 0.9.0 on iOS. They parse locally; Web needs no CDN or runtime package installation. Native message layout stays in Compose and SwiftUI. Record dependency versions and license notices with the source.

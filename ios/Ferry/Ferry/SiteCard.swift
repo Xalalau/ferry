@@ -106,6 +106,18 @@ struct LinkedMessageText {
     }
 }
 
+/// Resource access is narrower than draft card visibility: a new URL may still show its address and X.
+struct PreviewResourcePolicy: Equatable {
+    let tokens: Set<String>
+
+    init(_ linked: LinkedMessageText, posted: LinkedMessageText? = nil) {
+        let candidates = Set(linked.cards.map(\.token))
+        tokens = posted.map { candidates.intersection($0.cards.map(\.token)) } ?? candidates
+    }
+
+    func allows(_ token: String) -> Bool { tokens.contains(token) }
+}
+
 struct LinkedChatText: View {
     let linked: LinkedMessageText
     let mine: Bool
@@ -113,6 +125,7 @@ struct LinkedChatText: View {
     let memory: LinkPreviewMemory
     let active: Bool
     let loadPreview: (String) async throws -> LinkPreviewPayload
+    var resourcePolicy: PreviewResourcePolicy? = nil
     var showSource = true
     var removePreview: ((String) -> Void)? = nil
     @State private var results: MessageLinkPreviews?
@@ -130,12 +143,15 @@ struct LinkedChatText: View {
 
     private var previewedSource: some View {
         let links = linked.cards
-        let work = active && visible && scenePhase == .active ? links : []
+        let resources = resourcePolicy ?? PreviewResourcePolicy(linked)
+        // Both task identities use this filtered work, so lost authorization cancels either fetch.
+        let work = active && visible && scenePhase == .active ? links.filter { resources.allows($0.token) } : []
         return VStack(alignment: mine ? .trailing : .leading, spacing: 6) {
             if showSource { source }
             ForEach(links, id: \.token) { link in
-                let content = results?.metadata[link.token]
-                let image = content?.image ?? results?.thumbnails[link.token]
+                let content = resources.allows(link.token) ? results?.metadata[link.token] : nil
+                let thumbnail = resources.allows(link.token) ? results?.thumbnails[link.token] : nil
+                let image = content?.image ?? thumbnail
                 if content != nil || image != nil || removePreview != nil {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 4) {
