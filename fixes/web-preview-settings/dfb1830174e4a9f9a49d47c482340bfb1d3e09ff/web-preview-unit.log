@@ -1,0 +1,11 @@
+✔ reopening Settings waits for a submitted preview change before reading or accepting another write (28.693664ms)
+✔ an unknown write requires a fresh read and is never retried by toggling (6.25387ms)
+✔ a late write from another session cannot overwrite the current preview setting (8.884494ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.015973

@@ -1,0 +1,388 @@
+{
+  "fix": "web-link-preview-settings",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "source_reference": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "isolated_head": "dfb1830174e4a9f9a49d47c482340bfb1d3e09ff",
+  "scope": "Source reference versus one independent PR head; all screenshots are actual browser captures.",
+  "selection_reason": "The original focused panel captures include the checkbox, status and full server-wide consent context without duplicate full-viewport images.",
+  "publication_files": [
+    "source-desktop-light-pending-reopened-focus.png",
+    "source-desktop-dark-lost-ack-focus.png",
+    "source-mobile-light-recovered-by-read-focus.png",
+    "head-desktop-light-pending-reopened-focus.png",
+    "head-desktop-dark-lost-ack-focus.png",
+    "head-mobile-light-recovered-by-read-focus.png"
+  ],
+  "revisions": {
+    "source": {
+      "repository": "Xalalau/ferry",
+      "commit": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+      "role": "source",
+      "scope": "source-reference",
+      "base_commit": null,
+      "binary_sha256": "edd43e0cc9cc537b2f03c5d6c5a47740f73c989b7c16251e22fafdc55a169fd0",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh disposable local server; script-created test data only",
+      "started_at": "2026-12-05T13:08:42.388Z",
+      "finished_at": "2026-12-05T13:08:49.598Z",
+      "checks": [
+        {
+          "name": "desktop-light: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Real local packaged server and browser; PUT timing and lost HTTP acknowledgement are controlled in Playwright.",
+        "Source reference includes unrelated current-source additions. These captures open only the shared link-preview panel.",
+        "This evidence belongs to the isolated preview-settings PR; it does not validate other pending fixes or native clients."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-pending-reopened",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": true,
+            "status": "Checking link previews\u2026",
+            "pending_puts": 1,
+            "reads_before_put_settled": 0
+          },
+          "geometry": {
+            "x": 412.296875,
+            "y": 346.625,
+            "width": 712.40625,
+            "height": 206.9375
+          },
+          "file": "source-desktop-light-pending-reopened-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "4750fc9a9489a196db9b484f70a4bda1d218d19f68305f433b485652a4975ac8",
+          "original_capture_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-light-pending-reopened-focus.png"
+        },
+        {
+          "state": "desktop-dark-lost-ack",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": true,
+            "status": "Could not confirm link previews. Failed to fetch Open Settings again to read the current value.",
+            "put_reached_server": true,
+            "server_value_from_response": false,
+            "writes": 1,
+            "automatic_reads": 0
+          },
+          "geometry": {
+            "x": 412.296875,
+            "y": 346.625,
+            "width": 712.40625,
+            "height": 206.9375
+          },
+          "file": "source-desktop-dark-lost-ack-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "21bae7d1e5e9bad474437bb51e9c67e49224ad893f2742d1e429b0dece1d5646",
+          "original_capture_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/desktop-dark-lost-ack-focus.png"
+        },
+        {
+          "state": "mobile-light-recovered-by-read",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": false,
+            "status": "",
+            "recovery_reads": 1,
+            "replayed_writes": 0
+          },
+          "geometry": {
+            "x": 85,
+            "y": 266,
+            "width": 206,
+            "height": 307.5
+          },
+          "file": "source-mobile-light-recovered-by-read-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "451a816c482f02c5dac50f6125046d14de7e5a4b4fa06aed0aead77ee556986f",
+          "original_capture_path": "source-1ce5b0450dd380bde9a3ff7ed623adea472076b4/mobile-light-recovered-by-read-focus.png"
+        }
+      ]
+    },
+    "head": {
+      "repository": "Xalalau/ferry",
+      "commit": "dfb1830174e4a9f9a49d47c482340bfb1d3e09ff",
+      "role": "head",
+      "scope": "isolated-pr-head",
+      "base_commit": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+      "binary_sha256": "61c87a5d9f3188c617edec65e1122e94ab8fdbb70ca7d80e93d0202ca50c1a8a",
+      "platform": "Chromium headless on Alpine Linux",
+      "browser_version": "158.0.8127.107",
+      "locale": "en-US",
+      "timezone": "UTC",
+      "device_scale_factor": 1,
+      "data": "Fresh disposable local server; script-created test data only",
+      "started_at": "2026-12-05T13:08:53.632Z",
+      "finished_at": "2026-12-05T13:09:00.786Z",
+      "checks": [
+        {
+          "name": "desktop-light: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-light: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "desktop-dark: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: reopened visit waits for pending PUT",
+          "observed": {
+            "writes": 1,
+            "reads": 1,
+            "enabled": true
+          },
+          "result": "passed"
+        },
+        {
+          "name": "mobile-light: lost acknowledgement recovers with a fresh read",
+          "observed": {
+            "committed_value": false,
+            "uncertainWrites": 1,
+            "uncertainReads": 0,
+            "recoveryPuts": 0,
+            "recoveryGets": 1
+          },
+          "result": "passed"
+        }
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "result": "passed",
+      "limits": [
+        "Real local packaged server and browser; PUT timing and lost HTTP acknowledgement are controlled in Playwright.",
+        "Source reference includes unrelated current-source additions. These captures open only the shared link-preview panel.",
+        "This evidence belongs to the isolated preview-settings PR; it does not validate other pending fixes or native clients."
+      ],
+      "screenshots": [
+        {
+          "state": "desktop-light-pending-reopened",
+          "theme": "light",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": true,
+            "status": "Checking link previews\u2026",
+            "pending_puts": 1,
+            "reads_before_put_settled": 0
+          },
+          "geometry": {
+            "x": 412.296875,
+            "y": 346.625,
+            "width": 712.40625,
+            "height": 206.9375
+          },
+          "file": "head-desktop-light-pending-reopened-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "4750fc9a9489a196db9b484f70a4bda1d218d19f68305f433b485652a4975ac8",
+          "original_capture_path": "head-dfb1830174e4a9f9a49d47c482340bfb1d3e09ff/desktop-light-pending-reopened-focus.png"
+        },
+        {
+          "state": "desktop-dark-lost-ack",
+          "theme": "dark",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": true,
+            "status": "Could not confirm link previews. Failed to fetch Open Settings again to read the current value.",
+            "put_reached_server": true,
+            "server_value_from_response": false,
+            "writes": 1,
+            "automatic_reads": 0
+          },
+          "geometry": {
+            "x": 412.296875,
+            "y": 346.625,
+            "width": 712.40625,
+            "height": 206.9375
+          },
+          "file": "head-desktop-dark-lost-ack-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "21bae7d1e5e9bad474437bb51e9c67e49224ad893f2742d1e429b0dece1d5646",
+          "original_capture_path": "head-dfb1830174e4a9f9a49d47c482340bfb1d3e09ff/desktop-dark-lost-ack-focus.png"
+        },
+        {
+          "state": "mobile-light-recovered-by-read",
+          "theme": "light",
+          "viewport": {
+            "width": 320,
+            "height": 840
+          },
+          "selector": "#link-preview-settings",
+          "observed": {
+            "checked": false,
+            "disabled": false,
+            "status": "",
+            "recovery_reads": 1,
+            "replayed_writes": 0
+          },
+          "geometry": {
+            "x": 85,
+            "y": 266,
+            "width": 206,
+            "height": 307.5
+          },
+          "file": "head-mobile-light-recovered-by-read-focus.png",
+          "capture_kind": "Original locator screenshot; unmodified PNG",
+          "sha256": "451a816c482f02c5dac50f6125046d14de7e5a4b4fa06aed0aead77ee556986f",
+          "original_capture_path": "head-dfb1830174e4a9f9a49d47c482340bfb1d3e09ff/mobile-light-recovered-by-read-focus.png"
+        }
+      ]
+    }
+  },
+  "visual_review": {
+    "result": "No actionable visual discrepancy found in the captured shared panel states.",
+    "reviewed": "All nine focused state pairs; selected three representative pairs for publication.",
+    "limit": "This is a scoped UI and behavior comparison, not a claim of whole-app or pixel-perfect equivalence."
+  },
+  "capture_scripts": [
+    {
+      "name": "capture-fixture.cjs",
+      "sha256": "aabfc6b1c45b0b6546d8764229319bfb70fbaae796f09191dc82655e27bd89ff"
+    },
+    {
+      "name": "capture-preview-settings.cjs",
+      "sha256": "2801a1ab85e7c0fc7f95de2a361dc0321df9b4f4b726b8b63af2dfe052ddc65e"
+    }
+  ],
+  "regression_tests": {
+    "head": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "upstream_with_same_regression_tests": {
+      "tests": 3,
+      "pass": 1,
+      "fail": 2,
+      "skipped": 0
+    },
+    "command": "node --test internal/webui/link-preview-settings.unit.test.cjs",
+    "policy": "repository policy checks passed",
+    "build": "Packaged Go source and isolated head builds completed before capture; binary hashes checked by capture harness."
+  },
+  "publication_layout": "Only filenames are prefixed with source/head in publication; original PNG bytes are unchanged."
+}

@@ -1,0 +1,47 @@
+✖ reopening Settings waits for a submitted preview change before reading or accepting another write (21.516961ms)
+✖ an unknown write requires a fresh read and is never retried by toggling (6.254771ms)
+✔ a late write from another session cannot overwrite the current preview setting (6.195868ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 270.849308
+
+✖ failing tests:
+
+test at pr-upstream/internal/webui/link-preview-settings.unit.test.cjs:36:1
+✖ reopening Settings waits for a submitted preview change before reading or accepting another write (21.516961ms)
+  AssertionError [ERR_ASSERTION]: no read races the pending change
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (/root/pr-upstream/internal/webui/link-preview-settings.unit.test.cjs:43:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pr-upstream/internal/webui/link-preview-settings.unit.test.cjs:57:1
+✖ an unknown write requires a fresh read and is never retried by toggling (6.254771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/root/pr-upstream/internal/webui/link-preview-settings.unit.test.cjs:62:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
