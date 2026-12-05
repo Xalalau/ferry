@@ -1,0 +1,20 @@
+--- FAIL: TestIntegrationRevocationStopsPendingUpload (0.21s)
+    --- FAIL: TestIntegrationRevocationStopsPendingUpload/revoke (0.12s)
+        integration_revocation_test.go:44: status = 201, want 401, body = {"sender_id":"70a1504cfd502d95e445604fd069b9c5","id":"6aa3e2753667edec9504a4a52a58b451","sequence":1,"kind":"file","sender_name":"Owner","sender_kind":"browser","is_current_device":true,"created_at":"2026-12-05T13:03:33.215865392Z","file":{"name":"test.bin","media_type":"application/octet-stream","size":13,"download_url":"/api/v1/files/6aa3e2753667edec9504a4a52a58b451"}}
+    --- FAIL: TestIntegrationRevocationStopsPendingUpload/regenerate (0.08s)
+        integration_revocation_test.go:44: status = 201, want 401, body = {"sender_id":"54bd5bb3150139ee8b25c5725491fcfc","id":"34151589ab61f15c7876a7a8bb88c464","sequence":1,"kind":"file","sender_name":"Owner","sender_kind":"browser","is_current_device":true,"created_at":"2026-12-05T13:03:33.299620908Z","file":{"name":"test.bin","media_type":"application/octet-stream","size":13,"download_url":"/api/v1/files/34151589ab61f15c7876a7a8bb88c464"}}
+--- FAIL: TestRetiredIntegrationCannotCommitContentChanges (0.10s)
+    --- FAIL: TestRetiredIntegrationCannotCommitContentChanges/text (0.00s)
+        integration_revocation_test.go:95: retired credential write = <nil>, want unauthorized
+    --- FAIL: TestRetiredIntegrationCannotCommitContentChanges/edit (0.00s)
+        integration_revocation_test.go:95: retired credential write = <nil>, want unauthorized
+    --- FAIL: TestRetiredIntegrationCannotCommitContentChanges/favorite (0.00s)
+        integration_revocation_test.go:95: retired credential write = <nil>, want unauthorized
+    --- FAIL: TestRetiredIntegrationCannotCommitContentChanges/tags (0.00s)
+        integration_revocation_test.go:95: retired credential write = <nil>, want unauthorized
+    --- FAIL: TestRetiredIntegrationCannotCommitContentChanges/delete (0.00s)
+        integration_revocation_test.go:95: retired credential write = <nil>, want unauthorized
+    integration_revocation_test.go:101: retired credential changed content: [{Agent:false ReplyMarkup:<nil> ReplyTo:<nil> Tags:[] ExpiresAt: BatchID: EditSequence:0 EditedBy: EditedByDisplayName: SenderID:36b1c1eb8c7dda9c121cb8f315bbfebc SenderPhoto: SenderDisplayName: ID:430c807b7487f4754569513da0c67f83 Sequence:2 Kind:text SenderName:Owner SenderKind:browser SenderDeviceID:36b1c1eb8c7dda9c121cb8f315bbfebc IsCurrentDevice:false CreatedAt:2026-12-05T13:03:33.38684282Z Text:0x146ff25a9818 File:<nil>}], <nil>
+FAIL
+FAIL	github.com/max1874/ferry/internal/ferry	0.313s
+FAIL

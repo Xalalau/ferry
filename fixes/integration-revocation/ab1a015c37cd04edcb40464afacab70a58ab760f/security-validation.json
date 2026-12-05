@@ -1,0 +1,22 @@
+{
+  "fix": "integration-revocation",
+  "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "head": "ab1a015c37cd04edcb40464afacab70a58ab760f",
+  "checks": {
+    "build": "passed",
+    "go_test_all": "passed",
+    "go_vet_all": "passed",
+    "targeted_race": "passed",
+    "repository_policy": "passed",
+    "diff_check": "passed",
+    "workflows_unchanged": true,
+    "clean_worktree": true
+  },
+  "before_fix_reproduction": {
+    "production_revision": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "new_tests_only": true,
+    "result": "expected behavioral failure:201 instead of401 and retired mutation context accepted"
+  },
+  "scope": "Server-only independent PR; no application UI changes"
+}

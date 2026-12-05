@@ -1,0 +1,5 @@
+ok  	github.com/max1874/ferry/cmd/ferry	0.006s
+ok  	github.com/max1874/ferry/cmd/ferry-export	0.167s
+ok  	github.com/max1874/ferry/internal/ferry	47.504s
+?   	github.com/max1874/ferry/internal/limits	[no test files]
+ok  	github.com/max1874/ferry/internal/webui	0.045s
