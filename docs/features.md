@@ -238,6 +238,8 @@ Notifications read new messages from your Ferry server with the stored device cr
 
 ## Performance and browser updates
 
+The Web app applies its saved appearance before its main application code loads. Without an explicit appearance choice it follows the system: a dark launch starts on black, and a light launch starts on white. An explicit choice takes precedence over the system setting.
+
 The Web app revalidates its packaged resources with the server so an unchanged resource can reuse its cached bytes and a changed one receives a fresh copy. Reload after a server upgrade. This does not cache private message responses as public assets.
 
 File-group lookups use a dedicated database index. Native timeline rendering avoids redundant row work while keeping the same scroll and own-send behavior. Regression fixtures are bounded; duplicate source-shape checks are removed while interaction, recovery and protocol checks remain.
