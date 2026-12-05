@@ -1,0 +1,204 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T13:53:01.598163+00:00",
+  "files": [
+    {
+      "bytes": 4574,
+      "git_blob_sha": "583b0a7bf055f5e7496214bf23a59d9c8df11b9d",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/android-validation.json",
+      "sha256": "f0ea17fca1991876374bb9d0ee9e3c5a848008c4c2485f6c640188fcf5e3d711"
+    },
+    {
+      "bytes": 8289,
+      "git_blob_sha": "3ba1d5aac0b472b48f1ae4f10013b385f5514ec5",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/gradle.log",
+      "sha256": "474c7a5e43a6fa122482e7d3d04e686fe356f0c128156a64bd4626b31db9d88c"
+    },
+    {
+      "bytes": 450,
+      "git_blob_sha": "c2f63ca95556b7e98ad14831edd22bbb6d3a613c",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.AgentCommandsTest.xml",
+      "sha256": "51993dfe1609fcf4eb3b2889e68fa84c7d5a113a613bfe99cfac5ad4dc90a4b5"
+    },
+    {
+      "bytes": 724,
+      "git_blob_sha": "ac5556567d517864c4329c98578917f8b8f24aeb",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.AgentNotificationsTest.xml",
+      "sha256": "3b66296b06b7ea6b767689ebb7d0ad7d40ee75e3449b0af2bd1ad52edd493f8b"
+    },
+    {
+      "bytes": 609,
+      "git_blob_sha": "71d4ddfed7791d370e3f91e29d100646776e6075",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.AgentProgressTest.xml",
+      "sha256": "9466f76b18d96ddce9d4c782ac9c3439b763c1632543623bfcd01019a4fb9e42"
+    },
+    {
+      "bytes": 735,
+      "git_blob_sha": "d5db791dff257d92b46c7853a5479277b7177955",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.CameraFilesTest.xml",
+      "sha256": "2dbdb0195a775d061f30eb8af425392602fee0cb71c50c3889d6eac442bf9295"
+    },
+    {
+      "bytes": 998,
+      "git_blob_sha": "73b2a38dbd45325bfe40e983f03bf8ca3706782b",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.DroppedFileTest.xml",
+      "sha256": "b87499ba8cfd04cc7a5c23aaef2dce527d1b545e95041f04250e59b38680ce92"
+    },
+    {
+      "bytes": 2945,
+      "git_blob_sha": "4ac2ab5f00374ff7dc4f441c20b9f182e19cebf7",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.ExportManagerTest.xml",
+      "sha256": "f446acedc99d928bb19a5d0d66e4b4796ac8d3f2488b3964b89295ab93f4e533"
+    },
+    {
+      "bytes": 540,
+      "git_blob_sha": "c86f84cd31061d02b8c24de4cb64081ac134c1d0",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.FerryCipherTest.xml",
+      "sha256": "ec955c8e175013a9a5f33e8c39b400656c408ef08e3cc56ed477f7281e77e022"
+    },
+    {
+      "bytes": 2574,
+      "git_blob_sha": "3bc0e7d0e3da14967d174557055424bae00f2851",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.FerryClientTest.xml",
+      "sha256": "8ee01854a515bf8ab9b9d81ed07e5e0a6c2fb94114ccdcad43293cb775ca1619"
+    },
+    {
+      "bytes": 1199,
+      "git_blob_sha": "f10f1522b4dc3ced8012f5400284c510778dba16",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.FerryJsonTest.xml",
+      "sha256": "e36a85f2b3b82c79758b4ffdafee235cbf44da1479d3b1da5d4fdb0fd589606a"
+    },
+    {
+      "bytes": 10721,
+      "git_blob_sha": "65b43b75b913646cdad02e00780df7c71a8f9642",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.FerryViewModelTest.xml",
+      "sha256": "10e116cc6f9ba72f44cd87ebf9bf2db85f54d691675d095ba84b8a3f894954f8"
+    },
+    {
+      "bytes": 589,
+      "git_blob_sha": "9f2e13aaed53c596e774d29c8081e02ad933c080",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.FileTransferTest.xml",
+      "sha256": "49656ed7ce2ba259bda0d7f5392059c388c6445e786a637ba98e112aafd19cdd"
+    },
+    {
+      "bytes": 482,
+      "git_blob_sha": "a4704c5f75a47d2c00c89c7a9475f025b7da4da2",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.InlinePreviewOrientationTest.xml",
+      "sha256": "66e81df4af267022b5858023b3d3eba0a37d6506d32868fb7b1cc40ee515d015"
+    },
+    {
+      "bytes": 740,
+      "git_blob_sha": "6b94257e39a38bf1daba581db95666904480f65d",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.IntegrationTokensTest.xml",
+      "sha256": "4bddadd414d89b023647956be932ebf900b9a312616aa27a626773be6067abaa"
+    },
+    {
+      "bytes": 563,
+      "git_blob_sha": "3f78dc1b2d3f06baba0f1e386924202c45e413d3",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.JumpToLatestTest.xml",
+      "sha256": "cfecd25dd44b3d89eb2185cfda43256e339d0cc7d83aef5e5c093827f7858f1b"
+    },
+    {
+      "bytes": 443,
+      "git_blob_sha": "96a66812c2e47f32e78b50eeed85f9cb9c1ebcee",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.LocalLockTest.xml",
+      "sha256": "ee20021be4d04d69715f4818a94f7ea7d08979d5061e9514cb933bd093f5f200"
+    },
+    {
+      "bytes": 1135,
+      "git_blob_sha": "c1444559ec276d68af450efad96895accf8bd5b6",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.NativeExpiryContractTest.xml",
+      "sha256": "72177e3ae60f4a0f6d9d0558936fbd6c3b7603bc0a7092764f55740ef9a9dd7c"
+    },
+    {
+      "bytes": 600,
+      "git_blob_sha": "0cb462c6ee38d9cfb90649e51685d72fc62ea5af",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.NativeFilterContractTest.xml",
+      "sha256": "b4016fe5752ebe200e5e93eb8ab6f7d1fd2fa49250913b239860e5a2a74d1157"
+    },
+    {
+      "bytes": 1612,
+      "git_blob_sha": "ed9f3fcaeff034f52e0dc43e22d52481f6cfee3a",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.NativeTagsContractTest.xml",
+      "sha256": "922074e34a0411208a1200fa0492509f144ef8cf2c1ba5596ebb40161706d404"
+    },
+    {
+      "bytes": 1866,
+      "git_blob_sha": "5097c9f7a112f0238c9ae092127a884ea21ae256",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.NotificationsTest.xml",
+      "sha256": "264eeac06af006da8da8c1228b789c22b923a0d2b1ea64c4e0ada9cb1af95af3"
+    },
+    {
+      "bytes": 455,
+      "git_blob_sha": "73a5e9d485af086ba4fcb2ad90f012d319c22320",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.PhotoCropTest.xml",
+      "sha256": "0da33aee996130234201232e4e233187509b49ebd75acae395585c0aa8d53d8c"
+    },
+    {
+      "bytes": 1480,
+      "git_blob_sha": "2bcab828990fb57bf9e9ac6fe697155b65e99742",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.PlaybackMediaTest.xml",
+      "sha256": "477763093e45204b4b2d2660bed3d784449f7a84d1b400772ee6910fa8c63498"
+    },
+    {
+      "bytes": 472,
+      "git_blob_sha": "75c6d705fb34ab92b19eab44c4ea784ebb704527",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.PreviewMemoryTest.xml",
+      "sha256": "6813c0e9ae0ac1fb0f43c3b93b36d9c96d533e90ef0d98dc738700569c97e5f0"
+    },
+    {
+      "bytes": 871,
+      "git_blob_sha": "f3bf1c2b68d2ba514d5ec3a1a5953ccef2dda1d4",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.RepliesTest.xml",
+      "sha256": "9ab6737c847fae3302087a803fb2e0baaa5babdb07c30b4da1332df34c54e736"
+    },
+    {
+      "bytes": 446,
+      "git_blob_sha": "861c161290256a5443ea822f6fc9f31e00c4fae6",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.RowRecompositionTest.xml",
+      "sha256": "b0720af7befee99d3b316aa2dd6b1d35851f743336d79280897b6d745e7350ef"
+    },
+    {
+      "bytes": 455,
+      "git_blob_sha": "6754c4e59b51ae7c2bc0dc100e5fddacb6f73d8f",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.SenderRunsTest.xml",
+      "sha256": "fbdbb7f0438b937b5e2f888279bd70d04b949e0cd2d697f4f57039629e46bce1"
+    },
+    {
+      "bytes": 923,
+      "git_blob_sha": "28792f605cbf774b67e95f377ddc068ced648bd2",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.ServerEndpointTest.xml",
+      "sha256": "257f00b60c458c14c983a086bdff008d895ed7d5201139adbda971b8c54ddcfb"
+    },
+    {
+      "bytes": 947,
+      "git_blob_sha": "de9477984c1c66ad6e37d770e90f6e936bd478c2",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.SiteLinkTest.xml",
+      "sha256": "abf9eb983d5d42e68ddc0bb213b66a816eb2afc8f56ef804b3bf7e3724117ded"
+    },
+    {
+      "bytes": 1461,
+      "git_blob_sha": "e4c5b16d0b3996f8505a17df1bd2bcb3ddb33196",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.SystemDownloadsTest.xml",
+      "sha256": "5070f3ef1061c916e8c60bbb85cf3b679fa2bab97d1faa01fdff1f259cdf2064"
+    },
+    {
+      "bytes": 1060,
+      "git_blob_sha": "b4411235cdb2d7faef0d838f91b24ab51914c2eb",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.TimelineRowsTest.xml",
+      "sha256": "3bd06d93d2fc011f4fb28e37f6ad4090bc78c5a38fefeb73ebca7c725257664b"
+    },
+    {
+      "bytes": 719,
+      "git_blob_sha": "3d39df46996d781aa7390497cbbcbed04ba39630",
+      "path": "fixes/android-exif-orientation/6e1ab6b329f13f24da1d770484f92929cb97add9/TEST-com.max1874.ferry.YouTubeThumbnailTest.xml",
+      "sha256": "2604f00b6581e4102b06bd007244e400161334ddfd839a14e68a843b93467322"
+    }
+  ],
+  "fix_id": "android-exif-orientation",
+  "pr_head_sha": "6e1ab6b329f13f24da1d770484f92929cb97add9",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "upstream_repository": "max1874/ferry"
+}

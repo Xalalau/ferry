@@ -1,0 +1,111 @@
+{
+  "status": "passed",
+  "variant": "01-exif",
+  "requested_head": "6e1ab6b329f13f24da1d770484f92929cb97add9",
+  "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "worktree": "/root/pr-android-exif",
+  "command": [
+    "./gradlew",
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    "--no-daemon",
+    "--max-workers=2",
+    "--rerun-tasks",
+    "--console=plain",
+    "-Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "environment_overrides": {
+    "LD_PRELOAD": "/lib/libgcompat.so.0",
+    "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=2",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk",
+    "ANDROID_HOME": "/root/android-sdk",
+    "PATH": "/root/git-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "limitations": [
+    "Android device/emulator UI verification and screenshots: pending; no device is available in this environment.",
+    "iOS build/runtime verification: not run in this Linux environment.",
+    "Unit tests and an APK build do not establish cross-device acceptance."
+  ],
+  "test_count_estimate": 211,
+  "test_count_estimate_is_not_evidence": true,
+  "prepared_patch_sha256": "a500af120c2263038ba509f94ab2f01daeac2af57abe9efad431ec607b5a50fa",
+  "started_utc": "2026-12-05T13:43:02.469719+00:00",
+  "policy_before": {
+    "head": "6e1ab6b329f13f24da1d770484f92929cb97add9",
+    "branch": "fix/issue-5-android-exif",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "62d94f6a1779c1f46d5fb24fb3f1a5ffdc6dffd9",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/build.gradle.kts",
+      "android/app/src/main/java/com/max1874/ferry/InlinePreview.kt",
+      "android/app/src/test/java/com/max1874/ferry/InlinePreviewOrientationTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/build.gradle.kts": "7baa41af9b677be0946386abb0f51eabe85b54e63df5616d39f879821090e82d",
+      "android/app/src/main/java/com/max1874/ferry/InlinePreview.kt": "71835530d38c2aa0afbdf5fad92b8b4be67c2deaf5544bbb1d640e1ad54a016a",
+      "android/app/src/test/java/com/max1874/ferry/InlinePreviewOrientationTest.kt": "574c23f1e738297147adda5d377ddf53c3481cec7fcd1eccd8f8f845b9787582"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "gradle_exit_code": 0,
+  "junit": {
+    "suites": 30,
+    "tests": 211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_regression_tests_passed": [
+      "InlinePreviewOrientationTest.jpegOrientationChangesDisplayedPixelsButNeverOriginalBytes"
+    ]
+  },
+  "observed_test_count_matches_estimate": true,
+  "apk": {
+    "path": "/root/pr-evidence/android-exif/app-debug.apk",
+    "bytes": 14647538,
+    "sha256": "771843ef188cba7705c0f939e3fb5e40f7b435d78c635e2e4d3fb726d6ac148a"
+  },
+  "policy_after": {
+    "head": "6e1ab6b329f13f24da1d770484f92929cb97add9",
+    "branch": "fix/issue-5-android-exif",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "62d94f6a1779c1f46d5fb24fb3f1a5ffdc6dffd9",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/build.gradle.kts",
+      "android/app/src/main/java/com/max1874/ferry/InlinePreview.kt",
+      "android/app/src/test/java/com/max1874/ferry/InlinePreviewOrientationTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/build.gradle.kts": "7baa41af9b677be0946386abb0f51eabe85b54e63df5616d39f879821090e82d",
+      "android/app/src/main/java/com/max1874/ferry/InlinePreview.kt": "71835530d38c2aa0afbdf5fad92b8b4be67c2deaf5544bbb1d640e1ad54a016a",
+      "android/app/src/test/java/com/max1874/ferry/InlinePreviewOrientationTest.kt": "574c23f1e738297147adda5d377ddf53c3481cec7fcd1eccd8f8f845b9787582"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "remaining_android_workers": [],
+  "completed_utc": "2026-12-05T13:47:50.188497+00:00",
+  "duration_seconds": 287.719
+}

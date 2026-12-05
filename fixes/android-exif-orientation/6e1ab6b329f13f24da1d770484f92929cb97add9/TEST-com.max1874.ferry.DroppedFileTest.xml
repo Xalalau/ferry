@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.DroppedFileTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:47:20.481Z" hostname="sandbox" time="0.036">
+  <properties/>
+  <testcase name="unknownSizeAdmitsTheExactLimitAndRejectsOneByteMore" classname="com.max1874.ferry.DroppedFileTest" time="0.012"/>
+  <testcase name="cancelClosesAStalledDropPipeEvenWhenItsReadIgnoresThreadInterrupts" classname="com.max1874.ferry.DroppedFileTest" time="0.013"/>
+  <testcase name="snapshotIsUnlinkedAndEachUploadReadsTheExactBytesFromTheBeginning" classname="com.max1874.ferry.DroppedFileTest" time="0.003"/>
+  <testcase name="directoryAndKnownOversizeAreRejectedWithoutOpeningTheProvider" classname="com.max1874.ferry.DroppedFileTest" time="0.003"/>
+  <testcase name="truncatedSourceIsNotOfferedForSend" classname="com.max1874.ferry.DroppedFileTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

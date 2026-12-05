@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.FerryClientTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:47:21.026Z" hostname="sandbox" time="0.262">
+  <properties/>
+  <testcase name="pastedImageUploadsItsSnapshotWithoutReopeningTheUri" classname="com.max1874.ferry.FerryClientTest" time="0.013"/>
+  <testcase name="devicesUseAuthenticatedListAndTolerateMissingOrMalformedLastSeen" classname="com.max1874.ferry.FerryClientTest" time="0.006"/>
+  <testcase name="favoritesRejectMismatchedAcknowledgmentsAndPartialOrUnorderedStreams" classname="com.max1874.ferry.FerryClientTest" time="0.008"/>
+  <testcase name="accessSettingsUseAuthenticatedReadsAndExplicitPasswordWrites" classname="com.max1874.ferry.FerryClientTest" time="0.003"/>
+  <testcase name="authenticatedDownloadWritesOnlyTheDeclaredPayload" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="failedCleanupIsPartOfTheVisibleDownloadError" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="oversizedPasteIsRejectedWhenItIsRead" classname="com.max1874.ferry.FerryClientTest" time="0.037"/>
+  <testcase name="unknownMetadataCannotBypassTheStreamingUploadLimit" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="unauthorizedDownloadPreservesTheCleanupFailureFlag" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="joinUsesAndroidIdentityAndExactJsonContract" classname="com.max1874.ferry.FerryClientTest" time="0.003"/>
+  <testcase name="cancellationDisconnectsBlockingNetworkIo" classname="com.max1874.ferry.FerryClientTest" time="0.008"/>
+  <testcase name="textEditsSendTheReviewedVersionAndRejectAnUnconfirmedResponse" classname="com.max1874.ferry.FerryClientTest" time="0.016"/>
+  <testcase name="modernFeedKeepsLargeMetadataAndFileLimitWritesUseCompareAndSet" classname="com.max1874.ferry.FerryClientTest" time="0.01"/>
+  <testcase name="sizeMismatchDeletesThePartialDestination" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="boundsFullCreationAndEditPagesOfMaximallyEscapedText" classname="com.max1874.ferry.FerryClientTest" time="0.137"/>
+  <testcase name="serverStorageIsAnAuthenticatedBoundedIntegerMeasurement" classname="com.max1874.ferry.FerryClientTest" time="0.007"/>
+  <testcase name="profilePhotosUseTheRasterBodyAndAuthenticatedDeviceRoute" classname="com.max1874.ferry.FerryClientTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
