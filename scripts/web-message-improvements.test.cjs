@@ -4,6 +4,11 @@ const assert = require('node:assert/strict');
 const {startFixture, sendText, enableLinkPreviews} = require('./web-test-fixture.cjs');
 const {clickMessageAction} = require('../internal/webui/test-actions.cjs');
 const row = (page, text) => page.locator('#messages article.message').filter({hasText:text});
+async function openEditHistory(page, message) {
+  assert.equal(await message.locator('.history-action').count(), 0, 'History stays inside the editor without a separate message action');
+  await clickMessageAction(message, 'Edit');
+  await page.locator('.edit-history summary').click();
+}
 async function api(page, path, method = 'GET', body) {
   return page.evaluate(async ({path, method, body}) => {
     const response = await fetch(path, {method, headers:{Authorization:'Bearer ' + localStorage.getItem('ferry_device_token'),
@@ -11,6 +16,50 @@ async function api(page, path, method = 'GET', body) {
     return {status:response.status, body:await response.json()};
   }, {path, method, body});
 }
+
+test('preview title opens the original; cancellation preserves it; Save dismisses it across peers, reload and restored text', async t => {
+  const url = 'https://github.com/max1874/ferry/issues/5', title = 'Merging my changes from downstream';
+  const {page, peer, errors} = await startFixture(t, undefined, route => route.fulfill({json:{title, description:'A shared notebook for all your devices.'}}));
+  await enableLinkPreviews(page);
+  await sendText(page, url);
+  await row(page,url).locator('ferry-link-preview strong a').waitFor();
+  assert.equal(await row(page,url).locator('ferry-link-preview strong a').getAttribute('href'), url);
+  assert.equal(await row(page,url).locator('ferry-link-preview strong a').getAttribute('rel'), 'noopener noreferrer');
+  await clickMessageAction(row(page,url), 'Edit');
+  await page.locator('.edit-preview-remove').click();
+  assert.equal(await page.locator('.edit-preview').count(), 0);
+  await page.locator('.edit-cancel').click();
+  assert.equal(await row(page,url).locator('ferry-link-preview').count(), 1, 'Cancel does not dismiss the stored preview');
+
+  await clickMessageAction(row(page,url), 'Edit');
+  const dimensions = await page.locator('.edit-text').evaluate(e => ({max:getComputedStyle(e).maxHeight, viewport:innerHeight}));
+  assert.equal(Number.parseFloat(dimensions.max), dimensions.viewport * 1.5);
+  await page.locator('.edit-preview-remove').click();
+  await page.locator('.edit-save:enabled').click();
+  await page.locator('.message-editor').waitFor({state:'detached'});
+  await page.waitForFunction(() => !document.querySelector('#messages ferry-link-preview'));
+  await row(peer,url).waitFor();
+  await peer.waitForFunction(() => [...document.querySelectorAll('#messages article.message')].some(a => a.querySelector('.edited-by')?.textContent.includes('Edited')));
+  await page.reload();
+  await row(page,url).waitFor();
+  assert.equal(await row(page,url).locator('ferry-link-preview').count(), 0);
+
+  const changed = url + '\nSaved for the weekend.';
+  await clickMessageAction(row(page,url), 'Edit');
+  await page.locator('.edit-text').fill(changed);
+  await page.locator('.edit-save').click();
+  await page.locator('.message-editor').waitFor({state:'detached'});
+  await openEditHistory(page, row(page,url));
+  const old = page.locator('.edit-history-list li').filter({has:page.locator('pre').filter({hasText:new RegExp('^' + url.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '$')})}).last();
+  await old.getByRole('button', {name:'Restore to editor'}).click();
+  assert.equal(await page.locator('.edit-text').inputValue(), url);
+  assert.equal(await row(page,url).locator('.message-body > .message-text').innerText(), changed, 'Restore changes only the draft');
+  await page.locator('.edit-save').click();
+  await page.locator('.message-editor').waitFor({state:'detached'});
+  assert.equal(await row(page,url).locator('.message-body > .message-text').innerText(), url);
+  assert.equal(await row(page,url).locator('ferry-link-preview').count(), 0, 'Restoring text never restores a dismissed preview');
+  assert.deepEqual(errors, []);
+});
 
 test('Forward appears with another timeline, copies only to its chosen destination and keeps the current draft', async t => {
   const {page, errors} = await startFixture(t);
@@ -86,5 +135,41 @@ test('dismissing a repository preview hides equivalent tokens while a distinct p
   assert.equal(await row(page,original).locator('ferry-link-preview').count(), 1);
   await row(page,original).locator('ferry-link-preview strong a').waitFor();
   assert.equal(await row(page,original).locator('ferry-link-preview strong a').getAttribute('href'), distinct);
+  assert.deepEqual(errors, []);
+});
+
+test('a failed or late history read cannot replace a draft or publish a restored version', async t => {
+  const {page, errors} = await startFixture(t);
+  await sendText(page, 'First saved note');
+  await sendText(page, 'Second saved note');
+  const firstID = await row(page,'First saved note').getAttribute('data-message-id');
+  const path = '**/messages/' + firstID + '/text-history?*';
+  await page.route(path, route => route.fulfill({status:404, json:{error:{code:'not_found',message:'History unavailable'}}}));
+  await openEditHistory(page, row(page,'First saved note'));
+  await page.locator('.edit-history .edit-status').filter({hasText:'Could not read edit history'}).waitFor();
+  await page.locator('.edit-text').fill('My unsaved first draft');
+  assert.equal(await page.locator('.edit-save').isEnabled(), true, 'History failure does not block an ordinary edit');
+  await page.locator('.edit-cancel').click();
+  await page.unroute(path);
+  let release, reached;
+  const held = new Promise(resolve => { release = resolve; });
+  const started = new Promise(resolve => { reached = resolve; });
+  await page.route(path, async route => {
+    reached();
+    await held;
+    await route.fulfill({json:{message_id:firstID,current_edit_sequence:0,
+      revisions:[{edit_sequence:0,text:'First saved note',edited_by:'Device'}],has_more:false,next_before:0}}).catch(()=>{});
+  });
+  await openEditHistory(page, row(page,'First saved note'));
+  await started;
+  await page.locator('.edit-cancel').click();
+  await clickMessageAction(row(page,'Second saved note'), 'Edit');
+  await page.locator('.edit-text').fill('My second draft stays here');
+  release();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await page.locator('.edit-text').inputValue(), 'My second draft stays here');
+  assert.equal(await page.locator('.edit-history-list li').count(), 0);
+  const history = await api(page, '/api/v1/messages/' + firstID + '/text-history');
+  assert.equal(history.body.revisions[0].text, 'First saved note');
   assert.deepEqual(errors, []);
 });

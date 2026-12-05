@@ -1755,6 +1755,68 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
+    @Test fun previewRemovalIsSavedWithoutChangingTextAndRestoringHistoryOnlyFillsTheDraft() = runTest {
+        val url = "https://github.com/max1874/ferry/issues/5"
+        val original = textMessage(1).copy(text = url)
+        val service = FakeService().apply {
+            sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(textHistory = true, previewDismissal = true)) }
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(original), 0), 1, 0, 0, 0) }
+            messagesWithEditsResult = { after, retraction, edit ->
+                MessagesPage(emptyList(), after, nextRetractionCursor = retraction, nextEditCursor = edit)
+            }
+            textHistoryResult = { _, _ -> TextHistoryPage(0, listOf(TextRevision(0, original.text, null, "Browser")), false, 0) }
+            editPreviewResult = { _, text, version, dismissed -> original.copy(text = text, editSequence = version + 1, dismissedPreviews = dismissed) }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.beginEdit(original.id)
+        model.dismissEditPreview(url)
+        model.cancelEdit()
+        assertTrue(service.previewWrites.isEmpty())
+        model.beginEdit(original.id)
+        assertTrue(model.state.value.edit!!.dismissedPreviews.isEmpty())
+        model.dismissEditPreview(url)
+        model.saveEdit(); runCurrent()
+        assertEquals(listOf(setOf(url)), service.previewWrites)
+        assertEquals(url, (model.state.value.messages.single() as FerryMessage.Text).text)
+        assertEquals(setOf(url), (model.state.value.messages.single() as FerryMessage.Text).dismissedPreviews)
+        model.beginEdit(original.id)
+        model.loadEditHistory(); runCurrent()
+        model.updateEditDraft("unsaved")
+        model.restoreEditRevision(0)
+        assertEquals(url, model.state.value.edit?.draft)
+        assertEquals(1, service.previewWrites.size)
+        assertEquals(setOf(url), model.state.value.edit?.dismissedPreviews)
+        model.disconnect()
+    }
+
+    @Test fun aLateHistoryReadCannotReplaceAnEditThatIsBeingSaved() = runTest {
+        val original = textMessage(1)
+        lateinit var historyReply: Continuation<TextHistoryPage>
+        val saveReply = CompletableDeferred<FerryMessage.Text>()
+        val service = FakeService().apply {
+            sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(textHistory = true, previewDismissal = true)) }
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(original), 0), 1, 0, 0, 0) }
+            messagesWithEditsResult = { after, retraction, edit ->
+                MessagesPage(emptyList(), after, nextRetractionCursor = retraction, nextEditCursor = edit)
+            }
+            textHistoryResult = { _, _ -> suspendCoroutine { historyReply = it } }
+            editPreviewResult = { _, _, _, _ -> saveReply.await() }
+        }
+        val model = connectedComposer(MemoryContentStore(), service)
+        model.beginEdit(original.id)
+        model.updateEditDraft("saved text")
+        model.loadEditHistory(); runCurrent()
+        model.saveEdit(); runCurrent()
+        assertTrue(model.state.value.edit!!.saving)
+        historyReply.resume(TextHistoryPage(0, listOf(TextRevision(0, original.text, null, "Browser")), false, 0))
+        runCurrent()
+        saveReply.complete(original.copy(text = "saved text", editSequence = 1))
+        runCurrent()
+        assertNull(model.state.value.edit)
+        assertEquals("saved text", (model.state.value.messages.single() as FerryMessage.Text).text)
+        model.disconnect()
+    }
+
     @Test fun forwardingKeepsTheSourceAndDraftAndNeverResendsAnUnknownAgentTurn() = runTest {
         val original = textMessage(1)
         val work = TimelineInfo("c".repeat(32), "Work")
@@ -2474,6 +2536,8 @@ class FerryViewModelTest {
             previewWrites += dismissedPreviews
             return editPreviewResult(id, text, expectedEditSequence, dismissedPreviews)
         }
+        var textHistoryResult: suspend (String, Long) -> TextHistoryPage = { _, _ -> error("unexpected text history") }
+        override suspend fun textHistory(endpoint: ServerEndpoint, token: String, id: String, before: Long) = textHistoryResult(id, before)
         var messagesWithEditsResult: (suspend (Long, Long, Long) -> MessagesPage)? = null
         val messageCursors = mutableListOf<Long>()
         var messagesResult: suspend (Long, Long) -> MessagesPage = { after, retraction ->

@@ -80,6 +80,34 @@ internal fun EditMessageDialog(edit: MessageEdit, latest: FerryMessage.Text?, su
                     Text("Waiting for the latest version from the server…")
                     status?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
+                if (state.features.textHistory && latest != null) {
+                    val history = edit.history
+                    TextButton({ model.loadEditHistory() }, enabled = !edit.saving && !history.loading) {
+                        Text(if (history.loading) "Loading edit history…" else if (history.loaded) "Refresh edit history" else "Show edit history")
+                    }
+                    history.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    if (history.loaded) {
+                        Text("Choose a revision to put its text in this editor. Save publishes the change.",
+                            style = MaterialTheme.typography.bodySmall)
+                        for (revision in history.rows) Surface(Modifier.fillMaxWidth().padding(top = 8.dp),
+                            shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
+                            Column(Modifier.padding(10.dp)) {
+                                val label = when {
+                                    revision.sequence == history.version -> "Current version"
+                                    revision.sequence == 0L -> "Original version"
+                                    else -> "Revision ${revision.sequence}"
+                                }
+                                Text(label, style = MaterialTheme.typography.labelLarge)
+                                Text(listOfNotNull(revision.editedByDisplayName ?: revision.editedBy,
+                                    revision.editedAt).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                Box(Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState())) { Text(revision.text) }
+                                TextButton({ model.restoreEditRevision(revision.sequence) }, enabled = !edit.saving) { Text("Use this text") }
+                            }
+                        }
+                        if (history.hasMore && !history.stale)
+                            TextButton({ model.loadEditHistory(more = true) }, enabled = !edit.saving && !history.loading) { Text("Load older revisions") }
+                    }
+                }
             }
         },
         confirmButton = { TextButton(model::saveEdit, enabled = latest != null && supported && edit.canSave(latest)) { Text(if (edit.saving) "Saving…" else "Save") } },

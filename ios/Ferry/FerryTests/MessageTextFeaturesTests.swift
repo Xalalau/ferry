@@ -42,6 +42,40 @@ import XCTest
         XCTAssertEqual(repository.destination.absoluteString, "https://github.com/max1874/ferry?tab=readme-ov-file#start")
     }
 
+    func testTextHistoryRequiresTheRequestedMessageAndStrictlyDescendingPaging() throws {
+        let page = try TextFeatureFixture.history(current: 8, revisions: [(8, "current"), (4, "previous")], more: true, next: 4)
+        try page.validate(message: TextFeatureFixture.messageID, before: nil)
+        let earlier = try TextFeatureFixture.history(current: 8, revisions: [(2, "older"), (0, "original")])
+        try earlier.validate(message: TextFeatureFixture.messageID, before: 4)
+        XCTAssertThrowsError(try page.validate(message: TextFeatureFixture.work, before: nil))
+        XCTAssertThrowsError(try page.validate(message: TextFeatureFixture.messageID, before: 8), "Paging is exclusive")
+        XCTAssertThrowsError(try TextFeatureFixture.history(current: 8, revisions: [(4, "a"), (4, "b")])
+            .validate(message: TextFeatureFixture.messageID, before: nil))
+        XCTAssertThrowsError(try TextFeatureFixture.history(current: 8, revisions: [(4, "a")], more: true, next: 3)
+            .validate(message: TextFeatureFixture.messageID, before: nil))
+        XCTAssertThrowsError(try TextFeatureFixture.history(current: 1, revisions: [(2, "future")])
+            .validate(message: TextFeatureFixture.messageID, before: nil))
+        XCTAssertNil(earlier.revisions.last?.editedAt, "Old baseline dates may be unavailable")
+    }
+
+    func testPreviewOnlyEditAndRestorationKeepTheCurrentExpectedVersion() async throws {
+        let service = try TextFeatureService()
+        let (model, defaults, suite) = try await connected(service)
+        defer { model.setActive(false); defaults.removePersistentDomain(forName: suite) }
+        let original = try XCTUnwrap(model.messages.first)
+        try await model.editText(original, text: original.text!, dismissedPreviews: [TextFeatureFixture.link])
+        let hidden = try XCTUnwrap(model.messages.first)
+        XCTAssertEqual(hidden.text, original.text)
+        XCTAssertEqual(hidden.dismissedPreviews, [TextFeatureFixture.link])
+        XCTAssertEqual(hidden.editSequence, 1)
+        let history = try await model.textHistory(for: hidden)
+        let restored = try XCTUnwrap(history.revisions.last).text
+        try await model.editText(hidden, text: restored + "\nRestored")
+        XCTAssertEqual(service.expectedVersions, [0, 1], "Restoration compares the current message, never the old revision")
+        XCTAssertEqual(model.messages.first?.dismissedPreviews, [TextFeatureFixture.link], "A later text edit cannot resurrect a preview")
+        XCTAssertEqual(model.messages.count, 1)
+    }
+
     func testMutesAreScopedToOneOriginAndSuppressAgentRepliesToo() throws {
         let origin = "http://127.0.0.1:8080", another = "http://127.0.0.1:9090"
         let stored = NotifyMuteStore.storing(["default", TextFeatureFixture.agent], origin: origin, in: "")
@@ -185,7 +219,12 @@ private enum TextFeatureFixture {
         return try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: object))
     }
 
-
+    static func history(current: Int64, revisions: [(Int64, String)], more: Bool = false, next: Int64 = 0) throws -> TextHistoryPage {
+        let object: [String: Any] = ["message_id": messageID, "current_edit_sequence": current,
+                                     "revisions": revisions.map { ["edit_sequence": $0.0, "text": $0.1, "edited_by": "Other phone"] as [String: Any] },
+                                     "has_more": more, "next_before": next]
+        return try JSONDecoder().decode(TextHistoryPage.self, from: JSONSerialization.data(withJSONObject: object))
+    }
 }
 
 @MainActor private final class TextFeatureService: FerryServicing {
@@ -205,7 +244,7 @@ private enum TextFeatureFixture {
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
     func sessionInfo(endpoint: ServerEndpoint, token: String) async throws -> SessionPayload {
         var info = SessionPayload(device: device)
-        info.supportsHistory = true; info.supportsPreviewDismissal = true
+        info.supportsHistory = true; info.supportsTextHistory = true; info.supportsPreviewDismissal = true
         return info
     }
     func timelines(endpoint: ServerEndpoint, token: String) async throws -> [TimelineInfo] { catalog }
@@ -224,6 +263,10 @@ private enum TextFeatureFixture {
         current = try TextFeatureFixture.message(text: text, edit: current.editSequence + 1,
                                                  dismissed: DismissedPreviews.adding(dismissedPreviews, to: current.dismissedPreviews))
         return current
+    }
+    func textHistory(endpoint: ServerEndpoint, token: String, message: String, before: Int64?) async throws -> TextHistoryPage {
+        try TextFeatureFixture.history(current: current.editSequence,
+                                       revisions: [(current.editSequence, current.text ?? ""), (0, TextFeatureFixture.link)])
     }
     func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }
     func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload { throw FerryClient.ClientError.invalidResponse }

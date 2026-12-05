@@ -156,6 +156,7 @@ Current-source user behavior and feature boundaries are recorded in the [history
 ## Message refinement and timeline delivery
 
 - **Decided (Xalalau, 2026-12-05)**: Web, Android and iOS make preview titles clickable, let the text editor permanently remove individual generated previews on Save, and allow three times the previous editor height. Cancel publishes nothing; dismissals remain shared after later edits or restoration.
+- **Decided (Xalalau, 2026-12-05)**: retained text revisions are readable and can be placed back into the current editing draft. Only Save publishes restored text, with normal concurrency review; deleted history is not exposed and versions discarded before this feature are not invented.
 - **Decided (Xalalau, 2026-12-05)**: when multiple timelines are active, Forward deliberately copies text to another active timeline, including Agent. It preserves the source and drafts; Agent submission follows the existing connector consent and permission boundary.
 - **Decided (Xalalau, 2026-12-05)**: enabling New messages exposes a per-timeline mute/unmute shortcut before Auto-cleanup. Its icon and text reflect notification state, and muting suppresses both ordinary and Agent notifications on that device.
 - **Decided (Xalalau, 2026-12-05)**: the Web launch background follows saved appearance or the system before the main app loads.
