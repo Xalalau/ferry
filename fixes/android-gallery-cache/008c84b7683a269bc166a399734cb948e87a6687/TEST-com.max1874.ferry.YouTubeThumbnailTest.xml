@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.YouTubeThumbnailTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:40:06.476Z" hostname="sandbox" time="0.017">
+  <properties/>
+  <testcase name="totalDeadlineDisconnectsStalledRead" classname="com.max1874.ferry.YouTubeThumbnailTest" time="0.011"/>
+  <testcase name="thumbnailMakesOneBoundedCredentialFreeCdnRequest" classname="com.max1874.ferry.YouTubeThumbnailTest" time="0.002"/>
+  <testcase name="rejectsRedirectsBadTypesOversizedClaimsAndOverlongStreams" classname="com.max1874.ferry.YouTubeThumbnailTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

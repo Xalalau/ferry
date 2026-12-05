@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "variant": "02-gallery-cache",
+  "requested_head": "008c84b7683a269bc166a399734cb948e87a6687",
+  "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "worktree": "/root/pr-android-gallery",
+  "command": [
+    "./gradlew",
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    "--no-daemon",
+    "--max-workers=2",
+    "--rerun-tasks",
+    "--console=plain",
+    "-Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "environment_overrides": {
+    "LD_PRELOAD": "/lib/libgcompat.so.0",
+    "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=2",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk",
+    "ANDROID_HOME": "/root/android-sdk",
+    "PATH": "/root/git-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "limitations": [
+    "Android device/emulator UI verification and screenshots: pending; no device is available in this environment.",
+    "iOS build/runtime verification: not run in this Linux environment.",
+    "Unit tests and an APK build do not establish cross-device acceptance."
+  ],
+  "test_count_estimate": 211,
+  "test_count_estimate_is_not_evidence": true,
+  "prepared_patch_sha256": "a004653837664efc0c413c78442b841772a8683c5be94e6b1d4133e5491e1ece",
+  "started_utc": "2026-12-05T14:37:30.999982+00:00",
+  "policy_before": {
+    "head": "008c84b7683a269bc166a399734cb948e87a6687",
+    "branch": "fix/issue-5-android-gallery-cache",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "f518e13e070dc6fcac017a76bebed9a5699f60a0",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/build.gradle.kts",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/main/java/com/max1874/ferry/ImageGallery.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt",
+      "android/app/src/test/java/com/max1874/ferry/GalleryImageCacheTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/build.gradle.kts": "7baa41af9b677be0946386abb0f51eabe85b54e63df5616d39f879821090e82d",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "7c820e311c7f21ccdc241b04b01ae824158525fd9784b8c30b19ba9a2bba22b2",
+      "android/app/src/main/java/com/max1874/ferry/ImageGallery.kt": "3599c841fc49898fd06267589d2a7b1ac6a90017d69f9021d357093fee7be609",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "67bc9b760d0590595f2aaca7d65ccd629733e4ed73340a409caf623448836032",
+      "android/app/src/test/java/com/max1874/ferry/GalleryImageCacheTest.kt": "364ac7f0bb7b259a8a878d9d4ee9fbf5ba23153c2a63f089e5709cfced0c6be1"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "gradle_exit_code": 0,
+  "junit": {
+    "suites": 30,
+    "tests": 211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_regression_tests_passed": [
+      "GalleryImageCacheTest.anEvictedGalleryImageCanBeReopenedWithoutAutomaticRefetchChurn"
+    ]
+  },
+  "observed_test_count_matches_estimate": true,
+  "apk": {
+    "path": "/root/pr-evidence/android-gallery/app-debug.apk",
+    "bytes": 14647538,
+    "sha256": "a78932736b9f167c483813be4f4d06b546cc5ca382debd271d98d52540c1d9e0"
+  },
+  "policy_after": {
+    "head": "008c84b7683a269bc166a399734cb948e87a6687",
+    "branch": "fix/issue-5-android-gallery-cache",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "f518e13e070dc6fcac017a76bebed9a5699f60a0",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/build.gradle.kts",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/main/java/com/max1874/ferry/ImageGallery.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt",
+      "android/app/src/test/java/com/max1874/ferry/GalleryImageCacheTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/build.gradle.kts": "7baa41af9b677be0946386abb0f51eabe85b54e63df5616d39f879821090e82d",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "7c820e311c7f21ccdc241b04b01ae824158525fd9784b8c30b19ba9a2bba22b2",
+      "android/app/src/main/java/com/max1874/ferry/ImageGallery.kt": "3599c841fc49898fd06267589d2a7b1ac6a90017d69f9021d357093fee7be609",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "67bc9b760d0590595f2aaca7d65ccd629733e4ed73340a409caf623448836032",
+      "android/app/src/test/java/com/max1874/ferry/GalleryImageCacheTest.kt": "364ac7f0bb7b259a8a878d9d4ee9fbf5ba23153c2a63f089e5709cfced0c6be1"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "remaining_android_workers": [],
+  "completed_utc": "2026-12-05T14:40:11.827158+00:00",
+  "duration_seconds": 160.827
+}

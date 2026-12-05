@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.PlaybackMediaTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:40:05.674Z" hostname="sandbox" time="0.49">
+  <properties/>
+  <testcase name="offersInlinePlaybackOnlyForSupportedAttachmentTypes" classname="com.max1874.ferry.PlaybackMediaTest" time="0.003"/>
+  <testcase name="invalidOrExpiredRangeNeverSuppliesMediaBytesOrExposesTheTicketInTheError" classname="com.max1874.ferry.PlaybackMediaTest" time="0.005"/>
+  <testcase name="aReturningVideoPictureResumesWhereTheSoundIsNotAtThePreviousKeyframe" classname="com.max1874.ferry.PlaybackMediaTest" time="0.012"/>
+  <testcase name="thePlayControlDrawsATriangleThenASpinnerThenPauseBarsWithNoLabel" classname="com.max1874.ferry.PlaybackMediaTest" time="0.001"/>
+  <testcase name="thePlayControlStaysInOneSlotFromPlayThroughOpeningToPause" classname="com.max1874.ferry.PlaybackMediaTest" time="0.0"/>
+  <testcase name="nativeReaderSeeksBothWaysReusesCachedBlocksAndNeverSendsABearerOrFollowsRedirects" classname="com.max1874.ferry.PlaybackMediaTest" time="0.076"/>
+  <testcase name="closingInterruptsAnOutstandingReadAndDoesNotReopen" classname="com.max1874.ferry.PlaybackMediaTest" time="0.003"/>
+  <testcase name="cacheKeepsActiveRegionsAndEvictsTheLeastRecentlyReadBlock" classname="com.max1874.ferry.PlaybackMediaTest" time="0.389"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

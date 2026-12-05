@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.TimelineRowsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:40:06.382Z" hostname="sandbox" time="0.092">
+  <properties/>
+  <testcase name="linkFreeTextSkipsTokenizingWithoutMissingLinks" classname="com.max1874.ferry.TimelineRowsTest" time="0.043"/>
+  <testcase name="iconPathsAreParsedOncePerPathList" classname="com.max1874.ferry.TimelineRowsTest" time="0.02"/>
+  <testcase name="contentTypesSeparateTextFileAndGroupRows" classname="com.max1874.ferry.TimelineRowsTest" time="0.002"/>
+  <testcase name="rowStateKeepsOnlyItsOwnPreviewsIncludingFailures" classname="com.max1874.ferry.TimelineRowsTest" time="0.0"/>
+  <testcase name="otherRowsPreviewsDoNotChangeARowsState" classname="com.max1874.ferry.TimelineRowsTest" time="0.001"/>
+  <testcase name="timeLabelsUseTheGivenZoneAndHideInvalidTimestamps" classname="com.max1874.ferry.TimelineRowsTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
