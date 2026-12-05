@@ -70,10 +70,12 @@ struct LocalSiteLink {
 }
 
 struct LinkedMessageText {
+    let markdown: MessageMarkdown
     var body = AttributedString()
     var cards: [LocalSiteLink] = []
 
     init(_ text: String, previews: Bool = true, videos: Bool = true, dismissed: Set<String> = []) {
+        markdown = MessageMarkdown(text)
         // No detectors, HTML, remote metadata, icons or thumbnail requests.
         let wrappers: [Character: Character] = ["(": ")", "[": "]", "{": "}", "<": ">", "\"": "\"", "'": "'", "“": "”", "‘": "’"]
         let dismissedURLs = Set(dismissed.compactMap { LocalSiteLink.describe(Substring($0))?.card?.url })
@@ -88,7 +90,8 @@ struct LinkedMessageText {
                 body.append(AttributedString(String(text[cursor..<token.startIndex])))
                 var span = AttributedString(String(token)); span.link = link.url; body.append(span)
                 cursor = token.endIndex
-                if previews, let card = link.card, !dismissed.contains(card.token), !dismissedURLs.contains(card.url),
+                if previews, let card = link.card, markdown.permitsPreview(card.token),
+                   !dismissed.contains(card.token), !dismissedURLs.contains(card.url),
                    videos || card.videoID == nil,
                    !cards.contains(where: { $0.url == card.url }) {
                     // Preserve the existing per-message cap and provider priority.
@@ -117,7 +120,7 @@ struct LinkedChatText: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var source: some View {
-        Text(linked.body).accessibilityIdentifier("message-text")
+        MessageMarkdownView(content: linked.markdown).accessibilityIdentifier("message-text")
     }
 
     var body: some View {
