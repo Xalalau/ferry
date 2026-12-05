@@ -1,0 +1,54 @@
+{
+  "base_sha": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "created_at": "2026-12-05T14:39:14.565924+00:00",
+  "files": [
+    {
+      "bytes": 49526,
+      "git_blob_sha": "c9fe41306fbbc89bc93db0cca51206886ee2236d",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/pr86-01-text-actions-light.png",
+      "sha256": "0e82c59aaf50243b1d35f6034cb5d91afcf09aac5b2df67cc8c09bcd31561d3a"
+    },
+    {
+      "bytes": 51812,
+      "git_blob_sha": "56dadf94172257651029877d39ac4609b0fc89dc",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/pr86-02-file-actions-dark.png",
+      "sha256": "fffb98cd0190dd7e12795e38bf141ebb7e47041e1d0bc7e323618fedd7466a7f"
+    },
+    {
+      "bytes": 41245,
+      "git_blob_sha": "bae075ca95e8fe8e936f8a777a902bf7c9c0fc23",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/pr86-03-group-actions-narrow.png",
+      "sha256": "ba5ae3ae848d59a68f7e2f817c84589a027b267759682352c3500dfa913a6d68"
+    },
+    {
+      "bytes": 6179,
+      "git_blob_sha": "bfdf7dbd6f6d4bf6fc8153af5e7146d5d4415639",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/browser-manifest.json",
+      "sha256": "2395026182539957f1dc66a3775a9195c9aee1929c65ad14a37aa818db52beb3"
+    },
+    {
+      "bytes": 469,
+      "git_blob_sha": "28dd00907eea15ca7058c4b4cf2f71d6d1d63fbc",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/build.json",
+      "sha256": "93999f9b8aa546385312928539f9cdf9dafd1c63e9cf7d91b971418fda0a9a1c"
+    },
+    {
+      "bytes": 190,
+      "git_blob_sha": "8aa418de04522ba3a860656b098ade74c1cf2357",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/capture.log",
+      "sha256": "dcd68576a94d89b9fa84d0883c0790c13724a21455dce4bc5d8ce9b891dc7713"
+    },
+    {
+      "bytes": 275,
+      "git_blob_sha": "959e85dd2b402fbe700c5a4e4554435bb1c0582b",
+      "path": "fixes/pr86-message-menu-order-images/9972ce140d9ef57a0cc47222e31b3644c1db04da/validation.json",
+      "sha256": "b4e589cc2d79a443da4e68f1fc97c4f9498d39d863b3e4cccca126fc47cfc2da"
+    }
+  ],
+  "fix_id": "pr86-message-menu-order-images",
+  "pr_head_sha": "9972ce140d9ef57a0cc47222e31b3644c1db04da",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "9972ce140d9ef57a0cc47222e31b3644c1db04da",
+  "upstream_repository": "max1874/ferry"
+}

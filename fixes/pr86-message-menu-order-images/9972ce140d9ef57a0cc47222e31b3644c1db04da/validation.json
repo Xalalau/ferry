@@ -1,0 +1,10 @@
+{
+  "pull_request": 86,
+  "head": "9972ce140d9ef57a0cc47222e31b3644c1db04da",
+  "binary_sha256": "cd86e04abc6e1105ebc72eef683d3eefb3ade4700612e632e60c5cc68ae873e2",
+  "result": "passed",
+  "screenshots": 3,
+  "checks": 3,
+  "worktree_clean": true,
+  "head_unchanged": true
+}

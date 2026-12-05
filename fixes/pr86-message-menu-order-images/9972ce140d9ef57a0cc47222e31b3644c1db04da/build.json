@@ -1,0 +1,10 @@
+{
+  "repository": "Xalalau/ferry",
+  "commit": "9972ce140d9ef57a0cc47222e31b3644c1db04da",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "binary_sha256": "cd86e04abc6e1105ebc72eef683d3eefb3ade4700612e632e60c5cc68ae873e2",
+  "binary_bytes": 19984670,
+  "built_at": "2026-12-05T14:34:28.383934+00:00",
+  "command": "go build -p 2 -o /root/pr-work/feature-image-bin/ferry-pr86 ./cmd/ferry"
+}

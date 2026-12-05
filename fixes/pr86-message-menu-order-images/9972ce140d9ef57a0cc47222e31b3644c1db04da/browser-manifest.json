@@ -1,0 +1,173 @@
+{
+  "pull_request": 86,
+  "repository": "Xalalau/ferry",
+  "head": "9972ce140d9ef57a0cc47222e31b3644c1db04da",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "a3ee2d12c269a94d84563ff50005d35c20b08b72",
+  "branch": "feature/message-menu-order",
+  "binary_sha256": "cd86e04abc6e1105ebc72eef683d3eefb3ade4700612e632e60c5cc68ae873e2",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:34:28.645Z",
+  "screenshots": [
+    {
+      "file": "pr86-01-text-actions-light.png",
+      "selector": "viewport",
+      "caption": "Text actions follow Reply, Copy, Forward, Favorite, Tags, Edit and Delete. Forward is available because another active timeline exists.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:31.983Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "message_kind": "text",
+        "actions": [
+          "Reply",
+          "Copy",
+          "Forward",
+          "Add to favorites",
+          "Tags",
+          "Edit",
+          "Delete"
+        ]
+      },
+      "sha256": "0e82c59aaf50243b1d35f6034cb5d91afcf09aac5b2df67cc8c09bcd31561d3a",
+      "captured_original_path": "captures/01-text-actions-light.png"
+    },
+    {
+      "file": "pr86-02-file-actions-dark.png",
+      "selector": "viewport",
+      "caption": "An individual file keeps Save file before Favorite and places Delete last, omitting actions that do not apply to files.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:33.353Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "message_kind": "file",
+        "filename": "Packing-list.txt",
+        "actions": [
+          "Reply",
+          "Save file",
+          "Add to favorites",
+          "Tags",
+          "Delete"
+        ]
+      },
+      "sha256": "fffb98cd0190dd7e12795e38bf141ebb7e47041e1d0bc7e323618fedd7466a7f",
+      "captured_original_path": "captures/02-file-actions-dark.png"
+    },
+    {
+      "file": "pr86-03-group-actions-narrow.png",
+      "selector": "viewport",
+      "caption": "The narrow Web group menu keeps Reply first, Save group before Favorite group, and Delete group last.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:34:35.298Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "message_kind": "file-group",
+        "files": 3,
+        "actions": [
+          "Reply",
+          "Save group",
+          "Favorite group",
+          "Tags",
+          "Delete group"
+        ]
+      },
+      "sha256": "ba5ae3ae848d59a68f7e2f817c84589a027b267759682352c3500dfa913a6d68",
+      "captured_original_path": "captures/03-group-actions-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Text menu exposes the complete ordered action set",
+      "observed": {
+        "actions": [
+          "Reply",
+          "Copy",
+          "Forward",
+          "Add to favorites",
+          "Tags",
+          "Edit",
+          "Delete"
+        ]
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Individual file actions retain save-before-favorite and destructive-last order",
+      "observed": {
+        "actions": [
+          "Reply",
+          "Save file",
+          "Add to favorites",
+          "Tags",
+          "Delete"
+        ]
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Group menu preserves the corresponding order at narrow width",
+      "observed": {
+        "actions": [
+          "Reply",
+          "Save group",
+          "Favorite group",
+          "Tags",
+          "Delete group"
+        ],
+        "files": 3
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "This PR head includes its declared Forward prerequisite (#80). These captures cover ordinary timeline menus; filtered Search/Favorites menus and native clients are not pictured."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "70b72f4193bac4afe0241bfff1076b2f983af6305495bc7ca199e1518d492c2a"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "Action-order assertions from scripts/web-reply.test.cjs, driven against this exact head.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:34:35.319Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-text-actions-light.png",
+      "02-file-actions-dark.png",
+      "03-group-actions-narrow.png"
+    ],
+    "observation": "The original text menu visibly lists Reply, Copy, Forward, Add to favorites, Tags, Edit and Delete in order. The dark file menu lists Reply, Save file, Add to favorites, Tags and Delete. The narrow group menu lists Reply, Save group, Favorite group, Tags and Delete group, fully inside the viewport. Focus outlines are from keyboard context-menu activation; all relevant actions are legible.",
+    "limit": "Only ordinary Web timeline menus are pictured. This head includes its declared Forward prerequisite PR #80. Search/Favorites contexts and native clients are not visually covered."
+  },
+  "original_pr_body_sha256": "58e091801a9884a7b1993da509ebb619581abeb428d31edb59687af43187ced5"
+}
