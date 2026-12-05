@@ -1,0 +1,84 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T13:36:51.714835+00:00",
+  "files": [
+    {
+      "bytes": 25307,
+      "git_blob_sha": "f97163cb08fb03ad08871090469d62fd571fdf96",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/source-desktop-light-youtube-global-off.png",
+      "sha256": "f5dde4d3cffe353b2dab22091afc9e880e148a83695c5296b433fb5e40ee6b64"
+    },
+    {
+      "bytes": 25307,
+      "git_blob_sha": "f97163cb08fb03ad08871090469d62fd571fdf96",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/head-desktop-light-youtube-global-off.png",
+      "sha256": "f5dde4d3cffe353b2dab22091afc9e880e148a83695c5296b433fb5e40ee6b64"
+    },
+    {
+      "bytes": 25391,
+      "git_blob_sha": "652fcf4c5e7befc39edb38a813575994c7054d68",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/source-desktop-dark-youtube-global-off.png",
+      "sha256": "cb9eedd668d950ff2f8eb55933da7a158de966bd154f4d13e29c0ccb66755f8a"
+    },
+    {
+      "bytes": 25391,
+      "git_blob_sha": "652fcf4c5e7befc39edb38a813575994c7054d68",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/head-desktop-dark-youtube-global-off.png",
+      "sha256": "cb9eedd668d950ff2f8eb55933da7a158de966bd154f4d13e29c0ccb66755f8a"
+    },
+    {
+      "bytes": 25774,
+      "git_blob_sha": "b06befccfb724937b54e044f9001156220de2393",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/source-mobile-light-youtube-global-off.png",
+      "sha256": "5982d9bef76f8f420171595dcba48f5555bff7904627b5c6458ff96379cdb21b"
+    },
+    {
+      "bytes": 25774,
+      "git_blob_sha": "b06befccfb724937b54e044f9001156220de2393",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/head-mobile-light-youtube-global-off.png",
+      "sha256": "5982d9bef76f8f420171595dcba48f5555bff7904627b5c6458ff96379cdb21b"
+    },
+    {
+      "bytes": 30163,
+      "git_blob_sha": "4f29036ad81588e673b0320d03781e1ec3f5dd48",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/browser-manifest.json",
+      "sha256": "68c20186490a66429edd8cd3ef5ab6b7b54f704b9e70a24bcc5a73a8d6d146d5"
+    },
+    {
+      "bytes": 433,
+      "git_blob_sha": "329a452bccf50869958b9fbe371e1543e44860c0",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/source-build.json",
+      "sha256": "10a9e747417d2ae25d22564198aa06697dd54a8c9d0fbf8c19d3713463713d2a"
+    },
+    {
+      "bytes": 421,
+      "git_blob_sha": "994f2045ffbc4bfa8a2d5bc702296e724ad3870d",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/pr-build.json",
+      "sha256": "b1f5b53bfbf5c996a8325fcfbafe82ee0694c13dbd3ab482b3fe308f3d919d3e"
+    },
+    {
+      "bytes": 426,
+      "git_blob_sha": "407c1918a06b07cfa32adb87d4f9c8cac6d2cfc6",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/source-tests.log",
+      "sha256": "3050f0fac66a87981735e1d2240ec1764923c66df4da9de988b018fe3b55ebdf"
+    },
+    {
+      "bytes": 426,
+      "git_blob_sha": "5ab8b889417da31b57ee43d2dc8137dce8795df1",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/pr-tests.log",
+      "sha256": "87b5a51be4a1c38111af2cfda180b502fe0e6abc473674b455b049317bd53a76"
+    },
+    {
+      "bytes": 5147,
+      "git_blob_sha": "4c8dd675eb832cbcf14c46c5549a29a8006d4cb8",
+      "path": "fixes/youtube-preview-dependency-dark-complete/93b9b0fda3e9b15d44948666bd726e3946347a8b/validation.json",
+      "sha256": "307a80943a02102f39d9c9a51fdf04ac57d1c26349d81a9321310e9532bf38c1"
+    }
+  ],
+  "fix_id": "youtube-preview-dependency-dark-complete",
+  "pr_head_sha": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+  "upstream_repository": "max1874/ferry"
+}

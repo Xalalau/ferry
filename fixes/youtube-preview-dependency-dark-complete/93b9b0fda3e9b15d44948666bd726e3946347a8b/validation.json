@@ -1,0 +1,145 @@
+{
+  "fix_id": "youtube-preview-dependency",
+  "upstream_base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "fork_base_sha": "d65e8af9897fa814d83f44214cc27d469f1d950d",
+  "files": [
+    "internal/webui/assets/index.html",
+    "internal/webui/assets/preferences.js",
+    "internal/webui/assets/app.js",
+    "scripts/web-link-preview.test.cjs"
+  ],
+  "warning_text": "YouTube video previews are completely disabled here. They require \u201cShow link previews\u201d to be enabled under This server. Your YouTube preference is kept.",
+  "scope": "Web only; UI declares English and has no localization catalog. Android hides this control while off; iOS already explains the dependency.",
+  "state_contract": "Derive availability from the existing confirmed server gate. Never write checked or localStorage. Keep settings write/read ownership unchanged.",
+  "planned_validation": [
+    "Build each complete revision with go build -o <outside-repo-binary> ./cmd/ferry",
+    "Run scripts/web-link-preview.test.cjs against each corresponding binary using FERRY_BIN",
+    "Run git diff --check and inspect the exact one-fix diffs"
+  ],
+  "capture_plan": {
+    "owners": "Web agent after serial build/test gate",
+    "states": [
+      {
+        "global_link_previews": false,
+        "youtube_preference": true,
+        "expected": "Warning visible, checkbox checked and disabled, preference preserved"
+      },
+      {
+        "global_link_previews": true,
+        "youtube_preference": true,
+        "expected": "Warning empty, checkbox checked and enabled, preference preserved"
+      }
+    ],
+    "viewports": [
+      [
+        1280,
+        900
+      ],
+      [
+        320,
+        840
+      ]
+    ],
+    "evidence": "Separate source/head manifests with exact SHAs and matched theme, viewport and state. Two disabled-state PNGs per revision; enabled state covered by assertions."
+  },
+  "tests_executed": true,
+  "upstream_patch_sha256": "c4f788227b3ffa9d434aebfb94f848238c8c1c4c896eac937f7d37377ec1ea52",
+  "main_patch_sha256": "020041b730b8aff9f9469978d4f2bc5e402ea83f65780bc111ec140bb274ed73",
+  "source_sha": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+  "pr_head_sha": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+  "git_gates": {
+    "source": {
+      "commit": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+      "worktree_clean": true,
+      "diff_check_passed": true,
+      "compose_unchanged": true,
+      "changed_lines_sha256": "444c2cdf1a565030d053a354a728199b70d5c3599dad2fa0eecd8eb33b0933ec"
+    },
+    "pr": {
+      "commit": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+      "worktree_clean": true,
+      "diff_check_passed": true,
+      "compose_unchanged": true,
+      "changed_lines_sha256": "444c2cdf1a565030d053a354a728199b70d5c3599dad2fa0eecd8eb33b0933ec",
+      "commits_above_upstream": 1
+    }
+  },
+  "validation": {
+    "source": {
+      "build": {
+        "role": "source",
+        "worktree": "/root/ferry-main-current",
+        "source_commit": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/root/pr-work/bin/ferry-youtube-source",
+          "./cmd/ferry"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 5.418,
+        "binary": "/root/pr-work/bin/ferry-youtube-source",
+        "binary_sha256": "1ca51617bf9323913c5301c253e5bfb6194ed4ed093db4eca28cf34e5ed8b71f"
+      },
+      "tests": {
+        "role": "source",
+        "source_commit": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "scripts/web-link-preview.test.cjs"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 9.768,
+        "binary": "/root/pr-work/bin/ferry-youtube-source",
+        "browser": "/usr/bin/chromium",
+        "driver": "/root/browser-tools/node_modules/playwright",
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "pr": {
+      "build": {
+        "role": "pr",
+        "worktree": "/root/pr-youtube-warning",
+        "source_commit": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/root/pr-work/bin/ferry-youtube-pr",
+          "./cmd/ferry"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.748,
+        "binary": "/root/pr-work/bin/ferry-youtube-pr",
+        "binary_sha256": "cb12978fd9ceb7bd01ebcce05bceb4ebc9705b5c39c7bb1d278dabcd33235ce0"
+      },
+      "tests": {
+        "role": "pr",
+        "source_commit": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "scripts/web-link-preview.test.cjs"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 9.434,
+        "binary": "/root/pr-work/bin/ferry-youtube-pr",
+        "browser": "/usr/bin/chromium",
+        "driver": "/root/browser-tools/node_modules/playwright",
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    }
+  }
+}

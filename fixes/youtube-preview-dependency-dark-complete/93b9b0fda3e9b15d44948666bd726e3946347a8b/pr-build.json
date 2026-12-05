@@ -1,0 +1,16 @@
+{
+  "role": "pr",
+  "worktree": "/root/pr-youtube-warning",
+  "source_commit": "93b9b0fda3e9b15d44948666bd726e3946347a8b",
+  "command": [
+    "go",
+    "build",
+    "-o",
+    "/root/pr-work/bin/ferry-youtube-pr",
+    "./cmd/ferry"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 3.748,
+  "binary": "/root/pr-work/bin/ferry-youtube-pr",
+  "binary_sha256": "cb12978fd9ceb7bd01ebcce05bceb4ebc9705b5c39c7bb1d278dabcd33235ce0"
+}

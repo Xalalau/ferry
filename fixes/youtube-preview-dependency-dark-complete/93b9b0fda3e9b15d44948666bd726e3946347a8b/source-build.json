@@ -1,0 +1,16 @@
+{
+  "role": "source",
+  "worktree": "/root/ferry-main-current",
+  "source_commit": "3bc32b357e1b233d72bc334a5650fc0c66d0d391",
+  "command": [
+    "go",
+    "build",
+    "-o",
+    "/root/pr-work/bin/ferry-youtube-source",
+    "./cmd/ferry"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 5.418,
+  "binary": "/root/pr-work/bin/ferry-youtube-source",
+  "binary_sha256": "1ca51617bf9323913c5301c253e5bfb6194ed4ed093db4eca28cf34e5ed8b71f"
+}
