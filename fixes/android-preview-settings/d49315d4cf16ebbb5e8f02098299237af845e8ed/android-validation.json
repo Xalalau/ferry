@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "variant": "04-link-preview-state",
+  "requested_head": "d49315d4cf16ebbb5e8f02098299237af845e8ed",
+  "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "worktree": "/root/pr-android-preview",
+  "command": [
+    "./gradlew",
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    "--no-daemon",
+    "--max-workers=2",
+    "--rerun-tasks",
+    "--console=plain",
+    "-Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "environment_overrides": {
+    "LD_PRELOAD": "/lib/libgcompat.so.0",
+    "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=2",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk",
+    "ANDROID_HOME": "/root/android-sdk",
+    "PATH": "/root/git-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "limitations": [
+    "Android device/emulator UI verification and screenshots: pending; no device is available in this environment.",
+    "iOS build/runtime verification: not run in this Linux environment.",
+    "Unit tests and an APK build do not establish cross-device acceptance."
+  ],
+  "test_count_estimate": 219,
+  "test_count_estimate_is_not_evidence": true,
+  "prepared_patch_sha256": "165687e6494867bf6bef76c7c4ffd5159367e7b0a7667df76ac784ff0e8e9896",
+  "started_utc": "2026-12-05T14:46:44.399766+00:00",
+  "policy_before": {
+    "head": "d49315d4cf16ebbb5e8f02098299237af845e8ed",
+    "branch": "fix/issue-5-android-preview-settings",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "cb68082919428b349a2f0b0fc09bb89cffd9f6eb",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/src/main/java/com/max1874/ferry/DeviceSettings.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/src/main/java/com/max1874/ferry/DeviceSettings.kt": "09b880960e4fceff5bfb3c183f8a38fe14e94b45d22052415e2bd18347cc557e",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "dbb81fbd3afafa6e41254041e8b6cfa998c4d30d85e1ab29329edfe5e4d69c74",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "ba94ae4e03d3363571b92c6d654d990f4e4e60870d634ef602786ca3ff8e2261"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "gradle_exit_code": 0,
+  "junit": {
+    "suites": 29,
+    "tests": 219,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_regression_tests_passed": [
+      "FerryViewModelTest.previewSettingsRequireAConfirmedReadAndSerializeChanges",
+      "FerryViewModelTest.previewReadFailureRequiresRetryAndCannotBeTreatedAsAnOffValue",
+      "FerryViewModelTest.aLostPreviewWriteAckIsUncertainAndRetryReadsInsteadOfRepeatingTheWrite",
+      "FerryViewModelTest.reopeningPreviewSettingsWaitsForTheSubmittedWriteThenReadsFreshStatus",
+      "FerryViewModelTest.previewReadsFromAClosedOpeningCannotChangeTheReopenedPanel",
+      "FerryViewModelTest.aPreviewWriteFromAnOldSessionCannotUpdateTheNewSession",
+      "FerryViewModelTest.backgroundPreviewReadsAreDroppedAndTheForegroundRetries",
+      "FerryViewModelTest.anOldSessionInfoReadCannotUndoAConfirmedPreviewChange",
+      "FerryViewModelTest.sessionInfoStartedDuringAPreviewWriteCannotOverwriteItsCompletionAfterUnlock"
+    ]
+  },
+  "observed_test_count_matches_estimate": true,
+  "apk": {
+    "path": "/root/pr-evidence/android-preview/app-debug.apk",
+    "bytes": 14647538,
+    "sha256": "8e08ff05d32b7e55b45ff1f12c4f904697da7f56ce88e3419fc619d8395cc623"
+  },
+  "policy_after": {
+    "head": "d49315d4cf16ebbb5e8f02098299237af845e8ed",
+    "branch": "fix/issue-5-android-preview-settings",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "cb68082919428b349a2f0b0fc09bb89cffd9f6eb",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/src/main/java/com/max1874/ferry/DeviceSettings.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/src/main/java/com/max1874/ferry/DeviceSettings.kt": "09b880960e4fceff5bfb3c183f8a38fe14e94b45d22052415e2bd18347cc557e",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "dbb81fbd3afafa6e41254041e8b6cfa998c4d30d85e1ab29329edfe5e4d69c74",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "ba94ae4e03d3363571b92c6d654d990f4e4e60870d634ef602786ca3ff8e2261"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "remaining_android_workers": [],
+  "completed_utc": "2026-12-05T14:49:23.175416+00:00",
+  "duration_seconds": 158.776
+}
