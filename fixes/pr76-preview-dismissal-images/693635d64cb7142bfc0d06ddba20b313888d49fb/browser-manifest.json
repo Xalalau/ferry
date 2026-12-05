@@ -1,0 +1,151 @@
+{
+  "pull_request": 76,
+  "repository": "Xalalau/ferry",
+  "head": "693635d64cb7142bfc0d06ddba20b313888d49fb",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/dismiss-previews",
+  "binary_sha256": "876ec830b9a3d404be196fb96d7de8a5d03faa9eca4a46e1a28bfe93dab740b8",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:22:31.121Z",
+  "screenshots": [
+    {
+      "file": "pr76-01-editor-preview-removal-light.png",
+      "selector": ".message-editor",
+      "caption": "Two generated previews are available inside the editor, each with its own removal control. The original URLs remain in the text.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": {
+        "x": 570.5,
+        "y": 331,
+        "width": 512,
+        "height": 437
+      },
+      "captured_at": "2026-12-05T14:22:34.788Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "posted_cards": 2,
+        "draft_cards": 2,
+        "posted_text": "https://example.org/packing-list\nhttps://example.org/train-times",
+        "removal_published": false
+      },
+      "sha256": "c0072996012790bb22b5aee5422449272fa6d7f312c83bccb18804ac826b673e",
+      "captured_original_path": "captures/01-editor-preview-removal-light.png"
+    },
+    {
+      "file": "pr76-02-preview-removed-in-draft-dark.png",
+      "selector": ".message-editor",
+      "caption": "The first preview has been removed only from the draft. The status explains that Save is required; the second preview remains.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": {
+        "x": 570.5,
+        "y": 331,
+        "width": 512,
+        "height": 348
+      },
+      "captured_at": "2026-12-05T14:22:35.712Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "posted_cards": 2,
+        "draft_cards": 1,
+        "remaining_preview": "https://example.org/train-times",
+        "removal_published": false
+      },
+      "sha256": "bd835903d3a28f2fea859bbba3a1cb95dc82c95867b0ba075d2ad33d2a8bae49",
+      "captured_original_path": "captures/02-preview-removed-in-draft-dark.png"
+    },
+    {
+      "file": "pr76-03-saved-removal-after-reload-narrow.png",
+      "selector": "viewport",
+      "caption": "After Save and a reload in the narrow Web view, the dismissed card stays absent, the other card remains, and both original URLs are still readable.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:22:36.817Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "posted_cards": 1,
+        "remaining_preview": "https://example.org/train-times",
+        "original_urls_retained": true,
+        "reloaded": true
+      },
+      "sha256": "88e3e0c2bb1cc585f191b6d6cd7bacb10db657f6f7832a64b7884e3bd9e66097",
+      "captured_original_path": "captures/03-saved-removal-after-reload-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Removing a draft preview and cancelling preserves both posted cards",
+      "observed": {
+        "posted_cards": 2,
+        "text_unchanged": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Preview removal stays a draft until explicit Save",
+      "observed": {
+        "draft_cards": 1,
+        "posted_cards": 2,
+        "save_enabled": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Save persists exactly the chosen dismissal across reload",
+      "observed": {
+        "posted_cards": 1,
+        "remaining_preview": "https://example.org/train-times",
+        "text_unchanged": true
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "Publisher titles are deterministic local metadata fixtures; no publisher site is contacted."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "135977fa829e6db169132e613865f024c775cdd8a2386b9d267bd54a91079ca1"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-preview-dismissal.test.cjs; the same draft/Cancel/Save/reload boundary, with key screenshot checkpoints.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:22:36.839Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-editor-preview-removal-light.png",
+      "02-preview-removed-in-draft-dark.png",
+      "03-saved-removal-after-reload-narrow.png"
+    ],
+    "observation": "The light editor shows two preview removal controls; the dark editor shows one remaining card plus the explicit Save status; the reloaded narrow view keeps both original URLs and only the second card. Labels and Save/Cancel remain legible.",
+    "limit": "Visual review is confined to these exact captured states; no whole-app or native-device equivalence is claimed."
+  },
+  "original_pr_body_sha256": "8074a67a3f9d79da50f903d999672d03036e213e8f9ead5e106a53d7431a7410"
+}
