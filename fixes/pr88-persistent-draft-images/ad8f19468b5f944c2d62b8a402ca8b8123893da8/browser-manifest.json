@@ -1,0 +1,144 @@
+{
+  "pull_request": 88,
+  "repository": "Xalalau/ferry",
+  "head": "ad8f19468b5f944c2d62b8a402ca8b8123893da8",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/persistent-text-drafts",
+  "binary_sha256": "227cd581f3abc87e8d7314a8120cd9d96e3f1acdbfbe8e402cf0a7403c65f0b5",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:36:55.641Z",
+  "screenshots": [
+    {
+      "file": "pr88-01-default-draft-after-reload-light.png",
+      "selector": "viewport",
+      "caption": "Default recovers the unsent text after a document reload. The journey verifies its exact leading spaces and line breaks and observes no send request.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:36:59.280Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Default",
+        "draft_text": "  Weekend notes\nBring a camera.\n",
+        "restored_after_reload": true,
+        "send_requests": 0
+      },
+      "sha256": "32b5b08c1a45c113177b97245c2587ec3ffc7c7adbd071592591c769fe5a67b5",
+      "captured_original_path": "captures/01-default-draft-after-reload-light.png"
+    },
+    {
+      "file": "pr88-02-work-draft-after-reload-dark.png",
+      "selector": "viewport",
+      "caption": "Work recovers a different unsent draft after its own reload. The dark Web view shows the timeline and restored composer.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:37:00.554Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Work",
+        "draft_text": "  Work notes\nReview the release checklist.\n",
+        "restored_after_reload": true,
+        "send_requests": 0
+      },
+      "sha256": "d4e87c458d695f6c86d02fac5130416aba42f2f094bb0c9132541fe29978f689",
+      "captured_original_path": "captures/02-work-draft-after-reload-dark.png"
+    },
+    {
+      "file": "pr88-03-default-draft-after-switching-narrow.png",
+      "selector": "viewport",
+      "caption": "Returning to Default restores its own draft after switches to Work and a further reload. This narrow Web capture shows the recovered composer; the checks confirm that navigation sent nothing and required no text-discard dialog.",
+      "viewport": {
+        "width": 390,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:37:02.501Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "timeline": "Default",
+        "draft_text": "  Weekend notes\nBring a camera.\n",
+        "isolated_from_work": true,
+        "restored_after_reload": true,
+        "send_requests": 0,
+        "discard_dialogs": 0
+      },
+      "sha256": "e567a53d6ed108ce0edbea6a89c8d0ab37a718764cdbddfff43fa58e9bd7526b",
+      "captured_original_path": "captures/03-default-draft-after-switching-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Default restores exact text after reload without sending",
+      "observed": {
+        "draft_text": "  Weekend notes\nBring a camera.\n",
+        "send_requests": 0
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Work keeps its own distinct draft",
+      "observed": {
+        "draft_text": "  Work notes\nReview the release checklist.\n",
+        "initially_empty": true,
+        "send_requests": 0
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Switching timelines preserves both drafts and never sends",
+      "observed": {
+        "default_text": "  Weekend notes\nBring a camera.\n",
+        "work_text": "  Work notes\nReview the release checklist.\n",
+        "send_requests": 0,
+        "discard_dialogs": 0
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images.",
+    "These captures cover ordinary text-only Default/Work recovery. Attachments, locks, quota failures, Agent drafts, failed/uncertain sends and native clients are outside this screenshot journey."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "57c4a54235a0a7919bd6b9a221d73a6034b6a34738df91271feb03dfabe9bd94"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "480ef4392814409673163af1361e5a84e38e68217935fcf5855ad046b9e44c83"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-composer-drafts.test.cjs; focused exact-text reload and per-timeline restore, running the newly built packaged binary for this head without asset overlays.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:37:02.520Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-default-draft-after-reload-light.png",
+      "02-work-draft-after-reload-dark.png",
+      "03-default-draft-after-switching-narrow.png"
+    ],
+    "observation": "The desktop light screenshot shows Default and the restored Weekend notes draft; desktop dark shows Work and its distinct Work notes draft. The 390-pixel light viewport shows the Default timeline label and the complete short Weekend notes text, wrapping naturally inside the composer. No message row or persistence-error notice appears. Both final desktop PNG hashes exactly match the images already inspected before the narrow framing adjustment.",
+    "limit": "These are exact-head Web states after successful reload and timeline-switch checks. The narrow view is 390 by 840 pixels. Whitespace fidelity and zero sends are established by the journey assertions, not by the still images; native clients and failure cases are not visually covered."
+  },
+  "original_pr_body_sha256": "ee36e486f2387ca038bf76629a8ab5f648095c3da9c168256cd4cf31a40b4f54"
+}
