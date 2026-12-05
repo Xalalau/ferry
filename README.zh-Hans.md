@@ -12,24 +12,43 @@
 
 Ferry 是自己设备之间的聊天工具，运行在**可信私网**中。从手机发一个链接，在电脑上复制；也可以从电脑发回原画质照片。一个 Go 进程同时提供 Web 应用和 API，历史记录和原文件都保存在你的服务器上。设备只要有浏览器就能用：不需要云账号，也不会自动监视剪贴板。
 
-| 桌面 | 窄屏 |
-| --- | --- |
-| [![桌面浅色主题](docs/images/features/showcase-desktop-light.png)](docs/images/features/showcase-desktop-light.png) | [![窄屏浅色主题](docs/images/features/showcase-narrow-light.png)](docs/images/features/showcase-narrow-light.png) |
-| [![桌面深色主题](docs/images/features/showcase-desktop-dark.png)](docs/images/features/showcase-desktop-dark.png) | [![窄屏深色主题](docs/images/features/showcase-narrow-dark.png)](docs/images/features/showcase-narrow-dark.png) |
+**在一块屏幕上发送，在另一块屏幕上继续。**
 
-[观看 Web 演示](docs/demo.zh.gif) · [试用交互演示](https://max1874.com/ferry/) · [浏览功能图解](docs/whats-new.zh-Hans.md)
+[![Ferry Web 浅色与深色主题演示：传递照片与文件、标签筛选、搜索、编辑历史、转发及时间线静音](docs/demo.en.gif)](docs/demo.en.gif)
+
+从浅色主题开始，再切换到深色主题，简短演示真实 Web 应用中的原图与文件传递、彩色标签、搜索、移除预览、编辑历史、转发和时间线通知。
+
+**[开始使用 Web 应用](#快速开始)** · [获取原生应用](#原生-app)
+
+<details>
+<summary><strong>查看桌面、手机布局和浅色主题</strong></summary>
+
+[![桌面上的 Ferry 深色主题](docs/images/features/showcase-desktop-dark.png)](docs/images/features/showcase-desktop-dark.png)
+
+<p align="center">
+  <a href="docs/images/features/showcase-narrow-dark.png"><img src="docs/images/features/showcase-narrow-dark.png" width="280" alt="手机尺寸屏幕上的 Ferry 深色主题"></a>
+  <a href="docs/images/features/showcase-narrow-light.png"><img src="docs/images/features/showcase-narrow-light.png" width="280" alt="手机尺寸屏幕上的同一共享时间线，使用浅色主题"></a>
+</p>
+
+[![桌面上的 Ferry 浅色主题](docs/images/features/showcase-desktop-light.png)](docs/images/features/showcase-desktop-light.png)
+
+以上为当前 Web 应用使用示例内容的真实截图。湖泊照片来自 Georgia Dixon 的 [“Mountains by the lake”](https://commons.wikimedia.org/wiki/File:Mountains_by_the_lake_(Unsplash).jpg)，采用 CC0 授权。
+
+</details>
+
+[观看 Web 演示（英文界面）](docs/demo.en.gif) · [试用交互演示](https://max1874.com/ferry/) · [浏览功能图解](docs/whats-new.zh-Hans.md)
 
 ## 功能
 
 - **连接自己的设备。** 在浏览器打开服务器地址，或用同一 Wi-Fi 下的手机扫码。可设置共享密码以限制新设备加入，查看已加入的设备，撤销不再使用的设备的访问权。[原生应用](#原生-app)按需安装。
-- **在屏幕之间传递文字和链接。** 把笔记、网址或命令粘贴到聊天里，点发送，再到另一台设备复制。记录保存在服务器上，稍后仍能接着用。已发送的文字可以修改，消息可以逐条或[批量删除](docs/message-recall.zh-Hans.md#批量撤回当前源码)；超长的粘贴内容也可以作为 `.txt` 附件加入待发队列。还可以为消息设置[过期时间](docs/user-guide.zh-Hans.md#发送会过期的消息)，或让时间线自动清理超过指定时长的消息；到期后服务器会为所有设备删除。
+- **在屏幕之间传递文字和链接。** 把笔记、网址或命令粘贴到聊天里，点发送，再到另一台设备复制。记录保存在服务器上，稍后仍能接着用。已发送的文字可以修改，也能查看编辑历史，将旧版本恢复到编辑框后再保存。可将副本转发到另一条活跃时间线，消息可以逐条或[批量删除](docs/message-recall.zh-Hans.md#批量撤回当前源码)；超长的粘贴内容也可以作为 `.txt` 附件加入待发队列。还可以为消息设置[过期时间](docs/user-guide.zh-Hans.md#发送会过期的消息)，或让时间线自动清理超过指定时长的消息；到期后服务器会为所有设备删除。
 - **发送原文件。** 选择照片、视频和文档，或将它们拖入待发队列。发送前可以核对，中断后只需重试剩余项目。同一次发送的文件可以成组显示，每个文件仍保留原名和原画质，可单独下载。最大文件大小是服务器设置，默认 512 MiB，最高 56 GiB，任何已加入的设备都可在设置中修改。也可以录制语音，或在从当前源码构建的原生应用中拍照、录像。停止录音或确认拍摄后，文件才加入待发队列；点发送才会发布。Web 麦克风需要 HTTPS 或 localhost；通过普通 HTTP 局域网地址使用时，请改选音频文件。Web 版可内嵌播放支持的音视频，也能保存原文件；MKV 文件只提供下载。 iOS Photos 提供系统选择器当前导出的表示，可能经过重新编码；Ferry 保留收到的字节。
-- **浏览照片和链接。** 直接在聊天中预览照片，或打开 Web 图库浏览并保存原图。HEIC 和 HEIF 照片使用服务器生成的 JPEG 预览；保存或下载得到的仍是原文件。链接卡片可显示网站标题和缩略图。点 YouTube 链接可以打开原页面，点缩略图则可在聊天里播放。链接预览在整个服务器上默认关闭。任何已连接设备都可以在 **Settings → This server** 阅读发布者说明后开启；此开关影响所有已连接设备。
+- **浏览照片和链接。** 直接在聊天中预览照片，或打开 Web 图库浏览并保存原图。HEIC 和 HEIF 照片使用服务器生成的 JPEG 预览；保存或下载得到的仍是原文件。链接卡片可显示网站标题和缩略图；点击标题会打开原链接。编辑时移除预览并保存后，该预览不会再次出现。点 YouTube 链接可以打开原页面，点缩略图则可在聊天里播放。链接预览在整个服务器上默认关闭。任何已连接设备都可以在 **Settings → This server** 阅读发布者说明后开启；此开关影响所有已连接设备。
 - **查找和整理记录。** Web 聊天顶部的漏斗可在整条时间线中筛选媒体、文件、链接、音乐、语音或 GIF。可同时勾选多种类型，并用旁边的标签按钮按标签缩小范围。**Reset filters** 可一次清空两个筛选；清空筛选即回到原阅读位置，保留草稿。回看旧消息时，新消息不会移动页面，本机发出的消息也一样；输入区上方的 ↓ 可返回最新消息。要找某句话或文件名，请用 **Search**；要方便在其他设备上找到某条消息，可以为它加星，或给消息和文件分组加上共享[标签](docs/user-guide.zh-Hans.md#给消息和文件分组加标签)。不同项目可以使用不同的[时间线](docs/user-guide.zh-Hans.md#使用共享时间线web)。所有时间线共用同一批已加入的设备，不是私密房间。用当前源码构建的原生应用可在菜单中切换时间线。
-- **调整聊天界面。** 设置其他设备会在你的消息旁看到的名称和头像（Web、Android 和 iOS，当前源码），选择主题，调整字号与间距。Web 版可以收起侧栏，也可以选择用 Enter 发送还是换行。服务器图标外圈表示**服务器附件所在磁盘**的占用率；聚焦或轻点即可查看具体容量。可选的本机解锁密码只锁定这台设备上的聊天界面，不加密文件，也不代替服务器的加入密码。可选的[通知](docs/user-guide.zh-Hans.md#接收通知)会在 有新消息时提醒你。各客户端直接向你的服务器查询，不经推送服务，因此浏览器只在开着 Ferry 标签页时才会通知。
+- **调整聊天界面。** 设置其他设备会在你的消息旁看到的名称和头像（Web、Android 和 iOS，当前源码），选择主题，调整字号与间距。Web 版可以收起侧栏，也可以选择用 Enter 发送还是换行。服务器图标外圈表示**服务器附件所在磁盘**的占用率；聚焦或轻点即可查看具体容量。可选的本机解锁密码只锁定这台设备上的聊天界面，不加密文件，也不代替服务器的加入密码。可选的[通知](docs/user-guide.zh-Hans.md#接收通知)会在有新消息时提醒你。开启 **New messages** 后，可在时间线菜单中为本机静音或取消静音该时间线。各客户端直接向你的服务器查询，不经推送服务，因此浏览器只在开着 Ferry 标签页时才会通知。
 - **留存副本或还原服务器。** [导出对话](docs/user-guide.zh-Hans.md#导出整个会话)可得到可读文字记录和原文件；以后可以增量更新目录，也可以在 Web、Android 和 iOS 上将一条时间线或一组文件下载为 ZIP。[命令行工具](cmd/ferry-export/)可导出 Default；其他工具可通过 [HTTP API](api/openapi.yaml) 接入。要一起还原记录、文件和设备访问权，应使用[服务端备份](#升级与备份)，而不是导出副本。
 - **连接工具。** 在 Web 的 **Settings → Integrations → Manage API tokens** 中，签发可只读或读写共享内容的 **API 令牌**。每台已连接设备都能列出和撤销令牌；只有签发设备能重新生成令牌。
-- **与自己的连接器对话。** 开启可选的 [AI compatibility](docs/user-guide.zh-Hans.md#使用-agent-时间线)，签发专用 AI 令牌，让可信工作进程连接共享的 Agent 时间线。Ferry 提供会话和投递协议；处理程序由你选择并运行。普通历史记录不会自动发送给它。
+- **与自己的连接器对话。** 开启可选的 [AI compatibility](docs/user-guide.zh-Hans.md#使用-agent-时间线)，签发专用 AI 令牌，让可信工作进程连接共享的 Agent 时间线。Ferry 提供会话和投递协议；处理程序由你选择并运行。普通历史记录不会自动发送给它。转发到 Agent 会明确地将所选文字提交给连接器。
 
 [使用指南](docs/user-guide.zh-Hans.md)介绍具体操作和各平台限制。以上介绍的是当前源码；要了解某个正式版包含的功能，请查看其[发布说明](https://github.com/max1874/ferry/releases)。
 
