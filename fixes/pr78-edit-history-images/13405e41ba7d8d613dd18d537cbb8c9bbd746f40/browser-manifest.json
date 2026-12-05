@@ -1,0 +1,146 @@
+{
+  "pull_request": 78,
+  "repository": "Xalalau/ferry",
+  "head": "13405e41ba7d8d613dd18d537cbb8c9bbd746f40",
+  "upstream_repository": "max1874/ferry",
+  "upstream_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "review_base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "branch": "feature/edit-history",
+  "binary_sha256": "650f5e335a40dbff0d730b4acbd5d35ad7e99b353674a0eefa588c7f3e77dfc7",
+  "platform": "Chromium headless on Alpine Linux",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "device_scale_factor": 1,
+  "started_at": "2026-12-05T14:33:02.114Z",
+  "screenshots": [
+    {
+      "file": "pr78-01-history-inside-editor-light.png",
+      "selector": ".message-editor",
+      "caption": "Edit history is expanded inside the message editor. Current and original versions offer Restore to editor; restoration still requires an explicit Save.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "geometry": {
+        "x": 570.5,
+        "y": 219.5,
+        "width": 512,
+        "height": 570
+      },
+      "captured_at": "2026-12-05T14:33:05.530Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "revision_count": 2,
+        "history_inside_editor": true,
+        "posted_text": "Weekend checklist\nBook train tickets.\nBring a camera."
+      },
+      "sha256": "397ec30076d97355dd9642e357e80eafd32468070b13bc3c07cff1d4c3bdf2a5",
+      "captured_original_path": "captures/01-history-inside-editor-light.png"
+    },
+    {
+      "file": "pr78-02-restored-draft-before-save-dark.png",
+      "selector": ".message-editor",
+      "caption": "The historical text is restored to the dark-theme editor draft. The status and Save/Cancel controls make the publication boundary explicit.",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "geometry": {
+        "x": 570.5,
+        "y": 219.5,
+        "width": 512,
+        "height": 597
+      },
+      "captured_at": "2026-12-05T14:33:06.786Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "draft_text": "Weekend checklist\nBook train tickets.",
+        "posted_text": "Weekend checklist\nBook train tickets.\nBring a camera.",
+        "restore_published": false
+      },
+      "sha256": "6f889a5d746f05f52ca9bacc87f3310de7b9fe52217816196c353a9aa8ea933b",
+      "captured_original_path": "captures/02-restored-draft-before-save-dark.png"
+    },
+    {
+      "file": "pr78-03-history-after-save-narrow.png",
+      "selector": "viewport",
+      "caption": "After explicit Save, the narrow Web editor shows the restored text and the Edit history control. The journey separately verifies that all three revisions remain available.",
+      "viewport": {
+        "width": 320,
+        "height": 840
+      },
+      "theme": "light",
+      "geometry": null,
+      "captured_at": "2026-12-05T14:33:07.797Z",
+      "capture_kind": "Original browser screenshot; no image edits",
+      "observed": {
+        "revision_count_verified": 3,
+        "posted_text": "Weekend checklist\nBook train tickets.",
+        "explicit_save_complete": true,
+        "history_collapsed": true
+      },
+      "sha256": "ca81cdfe6a70f03b2b1141512b69f789912989d5db11aaf36ec709daf4a60bbd",
+      "captured_original_path": "captures/03-history-after-save-narrow.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Restoring and cancelling changes only the editing draft",
+      "observed": {
+        "posted_text": "Weekend checklist\nBook train tickets.\nBring a camera.",
+        "draft_restore_cancelled": true
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Restore leaves the posted text unchanged until Save",
+      "observed": {
+        "draft_text": "Weekend checklist\nBook train tickets.",
+        "posted_text": "Weekend checklist\nBook train tickets.\nBring a camera."
+      },
+      "result": "passed"
+    },
+    {
+      "name": "Explicit Save creates a new retained revision",
+      "observed": {
+        "revision_count": 3,
+        "posted_text": "Weekend checklist\nBook train tickets."
+      },
+      "result": "passed"
+    }
+  ],
+  "page_errors": [],
+  "data": "Fresh disposable packaged Go server and browser profiles; only sample data created by this capture journey.",
+  "limitations": [
+    "These are Web captures, including narrow browser layouts; they are not Android or iOS device screenshots.",
+    "Only this exact PR head is shown. Other integrated-main corrections and features are not implied by these images."
+  ],
+  "capture_scripts": [
+    {
+      "file": "feature-fixture.cjs",
+      "sha256": "4aa9e3f93b2611c17fb5e3ee225e132aa25df37ae256b4531db4e1efc7149612"
+    },
+    {
+      "file": "capture-features.cjs",
+      "sha256": "70b72f4193bac4afe0241bfff1076b2f983af6305495bc7ca199e1518d492c2a"
+    }
+  ],
+  "browser_version": "158.0.8127.107",
+  "journey_source": "scripts/web-edit-history.test.cjs; ordinary restore-to-draft, Cancel, Save and revision-read journey.",
+  "result": "passed",
+  "finished_at": "2026-12-05T14:33:07.817Z",
+  "evidence_mode": "Exact PR head only, not an integrated-source comparison",
+  "visual_review": {
+    "result": "reviewed",
+    "reviewed_files": [
+      "01-history-inside-editor-light.png",
+      "02-restored-draft-before-save-dark.png",
+      "03-history-after-save-narrow.png"
+    ],
+    "observation": "Desktop light shows Current and Original entries, Restore to editor controls and readable Save/Cancel. Desktop dark shows the restored draft, unchanged historical entries, the restoration status and explicit Save. The narrow viewport shows the saved message, the same restored text in the editor and a deliberately collapsed Edit history control; all relevant editor controls are clear above the fixed composer. The three retained revisions are asserted in the journey rather than claimed to be all visible in the narrow screenshot.",
+    "limit": "Visual review is confined to these exact captured states; no whole-app or native-device equivalence is claimed."
+  },
+  "original_pr_body_sha256": "b797bc17fb5746310a82df94f741b2f42e49abecf057e3b2a78abd4cf96f04d5"
+}
