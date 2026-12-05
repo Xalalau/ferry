@@ -1,0 +1,198 @@
+{
+  "base_sha": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "created_at": "2026-12-05T14:46:14.292602+00:00",
+  "files": [
+    {
+      "bytes": 6753,
+      "git_blob_sha": "e0be6ca91b2faaafec2459d7ba6d078d3f4670fb",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/android-validation.json",
+      "sha256": "91ee8ff82c1dbb8b0c0b60c293cfd593637432a4dbffdd88886736f71f5eb15c"
+    },
+    {
+      "bytes": 8113,
+      "git_blob_sha": "274b06c9cff02d9a052f769e5d35d3d1e57ea3f6",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/gradle.log",
+      "sha256": "677b84a35fa0e7f99ae939e947156cdf7dbdb4c1bbdd78777925a09ffe7c2a15"
+    },
+    {
+      "bytes": 449,
+      "git_blob_sha": "f2db27e1a04df9a1868385125c3464bd4cb611c8",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.AgentCommandsTest.xml",
+      "sha256": "c6614b2268fc83d414bca4d2a39fea31b102fff35309a937bfc0814f3d3f9b41"
+    },
+    {
+      "bytes": 724,
+      "git_blob_sha": "684d17961b138b74e7e09bdeb914aa317fd63e9d",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.AgentNotificationsTest.xml",
+      "sha256": "e67a9ecd750b4870620f9af41c696892af0ecd632bdd0558da3f008b2a713dc1"
+    },
+    {
+      "bytes": 610,
+      "git_blob_sha": "b256006f4b2c9820580ae79f15e86d9ad7e6c7a1",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.AgentProgressTest.xml",
+      "sha256": "f0d0b55fea32d59ffc7063a5fa3c5093825efb5d535e2bcee4526fdcd2b511c4"
+    },
+    {
+      "bytes": 735,
+      "git_blob_sha": "99c20f460824e1c256e7a46f5504cf4dab0f2884",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.CameraFilesTest.xml",
+      "sha256": "427494d5d33a3c111682dc718c4cc17464ec7c63720d765f2679266d671d94df"
+    },
+    {
+      "bytes": 998,
+      "git_blob_sha": "860aa24873afceeab31853dfe2bdeb6261edc8de",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.DroppedFileTest.xml",
+      "sha256": "69017e58e5fa684483b5268f7848fd7f0e121969c8f1a0b94c29590861a59ccf"
+    },
+    {
+      "bytes": 2947,
+      "git_blob_sha": "20cddc9febae63d181cd3155aa430d18f94281d8",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.ExportManagerTest.xml",
+      "sha256": "bb1fe76562eb078f72d408bfb65b3a08cb3acb8f282a78e67fd472bff024bc4f"
+    },
+    {
+      "bytes": 541,
+      "git_blob_sha": "d548b59608b164fe35e1d391b96a5ac28a787223",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.FerryCipherTest.xml",
+      "sha256": "9ee6ea2285096450fc214990a4eaee1ade03a3a5c0476d5ca0df5f266c7e2f7b"
+    },
+    {
+      "bytes": 2573,
+      "git_blob_sha": "82cd3b11701caa27210ff1e53beff37c64eccf01",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.FerryClientTest.xml",
+      "sha256": "feb6fb12ae57ab8e0384c8cc602afedf2b17a94a6951b3c1aa52421b7740b5d8"
+    },
+    {
+      "bytes": 1196,
+      "git_blob_sha": "0ed3fd118bec84d1bba1010fadfa6dab198c1715",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.FerryJsonTest.xml",
+      "sha256": "8bbbfc68725d7eb09dfe8432080ab36da20c0809966c9fef42d9d0faa8d96219"
+    },
+    {
+      "bytes": 11458,
+      "git_blob_sha": "2af28925ae764f8e57d0ace92d9414f3552d5b77",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.FerryViewModelTest.xml",
+      "sha256": "c971c7d9b75142fe38cc8fdee7843890850b0605b29a6f2c440d91e968064b4d"
+    },
+    {
+      "bytes": 589,
+      "git_blob_sha": "d7a7af4d92ae0a8874bf6c746f95d59a75cf05ed",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.FileTransferTest.xml",
+      "sha256": "179c1f0d872e1adf41dc8b2305cecec2d65cfb71fce093b69928d891fcec4361"
+    },
+    {
+      "bytes": 740,
+      "git_blob_sha": "6c6c05e8fd20c11d20524db6aab98be222b23f14",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.IntegrationTokensTest.xml",
+      "sha256": "2e545100236b334f7a024794d52737e45ec268d6c10d8208469ef76941a0e558"
+    },
+    {
+      "bytes": 563,
+      "git_blob_sha": "0fb16c16dcc37de57b2af25ec1e2c14323730710",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.JumpToLatestTest.xml",
+      "sha256": "e81785cabbdf69e1259a857a7380341eaffa2786471c22858a15eb8f598b5149"
+    },
+    {
+      "bytes": 443,
+      "git_blob_sha": "52b7f17ad43cb20170d9f91b993da6764e5bd8c3",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.LocalLockTest.xml",
+      "sha256": "1e8e77454b3843891456e2bdf14049d99758d729889d5afe50a40c193c9b555e"
+    },
+    {
+      "bytes": 1133,
+      "git_blob_sha": "66b9b8755a11f7357872e623412ff8c78cddf038",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.NativeExpiryContractTest.xml",
+      "sha256": "27835e0c9d97cac06457dd187437a78f396bb29111ed2010b46c2967f664f4f9"
+    },
+    {
+      "bytes": 599,
+      "git_blob_sha": "443a9a6fa873235bc4bd68e824ecd709ccc55649",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.NativeFilterContractTest.xml",
+      "sha256": "086ee87675efc22ecd44ded9977fde2d7f63dd599391d6c012018dbf501df18d"
+    },
+    {
+      "bytes": 1613,
+      "git_blob_sha": "438415d1499584b00f47e02901a2f1956e4c762c",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.NativeTagsContractTest.xml",
+      "sha256": "bf0d68f3e559315a5b1dc25780ba343967b89c18dfeedc2470481b951d0f8f88"
+    },
+    {
+      "bytes": 1868,
+      "git_blob_sha": "46425580f3a1cfb4472d50732dd16e54ae4feed0",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.NotificationsTest.xml",
+      "sha256": "b5563651f1c4f1fb4b9951a792a91e862a6ae35449aa3e6e330f8ff8387a631f"
+    },
+    {
+      "bytes": 455,
+      "git_blob_sha": "9fe75bf546cb5a19f75c6da3debc31a88a3f5220",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.PhotoCropTest.xml",
+      "sha256": "cb5340f50231f731f15037d6ec27a75d6247d198f08b4dbf0120f413367029a5"
+    },
+    {
+      "bytes": 1480,
+      "git_blob_sha": "f7edcf26c73704ed748f1fc8708e061f1fae12c2",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.PlaybackMediaTest.xml",
+      "sha256": "50a42009c541a0a46558311f657fc3098532a7227761242711633f272dc9c58d"
+    },
+    {
+      "bytes": 472,
+      "git_blob_sha": "03ccd0b4823e23d1c0ef71139029434f9855ca9e",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.PreviewMemoryTest.xml",
+      "sha256": "82181b94f1a9be409fc51963a2bcdc7a2c7095a1d0f0e5b4c6116221b71a2874"
+    },
+    {
+      "bytes": 869,
+      "git_blob_sha": "d064d37d40bb0dedfe511a0383c4ffc0c831c0ba",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.RepliesTest.xml",
+      "sha256": "27b876c3b59512133fe7a413adb5235daff9ba6cfb21b58c05d45c9725f671ae"
+    },
+    {
+      "bytes": 446,
+      "git_blob_sha": "52c54acfdae4ce680c52c670c08d39f6e8bf6ee9",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.RowRecompositionTest.xml",
+      "sha256": "dc6a2f7f110a0511f67b78cd4cf37bd4f028d73f0c43e8ae334e67280956530c"
+    },
+    {
+      "bytes": 455,
+      "git_blob_sha": "0c002afe88e987e3a81a872b90a5c08d822ccf10",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.SenderRunsTest.xml",
+      "sha256": "99cf0441138fad3dc4164d14b36785a65f084421de10554d05e16d45ae53fa38"
+    },
+    {
+      "bytes": 923,
+      "git_blob_sha": "e17397fbf73f6cdf822cf6b5c27ec7b6ce5615a7",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.ServerEndpointTest.xml",
+      "sha256": "10553664268314534a8dfb71a6b5cd67bddd3cac85ffac45cb6c71ac543ab5f4"
+    },
+    {
+      "bytes": 947,
+      "git_blob_sha": "9f667dd783a4ce714814b65e4fa6020d485931be",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.SiteLinkTest.xml",
+      "sha256": "466ac60bbac0f24eb806834cc753e247fd7f3033a572da55570a9053b12da094"
+    },
+    {
+      "bytes": 1461,
+      "git_blob_sha": "fc889bc2b7480efd1c5bbb7b875b445cad6f407f",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.SystemDownloadsTest.xml",
+      "sha256": "05f88074444d1780dd4ab0fbd7b98cb7550f527085f1c33e009d1fa147b2706b"
+    },
+    {
+      "bytes": 1061,
+      "git_blob_sha": "eb7d73856ead126610d0eaee03d8bbef76c5e9d8",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.TimelineRowsTest.xml",
+      "sha256": "38f46c11abda704442a82a80e759cf4d9c3b75cfb173dcac4b0ebbe1d5df19f8"
+    },
+    {
+      "bytes": 719,
+      "git_blob_sha": "77a7478558f891b2c07c12c080a6e79f23a04b0f",
+      "path": "fixes/android-download-actions/7063078c2b5dda0811d7829438a563de1762dd3f/TEST-com.max1874.ferry.YouTubeThumbnailTest.xml",
+      "sha256": "14a986308476187d1a2491912241e9d6384ea031942d412e8eefe9e577141564"
+    }
+  ],
+  "fix_id": "android-download-actions",
+  "pr_head_sha": "7063078c2b5dda0811d7829438a563de1762dd3f",
+  "schema_version": 1,
+  "source_repository": "Xalalau/ferry",
+  "source_sha": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "upstream_repository": "max1874/ferry"
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.NativeTagsContractTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:45:05.581Z" hostname="sandbox" time="0.084">
+  <properties/>
+  <testcase name="historyPagesCarryTagHighWaterMarksOrNeither" classname="com.max1874.ferry.NativeTagsContractTest" time="0.003"/>
+  <testcase name="searchSendsTheTagOnceWithOrWithoutText" classname="com.max1874.ferry.NativeTagsContractTest" time="0.004"/>
+  <testcase name="namesAreUniqueAmongTheTagsAvailableWhereTheyLive" classname="com.max1874.ferry.NativeTagsContractTest" time="0.001"/>
+  <testcase name="forwardTagStreamNeedsAllFieldsInStrictOrder" classname="com.max1874.ferry.NativeTagsContractTest" time="0.009"/>
+  <testcase name="clientUsesServerWideCatalogRoutesAndScopedAssignments" classname="com.max1874.ferry.NativeTagsContractTest" time="0.033"/>
+  <testcase name="namesFollowTheServerRules" classname="com.max1874.ferry.NativeTagsContractTest" time="0.023"/>
+  <testcase name="olderSnapshotCannotUndoAnAcknowledgedTagChange" classname="com.max1874.ferry.NativeTagsContractTest" time="0.0"/>
+  <testcase name="catalogIsStrictAndAvailabilityIsGlobalOrLocal" classname="com.max1874.ferry.NativeTagsContractTest" time="0.007"/>
+  <testcase name="messageRowsCarryOptionalDistinctTagIds" classname="com.max1874.ferry.NativeTagsContractTest" time="0.002"/>
+  <testcase name="usageAndWriteResponsesAreChecked" classname="com.max1874.ferry.NativeTagsContractTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

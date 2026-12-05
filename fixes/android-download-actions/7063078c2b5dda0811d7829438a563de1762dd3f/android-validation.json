@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "variant": "03-session-download-actions",
+  "requested_head": "7063078c2b5dda0811d7829438a563de1762dd3f",
+  "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+  "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+  "worktree": "/root/pr-android-download",
+  "command": [
+    "./gradlew",
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug",
+    "--no-daemon",
+    "--max-workers=2",
+    "--rerun-tasks",
+    "--console=plain",
+    "-Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "environment_overrides": {
+    "LD_PRELOAD": "/lib/libgcompat.so.0",
+    "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=2",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk",
+    "ANDROID_HOME": "/root/android-sdk",
+    "PATH": "/root/git-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "limitations": [
+    "Android device/emulator UI verification and screenshots: pending; no device is available in this environment.",
+    "iOS build/runtime verification: not run in this Linux environment.",
+    "Unit tests and an APK build do not establish cross-device acceptance."
+  ],
+  "test_count_estimate": 215,
+  "test_count_estimate_is_not_evidence": true,
+  "prepared_patch_sha256": "19b76f7ea6b8fc653c4ec17375ab882f8e1dab5f66bacef7cefb10d750e7535c",
+  "started_utc": "2026-12-05T14:42:26.411904+00:00",
+  "policy_before": {
+    "head": "7063078c2b5dda0811d7829438a563de1762dd3f",
+    "branch": "fix/issue-5-android-download-actions",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "4fbdc66edcc8dbd463bcbb7c2a833c36f5045f48",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/src/main/java/com/max1874/ferry/DownloadFeedback.kt",
+      "android/app/src/main/java/com/max1874/ferry/DownloadPublication.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryApp.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/main/java/com/max1874/ferry/GroupActions.kt",
+      "android/app/src/main/java/com/max1874/ferry/TimelineRows.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/src/main/java/com/max1874/ferry/DownloadFeedback.kt": "a9dd58a40cf30843e58c6e77a8323c1395343654fdafcd58f3dba8b5f447d9de",
+      "android/app/src/main/java/com/max1874/ferry/DownloadPublication.kt": "28b51c8358aec519297239f6ceeda908af73a3faa677dee74cb480179fba3213",
+      "android/app/src/main/java/com/max1874/ferry/FerryApp.kt": "650d02aea644a9aa0eec36d051ef83c6fdea84209a156a8fa950397ad55c6183",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "6de4ab4fabe007b1cc0d2bc0b4f333bce78f20c70b8dce5fc53332813ab726e1",
+      "android/app/src/main/java/com/max1874/ferry/GroupActions.kt": "52a7184d0991731abf0871a06a0a0a4b67669b5a9e9394e883ecacf5e5d55573",
+      "android/app/src/main/java/com/max1874/ferry/TimelineRows.kt": "26aff8203f715901ccf9fec014290826c4e4c3a3783879e08c4c66ffe997e6ea",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "f391db9b5e4fed6ec5689e0b7fcb4e50f450fd3711d8ebc92e78d7d56f5fe701"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "gradle_exit_code": 0,
+  "junit": {
+    "suites": 29,
+    "tests": 215,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_regression_tests_passed": [
+      "FerryViewModelTest.rowDownloadProgressAndOpenSurviveBannerDismissalUntilLock",
+      "FerryViewModelTest.groupDownloadTracksTheZipWithoutMarkingIndividualMembersSaved",
+      "FerryViewModelTest.changingTimelinesDropsSavedRowActionsFromThePreviousTimeline",
+      "FerryViewModelTest.documentPickerDownloadsKeepTheirRowOpenActionOnlyAfterCompletion",
+      "FerryViewModelTest.anUncooperativeOldDownloadCannotPublishOrRestoreRowActionsAfterDisconnect"
+    ]
+  },
+  "observed_test_count_matches_estimate": true,
+  "apk": {
+    "path": "/root/pr-evidence/android-download/app-debug.apk",
+    "bytes": 14647538,
+    "sha256": "e07b735b35fa857ed330b33a8786fd7c775db51e1644015e0a0c43863e83675c"
+  },
+  "policy_after": {
+    "head": "7063078c2b5dda0811d7829438a563de1762dd3f",
+    "branch": "fix/issue-5-android-download-actions",
+    "base": "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0",
+    "source": "1ce5b0450dd380bde9a3ff7ed623adea472076b4",
+    "android_tree": "4fbdc66edcc8dbd463bcbb7c2a833c36f5045f48",
+    "parents": [
+      "30a4f89776fdc0f111b8bf7d34a53fbdcfff57d0"
+    ],
+    "direct_upstream_parent": true,
+    "commits_above_base": 1,
+    "changed_paths": [
+      "android/app/src/main/java/com/max1874/ferry/DownloadFeedback.kt",
+      "android/app/src/main/java/com/max1874/ferry/DownloadPublication.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryApp.kt",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+      "android/app/src/main/java/com/max1874/ferry/GroupActions.kt",
+      "android/app/src/main/java/com/max1874/ferry/TimelineRows.kt",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt"
+    ],
+    "changed_file_sha256": {
+      "android/app/src/main/java/com/max1874/ferry/DownloadFeedback.kt": "a9dd58a40cf30843e58c6e77a8323c1395343654fdafcd58f3dba8b5f447d9de",
+      "android/app/src/main/java/com/max1874/ferry/DownloadPublication.kt": "28b51c8358aec519297239f6ceeda908af73a3faa677dee74cb480179fba3213",
+      "android/app/src/main/java/com/max1874/ferry/FerryApp.kt": "650d02aea644a9aa0eec36d051ef83c6fdea84209a156a8fa950397ad55c6183",
+      "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "6de4ab4fabe007b1cc0d2bc0b4f333bce78f20c70b8dce5fc53332813ab726e1",
+      "android/app/src/main/java/com/max1874/ferry/GroupActions.kt": "52a7184d0991731abf0871a06a0a0a4b67669b5a9e9394e883ecacf5e5d55573",
+      "android/app/src/main/java/com/max1874/ferry/TimelineRows.kt": "26aff8203f715901ccf9fec014290826c4e4c3a3783879e08c4c66ffe997e6ea",
+      "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt": "f391db9b5e4fed6ec5689e0b7fcb4e50f450fd3711d8ebc92e78d7d56f5fe701"
+    },
+    "clean_worktree": true,
+    "reviewed_patch_content": true,
+    "android_only": true,
+    "diff_check": "passed",
+    "no_github_changes": true,
+    "no_fork_compose": true
+  },
+  "remaining_android_workers": [],
+  "completed_utc": "2026-12-05T14:45:12.249711+00:00",
+  "duration_seconds": 165.838
+}

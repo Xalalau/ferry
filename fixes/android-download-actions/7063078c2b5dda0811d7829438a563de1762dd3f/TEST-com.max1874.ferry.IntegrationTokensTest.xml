@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.IntegrationTokensTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:45:02.065Z" hostname="sandbox" time="0.004">
+  <properties/>
+  <testcase name="aiTokenSharesGlobalIssuerMetadataAndRequiresItsBinding" classname="com.max1874.ferry.IntegrationTokensTest" time="0.002"/>
+  <testcase name="issuedSecretsMustMatchMetadataAndStayOutOfDiagnostics" classname="com.max1874.ferry.IntegrationTokensTest" time="0.001"/>
+  <testcase name="metadataRejectsLeakedSecretsAndDuplicateIdentities" classname="com.max1874.ferry.IntegrationTokensTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

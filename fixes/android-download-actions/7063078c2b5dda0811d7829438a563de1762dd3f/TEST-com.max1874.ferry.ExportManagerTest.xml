@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ExportManagerTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:44:48.472Z" hostname="sandbox" time="0.453">
+  <properties/>
+  <testcase name="deathAfterRemovingTranscriptRestoresPrivateCopyOnNextPressEvenWhenServerRevisionIsStale" classname="com.max1874.ferry.ExportManagerTest" time="0.083"/>
+  <testcase name="interruptedLegacyRollbackWithStageAlreadyRemovedKeepsTheUntouchedOriginal" classname="com.max1874.ferry.ExportManagerTest" time="0.024"/>
+  <testcase name="unmarkedOrMismarkedNonemptyRootsAndUnreceiptedFilesAreNeverAdopted" classname="com.max1874.ferry.ExportManagerTest" time="0.005"/>
+  <testcase name="rerunAndRestartReadNoCompletedFilesThenOnlyTheNewAttachmentAndRefreshOneTranscript" classname="com.max1874.ferry.ExportManagerTest" time="0.051"/>
+  <testcase name="interruptedLegacyReplacementRestoresOnlyThePreviousBytesAndDoesNotClobberAConflict" classname="com.max1874.ferry.ExportManagerTest" time="0.019"/>
+  <testcase name="failedTranscriptRenameRestoresPreviousBytesAndRecoveryDoesNotClobberNeighbors" classname="com.max1874.ferry.ExportManagerTest" time="0.027"/>
+  <testcase name="canceledSessionWithAllBytesReceivedButProviderWriteStillOpenIsNotCompleted" classname="com.max1874.ferry.ExportManagerTest" time="0.024"/>
+  <testcase name="processDeathInsideRenameAfterProviderChangedTheIdRecoversWithoutAnyNewFileGet" classname="com.max1874.ferry.ExportManagerTest" time="0.015"/>
+  <testcase name="interruptedLegacyFirstPublishDiscardsTheStageWithoutGeneratingTheOldName" classname="com.max1874.ferry.ExportManagerTest" time="0.012"/>
+  <testcase name="consumedStageDoesNotAuthorizeChangedFinalContent" classname="com.max1874.ferry.ExportManagerTest" time="0.007"/>
+  <testcase name="malformedFileMetadataAndStaleRevisionsCannotPublish" classname="com.max1874.ferry.ExportManagerTest" time="0.021"/>
+  <testcase name="newDatabaseAtSameOriginAndParentCannotReuseAnotherArchivesReceipt" classname="com.max1874.ferry.ExportManagerTest" time="0.028"/>
+  <testcase name="upgradeReusesAttachmentReceiptsWithoutAdoptingEitherTranscriptByNameOrBytes" classname="com.max1874.ferry.ExportManagerTest" time="0.024"/>
+  <testcase name="shortOverlongAndWrongHeaderNeverBecomeReceiptsAndOnlyTheFailedSuffixIsRetried" classname="com.max1874.ferry.ExportManagerTest" time="0.032"/>
+  <testcase name="sameSizeReplacementAndEditedTranscriptAreConflictsButMissingAttachmentIsFetchedAgain" classname="com.max1874.ferry.ExportManagerTest" time="0.025"/>
+  <testcase name="fullSizeAndZeroByteCloseFailureOrInterruptionMustDownloadAgain" classname="com.max1874.ferry.ExportManagerTest" time="0.036"/>
+  <testcase name="renamedRootMarkerFilesDirectoryAndFinalOrWrongHandleAreNotSuccess" classname="com.max1874.ferry.ExportManagerTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
