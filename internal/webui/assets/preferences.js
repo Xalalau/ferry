@@ -63,6 +63,6 @@ const browserSettings = (() => {
 function renderYouTubeAvailability(enabled) {
   document.getElementById('auto-youtube-thumbnails').disabled = !enabled;
   const status = document.getElementById('youtube-preview-status');
-  const message = enabled ? '' : 'YouTube video previews are completely disabled here. They require “Show link previews” to be enabled under This server. Your YouTube preference is kept.';
+  const message = enabled ? '' : 'YouTube video previews are disabled while “Show link previews” is off.';
   if (status.textContent !== message) status.textContent = message;
 }

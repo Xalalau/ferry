@@ -80,7 +80,7 @@ test('YouTube dependency warning preserves browser opt-in through pending writes
   const blocked = async () => {
     assert.ok(await youtube.isDisabled());
     assert.ok(await warning.isVisible());
-    assert.match(await warning.textContent(), /completely disabled here.*require “Show link previews” to be enabled under This server/);
+    assert.equal(await warning.textContent(), 'YouTube video previews are disabled while “Show link previews” is off.');
   };
   await openView(page, 'settings');
   await page.locator('#link-previews:enabled').waitFor();
