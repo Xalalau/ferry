@@ -12,6 +12,27 @@ async function api(page, path, method = 'GET', body) {
   }, {path, method, body});
 }
 
+test('Forward appears with another timeline, copies only to its chosen destination and keeps the current draft', async t => {
+  const {page, errors} = await startFixture(t);
+  const original = 'Take this note to the project timeline.';
+  await sendText(page, original);
+  assert.equal(await row(page,original).locator('.forward-action').isHidden(), true);
+  const created = await api(page, '/api/v1/timelines', 'POST', {name:'Weekend plans'});
+  assert.equal(created.status, 201);
+  await page.evaluate(() => timelines.refresh(true));
+  await page.locator('#text').fill('Keep this unsent draft.');
+  await clickMessageAction(row(page,original), 'Forward');
+  assert.deepEqual(await page.locator('#forward-timeline option').evaluateAll(options => options.map(o=>o.value)), [created.body.id]);
+  await page.locator('#forward-send:enabled').click();
+  await page.locator('#forward-dialog').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#text').inputValue(), 'Keep this unsent draft.');
+  assert.equal(await row(page,original).count(), 1);
+  const destination = await api(page, '/api/v1/timelines/' + created.body.id + '/messages?history=timeline&limit=50');
+  assert.equal(destination.status, 200);
+  assert.deepEqual(destination.body.messages.map(m=>m.text), [original]);
+  assert.deepEqual(errors, []);
+});
+
 test('theme is resolved before the application script loads, including saved overrides', async t => {
   const {page, errors} = await startFixture(t);
   for (const {os, saved, expected} of [
