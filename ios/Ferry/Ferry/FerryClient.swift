@@ -108,8 +108,8 @@ struct FerryClient: FerryServicing {
         guard payload.max_file_bytes.map(FileLimitFormat.valid) ?? true else { throw ClientError.invalidResponse }
         let headers = response as? HTTPURLResponse
         payload.supportsHistory = headers?.value(forHTTPHeaderField: "X-Ferry-History") == "1"
-        payload.supportsTextHistory = headers?.value(forHTTPHeaderField: "X-Ferry-Text-History") == "1"
         payload.supportsPreviewDismissal = headers?.value(forHTTPHeaderField: "X-Ferry-Preview-Dismissal") == "1"
+        payload.supportsTextHistory = headers?.value(forHTTPHeaderField: "X-Ferry-Text-History") == "1"
         payload.senderNames = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Names") == "1"
         payload.senderPhotos = headers?.value(forHTTPHeaderField: "X-Ferry-Sender-Photos") == "1"
         payload.replies = headers?.value(forHTTPHeaderField: "X-Ferry-Replies") == "1"

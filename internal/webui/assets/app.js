@@ -74,7 +74,9 @@ let cursor = 0;
 let retractionCursor = 0;
 let editCursor = 0;
 let supportsEdit = false;
-let supportsTextHistory = false, supportsPreviewDismissal = false, supportsLocalAI = false;
+let supportsPreviewDismissal = false;
+let supportsTextHistory = false;
+let supportsLocalAI = false;
 let supportsReplies = false, supportsReplyGroups = false;
 let editor = null;
 const retracted = new Set();
@@ -901,16 +903,16 @@ async function showApp(device, maxFileBytes, headers, linkPreviews) {
   authGeneration += 1;
   sendPlace = lastScroll = null;
   currentDevice = device;
-  composerDraft.open(device.id, timelines.id); resizeComposer();
   supportsLocalAI = headers?.get("X-Ferry-Local-AI") === "1";
+  composerDraft.open(device.id, timelines.id); resizeComposer();
   localAI.reset(supportsLocalAI);
   supportsHistory = headers?.get("X-Ferry-History") === "1";
   pager.reset(supportsHistory);
   void profiles.connect();
   serverFileLimit = FileLimitFormat.valid(maxFileBytes) ? maxFileBytes : 64 * 1024 * 1024;
   serverLinkPreviews = linkPreviews === true;
-  supportsTextHistory = headers?.get('X-Ferry-Text-History') === '1';
   supportsPreviewDismissal = headers?.get('X-Ferry-Preview-Dismissal') === '1';
+  supportsTextHistory = headers?.get('X-Ferry-Text-History') === '1';
   renderYouTubeAvailability(serverLinkPreviews);
   sendProgress = sendResult = "";
   sendingText = false;
@@ -1430,6 +1432,7 @@ function openEditor(message, article) {
   input.addEventListener('input', () => { e.note = ''; renderEditPreviews(e); refreshEditor(); });
   form.addEventListener('submit', event => { event.preventDefault(); void saveEdit(e); });
   article.append(form);
+  renderEditPreviews(e);
   if (supportsTextHistory) e.history = createMessageEditHistory({
     host:form.querySelector('.edit-history-host'), message, request:authenticatedFetch,
     current:() => editor === e && !e.deleted && localGate.open && e.generation === authGeneration,
@@ -1440,7 +1443,6 @@ function openEditor(message, article) {
       renderEditPreviews(e); refreshEditor(); input.focus({preventScroll:true});
     },
   });
-  renderEditPreviews(e);
   messagesElement.classList.add('is-editing');
   renderRecallToolbar();
   refreshEditor();
@@ -1454,8 +1456,8 @@ function refreshEditor() {
   const busy = Boolean(e.request);
   const tooLarge = new TextEncoder().encode(e.input.value).byteLength > 65536;
   e.input.readOnly = busy;
-  e.history?.sync(busy);
   for (const button of e.form.querySelectorAll('.edit-preview-remove')) button.disabled = busy;
+  e.history?.sync(busy);
   e.cancel.disabled = busy;
   e.save.disabled = busy || !supportsEdit || newer || e.conflict || tooLarge || !e.input.value.trim() || e.input.value === e.message.text && !e.dismissed.size;
   e.rebase.hidden = !supportsEdit || !newer || busy;

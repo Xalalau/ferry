@@ -78,8 +78,8 @@ paths:
             X-Ferry-Search: { schema: { const: "1" }, description: Full-history search and content categories are supported. }
             X-Ferry-Timelines: { schema: { const: "1" }, description: Named timelines and explicit scoped content routes are supported. }
             X-Ferry-History: { schema: { const: "1" }, description: Independent newest-first history snapshots and live polling are supported. }
-            X-Ferry-Text-History: { schema: { const: "1" }, description: Per-message text revisions can be read and restored through an ordinary versioned edit. }
             X-Ferry-Preview-Dismissal: { schema: { const: "1" }, description: Text edits can permanently dismiss individual preview URL tokens. }
+            X-Ferry-Text-History: { schema: { const: "1" }, description: Per-message text revisions can be read and restored through an ordinary versioned edit. }
             X-Ferry-Export: { schema: { const: "1" }, description: Revision-fenced export pages and streamed ZIP exports are supported. }
             X-Ferry-Link-Previews: { schema: { const: "1" }, description: Optional public link preview POST is supported, behind the server-wide switch at /api/v1/settings/link-previews (default off). }
             X-Ferry-Local-AI: { $ref: '#/components/headers/LocalAICapability' }

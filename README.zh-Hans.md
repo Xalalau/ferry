@@ -18,6 +18,8 @@ Ferry 是自己设备之间的共享聊天工具，运行在**可信私网**中�
 
 在浅色与深色主题中，展示照片、文件和共享时间线。
 
+使用示例数据录自[集成分支 c971627](https://github.com/Xalalau/ferry/commit/c97162793159664086475c2bcf2a6167116a7b25)。录制来源详见[演示范围](docs/readme-showcase.zh-Hans.md)，当前检出版本的功能详见[功能指南](docs/features.zh-Hans.md)。
+
 **[开始使用 Web 应用](#快速开始)** · [获取原生应用](#原生-app)
 
 <details>

@@ -57,6 +57,31 @@ class FerryClientTest {
         assertEquals(token, claim.token)
     }
 
+    @Test fun sessionAdvertisesTextHistoryAndPreviewDismissalIndependently() = runBlocking {
+        val response = """{"device":{"id":"$id","name":"Pixel","kind":"android","created_at":"2026-08-30T10:00:00Z"}}"""
+        for (history in listOf(null, "0", "1")) for (dismissal in listOf(null, "0", "1")) {
+            val connection = object : FakeConnection(200, response.toByteArray(), "application/json") {
+                override fun getHeaderField(name: String): String? = when (name) {
+                    "X-Ferry-Text-History" -> history
+                    "X-Ferry-Preview-Dismissal" -> dismissal
+                    "X-Ferry-Sender-Names", "X-Ferry-Sender-Photos", "X-Ferry-Search",
+                    "X-Ferry-Replies", "X-Ferry-Reply-Groups" -> "1"
+                    else -> null
+                }
+            }
+            val client = FerryClient(MemoryContentStore(), openConnection = { url ->
+                assertEquals("/api/v1/session", url.path)
+                connection
+            })
+            val session = client.sessionInfo(ServerEndpoint.parse("http://10.0.0.2:42817"), "token")
+            assertEquals(ServerFeatures(senderNames = true, senderPhotos = true, search = true,
+                replies = true, replyGroups = true, previewDismissal = dismissal == "1", textHistory = history == "1"),
+                session.features)
+            assertEquals("GET", connection.requestMethod)
+            assertEquals("Bearer token", connection.getRequestProperty("Authorization"))
+        }
+    }
+
     @Test fun accessSettingsUseAuthenticatedReadsAndExplicitPasswordWrites() = runBlocking {
         for (password in listOf(null, " secret ", "")) {
             val connection = FakeConnection(200, """{"password_required":true}""".toByteArray(), "application/json")

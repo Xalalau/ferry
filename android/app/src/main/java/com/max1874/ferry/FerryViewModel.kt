@@ -201,9 +201,9 @@ class FerryViewModel(
     // An edit can arrive before its creation row during catch-up. Retain it only until that row is read.
     private val pendingEdits = mutableMapOf<String, FerryMessage>()
     private var editJob: Job? = null
-    private var forwardJob: Job? = null
     private var editHistoryJob: Job? = null
     private var editHistoryRequest = 0L
+    private var forwardJob: Job? = null
     private val retracted = mutableSetOf<String>()
     private var generation = 0L
     private var sessionGeneration = 0L
@@ -904,14 +904,6 @@ class FerryViewModel(
         mutableState.update { it.copy(edit = null, selectText = null) }
     }
 
-    fun dismissEditPreview(url: String) = mutableState.update { s ->
-        val edit = s.edit
-        if (!active || s.locked || !s.features.previewDismissal || edit == null || edit.saving || s.editTarget == null ||
-            messageLinks(edit.draft).none { it.url == url }) s
-        else if (edit.dismissedPreviews.size >= 128) s.copy(edit = edit.copy(error = "This message has reached its preview removal limit."))
-        else s.copy(edit = edit.copy(dismissedPreviews = edit.dismissedPreviews + url, error = null))
-    }
-
     /** Restoring changes only the current draft; Save still compares the current message version. */
     fun restoreEditRevision(sequence: Long) = mutableState.update { s ->
         val edit = s.edit
@@ -957,6 +949,14 @@ class FerryViewModel(
                 if (editHistoryJob === currentCoroutineContext()[Job]) editHistoryJob = null
             }
         }
+    }
+
+    fun dismissEditPreview(url: String) = mutableState.update { s ->
+        val edit = s.edit
+        if (!active || s.locked || !s.features.previewDismissal || edit == null || edit.saving || s.editTarget == null ||
+            messageLinks(edit.draft).none { it.url == url }) s
+        else if (edit.dismissedPreviews.size >= 128) s.copy(edit = edit.copy(error = "This message has reached its preview removal limit."))
+        else s.copy(edit = edit.copy(dismissedPreviews = edit.dismissedPreviews + url, error = null))
     }
 
     /** Review the exact server version shown in the dialog, without changing the draft or saving it. */

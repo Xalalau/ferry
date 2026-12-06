@@ -114,15 +114,23 @@ The Web individual-download list shows 25 attachments per page, with Previous/Ne
 
 ## Optional link previews
 
-Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
+**Decided (Xalalau, 2026-12-05)**: a preview title opens its original message URL on Web, Android and iOS. The destination keeps the query and fragment, including YouTube timestamps; provider metadata lookup does not replace the navigation destination. A title click is an explicit browser/app action, while YouTube thumbnail playback remains separate.
 
-Card titles are clickable links to the original page. The editor offers **×** controls to permanently remove individual website or YouTube previews when saved; removal is shared across updated clients and survives later edits and history restoration. Cancel leaves the message unchanged. See [Text editing](text-editing.md).
+Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
 
 Cards use published titles, descriptions and, where eligible, a small same-site image. Unsupported pages, redirects, unavailable sites or unhelpful metadata can leave only the original address. Ferry does not invent a title to make a failed preview look complete.
 
 YouTube video previews are a separate choice on each device, also off, and available only while the server switch is on. When enabled, the server can fetch public video details and the client can fetch the thumbnail directly from YouTube; the thumbnail request reveals the viewer's IP address and video ID. On Web, **only activating the thumbnail** loads the embedded privacy-enhanced player. That player contacts YouTube and may receive the Ferry origin according to its request/referrer policy. A video that works on YouTube may still refuse embedded playback.
 
 Switching back to Address only stops preview requests and removes the current preview/player. Leaving the view, locking or hiding the client retires its active preview work. These choices belong to this installation, but its previews also fetch links that other devices sent, and a one-time link, such as a sign-in or password-reset link, may be used up by the preview request. See [Privacy](../PRIVACY.md) for the distinction between shared Ferry content and optional requests to publishers.
+
+## Remove a generated link preview
+
+The text editor offers **×** controls to remove individual eligible website or YouTube cards while preserving their source URLs. **Save** shares the dismissal with updated clients; **Cancel** changes nothing. Saved dismissals survive reloads, restarts, later text edits and history restoration. An older client omitting the new field cannot clear them. This changes generated cards, not file attachment bytes ([Editing contract](text-editing.md#remove-a-preview)).
+
+## Read and restore text revisions
+
+The text editor lists retained versions, newest first, and lets a selected version fill the current editing draft. Save remains explicit and version checked; the original sender and timeline position remain intact. Deletion and cleanup remove retained revisions, and an upgrade cannot reconstruct text discarded by an older server ([Editing contract](text-editing.md#read-and-restore-edit-history)).
 
 ## Play attached audio and video
 
@@ -174,7 +182,7 @@ Ferry displays the secret only after creation or regeneration; save it then. Onl
 
 Choose a timeline from the sidebar; the compact sidebar opens the same selector in **Manage timelines**. Add, rename or remove named timelines there. A server supports at most **64 timelines including Default**, and names are limited to **64 UTF-8 bytes**. Default cannot be renamed or removed. Renaming preserves history and rejects a stale previously observed name.
 
-Each browser tab owns the timeline in its URL. Sending, search, favorites, file previews and exports stay in that timeline. Switching waits for active transfers or changes, and asks **Discard and leave** for an unsent draft, editor or queue. A removed or invalid timeline never falls back to Default or silently sends elsewhere. If a peer removes the current timeline, copy the recovered draft or save queued files before deliberately leaving.
+Each browser tab owns the timeline in its URL. Sending, search, favorites, file previews and exports stay in that timeline. Switching waits for active transfers or changes. Saved composer text stays with its timeline; other unsent work, including an active editor, reply or file queue, keeps its **Discard and leave** checks. A removed or invalid timeline never falls back to Default or silently sends elsewhere. If a peer removes the current timeline, copy the recovered draft or save queued files before deliberately leaving.
 
 **Clear history** reviews the current name and full message count, including unloaded history. Type `Delete all` exactly to clear; type `Delete timeline` exactly to remove a named timeline. The phrases are different, pressing Enter does not confirm, and a changed revision requires a fresh review. Clear retains the timeline and removes its messages, attachments and favorites without affecting other timelines. Copies, downloads and backups outside Ferry remain.
 

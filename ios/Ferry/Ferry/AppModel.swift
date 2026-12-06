@@ -140,8 +140,8 @@ final class AppModel {
     private var cursor: Int64 = 0
     private var retractionCursor: Int64 = 0
     private(set) var supportsTextEdits = false
-    private(set) var supportsTextHistory = false
     private(set) var supportsPreviewDismissal = false
+    private(set) var supportsTextHistory = false
     private var editCursor: Int64 = 0
     private var favoriteCursor: Int64 = 0
     private var usesPagedHistory = false
@@ -1887,7 +1887,8 @@ final class AppModel {
         favoriteCursor = 0; favorites = [:]; supportsFavorites = false; starring = []
         historyRecords = [:]
         editCursor = 0; pendingEdits = [:]; supportsTextEdits = false
-        supportsTextHistory = false; supportsPreviewDismissal = false
+        supportsPreviewDismissal = false
+        supportsTextHistory = false
         editTasks.values.forEach { $0.cancel() }; editTasks = [:]
         messageStates = [:]
         retracting = []
@@ -1915,7 +1916,8 @@ final class AppModel {
             linkPreviews = info.link_previews ?? false
             supportsSenderNames = info.senderNames; supportsSenderPhotos = info.senderPhotos
             supportsReplies = info.replies; supportsReplyGroups = info.replyGroups
-            supportsTextHistory = info.supportsTextHistory; supportsPreviewDismissal = info.supportsPreviewDismissal
+            supportsPreviewDismissal = info.supportsPreviewDismissal
+            supportsTextHistory = info.supportsTextHistory
             shareProfile(photo: defaults.object(forKey: LocalPreferences.photoKey) != nil,
                          name: defaults.object(forKey: LocalPreferences.aliasKey) != nil)
             phase = .connected

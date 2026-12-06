@@ -18,6 +18,8 @@ Ferry is a shared chat for your own devices on a **trusted private network**. Se
 
 Photos, files and shared timelines, shown in light and dark themes.
 
+Recorded from the [integrated fork at c971627](https://github.com/Xalalau/ferry/commit/c97162793159664086475c2bcf2a6167116a7b25) with sample data. See the [capture scope](docs/readme-showcase.md) for its provenance and the [feature guide](docs/features.md) for this checkout.
+
 **[Get started with the Web app](#quick-start)** · [Get the native apps](#native-apps)
 
 <details>

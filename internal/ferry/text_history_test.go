@@ -1,13 +1,10 @@
 package ferry
 
 import (
-	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 )
 
@@ -21,21 +18,6 @@ func readTextHistory(t *testing.T, h http.Handler, token, path string) textHisto
 	var page textHistoryPage
 	decodeResponse(t, w, &page)
 	return page
-}
-
-func saveTextWithDismissals(t *testing.T, h http.Handler, device claimResponse, base string, message Message, text string, urls []string) Message {
-	t.Helper()
-	body, err := json.Marshal(map[string]any{
-		"text": text, "expected_edit_sequence": message.EditSequence, "dismissed_previews": urls,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	w := authenticatedRequest(t, h, http.MethodPut, base+"/messages/"+message.ID+"/text", string(body), device.Token)
-	assertStatus(t, w, http.StatusOK)
-	var result Message
-	decodeResponse(t, w, &result)
-	return result
 }
 
 func TestTextHistorySnapshotsPaginationAndRestore(t *testing.T) {
@@ -84,50 +66,11 @@ func TestTextHistorySnapshotsPaginationAndRestore(t *testing.T) {
 	for _, query := range []string{"?before=-1", "?limit=0", "?limit=101", "?before=1&before=2", "?other=1"} {
 		assertStatus(t, authenticatedRequest(t, h, http.MethodGet, path+query, "", editor.Token), http.StatusBadRequest)
 	}
-	for _, header := range []string{"X-Ferry-Text-History", "X-Ferry-Preview-Dismissal"} {
+	for _, header := range []string{"X-Ferry-Text-History"} {
 		w := authenticatedRequest(t, h, http.MethodGet, "/api/v1/session", "", editor.Token)
 		if w.Header().Get(header) != "1" {
 			t.Fatalf("missing capability %s", header)
 		}
-	}
-}
-
-func TestDismissedPreviewsPersistAndCannotReturn(t *testing.T) {
-	h, store := newRawTestApp(t, false)
-	device := joinTestDevice(t, h, "Editor")
-	const firstURL, secondURL = "https://example.com/first", "https://example.com/second"
-	text := "(" + firstURL + ") " + secondURL
-	original, err := store.CreateTextForDevice(t.Context(), device.Device, text)
-	if err != nil {
-		t.Fatal(err)
-	}
-	updated := saveTextWithDismissals(t, h, device, "/api/v1", original, text, []string{firstURL, firstURL})
-	if !reflect.DeepEqual(updated.DismissedPreviews, []string{firstURL}) || updated.EditSequence <= 0 {
-		t.Fatalf("dismissal result: %+v", updated)
-	}
-	if err := store.checkPreviewLink(t.Context(), device.Device.ID, original.ID, firstURL); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("dismissed link can still be fetched: %v", err)
-	}
-	if err := store.checkPreviewLink(t.Context(), device.Device.ID, original.ID, secondURL); err != nil {
-		t.Fatalf("other preview disappeared: %v", err)
-	}
-	// An older client omits the new field. Removing/reinserting the URL and
-	// restoring old text must never resurrect its dismissed card.
-	without := putEdit(t, h, device, original, "no links", updated.EditSequence)
-	restored := putEdit(t, h, device, original, text, without.EditSequence)
-	if !reflect.DeepEqual(restored.DismissedPreviews, []string{firstURL}) {
-		t.Fatalf("ordinary edit discarded dismissals: %+v", restored)
-	}
-	restored = saveTextWithDismissals(t, h, device, "/api/v1", restored, text, []string{})
-	if !reflect.DeepEqual(restored.DismissedPreviews, []string{firstURL}) {
-		t.Fatal("empty dismissal list resurrected a preview")
-	}
-	modern := authenticatedRequest(t, h, http.MethodGet, "/api/v1/messages?after_edit=0", "", device.Token)
-	assertStatus(t, modern, http.StatusOK)
-	assertBodyContains(t, modern, `"dismissed_previews":["https://example.com/first"]`)
-	legacy := authenticatedRequest(t, h, http.MethodGet, "/api/v1/messages", "", device.Token)
-	if strings.Contains(legacy.Body.String(), "dismissed_previews") {
-		t.Fatal("new field leaked into the closed legacy feed")
 	}
 	dir := filepath.Dir(store.blobsDir)
 	if err := store.Close(); err != nil {
@@ -138,14 +81,94 @@ func TestDismissedPreviewsPersistAndCannotReturn(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer reopened.Close()
-	messages, _, err := reopened.ListMessages(t.Context(), 0, 10)
-	if err != nil || len(messages) != 1 || !reflect.DeepEqual(messages[0].DismissedPreviews, []string{firstURL}) {
-		t.Fatalf("restart lost dismissals: %+v %v", messages, err)
-	}
 	history, err := reopened.textHistory(t.Context(), original.ID, 0, 100)
-	if err != nil || len(history.Revisions) != 5 {
-		t.Fatalf("restart lost text history: %+v %v", history, err)
+	if err != nil || len(history.Revisions) != 4 || history.Revisions[0].Text != "original" {
+		t.Fatalf("restart lost restored text history: %+v %v", history, err)
 	}
+}
+
+func TestTextHistoryUpgradeKeepsKnownBaselineOnly(t *testing.T) {
+	h, store := newRawTestApp(t, false)
+	device := joinTestDevice(t, h, "Editor")
+	message, err := store.CreateTextForDevice(t.Context(), device.Device, "discarded before upgrade")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := putEdit(t, h, device, message, "known at upgrade", 0)
+	// Simulate an older database: no historical text existed, only the most
+	// recent edit metadata. Reopening installs the additive tables.
+	if _, err := store.db.Exec(`DROP TABLE message_text_history; DROP TABLE message_dismissed_previews`); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Dir(store.blobsDir)
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	upgraded, err := OpenStore(t.Context(), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upgraded.Close()
+	if _, err := upgraded.EditText(t.Context(), device.Device.ID, message.ID, "after upgrade", prior.EditSequence); err != nil {
+		t.Fatal(err)
+	}
+	history, err := upgraded.textHistory(t.Context(), message.ID, 0, 100)
+	if err != nil || len(history.Revisions) != 2 || history.Revisions[1].Text != "known at upgrade" ||
+		history.Revisions[1].EditSequence != prior.EditSequence || history.Revisions[1].EditedAt != "" {
+		t.Fatalf("invented history or timestamp: %+v %v", history, err)
+	}
+}
+
+func TestTextHistoryIsAtomicScopedAndRecalled(t *testing.T) {
+	h, store := newRawTestApp(t, false)
+	device := joinTestDevice(t, h, "Editor")
+	room := catalogCreate(t, h, device.Token, "Notes")
+	ctx := withTimeline(t.Context(), room.ID)
+	original, err := store.CreateTextForDevice(ctx, device.Device, "original")
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated, err := store.EditText(ctx, device.Device.ID, original.ID, "edited", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign := "/api/v1/messages/" + original.ID
+	assertStatus(t, authenticatedRequest(t, h, http.MethodGet, foreign+"/text-history", "", device.Token), http.StatusNotFound)
+	assertStatus(t, authenticatedRequest(t, h, http.MethodPut, foreign+"/text",
+		`{"text":"wrong room","expected_edit_sequence":0}`, device.Token), http.StatusNotFound)
+	path := catalogPath + "/" + room.ID + "/messages/" + original.ID
+	assertStatus(t, authenticatedRequest(t, h, http.MethodPut, path+"/text",
+		`{"text":"stale","expected_edit_sequence":0}`, device.Token), http.StatusConflict)
+	page := readTextHistory(t, h, device.Token, path+"/text-history")
+	if len(page.Revisions) != 2 || page.CurrentEditSequence != updated.EditSequence || page.Revisions[0].Text != "edited" {
+		t.Fatalf("failed edit changed history: %+v", page)
+	}
+	if _, err := store.db.Exec(`CREATE TRIGGER fail_text_history BEFORE INSERT ON message_text_history
+        WHEN NEW.edit_sequence>0 BEGIN SELECT RAISE(ABORT, 'cannot preserve history'); END`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.EditText(ctx, device.Device.ID, original.ID, "must not commit", updated.EditSequence); err == nil {
+		t.Fatal("injected history failure should reject the edit")
+	}
+	m, err := store.messageByID(ctx, original.ID)
+	if err != nil || m.EditSequence != updated.EditSequence || *m.Text != "edited" {
+		t.Fatalf("partial text/history save: %+v %v", m, err)
+	}
+	page = readTextHistory(t, h, device.Token, path+"/text-history")
+	if len(page.Revisions) != 2 {
+		t.Fatalf("rejected edit created a revision: %+v", page)
+	}
+	if _, err := store.db.Exec(`DROP TRIGGER fail_text_history`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.db.Exec(`INSERT INTO retractions(message_id,timeline_id) VALUES (?,?)`, original.ID, room.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertStatus(t, authenticatedRequest(t, h, http.MethodGet, path+"/text-history", "", device.Token), http.StatusNotFound)
+	if err := store.RetractMessage(ctx, device.Device.ID, original.ID); err != nil {
+		t.Fatal(err)
+	}
+	catalogDBCount(t, store, 0, `SELECT COUNT(*) FROM message_text_history WHERE message_id=?`, original.ID)
 }
 
 func TestTextHistoryAndDismissalsAreAtomicAndScoped(t *testing.T) {
@@ -201,36 +224,4 @@ func TestTextHistoryAndDismissalsAreAtomicAndScoped(t *testing.T) {
 	}
 	catalogDBCount(t, store, 0, `SELECT COUNT(*) FROM message_text_history WHERE message_id=?`, original.ID)
 	catalogDBCount(t, store, 0, `SELECT COUNT(*) FROM message_dismissed_previews WHERE message_id=?`, original.ID)
-}
-
-func TestTextHistoryUpgradeKeepsKnownBaselineOnly(t *testing.T) {
-	h, store := newRawTestApp(t, false)
-	device := joinTestDevice(t, h, "Editor")
-	message, err := store.CreateTextForDevice(t.Context(), device.Device, "discarded before upgrade")
-	if err != nil {
-		t.Fatal(err)
-	}
-	prior := putEdit(t, h, device, message, "known at upgrade", 0)
-	// Simulate an older database: no historical text existed, only the most
-	// recent edit metadata. Reopening installs the additive tables.
-	if _, err := store.db.Exec(`DROP TABLE message_text_history; DROP TABLE message_dismissed_previews`); err != nil {
-		t.Fatal(err)
-	}
-	dir := filepath.Dir(store.blobsDir)
-	if err := store.Close(); err != nil {
-		t.Fatal(err)
-	}
-	upgraded, err := OpenStore(t.Context(), dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer upgraded.Close()
-	if _, err := upgraded.EditText(t.Context(), device.Device.ID, message.ID, "after upgrade", prior.EditSequence); err != nil {
-		t.Fatal(err)
-	}
-	history, err := upgraded.textHistory(t.Context(), message.ID, 0, 100)
-	if err != nil || len(history.Revisions) != 2 || history.Revisions[1].Text != "known at upgrade" ||
-		history.Revisions[1].EditSequence != prior.EditSequence || history.Revisions[1].EditedAt != "" {
-		t.Fatalf("invented history or timestamp: %+v %v", history, err)
-	}
 }

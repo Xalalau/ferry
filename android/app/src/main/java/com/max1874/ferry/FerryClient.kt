@@ -159,9 +159,15 @@ class FerryClient(
     override suspend fun sessionInfo(endpoint: ServerEndpoint, token: String): SessionInfo {
         var features = ServerFeatures()
         val body = jsonRequest(endpoint.route("/api/v1/session"), "GET", token, responseHeaders = { connection ->
-            features = ServerFeatures(connection.getHeaderField("X-Ferry-Sender-Names") == "1", connection.getHeaderField("X-Ferry-Sender-Photos") == "1", connection.getHeaderField("X-Ferry-Search") == "1",
-                connection.getHeaderField("X-Ferry-Replies") == "1", connection.getHeaderField("X-Ferry-Reply-Groups") == "1",
-                connection.getHeaderField("X-Ferry-Text-History") == "1", connection.getHeaderField("X-Ferry-Preview-Dismissal") == "1")
+            features = ServerFeatures(
+                senderNames = connection.getHeaderField("X-Ferry-Sender-Names") == "1",
+                senderPhotos = connection.getHeaderField("X-Ferry-Sender-Photos") == "1",
+                search = connection.getHeaderField("X-Ferry-Search") == "1",
+                replies = connection.getHeaderField("X-Ferry-Replies") == "1",
+                replyGroups = connection.getHeaderField("X-Ferry-Reply-Groups") == "1",
+                previewDismissal = connection.getHeaderField("X-Ferry-Preview-Dismissal") == "1",
+                textHistory = connection.getHeaderField("X-Ferry-Text-History") == "1",
+            )
         })
         return SessionInfo(FerryJson.session(body), FerryJson.sessionFileLimit(body), features, FerryJson.sessionLinkPreviews(body))
     }

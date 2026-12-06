@@ -39,7 +39,7 @@ import XCTest
         defer { fixture.close() }
         let first = fixture.model()
         await first.connect()
-        try await first.refreshForwardingDestinations()
+        await loadTimelineCatalog(first)
         first.draft = "Default draft"
         first.requestTimeline(DraftFixture.work)
         XCTAssertNil(first.pendingTimeline, "Text alone does not ask to discard")
@@ -61,7 +61,7 @@ import XCTest
 
         let restarted = fixture.model()
         await restarted.start()
-        try await restarted.refreshForwardingDestinations()
+        await loadTimelineCatalog(restarted)
         XCTAssertEqual(restarted.draft, "Default draft")
         XCTAssertEqual(try fixture.store.owner(origin: DraftFixture.origin, credential: "rotated-token")?.device, fixture.service.device.id)
         XCTAssertNil(try fixture.store.owner(origin: DraftFixture.origin, credential: "test-token"))
@@ -198,7 +198,7 @@ import XCTest
         try Data("occupy the draft directory".utf8).write(to: URL(fileURLWithPath: fixture.directory.path, isDirectory: false))
         let model = fixture.model()
         await model.connect()
-        try await model.refreshForwardingDestinations()
+        await loadTimelineCatalog(model)
         model.draft = "Kept in the composer"
         XCTAssertNotNil(model.draftStorageIssue)
         model.requestTimeline(DraftFixture.work)
@@ -305,7 +305,7 @@ import XCTest
         defer { fixture.close() }
         let model = fixture.model()
         await model.connect()
-        try await model.refreshForwardingDestinations()
+        await loadTimelineCatalog(model)
         XCTAssertFalse(model.requiresServerChangeConfirmation())
         model.draft = "Saved in Default"
         model.requestTimeline(DraftFixture.work)
@@ -319,6 +319,11 @@ import XCTest
         await waitUntil { model.phase == .connected && model.timeline.isDefault }
         model.draft = ""
         XCTAssertFalse(model.requiresServerChangeConfirmation(), "No new confirmation is needed once every saved draft is empty")
+    }
+
+    private func loadTimelineCatalog(_ model: AppModel) async {
+        model.loadTimelines()
+        await waitUntil { model.timelines == [.defaultTimeline, DraftFixture.work, DraftFixture.agent] }
     }
 
     private func waitUntil(_ condition: @escaping @MainActor () -> Bool) async {

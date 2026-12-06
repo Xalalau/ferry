@@ -1789,32 +1789,61 @@ class FerryViewModelTest {
         model.disconnect()
     }
 
-    @Test fun aLateHistoryReadCannotReplaceAnEditThatIsBeingSaved() = runTest {
-        val original = textMessage(1)
-        lateinit var historyReply: Continuation<TextHistoryPage>
-        val saveReply = CompletableDeferred<FerryMessage.Text>()
+    @Test fun restoringHistoryOnlyFillsTheCurrentDraftUntilSave() = runTest {
+        val original = textMessage(1).copy(text = "Current saved text", editSequence = 9)
         val service = FakeService().apply {
-            sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(textHistory = true, previewDismissal = true)) }
-            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(original), 0), 1, 0, 0, 0) }
+            sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(textHistory = true)) }
+            historyResult = { _, _ -> HistoryPage(SearchPage(listOf(original), 0), 1, 0, 9, 0) }
             messagesWithEditsResult = { after, retraction, edit ->
                 MessagesPage(emptyList(), after, nextRetractionCursor = retraction, nextEditCursor = edit)
             }
-            textHistoryResult = { _, _ -> suspendCoroutine { historyReply = it } }
-            editPreviewResult = { _, _, _, _ -> saveReply.await() }
+            textHistoryResult = { _, _ -> TextHistoryPage(9,
+                listOf(TextRevision(9, original.text, null, "Browser"), TextRevision(0, "Original text", null, "Browser")), false, 0) }
+            editTextResult = { _, text, version -> original.copy(text = text, editSequence = version + 1) }
         }
         val model = connectedComposer(MemoryContentStore(), service)
         model.beginEdit(original.id)
-        model.updateEditDraft("saved text")
         model.loadEditHistory(); runCurrent()
+        model.restoreEditRevision(0)
+        assertEquals("Original text", model.state.value.edit?.draft)
+        assertEquals(9L, model.state.value.edit?.base)
+        assertEquals(original.text, (model.state.value.messages.single() as FerryMessage.Text).text)
+        assertTrue(service.editWrites.isEmpty())
         model.saveEdit(); runCurrent()
-        assertTrue(model.state.value.edit!!.saving)
-        historyReply.resume(TextHistoryPage(0, listOf(TextRevision(0, original.text, null, "Browser")), false, 0))
-        runCurrent()
-        saveReply.complete(original.copy(text = "saved text", editSequence = 1))
-        runCurrent()
-        assertNull(model.state.value.edit)
-        assertEquals("saved text", (model.state.value.messages.single() as FerryMessage.Text).text)
+        assertEquals(listOf("Original text" to 9L), service.editWrites)
+        assertEquals("Original text", (model.state.value.messages.single() as FerryMessage.Text).text)
         model.disconnect()
+    }
+
+    @Test fun aLateHistoryReadCannotReplaceAnEditThatIsBeingSaved() = runTest {
+        for (withPreviewDismissal in listOf(false, true)) {
+            val original = textMessage(1)
+            lateinit var historyReply: Continuation<TextHistoryPage>
+            val saveReply = CompletableDeferred<FerryMessage.Text>()
+            val service = FakeService().apply {
+                sessionInfoResult = { SessionInfo(device(), features = ServerFeatures(textHistory = true, previewDismissal = withPreviewDismissal)) }
+                historyResult = { _, _ -> HistoryPage(SearchPage(listOf(original), 0), 1, 0, 0, 0) }
+                messagesWithEditsResult = { after, retraction, edit ->
+                    MessagesPage(emptyList(), after, nextRetractionCursor = retraction, nextEditCursor = edit)
+                }
+                textHistoryResult = { _, _ -> suspendCoroutine { historyReply = it } }
+                editPreviewResult = { _, _, _, _ -> saveReply.await() }
+                editTextResult = { _, _, _ -> saveReply.await() }
+            }
+            val model = connectedComposer(MemoryContentStore(), service)
+            model.beginEdit(original.id)
+            model.updateEditDraft("saved text")
+            model.loadEditHistory(); runCurrent()
+            model.saveEdit(); runCurrent()
+            assertTrue(model.state.value.edit!!.saving)
+            historyReply.resume(TextHistoryPage(0, listOf(TextRevision(0, original.text, null, "Browser")), false, 0))
+            runCurrent()
+            saveReply.complete(original.copy(text = "saved text", editSequence = 1))
+            runCurrent()
+            assertNull(model.state.value.edit)
+            assertEquals("saved text", (model.state.value.messages.single() as FerryMessage.Text).text)
+            model.disconnect()
+        }
     }
 
     @Test fun forwardingKeepsTheSourceAndDraftAndNeverResendsAnUnknownAgentTurn() = runTest {
