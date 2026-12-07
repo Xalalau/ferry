@@ -18,11 +18,12 @@ On Web, right-click or long-press a message to open its menu; with the message f
 
 Use **Select messages** (or **Select**) to enter bulk selection. Opening a context menu does not enter selection mode. Select the intended originals, review the count, and confirm Delete once. Cancel changes nothing. After a partial failure, only failed or unsent items remain selected for Retry; successful deletions are not repeated. Entering or leaving selection preserves your reading position. See [Message recall](message-recall.md) for the existing deletion boundaries.
 
-## Forward text to another timeline
+## Forward to another timeline
 
-When more than one timeline is active, a text message's menu offers **Forward**. Choose another active timeline and confirm **Forward** to publish a new text message there. The original, current timeline and unsent drafts stay in place. Default and the enabled managed Agent timeline are valid destinations; the source timeline is excluded. Files, quoted originals, tags and favorites are not copied.
+When more than one timeline is active, an eligible message's menu or **Select messages** offers **Forward**. Choose another active timeline and confirm **Forward** to copy text, files, photos or a mixed selection in conversation order. The picker shows destination timelines without a message preview. The original, current timeline and unsent drafts stay in place. File copies keep their original bytes, name and MIME type and remain available after the source is deleted. Quoted originals, tags and favorites are not copied. File forwarding requires an updated server with forwarding support; older servers retain text forwarding.
 
-Forwarding to Agent explicitly submits the copied text to the configured connector as a prompt, under the same permission and availability checks as a normal Agent turn. A leading slash remains text; it is not silently interpreted as a command. The dialog identifies Agent as the destination and explains connector processing before sending. If the outcome is uncertain, review the destination or check the Agent receipt instead of automatically sending another copy.
+The source timeline is excluded. Default and other ordinary timelines accept all supported message kinds; the enabled Agent destination is offered only for text-only selections. Forwarding to Agent explicitly submits the copied text to the configured connector as a prompt, under the same permission and availability checks as a normal Agent turn. A leading slash remains text; it is not silently interpreted as a command. The dialog identifies Agent as the destination and explains connector processing before sending. If the outcome is uncertain, review the destination or check the Agent receipt instead of automatically sending another copy.
+
 ## Unsent text drafts
 
 Unsent composer text is saved on this device for each server connection and timeline, including Default and Agent. Reopening Ferry or returning to that timeline restores it without sending. A confirmed send clears only its submitted version; failures, uncertain results and newer typing retain their text. Text-only timeline switches keep the draft without a discard prompt. Attachments and reply context keep their existing checks. See [Persistent text drafts](composer-drafts.md) for identity, local-lock and storage-failure boundaries.
@@ -39,7 +40,9 @@ Open the group header or background menu for a group action; open a file's own m
 
 Use a file's download/save action to keep its original bytes and filename. On Web, the browser handles the download; on iOS, use the system save flow to choose where the original goes. An image preview and its Save action have different purposes: saving always uses the original, including HEIC/HEIF, rather than the displayed JPEG rendering.
 
-**Inline images** can preview automatically or wait for **Tap to preview**. Previewing is limited to eligible images up to 8 MiB; larger or unsupported images stay available as downloads. The Web app uses a server-rendered JPEG to display HEIC/HEIF, while the uploaded file remains unchanged. Native image support depends on the device. Loading and failure are visible; use Retry or download the original if a preview cannot be shown.
+**Inline images** can preview automatically or wait for **Tap to preview**. **Maximum image size** under **Settings → Timeline & sending** decides whether each new photo is sent as an image or as a file: 16 MiB by default, adjustable from 1 to 64 MiB. Photos sent as files never enter previews or the gallery; their original bytes remain downloadable. A later setting change does not reclassify them. Eligible new images can preview up to 64 MiB, while legacy messages without stored presentation keep the 8 MiB bound. Format and decoding limits still apply; the image setting does not increase the server’s maximum file size or avatar limits. The Web app uses a server-rendered JPEG to display HEIC/HEIF, while the uploaded file remains unchanged. Native image support depends on the device. Loading and failure are visible; use Retry or download the original if a preview cannot be shown.
+
+A completed or partial photo batch reports only confirmed photos sent as files, for example **2 photos sent as files**, and points to **Settings → Timeline & sending → Maximum image size**. A retry retains the batch count without recounting files already confirmed. A lost or malformed receipt does not invent a downgrade count. See [Image size](image-size.md) for compatibility and acceptance.
 
 A browser download starting does not prove it reached disk. Check the browser or system download result. Keep the page or app open while a foreground save is being prepared; cancelling or a session change must not turn a partial transfer into a reported success.
 
@@ -49,7 +52,7 @@ Open an eligible image to browse the images already listed in the current view. 
 
 Use the arrows or, on touch devices, swipe between images. Web also supports the left/right arrow keys and a nearby thumbnail strip. Navigation wraps from the last image to the first and back; with only one image, there is no previous or next. The viewer loads the selected image and a bounded set of nearby thumbnails, not every original at once.
 
-In tap-to-preview mode, selecting an image authorizes that image to load, not unseen neighbors. **Save** keeps the current original. A failed image offers Retry. Close the viewer to return to the same place; on Web, **Escape** closes it. Gallery images follow the same 8 MiB preview limit.
+In tap-to-preview mode, selecting an image authorizes that image to load, not unseen neighbors. **Save** keeps the current original. A failed image offers Retry. Close the viewer to return to the same place; on Web, **Escape** closes it. Gallery images follow the same stored presentation, size and decoding boundaries as inline previews.
 
 ## Search the full history
 
@@ -116,7 +119,7 @@ The Web individual-download list shows 25 attachments per page, with Previous/Ne
 **Decided (Xalalau, 2026-12-05)**: a preview title opens its original message URL on Web, Android and iOS. The destination keeps the query and fragment, including YouTube timestamps; provider metadata lookup does not replace the navigation destination. A title click is an explicit browser/app action, while YouTube thumbnail playback remains separate.
 
 
-Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › This server, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
+Link previews are **one switch for the whole server**, and it starts **off**, in **Address only** mode. The original address remains usable. Any connected device can turn it on under Settings › Timeline & sending, after a disclosure: while it is on, visible links **sent from any device** cause **your Ferry server to contact the linked site**, and every device on the server shows cards. The publisher can see the server's IP address and the requested URL path and query. Opening, sending or searching a message while previews are off does not request a card.
 
 Cards use published titles, descriptions and, where eligible, a small same-site image. Unsupported pages, redirects, unavailable sites or unhelpful metadata can leave only the original address. Ferry does not invent a title to make a failed preview look complete.
 
@@ -188,7 +191,7 @@ The server checks for stale connections on startup and at most once per month. I
 
 ## Settings by task and scope
 
-Open Settings from the profile avatar or the navigation button. **Profile & appearance** contains the shared profile and this device's appearance choices, with a live text sample. **Timeline & sending** groups content display, feature visibility and deliberate sending; its local photo/link sample changes immediately with the available controls and makes no network requests. **Access & integrations** contains the local lock, shared server settings and API tokens. The labels distinguish device preferences from changes for everyone on this server. The server's link-preview switch stays off by default; the sample cannot turn it on.
+Open Settings from the profile avatar or the navigation button. **Profile & appearance** contains the shared profile and this device's appearance choices, with a live text sample. **Timeline & sending** groups content display, feature visibility, deliberate sending, Maximum file size, Maximum image size and Link previews; its local photo/link sample changes immediately with the available controls and makes no network requests. **Access & integrations** contains the local lock, shared access password and API tokens. Smaller, muted scope labels sit beside the section subtitles and shared controls, while task headings stay scope-free. Local profile and Appearance say **This browser** on Web; Timeline content says **This browser · All timelines**; server controls say **Server**, and the local lock retains its own browser scope. The server's link-preview switch stays off by default; the sample cannot turn it on.
 
 ## Chat bar navigation
 
