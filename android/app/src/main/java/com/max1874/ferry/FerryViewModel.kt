@@ -36,6 +36,9 @@ data class BulkRecall(
     val phase: BulkRecallPhase = BulkRecallPhase.SELECTING,
     val attemptSize: Int = 0,
     val failures: Map<String, String> = emptyMap(),
+    val favoriteAttempt: SelectionFavoriteAttempt? = null,
+    val tagAttempt: SelectionTagAttempt? = null,
+    val notice: String? = null,
 ) {
     val busy: Boolean get() = phase == BulkRecallPhase.RUNNING || phase == BulkRecallPhase.STOPPING
 }
@@ -86,6 +89,8 @@ data class FerryUiState(
     /** The session's file limit and features are read; Send waits for them, as on iOS. */
     val sessionInfoLoaded: Boolean = false,
     val fileLimit: FileLimitPanel = FileLimitPanel(),
+    val maxImageBytes: Long = FerryImageLimit.DEFAULT_BYTES,
+    val imageLimit: FileLimitPanel = FileLimitPanel(),
     val linkPreviewPanel: LinkPreviewPanel = LinkPreviewPanel(),
     val display: DisplayOptions = DisplayOptions(),
     val features: ServerFeatures = ServerFeatures(),
@@ -129,12 +134,17 @@ data class FerryUiState(
     val downloadAsk: DownloadAsk? = null,
     val statusMessage: String? = null,
     val sendError: String? = null,
+    val photoFallbackIds: Set<Long> = emptySet(),
     val credentialWarning: String? = null,
     // Decoded attachments by message id. A present-but-null value means the
     // fetch or decode failed and the row keeps its file card rather than
     // retrying on every recomposition.
     val images: Map<String, Bitmap?> = emptyMap(),
 ) {
+    val photosAsFilesNotice: String? get() = photoFallbackIds.size.takeIf { it > 0 && !isSending }?.let { count ->
+        (if (count == 1) "1 photo sent as a file." else "$count photos sent as files.") +
+            " Increase Maximum image size in Settings → Timeline & sending to keep photos as images."
+    }
     val replyProblem: String? get() = reply?.let { pendingReplyProblem(it, messages) }
     val timelineId: String get() = timeline.id
     val timelineProtected: Boolean get() = timeline.protected
@@ -176,6 +186,7 @@ class FerryViewModel(
     private val exportDestination: ExportDestination? = null,
     private val downloads: DownloadHost? = null,
     private val draftStore: ComposerDraftStore = MemoryComposerDraftStore(),
+    private val pasteCacheDir: File = File(System.getProperty("java.io.tmpdir")),
 ) : ViewModel() {
     private fun hasOpeningLock(): Boolean = try { settings.read() != null } catch (_: Exception) { true }
     private val initiallyLocked = hasOpeningLock()
@@ -241,6 +252,9 @@ class FerryViewModel(
     private var fileLimitJob: Job? = null
     private var fileLimitWriting = false
     private var fileLimitRevision = 0L
+    private var imageLimitJob: Job? = null
+    private var imageLimitWriting = false
+    private var imageLimitRevision = 0L
     private var linkPreviewJob: Job? = null
     private var linkPreviewWriting = false
     private var linkPreviewRevision = 0L
@@ -449,15 +463,15 @@ class FerryViewModel(
     }
 
     /**
-     * An image pasted into the message field joins the queue like a picked photo; only its
-     * bytes are read at once. At most one in-memory clipboard snapshot is kept, so a paste is
-     * accepted only into an empty queue. A provider that reports no type falls back to the one
-     * the clip declared, so the image is still previewed instead of arriving as bytes.
+     * Snapshot a pasted image to private disk while its read grant is valid. The existing
+     * empty-queue admission stays unchanged. Missing provider MIME falls back to the clip's
+     * declared image type; the server decides photo/file presentation from the actual size.
      */
     fun pasteContent(uri: String, declaredType: String? = null, lease: Closeable? = null) {
         if (mutableState.value.files.isNotEmpty() || !canPrepare(1)) { lease?.close(); return }
+        val limit = state.value.maxFileBytes
         prepare(listOf(uri)) {
-            val file = lease.use { _ -> contentStore.snapshot(it) }
+            val file = lease.use { _ -> contentStore.snapshot(it, pasteCacheDir, limit) }
             if (declaredType != null && !file.mediaType.startsWith("image/")) file.copy(mediaType = declaredType) else file
         }
     }
@@ -642,6 +656,7 @@ class FerryViewModel(
         var snapshot = mutableState.value
         if (!snapshot.canSend) return
         if (snapshot.timelineProtected) { sendAgent(); return }
+        val continuingPhotoSummary = snapshot.files.any { it.assigned }
         val expiry = snapshot.expiryChoice.takeIf { it > 0 }
         val newCount = snapshot.files.count { !it.assigned }
         val batch = if (newCount > 1) java.util.UUID.randomUUID().toString().replace("-", "") else null
@@ -658,7 +673,8 @@ class FerryViewModel(
         val first = snapshot.files.firstOrNull()
         val upload = first?.let { UploadProgress(ticket, 1, snapshot.files.size, it.file.name, 0, 0, it.file.size,
             if (snapshot.files.any { entry -> entry.file.size == null }) null else snapshot.files.sumOf { entry -> entry.file.size!! }) }
-        mutableState.update { it.copy(isSending = true, stoppingUploads = false, sendError = null, upload = upload) }
+        mutableState.update { it.copy(isSending = true, stoppingUploads = false, sendError = null, upload = upload,
+            photoFallbackIds = if (continuingPhotoSummary) it.photoFallbackIds else emptySet()) }
         sendJob?.cancel()
         sendJob = scope.launch {
             try {
@@ -691,7 +707,7 @@ class FerryViewModel(
                         val message = service.sendExpiringFile(parsed, credential, entry.file, mutableState.value.maxFileBytes, entry.batchId, entry.expiresIn, progress)
                         if (current != generation || ticket != sendTicket) return@launch
                         append(ownReceipt(message))
-                        mutableState.update { it.copy(files = it.files.filterNot { file -> file.id == entry.id }) }
+                        confirmUploadedFile(entry, message)
                         entry.file.droppedFile?.close()
                         resetExpiryChoice()
                         if (entry.expiresIn != null && message.expiresAt == null) { expiryIgnored(); return@launch }
@@ -715,6 +731,14 @@ class FerryViewModel(
                 if (current == generation && ticket == sendTicket) mutableState.update { it.copy(isSending = false, stoppingUploads = false, upload = null) }
             }
         }
+    }
+
+    /** Count only acknowledged originals. Confirmed queue IDs are never counted again on retry. */
+    private fun confirmUploadedFile(entry: QueuedFile, message: FerryMessage) {
+        val asFile = entry.file.mediaType.startsWith("image/") &&
+            (message as? FerryMessage.File)?.file?.presentation == FilePresentation.File
+        mutableState.update { it.copy(files = it.files.filterNot { file -> file.id == entry.id },
+            photoFallbackIds = if (asFile) it.photoFallbackIds + entry.id else it.photoFallbackIds) }
     }
 
     fun canReply(message: FerryMessage): Boolean {
@@ -750,24 +774,42 @@ class FerryViewModel(
         return revealOriginal(ref.id, checkNotNull(ref.sequence), group = ref.group)
     }
 
-    fun canForward(message: FerryMessage.Text): Boolean {
+    fun canForward(message: FerryMessage): Boolean = canForwardSources(listOf(message), selecting = false)
+
+    private fun canForwardSources(messages: List<FerryMessage>, selecting: Boolean): Boolean {
         val s = state.value
-        return active && !s.locked && s.currentDevice != null && s.forward == null && s.edit == null &&
-            s.bulkRecall == null && !s.timelineBusy && !s.preparingFile && s.access == null && s.devices == null &&
-            message.id !in s.recalling && s.actionMessages.any { it == message } &&
-            forwardDestinations(s.timelines, s.timelineId).isNotEmpty()
+        val allText = messages.all { it is FerryMessage.Text }
+        return (allText || s.features.messageForward) && active && messages.isNotEmpty() && !s.locked && s.currentDevice != null && s.forward == null && s.edit == null &&
+            (s.bulkRecall == null || selecting && s.selectionActionsReady) && !s.timelineBusy && !s.preparingFile &&
+            s.access == null && s.devices == null && messages.all { row ->
+                row.id !in s.recalling && s.actionMessages.any { it == row }
+            } && forwardDestinations(s.timelines, s.timelineId, allowAgent = allText).isNotEmpty()
     }
 
-    fun beginForward(message: FerryMessage.Text) {
+    fun canForwardSelection(): Boolean {
+        val s = state.value
+        val rows = s.selectedMessages
+        return rows.size == s.bulkRecall?.selectedIds?.size && canForwardSources(rows, selecting = true)
+    }
+
+    fun beginForward(message: FerryMessage) {
         if (!canForward(message)) return
-        mutableState.update { it.copy(forward = MessageForward(message, it.timelineId)) }
+        mutableState.update { it.copy(forward = MessageForward(listOf(message), it.timelineId)) }
+        loadTimelines()
+    }
+
+    fun beginForwardSelection() {
+        if (!canForwardSelection()) return
+        val rows = state.value.selectedMessages
+        mutableState.update { it.copy(forward = MessageForward(rows, it.timelineId)) }
         loadTimelines()
     }
 
     fun chooseForwardTarget(id: String) = mutableState.update { s ->
         val panel = s.forward
         if (panel == null || panel.busy || panel.unknown || panel.complete ||
-            forwardDestinations(s.timelines, panel.sourceTimeline).none { it.id == id }) s
+            panel.completedCount > 0 && panel.targetId != id ||
+            forwardDestinations(s.timelines, panel.sourceTimeline, allowAgent = panel.allText).none { it.id == id }) s
         else s.copy(forward = panel.copy(targetId = id, message = null))
     }
 
@@ -777,58 +819,92 @@ class FerryViewModel(
         mutableState.update { it.copy(forward = null) }
     }
 
+    fun stopForward() = mutableState.update { s ->
+        s.copy(forward = s.forward?.let { if (it.busy) it.copy(stopping = true) else it })
+    }
+
+    private fun confirmForwarded(source: FerryMessage) = mutableState.update { s ->
+        val panel = s.forward ?: return@update s
+        if (panel.sources.getOrNull(panel.completedCount)?.id != source.id) return@update s
+        val count = panel.completedCount + 1
+        val selection = s.bulkRecall?.let {
+            val remaining = it.selectedIds - source.id
+            // Like a manual uncheck: a forwarded message leaves the selection and resets any stale Delete retry.
+            if (remaining.isEmpty()) null else it.copy(selectedIds = remaining, attemptSize = 0, failures = it.failures - source.id,
+                favoriteAttempt = null, tagAttempt = null, notice = null)
+        }
+        s.copy(bulkRecall = selection, forward = panel.copy(completedCount = count, complete = count == panel.sources.size,
+            submitted = false, receipt = null, unknown = false))
+    }
+
     fun forwardMessage() {
         val s = state.value
         val panel = s.forward ?: return
         val server = endpoint ?: return
         val credential = token ?: return
-        val target = forwardDestinations(s.timelines, panel.sourceTimeline).find { it.id == panel.targetId } ?: return
+        val target = forwardDestinations(s.timelines, panel.sourceTimeline, allowAgent = panel.allText).find { it.id == panel.targetId } ?: return
         if (!active || s.locked || panel.busy || panel.unknown || panel.complete || s.timelineId != panel.sourceTimeline) return
-        val source = s.actionMessages.find { it.id == panel.source.id } as? FerryMessage.Text
-        if (source == null || source.text != panel.source.text || source.sequence != panel.source.sequence) {
-            mutableState.update { it.copy(forward = panel.copy(message = "The original changed or was deleted. Close and review the message before forwarding.")) }
-            return
-        }
         val current = generation
-        val receiptId = if (target.protected) newRequestId() else null
-        val pending = panel.copy(busy = true, message = null, receipt = receiptId, receiptTarget = target)
-        mutableState.update { it.copy(forward = pending) }
+        mutableState.update { it.copy(forward = panel.copy(busy = true, stopping = false, submitted = false, message = null, receipt = null, receiptTarget = target)) }
         forwardJob = scope.launch {
-            fun live() = current == generation && state.value.forward?.source == panel.source &&
+            fun live() = current == generation && state.value.forward?.id == panel.id &&
                 state.value.forward?.targetId == target.id && state.value.timelineId == panel.sourceTimeline
             var submitted = false
+            var receiptId: String? = null
             try {
-                // The catalog and connector admission are read afresh for this deliberate send.
-                val catalog = service.timelines(server, credential)
-                if (!live()) return@launch
-                if (catalog.none { it.id == target.id && it.protected == target.protected })
-                    throw FerryProtocolException("This destination is no longer active.")
-                mutableState.update { it.copy(timelines = catalog) }
-                val ai = if (target.protected) service.localAi(server, credential) else null
-                if (!live() || !active || state.value.locked) return@launch
-                if (target.protected && (ai == null || !ai.enabled || !ai.canOperate || !ai.online || ai.timelineId != target.id))
-                    throw FerryProtocolException("The Agent is unavailable or this device cannot submit turns.")
-                val latestSource = state.value.actionMessages.find { it.id == panel.source.id } as? FerryMessage.Text
-                if (latestSource == null || latestSource.text != panel.source.text || panel.source.id in state.value.recalling)
-                    throw FerryProtocolException("The original changed or was deleted. Review it before forwarding.")
-                submitted = true
-                mutableState.update { it.copy(forward = it.forward?.copy(submitted = true)) }
-                if (ai != null && receiptId != null) {
-                    val receipt = service.submitInteraction(server, credential, target.id,
-                        IntegrationJson.interactionBody(receiptId, ai.revision, "prompt", panel.source.text, null, emptyList()), receiptId)
-                    if (receipt.id != receiptId) throw FerryProtocolException("The Agent did not confirm this forward.")
+                for (source in panel.sources.drop(panel.completedCount)) {
+                    if (!live() || !active || state.value.locked || state.value.forward?.stopping == true) break
+                    submitted = false
+                    receiptId = null
+                    val original = state.value.actionMessages.find { it.id == source.id }
+                    if (!forwardSourceMatches(source, original))
+                        throw FerryProtocolException("The original changed or was deleted. Close and review the message before forwarding.")
+                    // Every copy gets a fresh destination and connector admission check.
+                    val catalog = service.timelines(server, credential)
                     if (!live()) return@launch
-                    recentTurn = AgentWait(server.origin, target.id, target.name, receipt.id, -1L) to elapsedMillis()
-                    if (noticePanel.value.prefs.agentReplies && !notices.store.agentPrompted) {
-                        if (!notices.requestable() || promptForNotifications()) notices.store.agentPrompted = true
+                    if (catalog.none { it.id == target.id && it.protected == target.protected })
+                        throw FerryProtocolException("This destination is no longer active.")
+                    mutableState.update { it.copy(timelines = catalog) }
+                    val ai = if (target.protected) service.localAi(server, credential) else null
+                    if (!live() || !active || state.value.locked) return@launch
+                    if (state.value.forward?.stopping == true) break
+                    if (target.protected && (ai == null || !ai.enabled || !ai.canOperate || !ai.online || ai.timelineId != target.id))
+                        throw FerryProtocolException("The Agent is unavailable or this device cannot submit turns.")
+                    val latest = state.value.actionMessages.find { it.id == source.id }
+                    if (!forwardSourceMatches(source, latest) || source.id in state.value.recalling)
+                        throw FerryProtocolException("The original changed or was deleted. Review it before forwarding.")
+                    val text = source as? FerryMessage.Text
+                    val serverCopy = state.value.features.messageForward
+                    if (text == null && (!serverCopy || target.protected))
+                        throw FerryProtocolException("Forwarding files requires an updated server and a regular destination timeline.")
+                    val requestId = if (ai != null) newRequestId() else null
+                    receiptId = requestId
+                    submitted = true
+                    mutableState.update { it.copy(forward = it.forward?.copy(submitted = true, receipt = requestId)) }
+                    if (ai != null && requestId != null) {
+                        val receipt = service.submitInteraction(server, credential, target.id,
+                            IntegrationJson.interactionBody(requestId, ai.revision, "prompt", checkNotNull(text).text, null, emptyList()), requestId)
+                        if (receipt.id != requestId) throw FerryProtocolException("The Agent did not confirm this forward.")
+                        if (!live()) return@launch
+                        recentTurn = AgentWait(server.origin, target.id, target.name, receipt.id, -1L) to elapsedMillis()
+                        if (noticePanel.value.prefs.agentReplies && !notices.store.agentPrompted) {
+                            if (!notices.requestable() || promptForNotifications()) notices.store.agentPrompted = true
+                        }
+                    } else {
+                        val sent = if (serverCopy) service.forwardMessage(server.scoped(target.id), credential, panel.sourceTimeline, source)
+                            else service.sendText(server.scoped(target.id), credential, checkNotNull(text).text)
+                        if (!forwardCopyMatches(source, sent)) throw FerryProtocolException("The destination did not confirm this forward.")
+                        if (!live()) return@launch
                     }
-                    mutableState.update { it.copy(forward = it.forward?.copy(busy = false, complete = true,
-                        message = "Forwarded to ${target.name} · ${AgentReceiptView.stateLabel(receipt.state)}")) }
-                } else {
-                    val sent = service.sendText(server.scoped(target.id), credential, panel.source.text)
-                    if (sent !is FerryMessage.Text || sent.text != panel.source.text) throw FerryProtocolException("The destination did not confirm this forward.")
-                    if (!live()) return@launch
-                    mutableState.update { it.copy(forward = it.forward?.copy(busy = false, complete = true, message = "Forwarded to ${target.name}.")) }
+                    confirmForwarded(source)
+                    submitted = false
+                    receiptId = null
+                }
+                if (live()) mutableState.update { state ->
+                    val progress = state.forward ?: return@update state
+                    state.copy(forward = progress.copy(busy = false, stopping = false,
+                        message = "Forwarded ${progress.completedCount} of ${progress.sources.size} messages to ${target.name}." +
+                            if (progress.complete) "" else " The remaining messages were not sent."))
                 }
             } catch (_: CancellationException) { return@launch }
             catch (error: Exception) {
@@ -836,10 +912,13 @@ class FerryViewModel(
                 if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
                 val rejected = error is FerryApiException && error.code != "http_error" && error.status in 400..499 && error.status != 408
                 val unknown = submitted && !rejected
-                mutableState.update { it.copy(forward = it.forward?.copy(busy = false, unknown = unknown, submitted = submitted,
-                    receipt = receiptId.takeIf { unknown }, message = if (unknown)
-                        "Forward outcome unknown. ${if (receiptId != null) "Check the receipt" else "Check the destination timeline"} before sending again."
-                        else "Could not forward: ${readable(error)}")) }
+                mutableState.update { state ->
+                    val progress = state.forward ?: return@update state
+                    state.copy(forward = progress.copy(busy = false, stopping = false, unknown = unknown, submitted = submitted,
+                        receipt = receiptId.takeIf { unknown }, message = "${progress.completedCount} of ${progress.sources.size} forwarded. " +
+                            if (unknown) "Forward outcome unknown. ${if (receiptId != null) "Check the receipt" else "Check the destination timeline"} before sending again. Remaining messages were not sent."
+                            else "Could not forward: ${readable(error)}"))
+                }
             } finally {
                 if (forwardJob === currentCoroutineContext()[Job]) forwardJob = null
             }
@@ -851,6 +930,7 @@ class FerryViewModel(
         val panel = s.forward ?: return
         val id = panel.receipt ?: return
         val target = panel.receiptTarget ?: return
+        val source = panel.sources.getOrNull(panel.completedCount) ?: return
         val server = endpoint ?: return
         val credential = token ?: return
         if (!active || s.locked || !panel.unknown || panel.busy) return
@@ -859,14 +939,20 @@ class FerryViewModel(
         forwardJob = scope.launch {
             try {
                 val receipt = service.interactionReceipt(server, credential, target.id, id)
-                if (current != generation || state.value.forward?.receipt != id) return@launch
-                mutableState.update { it.copy(forward = it.forward?.copy(busy = false, unknown = false, complete = true,
-                    message = "Forwarded to ${target.name} · ${AgentReceiptView.stateLabel(receipt.state)}")) }
+                if (receipt.id != id) throw FerryProtocolException("The Agent did not confirm this receipt.")
+                if (current != generation || state.value.forward?.id != panel.id || state.value.forward?.receipt != id) return@launch
+                confirmForwarded(source)
+                mutableState.update { state ->
+                    val progress = state.forward ?: return@update state
+                    state.copy(forward = progress.copy(busy = false, stopping = false,
+                        message = "Forwarded ${progress.completedCount} of ${progress.sources.size} to ${target.name} · ${AgentReceiptView.stateLabel(receipt.state)}" +
+                            if (progress.complete) "" else ". Choose Forward to send the remaining messages."))
+                }
             } catch (_: CancellationException) { return@launch }
             catch (error: Exception) {
-                if (current != generation || state.value.forward?.receipt != id) return@launch
+                if (current != generation || state.value.forward?.id != panel.id || state.value.forward?.receipt != id) return@launch
                 if (isUnauthorized(error)) handle(error, current, authenticated = true)
-                else mutableState.update { it.copy(forward = it.forward?.copy(busy = false,
+                else mutableState.update { it.copy(forward = it.forward?.copy(busy = false, stopping = false,
                     message = "Receipt not confirmed: ${readable(error)}. Nothing was resent.")) }
             } finally {
                 if (forwardJob === currentCoroutineContext()[Job]) forwardJob = null
@@ -877,8 +963,8 @@ class FerryViewModel(
     private fun suspendForward(clear: Boolean = false) {
         forwardJob?.cancel(); forwardJob = null
         mutableState.update { s -> s.copy(forward = if (clear) null else s.forward?.let { panel ->
-            if (!panel.busy) panel else panel.copy(busy = false, unknown = panel.submitted,
-                message = if (panel.submitted) "Forward interrupted. Check the destination before sending again." else "Forward interrupted. Nothing was sent.")
+            if (!panel.busy) panel else panel.copy(busy = false, stopping = false, unknown = panel.submitted,
+                message = if (panel.submitted) "Forward interrupted. Check the destination before sending again." else "Forward interrupted. No further messages were sent.")
         }) }
     }
 
@@ -1057,17 +1143,206 @@ class FerryViewModel(
 
     fun toggleRecallSelection(id: String) = mutableState.update { state ->
         val batch = state.bulkRecall
-        if (state.locked || batch?.phase != BulkRecallPhase.SELECTING || state.actionMessages.none { it.id == id }) state
+        if (!state.canChangeSelection || batch == null || state.actionMessages.none { it.id == id }) state
         else {
             val ids = if (id in batch.selectedIds) batch.selectedIds - id else batch.selectedIds + id
-            state.copy(bulkRecall = batch.copy(selectedIds = ids, attemptSize = 0, failures = batch.failures - id))
+            state.copy(bulkRecall = batch.copy(selectedIds = ids, attemptSize = 0, failures = batch.failures - id, favoriteAttempt = null, tagAttempt = null, notice = null))
         }
+    }
+
+    fun selectedTextToCopy(): String? {
+        val s = state.value
+        return if (active && s.selectionActionsReady) s.selectedTexts?.joinToString("\n\n") { it.text } else null
+    }
+
+    fun selectionFavoriteRequest(retry: Boolean = false): SelectionFavoriteRequest? {
+        val s = state.value
+        val batch = s.bulkRecall ?: return null
+        if (!active || !s.selectionActionsReady || !s.display.favorites || s.favorites.pollCursor == null ||
+            batch.selectedIds.isEmpty() || s.selectedMessages.size != batch.selectedIds.size) return null
+        val previous = batch.favoriteAttempt?.takeIf { retry && it.remaining.isNotEmpty() }
+        if (retry && previous == null) return null
+        val desired = previous?.request?.favorite ?: !s.selectedMessages.all { s.favorites.starred(it.id) }
+        val targets = s.selectedMessages.filter { row ->
+            if (previous != null) row.id in previous.remaining else s.favorites.starred(row.id) != desired
+        }
+        if (targets.isEmpty()) return null
+        return SelectionFavoriteRequest(batch.selectedIds, targets.map { it.id }, desired,
+            targets.associate { it.id to s.favorites.versions[it.id] }, s.timelineId)
+    }
+
+    /** Sequential writes keep their explicit direction across partial failure and Stop. */
+    fun setSelectedFavorites(request: SelectionFavoriteRequest) {
+        val s = state.value
+        val batch = s.bulkRecall ?: return
+        val parsed = endpoint ?: return
+        val credential = token ?: return
+        if (!active || !s.selectionActionsReady || !s.display.favorites || s.favorites.pollCursor == null ||
+            s.timelineId != request.timeline || batch.selectedIds != request.selection ||
+            request.ids.isEmpty() || !request.selection.containsAll(request.ids)) return
+        if (!request.favorite && request.ids.any { s.favorites.versions[it] != request.versions[it] }) {
+            mutableState.update { it.copy(bulkRecall = it.bulkRecall?.copy(notice = "Favorites changed. Review the selection before removing favorites.")) }
+            return
+        }
+        val current = generation
+        val attempt = SelectionFavoriteAttempt(request, request.ids.toSet())
+        mutableState.update { it.copy(bulkRecall = batch.copy(phase = BulkRecallPhase.RUNNING, attemptSize = 0,
+            failures = emptyMap(), favoriteAttempt = attempt, tagAttempt = null, notice = null)) }
+        bulkRecallJob = scope.launch {
+            fun live() = current == generation && state.value.bulkRecall?.favoriteAttempt?.id == attempt.id
+            fun finished(id: String, error: String? = null) {
+                if (!live()) return
+                mutableState.update { state ->
+                    val selection = state.bulkRecall ?: return@update state
+                    val progress = selection.favoriteAttempt ?: return@update state
+                    state.copy(favorites = if (error == null) state.favorites.copy(errors = state.favorites.errors - id) else state.favorites,
+                        bulkRecall = selection.copy(favoriteAttempt = progress.copy(
+                        remaining = if (error == null) progress.remaining - id else progress.remaining,
+                        failures = if (error == null) progress.failures - id else progress.failures + (id to error))))
+                }
+            }
+            try {
+                for (id in request.ids) {
+                    if (!live() || !active || !state.value.display.favorites || state.value.bulkRecall?.phase != BulkRecallPhase.RUNNING) break
+                    val shown = state.value
+                    if (id !in shown.bulkRecall!!.selectedIds || shown.messages.none { it.id == id }) { finished(id); continue }
+                    if (shown.favorites.starred(id) == request.favorite) { finished(id); continue }
+                    if (!request.favorite && shown.favorites.versions[id] != request.versions[id]) {
+                        val reason = "Favorite changed on another device. Review before removing it."
+                        finished(id, reason)
+                        mutableState.update { it.copy(favorites = it.favorites.copy(errors = it.favorites.errors + (id to reason))) }
+                        break
+                    }
+                    mutableState.update { it.copy(favorites = it.favorites.copy(pending = it.favorites.pending + id, errors = it.favorites.errors - id)) }
+                    try {
+                        val change = service.setFavorite(parsed, credential, id, request.favorite)
+                        if (!live()) break
+                        if (change.id != id || change.favorite != request.favorite)
+                            throw FerryProtocolException("The server did not confirm this favorite change.")
+                        applyStars(listOf(change))
+                        finished(id)
+                    } catch (error: CancellationException) { throw error }
+                    catch (error: Exception) {
+                        if (!live()) break
+                        if (isUnauthorized(error)) { handle(error, current, authenticated = true); break }
+                        val reason = "Favorite update not confirmed: ${readable(error)}. It may already be applied; Retry keeps the same action."
+                        finished(id, reason)
+                        mutableState.update { it.copy(favorites = it.favorites.copy(errors = it.favorites.errors + (id to reason))) }
+                        break
+                    } finally {
+                        if (live()) mutableState.update { it.copy(favorites = it.favorites.copy(pending = it.favorites.pending - id)) }
+                    }
+                }
+            } finally {
+                if (live()) mutableState.update { state ->
+                    val selection = state.bulkRecall ?: return@update state
+                    state.copy(bulkRecall = selection.copy(phase = BulkRecallPhase.SELECTING))
+                }
+                if (bulkRecallJob === currentCoroutineContext()[Job]) bulkRecallJob = null
+            }
+        }
+    }
+
+    fun setSelectedTag(tagId: String, adding: Boolean, retry: Boolean = false) {
+        val s = state.value
+        val batch = s.bulkRecall ?: return
+        val parsed = endpoint ?: return
+        val credential = token ?: return
+        val tag = s.tags.catalog?.get(tagId)
+        if (!active || !s.selectionActionsReady || !s.display.tags || !s.tags.canSet) return
+        if (tag == null || !tag.availableIn(s.timelineId)) {
+            mutableState.update { it.copy(bulkRecall = it.bulkRecall?.copy(notice = "The tag is no longer available. Review the current tags.")) }
+            return
+        }
+        val previous = batch.tagAttempt?.takeIf { retry && it.tagId == tagId && it.adding == adding }
+        if (retry && previous == null) return
+        val targets = s.selectedMessages.filter {
+            if (previous != null) it.id in previous.remaining else (tagId in s.tags.ids(it)) != adding
+        }
+        if (targets.isEmpty()) return
+        val current = generation
+        val ids = targets.map { it.id }
+        val attempt = SelectionTagAttempt(tagId, tag.name, adding, ids, ids.toSet())
+        mutableState.update { it.copy(bulkRecall = batch.copy(phase = BulkRecallPhase.RUNNING, attemptSize = 0,
+            failures = emptyMap(), favoriteAttempt = null, tagAttempt = attempt, notice = null),
+            tags = it.tags.copy(errors = it.tags.errors - SELECTED_TAGS_KEY - ids.toSet())) }
+        bulkRecallJob = scope.launch {
+            fun live() = current == generation && state.value.bulkRecall?.tagAttempt?.id == attempt.id
+            fun finished(done: Collection<String>, failure: String? = null) {
+                if (!live()) return
+                mutableState.update { state ->
+                    val selection = state.bulkRecall ?: return@update state
+                    val progress = selection.tagAttempt ?: return@update state
+                    state.copy(bulkRecall = selection.copy(tagAttempt = progress.copy(
+                        remaining = if (failure == null) progress.remaining - done.toSet() else progress.remaining,
+                        failures = if (failure == null) progress.failures - done.toSet() else progress.failures + done.associateWith { failure })))
+                }
+            }
+            try {
+                for (chunk in ids.chunked(TagJson.MAX_MESSAGES)) {
+                    if (!live() || !active || state.value.bulkRecall?.phase != BulkRecallPhase.RUNNING) break
+                    val shown = state.value
+                    val present = shown.messages.associateBy { it.id }
+                    val outstanding = chunk.filter { id ->
+                        val row = present[id]
+                        row != null && id in shown.bulkRecall!!.selectedIds && (tagId in shown.tags.ids(row)) != adding
+                    }
+                    finished(chunk - outstanding.toSet())
+                    if (outstanding.isEmpty()) continue
+                    if (!shown.display.tags || shown.tags.catalog?.get(tagId)?.availableIn(shown.timelineId) != true) {
+                        val reason = "The tag is no longer available. Review the current tags."
+                        finished(outstanding, reason)
+                        mutableState.update { it.copy(bulkRecall = it.bulkRecall?.copy(notice = reason)) }
+                        break
+                    }
+                    updateTags { it.copy(pending = it.pending + outstanding, errors = it.errors - outstanding.toSet() - SELECTED_TAGS_KEY) }
+                    try {
+                        val changes = service.setMessageTags(parsed, credential, outstanding,
+                            if (adding) listOf(tagId) else emptyList(), if (adding) emptyList() else listOf(tagId))
+                        if (!live()) break
+                        applyTagChanges(changes)
+                        val confirmed = changes.filter { it.id in outstanding && (tagId in it.tags) == adding }.map { it.id }.toSet()
+                        finished(confirmed)
+                        val unconfirmed = outstanding.filterNot { it in confirmed }
+                        if (unconfirmed.isNotEmpty()) {
+                            val reason = "Some tag updates were not confirmed. They may already be applied; review the tags before retrying."
+                            finished(unconfirmed, reason)
+                            updateTags { it.copy(errors = it.errors + (SELECTED_TAGS_KEY to reason) + unconfirmed.associateWith { reason }) }
+                            break
+                        }
+                    } catch (error: CancellationException) { throw error }
+                    catch (error: Exception) {
+                        if (!live()) break
+                        if (isUnauthorized(error)) { handle(error, current, authenticated = true); break }
+                        val reason = "Tags not confirmed: ${readable(error)}. They may already be applied; Retry keeps the same ${if (adding) "Apply" else "Remove"} action."
+                        finished(outstanding, reason)
+                        updateTags { it.copy(errors = it.errors + (SELECTED_TAGS_KEY to reason) + outstanding.associateWith { reason }) }
+                        val code = (error as? FerryApiException)?.code
+                        if (code == "tag_not_allowed" || code == "not_found") loadTagCatalog()
+                        break
+                    } finally {
+                        if (live()) updateTags { it.copy(pending = it.pending - outstanding.toSet()) }
+                    }
+                }
+            } finally {
+                if (live()) mutableState.update { state ->
+                    val selection = state.bulkRecall ?: return@update state
+                    state.copy(bulkRecall = selection.copy(phase = BulkRecallPhase.SELECTING))
+                }
+                if (bulkRecallJob === currentCoroutineContext()[Job]) bulkRecallJob = null
+            }
+        }
+    }
+
+    fun retrySelectedTags() {
+        val attempt = state.value.bulkRecall?.tagAttempt ?: return
+        setSelectedTag(attempt.tagId, attempt.adding, retry = true)
     }
 
     fun requestBulkRecall() = mutableState.update { state ->
         val batch = state.bulkRecall
-        if (state.locked || batch?.phase != BulkRecallPhase.SELECTING || batch.selectedIds.isEmpty()) state
-        else state.copy(bulkRecall = batch.copy(phase = BulkRecallPhase.CONFIRMING))
+        if (!state.canChangeSelection || batch == null || batch.selectedIds.isEmpty()) state
+        else state.copy(bulkRecall = batch.copy(phase = BulkRecallPhase.CONFIRMING, favoriteAttempt = null, tagAttempt = null, notice = null))
     }
 
     fun cancelBulkRecall() = mutableState.update { state ->
@@ -1190,6 +1465,8 @@ class FerryViewModel(
                         throw error
                     } catch (_: Exception) {
                         null
+                    } catch (_: OutOfMemoryError) {
+                        null // Keep the original downloadable on devices with a smaller image budget.
                     }
                     if (current != generation || message.id in retracted || (!explicitlyRequested && !mutableState.value.display.automaticImages)) return@withLock
                     mutableState.update { state ->
@@ -2034,9 +2311,11 @@ class FerryViewModel(
         closeDevices()
         stopStorageRead(clear = true)
         mutableState.update { it.copy(access = AccessPanel(busy = accessWriting), fileLimit = FileLimitPanel(busy = fileLimitWriting),
+            imageLimit = FileLimitPanel(busy = imageLimitWriting),
             linkPreviewPanel = LinkPreviewPanel(busy = linkPreviewWriting)) }
         if (!accessWriting) requestAccess()
         if (!fileLimitWriting) requestFileLimit()
+        if (!imageLimitWriting) requestImageLimit()
         if (!linkPreviewWriting) linkPreviews()
     }
 
@@ -2052,8 +2331,9 @@ class FerryViewModel(
         // A submitted write belongs to the session; closing the screen does not undo it.
         if (!accessWriting) { accessJob?.cancel(); accessJob = null }
         if (!fileLimitWriting) { fileLimitJob?.cancel(); fileLimitJob = null }
+        if (!imageLimitWriting) { imageLimitJob?.cancel(); imageLimitJob = null }
         pauseLinkPreviewRead()
-        mutableState.update { it.copy(access = null, fileLimit = FileLimitPanel(busy = fileLimitWriting)) }
+        mutableState.update { it.copy(access = null, fileLimit = FileLimitPanel(busy = fileLimitWriting), imageLimit = FileLimitPanel(busy = imageLimitWriting)) }
     }
 
     // ---- Agent turns -----------------------------------------------------------------------------
@@ -2307,7 +2587,8 @@ class FerryViewModel(
         val timeline = s.timelineId
         val uploading = AgentSubmission("", draft = caption, draftRevision = draftRevision, media = true)
         updateAgent { it.copy(pending = uploading, media = media) }
-        mutableState.update { it.copy(isSending = true, sendError = null, stoppingUploads = false) }
+        mutableState.update { it.copy(isSending = true, sendError = null, stoppingUploads = false,
+            photoFallbackIds = if (existing != null) it.photoFallbackIds else emptySet()) }
         agentJob = scope.launch {
             var ids = media.ids
             var bytes = media.bytes
@@ -2336,7 +2617,7 @@ class FerryViewModel(
                     ids = ids + message.id
                     bytes += entry.file.size ?: 0L // Keep acknowledged originals across a definite refusal.
                     inFlight = null
-                    mutableState.update { it.copy(files = it.files.filterNot { file -> file.id == entry.id }) }
+                    confirmUploadedFile(entry, message)
                     entry.file.droppedFile?.close()
                     updateAgent { it.copy(media = it.media?.copy(ids = ids, bytes = bytes, inFlight = null)) }
                 }
@@ -2812,11 +3093,65 @@ class FerryViewModel(
         }
     }
 
+    fun requestImageLimit() = performImageLimit(null)
+
+    fun saveImageLimit(value: Long) {
+        if (FerryImageLimit.valid(value) && value != mutableState.value.maxImageBytes) performImageLimit(value)
+    }
+
+    private fun performImageLimit(value: Long?) {
+        val parsed = endpoint ?: return
+        val credential = token ?: return
+        val state = mutableState.value
+        val panel = state.imageLimit
+        if (!active || state.locked || !state.features.imageLimit || state.currentDevice == null || state.access == null || imageLimitWriting || panel.busy ||
+            (value != null && !panel.loaded)) return
+        val current = generation
+        val owner = sessionGeneration
+        val writing = value != null
+        val expected = state.maxImageBytes
+        imageLimitWriting = writing
+        imageLimitRevision++
+        val pending = FileLimitPanel(loaded = panel.loaded, busy = true)
+        mutableState.update { it.copy(imageLimit = pending) }
+        imageLimitJob = scope.launch {
+            var notice: String? = null
+            try {
+                val stored = if (value == null) service.imageLimit(parsed, credential) else try {
+                    service.setImageLimit(parsed, credential, value, expected)
+                } catch (error: FerryApiException) {
+                    if (error.status != 409 || error.code != "image_limit_changed") throw error
+                    notice = "The maximum image size changed on another device. Review it and save again."
+                    service.imageLimit(parsed, credential)
+                }
+                if ((if (writing) owner != sessionGeneration else current != generation) || (!writing && mutableState.value.imageLimit !== pending)) return@launch
+                if (writing) { imageLimitWriting = false; imageLimitRevision++ }
+                val reopened = mutableState.value.access != null && mutableState.value.imageLimit !== pending
+                mutableState.update { it.copy(maxImageBytes = stored,
+                    imageLimit = if (it.access == null || reopened) FileLimitPanel() else FileLimitPanel(loaded = true, notice = notice)) }
+                if (reopened) requestImageLimit()
+            } catch (_: CancellationException) {
+                return@launch
+            } catch (error: Exception) {
+                if ((if (writing) owner != sessionGeneration else current != generation) || (!writing && mutableState.value.imageLimit !== pending)) return@launch
+                if (isUnauthorized(error)) handle(error, if (writing) generation else current, authenticated = true)
+                else if (mutableState.value.access != null) {
+                    val reason = if ((error as? FerryApiException)?.status == 404)
+                        "This server does not support changing the maximum image size." else readable(error)
+                    mutableState.update { it.copy(imageLimit = FileLimitPanel(error = listOfNotNull(notice, reason).joinToString(" "))) }
+                }
+            } finally {
+                if (writing && owner == sessionGeneration) imageLimitWriting = false
+            }
+        }
+    }
+
     private fun readSessionInfo(current: Long) {
         if (!active || mutableState.value.locked || mutableState.value.sessionInfoLoaded || sessionInfoJob?.isActive == true) return
         val parsed = endpoint ?: return
         val credential = token ?: return
         val revision = fileLimitRevision
+        val imageRevision = imageLimitRevision
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 while (current == generation && active) {
@@ -2825,7 +3160,9 @@ class FerryViewModel(
                         val session = service.sessionInfo(parsed, credential)
                         if (current != generation) return@launch
                         mutableState.update { it.copy(sessionInfoLoaded = true, features = session.features,
-                            maxFileBytes = if (revision == fileLimitRevision) session.maxFileBytes else it.maxFileBytes) }
+                            maxFileBytes = if (revision == fileLimitRevision) session.maxFileBytes else it.maxFileBytes,
+                            maxImageBytes = if (imageRevision == imageLimitRevision) session.maxImageBytes else it.maxImageBytes) }
+                        if (state.value.access != null && !state.value.imageLimit.loaded) requestImageLimit()
                         applySessionLinkPreviews(session.linkPreviews, previewRevision)
                         loadTimelines()
                         shareProfile()
@@ -2894,12 +3231,14 @@ class FerryViewModel(
         // Submitted Settings writes remain session-owned; reopening waits before issuing a fresh read.
         if (!accessWriting) { accessJob?.cancel(); accessJob = null }
         if (!fileLimitWriting) { fileLimitJob?.cancel(); fileLimitJob = null }
+        if (!imageLimitWriting) { imageLimitJob?.cancel(); imageLimitJob = null }
         pauseLinkPreviewRead()
         photoRevision++; photoJob?.cancel(); photoJob = null
         if (mutableState.value.preparingFile) cancelPreparation()
         mutableState.update { state -> state.copy(locked = true, password = "", lockError = null, lockBusy = false,
             pasteOffer = null, bulkRecall = null, recalling = emptySet(), images = emptyMap(), senderPhotos = emptyMap(),
             access = state.access?.let { AccessPanel(busy = accessWriting) }, fileLimit = FileLimitPanel(busy = fileLimitWriting),
+            imageLimit = FileLimitPanel(busy = imageLimitWriting),
             photoBusy = false, photoDraft = null, isSending = false, stoppingUploads = false, upload = null, downloadingMessageId = null, downloadProgress = null, savedDownload = null, savedDownloads = emptyMap(), downloadError = null, downloadAsk = null,
             phase = if (state.currentDevice == null && token == null) ConnectionPhase.SETUP else state.phase,
             sendError = if (state.isSending) "Send interrupted. Check the timeline before retrying." else state.sendError) }
@@ -3529,7 +3868,7 @@ class FerryViewModel(
             finishPickerIfReady()
             finishCameraIfReady()
             if (mutableState.value.devices != null) refreshDevices()
-            if (mutableState.value.access != null) { requestAccess(); requestFileLimit(); linkPreviews() }
+            if (mutableState.value.access != null) { requestAccess(); requestFileLimit(); requestImageLimit(); linkPreviews() }
             if (token != null && mutableState.value.currentDevice != null) readSessionInfo(generation)
             if (token != null && mutableState.value.currentDevice == null) startRestoring()
             else if (mutableState.value.phase in setOf(ConnectionPhase.CONNECTED, ConnectionPhase.OFFLINE)) startPolling()
@@ -3575,10 +3914,11 @@ class FerryViewModel(
                 currentDevice = null,
                 timeline = TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"), timelines = emptyList(), timelineError = null,
                 maxFileBytes = FerryJson.LEGACY_MAX_FILE_BYTES,
+                maxImageBytes = FerryImageLimit.DEFAULT_BYTES, imageLimit = FileLimitPanel(),
                 features = ServerFeatures(),
                 display = it.display.copy(linkCards = false),
                 messages = emptyList(),
-                files = emptyList(),
+                files = emptyList(), photoFallbackIds = emptySet(),
                 draft = "", draftError = null,
                 isSending = false,
                 downloadingMessageId = null, downloadProgress = null, savedDownload = null, savedDownloads = emptyMap(), downloadError = null, downloadAsk = null,
@@ -3643,6 +3983,8 @@ class FerryViewModel(
         accessWriting = false
         fileLimitWriting = false
         fileLimitRevision++
+        imageLimitWriting = false
+        imageLimitRevision++
         linkPreviewWriting = false
         linkPreviewRevision++
         linkPreviewJob?.cancel(); linkPreviewJob = null
@@ -3738,7 +4080,8 @@ class FerryViewModel(
                         val session = service.sessionInfo(parsed, credential)
                         if (current != generation) return@launch
                         mutableState.update { it.copy(phase = ConnectionPhase.CONNECTED, currentDevice = session.device,
-                            sessionInfoLoaded = true, maxFileBytes = session.maxFileBytes, features = session.features, statusMessage = null) }
+                            sessionInfoLoaded = true, maxFileBytes = session.maxFileBytes, maxImageBytes = session.maxImageBytes,
+                            features = session.features, statusMessage = null) }
                         restoreComposerDraft()
                         applySessionLinkPreviews(session.linkPreviews, previewRevision)
                         shareProfile()

@@ -39,6 +39,10 @@ interface FerryService {
     suspend fun setDisplayName(endpoint: ServerEndpoint, token: String, id: String, name: String): String
     suspend fun removeDisplayName(endpoint: ServerEndpoint, token: String, id: String)
     suspend fun deviceProfile(endpoint: ServerEndpoint, token: String, id: String): FerryDevice
+    suspend fun imageLimit(endpoint: ServerEndpoint, token: String): Long =
+        throw FerryProtocolException("Image size settings are unavailable on this server.")
+    suspend fun setImageLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long): Long =
+        throw FerryProtocolException("Image size settings are unavailable on this server.")
     suspend fun fileLimit(endpoint: ServerEndpoint, token: String): Long
     suspend fun setFileLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long): Long
     /** Reads the server-wide link preview switch, or sets it to [enabled]; the answer is the stored value. */
@@ -92,6 +96,8 @@ interface FerryService {
         throw FerryProtocolException("Edit history is unavailable.")
     suspend fun retract(endpoint: ServerEndpoint, token: String, id: String)
     suspend fun sendText(endpoint: ServerEndpoint, token: String, text: String): FerryMessage
+    suspend fun forwardMessage(endpoint: ServerEndpoint, token: String, sourceTimeline: String, source: FerryMessage): FerryMessage =
+        throw FerryProtocolException("Message forwarding is unavailable.")
     suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, limit: Long = FerryJson.MAX_FILE_BYTES): FerryMessage
     suspend fun sendGroupedFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, limit: Long, batchId: String?): FerryMessage =
         sendFile(endpoint, token, file, limit)
@@ -162,9 +168,12 @@ class FerryClient(
             features = ServerFeatures(connection.getHeaderField("X-Ferry-Sender-Names") == "1", connection.getHeaderField("X-Ferry-Sender-Photos") == "1", connection.getHeaderField("X-Ferry-Search") == "1",
                 connection.getHeaderField("X-Ferry-Replies") == "1", connection.getHeaderField("X-Ferry-Reply-Groups") == "1",
                 connection.getHeaderField("X-Ferry-Preview-Dismissal") == "1",
-                connection.getHeaderField("X-Ferry-Text-History") == "1")
+                connection.getHeaderField("X-Ferry-Text-History") == "1",
+                messageForward = connection.getHeaderField("X-Ferry-Message-Forward") == "1",
+                imageLimit = connection.getHeaderField("X-Ferry-Image-Limit") == "1")
         })
-        return SessionInfo(FerryJson.session(body), FerryJson.sessionFileLimit(body), features, FerryJson.sessionLinkPreviews(body))
+        return SessionInfo(FerryJson.session(body), FerryJson.sessionFileLimit(body), features, FerryJson.sessionLinkPreviews(body),
+            FerryJson.sessionImageLimit(body, features.imageLimit))
     }
 
     override suspend fun arrivals(endpoint: ServerEndpoint, token: String, after: Long, limit: Int): MessagesPage = withContext(dispatcher) {
@@ -264,6 +273,17 @@ class FerryClient(
             cancellation?.dispose()
             connection.disconnect()
         }
+    }
+
+    override suspend fun imageLimit(endpoint: ServerEndpoint, token: String): Long =
+        FerryJson.imageLimit(jsonRequest(endpoint.url("/api/v1/settings/image-limit"), "GET", token, expectedStatus = 200))
+
+    override suspend fun setImageLimit(endpoint: ServerEndpoint, token: String, value: Long, expected: Long): Long {
+        require(FerryImageLimit.valid(value) && FerryImageLimit.valid(expected))
+        val stored = FerryJson.imageLimit(jsonRequest(endpoint.url("/api/v1/settings/image-limit"), "PUT", token,
+            FerryJson.imageLimitBody(value, expected), expectedStatus = 200))
+        if (stored != value) throw FerryProtocolException("The server did not confirm this maximum image size.")
+        return stored
     }
 
     override suspend fun fileLimit(endpoint: ServerEndpoint, token: String): Long =
@@ -488,6 +508,18 @@ class FerryClient(
         FerryJson.message(
             jsonRequest(endpoint.route("/api/v1/messages/text"), "POST", token, FerryJson.textBody(text, expiresIn)),
         )
+
+    override suspend fun forwardMessage(endpoint: ServerEndpoint, token: String, sourceTimeline: String, source: FerryMessage): FerryMessage {
+        FerryJson.requireId(source.id)
+        val version = when (source) { is FerryMessage.Text -> source.editSequence; is FerryMessage.File -> 0L }
+        require(version >= 0)
+        val body = org.json.JSONObject().put("source_timeline_id", checkedTimeline(sourceTimeline))
+            .put("source_message_id", source.id).put("source_edit_sequence", version).toString().toByteArray(Charsets.UTF_8)
+        val copied = FerryJson.message(jsonRequest(endpoint.route("/api/v1/messages/forward"), "POST", token, body,
+            expectedStatus = 201, readTimeout = if (source is FerryMessage.File) 75_000 else TIMEOUT_MS))
+        if (!forwardCopyMatches(source, copied)) throw FerryProtocolException("The destination did not confirm this forward.")
+        return copied
+    }
 
     override suspend fun sendFile(endpoint: ServerEndpoint, token: String, file: SelectedContent, limit: Long): FerryMessage =
         sendGroupedFile(endpoint, token, file, limit, null)
