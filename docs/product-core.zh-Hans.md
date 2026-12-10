@@ -173,6 +173,7 @@
 - **Decided (Xalalau, 2026-12-10)**：Web、Android 和 iOS 在认证后恢复按服务器和设备隔离的上次时间线。最新目录确认保存的目标；目标不可用时回到 Default。明确链接和正在运行的视图保留自己的目的地，不移动或发送草稿（[上次时间线](last-timeline.zh-Hans.md)）。
 - **Decided（Xalalau，2026-12-10）**：Web 单独导出根据已存 MIME 信息识别图片预览，并为触屏和键盘提供明确的 Preview 操作。预览保留已存图片/文件策略与解码边界，下载始终返回原件（[单独导出预览](individual-export-previews.zh-Hans.md)）。
 - **已决定（Xalalau，2026-12-10）**：Web、Android 和 iOS 时间线中已加载的头像可以点击，展开已有的共享资料照片。图片查看器支持有边界的双指缩放和平移，Web 还支持鼠标滚轮。切换图片或重新打开查看器时恢复适应窗口，保存仍返回原始附件（[图片查看](image-inspection.zh-Hans.md)）。
+- **Decided (Xalalau, 2026-12-10)**：Web、Android 和 iOS 在本地保留有界的服务器缩略图，完整图片仅在明确打开时加载。实时撤回及重连后的全缓存核对清除所有时间线中已删除原件的预览；固定 60 天过期仅为补充。仍挂载的消息保留缩略图，直到其界面被释放，不受磁盘淘汰影响（[持久化图片预览](image-preview-cache.zh-Hans.md)）。
 
 ## 当前明确不做
 
