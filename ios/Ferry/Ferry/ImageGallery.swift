@@ -74,7 +74,7 @@ struct ImageGallery: View {
         let name = message.file?.name ?? "image"
         let window = GalleryIndex.window(count: entries.count, index: index, automatic: prefs.autoImages)
             .map { entries[$0] }
-        Group {
+        ZStack {
             switch model.fullImages[message.id] {
             case .some(.some(let decoded)):
                 ZoomableImage(image: decoded, name: name, step: { select(index, delta: $0) }, close: { current = nil })
