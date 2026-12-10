@@ -71,7 +71,7 @@ jobs:
           FERRY_CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           python3 - <<'PY'
-          import hashlib,json,os,re,subprocess,xml.etree.ElementTree as ET
+          import base64,hashlib,json,os,re,subprocess,xml.etree.ElementTree as ET
           from pathlib import Path
           source=os.environ["FERRY_SOURCE_COMMIT"]
           checkout=os.environ["FERRY_CHECKED_OUT_COMMIT"]
@@ -111,13 +111,18 @@ jobs:
           def checked(args):
               p=subprocess.run([str(x) for x in args],capture_output=True,text=True,check=True)
               return p.stdout+p.stderr
-          signature=checked([sdk/"apksigner","verify","--verbose","--print-certs",apk])
+          signature=checked([sdk/"apksigner","verify","--verbose","--print-certs","--print-certs-pem",apk])
+          print(signature, end="" if signature.endswith("\n") else "\n")
           alignment=checked([sdk/"zipalign","-c","4",apk])
           badging=checked([sdk/"aapt2","dump","badging",apk])
           assert "application-debuggable" not in badging.splitlines(), "Release APK must not be debuggable"
-          certificates=re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)",signature)
-          assert len(certificates)==1,"Expected one signing certificate"
-          certificate_sha256=certificates[0].lower()
+          assert re.search(r"^Number of signers: 1\s*$",signature,re.M),"Expected one APK signer"
+          # Hash public DER certificates independently of SDK-specific signer labels.
+          certificate_pems=re.findall(r"-----BEGIN CERTIFICATE-----\s*(.*?)\s*-----END CERTIFICATE-----",signature,re.S)
+          assert certificate_pems,"No public signing certificate was reported"
+          certificates=sorted({hashlib.sha256(base64.b64decode("".join(value.split()),validate=True)).hexdigest() for value in certificate_pems})
+          assert len(certificates)==1,"Expected one distinct signing certificate"
+          certificate_sha256=certificates[0]
           assert certificate_sha256==os.environ["FERRY_TEST_CERTIFICATE_SHA256"],"Unexpected test signing identity"
           (out/"certificate-fingerprint.txt").write_text("SHA-256 "+certificate_sha256+"\nPurpose: review-only test identity; not production.\n")
 
