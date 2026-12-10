@@ -172,6 +172,7 @@ Current-source user behavior and feature boundaries are recorded in the [history
 
 - **Decided (Xalalau, 2026-12-10)**: Web, Android and iOS restore the last locally selected timeline after authentication, scoped to this server and device. A fresh catalog admits the saved target; an unavailable saved target falls back to Default. Explicit links and running views keep their own destination, and no draft is moved or sent ([Last timeline](last-timeline.md)).
 - **Decided (Xalalau, 2026-12-10)**: Web individual exports identify image previews from stored MIME metadata and provide an explicit Preview action for touch and keyboard. Previews keep the stored image/file policy and bounded decoding; download always returns the original ([Individual export previews](individual-export-previews.md)).
+- **Decided (Xalalau, 2026-12-10)**: clicking a loaded timeline avatar opens its existing shared profile photo on Web, Android and iOS. Image viewers support bounded pinch zoom and panning; Web also supports the mouse wheel. Changing images or reopening a viewer restores fit, and Save still returns the original attachment ([Image inspection](image-inspection.md)).
 
 ## Explicitly not doing now
 
