@@ -2101,7 +2101,7 @@ async function loadMessageImage(figure) {
       image.setAttribute('aria-haspopup', 'dialog');
       image.onclick = () => openMessageGallery(image);
       image.src = objectURL;
-      await image.decode();
+      await decodeImagePreview(image, request.signal);
       request.signal.throwIfAborted();
       if (generation !== authGeneration || !figure.isConnected || !pendingImages.has(figure)) return;
       const pixels = imagePreviewPixels(image);
