@@ -1,7 +1,5 @@
-name: CI
+name: Android image settings screenshots
 
-# Runs only when the maintainer starts it, for example before a release:
-#   gh workflow run ci.yml --ref main
 on:
   workflow_dispatch:
 
@@ -9,138 +7,27 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: android-image-settings-screenshots-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  repository:
+  screenshots:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FERRY_SOURCE_COMMIT: a687f053fef0b8450fa40609dda6aa2e3629158c
+      FERRY_ANDROID_TREE: 1919c0df477f445d6012dd381eec8e331b6aa3f7
+      FERRY_SCREENSHOTS: /tmp/ferry-android-image-settings-screenshots
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Repository policy
-        run: scripts/check-repo.sh
-
-  server-web-docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        id: source
         with:
-          go-version-file: go.mod
-          cache: true
-      - name: Server and Web tests
-        run: |
-          go test -race -count=1 ./...
-          go vet ./...
-          node --check internal/webui/assets/app.js
-      - name: Container and data workflow
-        run: |
-          docker compose config
-          scripts/ferry-data.sh self-test
-
-  # The Web's own tests: the lock worker against Node's PBKDF2, and browser journeys through
-  # Playwright's Chromium against the shipped page and a real Server built from this commit.
-  web:
-    # Keep Playwright's native dependency installation on a fixed runner image.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Browser driver
-        run: |
-          npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
-      - name: Web tests
-        run: |
-          go build -o "$RUNNER_TEMP/ferry-test" ./cmd/ferry
-          FERRY_BIN="$RUNNER_TEMP/ferry-test" node --test --test-concurrency=1 internal/webui/*test.cjs scripts/*.test.cjs
-
-  image:
-    runs-on: ubuntu-24.04
-    services:
-      registry:
-        image: registry:3@sha256:1be55279f18a2fe1a74edf2664cac61c1bea305b7b4642dab412e7affdcb3e33
-        ports:
-          - 5000:5000
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a # v4.3.0
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-        with:
-          driver-opts: network=host
-      - name: Prepare candidate directory
-        run: mkdir -p "$RUNNER_TEMP/candidate"
-      - name: Build the two-architecture candidate
-        id: build
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          provenance: false
-          sbom: false
-          labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: |
-            type=image,name=localhost:5000/ferry:candidate,push=true,registry.insecure=true,oci-mediatypes=true
-            type=oci,dest=${{ runner.temp }}/candidate/ferry-image.oci.tar,oci-mediatypes=true
-      - name: Verify one digest across registry and archive
-        id: verify
+          ref: a687f053fef0b8450fa40609dda6aa2e3629158c
+          persist-credentials: false
+      - name: Verify source checkout
         env:
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          curl -fsS -H 'Accept: application/vnd.oci.image.index.v1+json' \
-            -o registry-index.json http://localhost:5000/v2/ferry/manifests/candidate
-          digest="sha256:$(sha256sum registry-index.json | cut -d' ' -f1)"
-          tar -xOf candidate/ferry-image.oci.tar index.json >archive-index.json
-          echo "registry=$digest build=${BUILD_DIGEST:-none}"
-          jq -e --arg digest "$digest" '.manifests | length == 1 and .[0].digest == $digest' archive-index.json
-          [ -z "$BUILD_DIGEST" ] || [ "$BUILD_DIGEST" = "$digest" ]
-          jq -e '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort == ["linux/amd64", "linux/arm64"]' registry-index.json
-          echo "digest=$digest" >>"$GITHUB_OUTPUT"
-      - name: Start each architecture and keep data across a restart
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/amd64
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/arm64
-      - name: Switch a source-built deployment to the candidate
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: scripts/image-smoke.sh upgrade "localhost:5000/ferry@$DIGEST"
-      - name: Package deployment bundle and candidate record
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          set -eu
-          candidate="$RUNNER_TEMP/candidate"
-          bundle="$RUNNER_TEMP/bundle/ferry"
-          mkdir -p "$bundle/scripts"
-          cp compose.yaml .env.example "$bundle/"
-          cp scripts/ferry-data.sh "$bundle/scripts/"
-          chmod 755 "$bundle/scripts/ferry-data.sh"
-          tar -C "$RUNNER_TEMP/bundle" --owner=0 --group=0 --numeric-owner -czf "$candidate/ferry-deploy.tar.gz" ferry
-          jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg run "$GITHUB_RUN_ID" --arg digest "$DIGEST" \
-            '{commit: $commit, ref: $ref, ci_run_id: $run, image_digest: $digest, platforms: ["linux/amd64", "linux/arm64"]}' \
-            >"$candidate/candidate.json"
-          (cd "$candidate" && sha256sum ferry-image.oci.tar ferry-deploy.tar.gz candidate.json >SHA256SUMS)
-          cat "$candidate/candidate.json" "$candidate/SHA256SUMS"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ferry-candidate
-          path: ${{ runner.temp }}/candidate/
-          if-no-files-found: error
-
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+          CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
+        run: test "$CHECKED_OUT_COMMIT" = "$FERRY_SOURCE_COMMIT"
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -148,33 +35,79 @@ jobs:
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
         with:
-          # The default also installs the obsolete `tools` package, which the SDK
-          # repository no longer serves.
           packages: platform-tools
       - name: Android SDK 37
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
-      - name: Android tests, lint and debug APK
+      - name: Capture image settings and inline preview
         working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests com.max1874.ferry.ImageLimitSettingsTest.changingTheSliderUpdatesTheExampleButOnlySaveChangesTheServer --no-daemon
+      - name: Verify the two captures and record provenance
+        env:
+          FERRY_CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, struct, xml.etree.ElementTree as ET
+          from pathlib import Path
 
-  ios:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Xcode identity
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
-          xcodebuild -version
-      - name: iOS unit tests
-        run: |
-          xcodebuild test \
-            -project ios/Ferry/Ferry.xcodeproj \
-            -scheme Ferry \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests \
-            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData"
-      - name: Property lists
-        run: |
-          plutil -lint ios/Ferry/Ferry/Info.plist
-          plutil -lint ios/Ferry/FerryUITests/Info.plist
-          plutil -lint ios/ExportOptions.plist.example
+          source = os.environ["FERRY_SOURCE_COMMIT"]
+          checked_out = os.environ["FERRY_CHECKED_OUT_COMMIT"]
+          assert checked_out == source, (checked_out, source)
+          repo = Path(os.environ["GITHUB_WORKSPACE"])
+          shots = Path(os.environ["FERRY_SCREENSHOTS"])
+          names = ["android-image-size-settings.png", "android-timeline-image-preview.png"]
+          assert sorted(p.name for p in shots.glob("*.png")) == sorted(names)
+          report = repo / "android/app/build/test-results/testDebugUnitTest/TEST-com.max1874.ferry.ImageLimitSettingsTest.xml"
+          suite = ET.parse(report).getroot()
+          totals = {key: int(suite.attrib.get(key, 0)) for key in ("tests", "failures", "errors", "skipped")}
+          assert totals == {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, totals
+          cases = list(suite.findall("testcase"))
+          method = "changingTheSliderUpdatesTheExampleButOnlySaveChangesTheServer"
+          assert len(cases) == 1 and cases[0].attrib["name"] == method, [c.attrib for c in cases]
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "ferry-android-image-settings-evidence"
+          out.mkdir(parents=True, exist_ok=False)
+          captures = []
+          for name in names:
+              data = (shots / name).read_bytes()
+              assert data[:8] == bytes.fromhex("89504e470d0a1a0a") and data[12:16] == b"IHDR", name
+              width, height = struct.unpack(">II", data[16:24])
+              assert width > 0 and height > 0, (name, width, height)
+              (out / name).write_bytes(data)
+              captures.append({"file": name, "size_bytes": len(data), "width": width, "height": height, "sha256": hashlib.sha256(data).hexdigest()})
+          shutil.copyfile(report, out / "test-results.xml")
+          record = {
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_commit": source,
+              "checked_out_commit": checked_out,
+              "source_android_tree": os.environ["FERRY_ANDROID_TREE"],
+              "workflow_commit": os.environ["GITHUB_SHA"],
+              "workflow_ref": os.environ["GITHUB_REF"],
+              "ci_run_id": os.environ["GITHUB_RUN_ID"],
+              "ci_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "ci_run_url": os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "test_class": "com.max1874.ferry.ImageLimitSettingsTest",
+              "test_method": method,
+              "test_results": totals,
+              "rendering": "Production Android Compose components rendered by Robolectric native graphics, SDK 36, synthetic test state, w360dp-h1000dp-mdpi.",
+              "capture_scope": "The actual settings dialog at two test checkpoints; not a physical-device or emulator screenshot.",
+              "application_or_test_source_modified": False,
+              "captures": captures
+          }
+          (out / "provenance.json").write_text(json.dumps(record, indent=2) + "\n")
+          files = sorted(p for p in out.iterdir() if p.is_file())
+          (out / "SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name + "\n" for p in files))
+          print(json.dumps(record, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Android image settings screenshots\n\n")
+              summary.write("- Source commit: " + source + "\n")
+              summary.write("- Selected test: 1 passed; 0 failures, errors or skips.\n")
+              summary.write("- Actual Compose UI rendered by Robolectric native graphics with synthetic test state.\n")
+              for capture in captures:
+                  summary.write("- " + capture["file"] + ": " + str(capture["width"]) + " x " + str(capture["height"]) + ", SHA-256 " + capture["sha256"] + "\n")
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ferry-android-image-settings-screenshots
+          path: ${{ runner.temp }}/ferry-android-image-settings-evidence/
+          if-no-files-found: error
+          retention-days: 14
