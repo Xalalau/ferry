@@ -92,6 +92,8 @@ function showImageGallery({origin, entries, initial, trigger, read, thumbnail, c
       if (slot.ownedURL) URL.revokeObjectURL(slot.ownedURL);
       slot.ownedURL = null;
       slot.button.title = 'Thumbnail unavailable. Select to open the image.';
+    } finally {
+      if (current()) slot.settled = true;
     }
   }
   function makeSlot(entry) {
@@ -108,7 +110,13 @@ function showImageGallery({origin, entries, initial, trigger, read, thumbnail, c
       (entries.length === 1 && [previous, next].includes(document.activeElement));
     index = i;
     const entry = entries[i];
-    if (dialog.dataset.messageId !== entry.message.id) zoom.reset();
+    const selectionChanged = dialog.dataset.messageId !== entry.message.id;
+    if (selectionChanged) zoom.reset();
+    // A new explicit selection takes the shared read slot before unfinished
+    // strip work. Completed thumbnails retain their element and owned URL.
+    if (selectionChanged) for (const [item,slot] of slots) {
+      if (slot.started && !slot.settled) release(item,slot);
+    }
     dialog.dataset.messageId = entry.message.id;
     dialog.setAttribute('aria-label',entry.message.file.name);
     caption.textContent = `${i+1} / ${entries.length} · ${entry.message.file.name}`;
