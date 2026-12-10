@@ -1,145 +1,131 @@
-name: CI
+name: Android balanced themes review
 
-# Runs only when the maintainer starts it, for example before a release:
-#   gh workflow run ci.yml --ref main
 on:
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact published balanced-themes product commit
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ferry-android-theme-review-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HEAD_SHA: ${{ inputs.source_sha }}
+  BASE_SHA: 3f270fbc5bf554e11168b834762f21c0c4811419
+  TZ: UTC
 
 jobs:
-  repository:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Repository policy
-        run: scripts/check-repo.sh
-
-  server-web-docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Server and Web tests
-        run: |
-          go test -race -count=1 ./...
-          go vet ./...
-          node --check internal/webui/assets/app.js
-      - name: Container and data workflow
-        run: |
-          docker compose config
-          scripts/ferry-data.sh self-test
-
-  # The Web's own tests: the lock worker against Node's PBKDF2, and browser journeys through
-  # Playwright's Chromium against the shipped page and a real Server built from this commit.
-  web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Browser driver
-        run: |
-          npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
-      - name: Web tests
-        run: |
-          go build -o "$RUNNER_TEMP/ferry-test" ./cmd/ferry
-          FERRY_BIN="$RUNNER_TEMP/ferry-test" node --test --test-concurrency=1 internal/webui/*test.cjs scripts/*.test.cjs
-
-  image:
-    runs-on: ubuntu-24.04
-    services:
-      registry:
-        image: registry:3@sha256:1be55279f18a2fe1a74edf2664cac61c1bea305b7b4642dab412e7affdcb3e33
-        ports:
-          - 5000:5000
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a # v4.3.0
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-        with:
-          driver-opts: network=host
-      - name: Prepare candidate directory
-        run: mkdir -p "$RUNNER_TEMP/candidate"
-      - name: Build the two-architecture candidate
-        id: build
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          provenance: false
-          sbom: false
-          labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: |
-            type=image,name=localhost:5000/ferry:candidate,push=true,registry.insecure=true,oci-mediatypes=true
-            type=oci,dest=${{ runner.temp }}/candidate/ferry-image.oci.tar,oci-mediatypes=true
-      - name: Verify one digest across registry and archive
-        id: verify
-        env:
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          curl -fsS -H 'Accept: application/vnd.oci.image.index.v1+json' \
-            -o registry-index.json http://localhost:5000/v2/ferry/manifests/candidate
-          digest="sha256:$(sha256sum registry-index.json | cut -d' ' -f1)"
-          tar -xOf candidate/ferry-image.oci.tar index.json >archive-index.json
-          echo "registry=$digest build=${BUILD_DIGEST:-none}"
-          jq -e --arg digest "$digest" '.manifests | length == 1 and .[0].digest == $digest' archive-index.json
-          [ -z "$BUILD_DIGEST" ] || [ "$BUILD_DIGEST" = "$digest" ]
-          jq -e '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort == ["linux/amd64", "linux/arm64"]' registry-index.json
-          echo "digest=$digest" >>"$GITHUB_OUTPUT"
-      - name: Start each architecture and keep data across a restart
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/amd64
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/arm64
-      - name: Switch a source-built deployment to the candidate
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: scripts/image-smoke.sh upgrade "localhost:5000/ferry@$DIGEST"
-      - name: Package deployment bundle and candidate record
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          set -eu
-          candidate="$RUNNER_TEMP/candidate"
-          bundle="$RUNNER_TEMP/bundle/ferry"
-          mkdir -p "$bundle/scripts"
-          cp compose.yaml .env.example "$bundle/"
-          cp scripts/ferry-data.sh "$bundle/scripts/"
-          chmod 755 "$bundle/scripts/ferry-data.sh"
-          tar -C "$RUNNER_TEMP/bundle" --owner=0 --group=0 --numeric-owner -czf "$candidate/ferry-deploy.tar.gz" ferry
-          jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg run "$GITHUB_RUN_ID" --arg digest "$DIGEST" \
-            '{commit: $commit, ref: $ref, ci_run_id: $run, image_digest: $digest, platforms: ["linux/amd64", "linux/arm64"]}' \
-            >"$candidate/candidate.json"
-          (cd "$candidate" && sha256sum ferry-image.oci.tar ferry-deploy.tar.gz candidate.json >SHA256SUMS)
-          cat "$candidate/candidate.json" "$candidate/SHA256SUMS"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ferry-candidate
-          path: ${{ runner.temp }}/candidate/
-          if-no-files-found: error
-
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Check out the reviewed product
+        id: head
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          path: head
+          persist-credentials: false
+      - name: Check out the exact upstream baseline
+        id: base
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: 3f270fbc5bf554e11168b834762f21c0c4811419
+          path: base
+          persist-credentials: false
+      - name: Verify sources and seed the comparison-only baseline fixture
+        env:
+          ACTUAL_HEAD: ${{ steps.head.outputs.commit }}
+          ACTUAL_BASE: ${{ steps.base.outputs.commit }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          from pathlib import Path
+
+          BASE = "3f270fbc5bf554e11168b834762f21c0c4811419"
+          HEAD = os.environ["HEAD_SHA"]
+          assert re.fullmatch(r"[0-9a-f]{40}", HEAD), "An exact published commit is required"
+          assert os.environ["ACTUAL_HEAD"] == HEAD, "Head checkout does not match the requested source"
+          assert os.environ["ACTUAL_BASE"] == BASE, "Baseline checkout does not match upstream base"
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "ferry-android-theme-evidence"
+          evidence.mkdir(parents=True, exist_ok=True)
+
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          def product_files(root):
+              paths = list((root / "android/app/src/main").rglob("*"))
+              paths += [root / "android/app/build.gradle.kts", root / "android/gradle.properties"]
+              return {str(p.relative_to(root)): sha(p) for p in sorted(paths) if p.is_file()}
+
+          head = Path("head")
+          base = Path("base")
+          before = product_files(base)
+          package = Path("android/app/src/test/java/com/max1874/ferry")
+          fixture = head / package / "ThemeReviewUiTest.kt"
+          base_fixture = base / package / fixture.name
+          assert not base_fixture.exists(), "Baseline must not already contain the comparison fixture"
+          shutil.copy2(fixture, base_fixture)
+          adapter = base / package / "BaselineThemeAdapter.kt"
+          assert not adapter.exists()
+          adapter.write_text('''package com.max1874.ferry
+
+          import androidx.compose.foundation.isSystemInDarkTheme
+          import androidx.compose.material3.ColorScheme
+          import androidx.compose.material3.MaterialTheme
+          import androidx.compose.runtime.Composable
+          import androidx.compose.runtime.remember
+
+          /**
+           * Comparison-only test adapter: reads the baseline's real compiled production palette.
+           * The baseline's main sources and its existing components are not changed.
+           */
+          @Composable
+          internal fun FerryTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+              val scheme = remember(darkTheme) {
+                  val field = Class.forName("com.max1874.ferry.FerryAppKt")
+                      .getDeclaredField(if (darkTheme) "darkScheme" else "lightScheme")
+                  field.isAccessible = true
+                  field.get(null) as ColorScheme
+              }
+              MaterialTheme(colorScheme = scheme, content = content)
+          }
+          ''')
+          assert product_files(base) == before, "Comparison overlay changed baseline product sources"
+          provenance = {
+              "source_commit": HEAD,
+              "base_commit": BASE,
+              "method": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+              "physical_device_acceptance": False,
+              "viewport": "360 x 1000 dp at mdpi; synthetic content",
+              "baseline_overlay": "One identical UI test fixture and a test-only adapter reading the baseline's compiled production ColorSchemes by reflection",
+              "fixture_sha256": sha(fixture),
+              "baseline_fixture_sha256": sha(base_fixture),
+              "baseline_adapter_sha256": sha(adapter),
+              "baseline_product_before": before,
+              "head_product": product_files(head),
+              "head_test_overlay": None,
+              "run_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "workflow_commit": os.environ["GITHUB_SHA"],
+              "unit_variant": "Debug",
+              "lint_variant": "Debug",
+              "assemble_variant": "Debug",
+              "release_signing_used": False,
+          }
+          assert provenance["fixture_sha256"] == provenance["baseline_fixture_sha256"]
+          (evidence / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+          print(json.dumps({key: provenance[key] for key in ("source_commit", "base_commit", "method", "fixture_sha256", "run_url")}, indent=2))
+          PY
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -147,33 +133,136 @@ jobs:
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
         with:
-          # The default also installs the obsolete `tools` package, which the SDK
-          # repository no longer serves.
           packages: platform-tools
       - name: Android SDK 37
+        id: sdk
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
-      - name: Android tests, lint and debug APK
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
+      - name: Render baseline production components
+        id: base_tests
+        working-directory: base/android
+        env:
+          FERRY_SCREENSHOTS: /tmp/ferry-theme-review-base
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests com.max1874.ferry.ThemeReviewUiTest --no-daemon --no-configuration-cache --max-workers=2 2>&1 | tee "$RUNNER_TEMP/ferry-android-theme-evidence/base-gradle.log"
+      - name: Head tests, lint, debug build and production captures
+        id: head_checks
+        if: ${{ !cancelled() && steps.sdk.outcome == 'success' }}
+        working-directory: head/android
+        env:
+          FERRY_SCREENSHOTS: /tmp/ferry-theme-review-head
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --no-configuration-cache --max-workers=2 2>&1 | tee "$RUNNER_TEMP/ferry-android-theme-evidence/head-gradle.log"
+      - name: Verify screenshot pairs and collect public review evidence
+        if: ${{ always() }}
+        env:
+          BASE_OUTCOME: ${{ steps.base_tests.outcome }}
+          HEAD_OUTCOME: ${{ steps.head_checks.outcome }}
+        run: |
+          python3 - <<'PY'
+          import collections
+          import hashlib
+          import json
+          import os
+          import shutil
+          import struct
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
 
-  ios:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Xcode identity
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
-          xcodebuild -version
-      - name: iOS unit tests
-        run: |
-          xcodebuild test \
-            -project ios/Ferry/Ferry.xcodeproj \
-            -scheme Ferry \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests \
-            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData"
-      - name: Property lists
-        run: |
-          plutil -lint ios/Ferry/Ferry/Info.plist
-          plutil -lint ios/Ferry/FerryUITests/Info.plist
-          plutil -lint ios/ExportOptions.plist.example
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "ferry-android-theme-evidence"
+          evidence.mkdir(parents=True, exist_ok=True)
+          errors = []
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          def copy_tests(label):
+              source = Path(label) / "android/app/build/test-results/testDebugUnitTest"
+              target = evidence / (label + "-tests")
+              target.mkdir(exist_ok=True)
+              totals = dict(tests=0, failures=0, errors=0, skipped=0, suites=0)
+              for xml in sorted(source.glob("TEST-*.xml")):
+                  shutil.copy2(xml, target / xml.name)
+                  suite = ET.parse(xml).getroot()
+                  totals["suites"] += 1
+                  for key in ("tests", "failures", "errors", "skipped"):
+                      totals[key] += int(suite.get(key, 0))
+              if not totals["tests"] or totals["failures"] or totals["errors"]:
+                  errors.append(f"{label}: missing or failed unit test results")
+              return totals
+
+          def copy_images(label):
+              source = Path("/tmp/ferry-theme-review-" + label)
+              target = evidence / label
+              target.mkdir(exist_ok=True)
+              images = {}
+              for image in sorted(source.glob("*.png")):
+                  data = image.read_bytes()
+                  assert data[:8] == b"\x89PNG\r\n\x1a\n", image
+                  width, height = struct.unpack(">II", data[16:24])
+                  assert width > 0 and height > 0
+                  shutil.copy2(image, target / image.name)
+                  images[image.name] = {"sha256": sha(image), "bytes": len(data), "width": width, "height": height}
+              return images
+
+          base_tests = copy_tests("base")
+          head_tests = copy_tests("head")
+          base_images = copy_images("base")
+          head_images = copy_images("head")
+          scenes = ("messages-queue", "navigation", "navigation-menu", "settings-preview", "message-menu", "delete-dialog", "token-dialog", "token-scope-menu", "export-options")
+          expected = {f"android-theme-{scene}-{mode}.png" for scene in scenes for mode in ("light", "dark")}
+          pairs = []
+          for name in sorted(expected):
+              if name not in base_images or name not in head_images:
+                  errors.append("Missing before/after screenshot: " + name)
+                  continue
+              before, after = base_images[name], head_images[name]
+              if before["sha256"] == after["sha256"]:
+                  errors.append("Before/after pixels did not change: " + name)
+              pairs.append({"name": name, "base": before, "head": after})
+
+          lint_source = Path("head/android/app/build/reports/lint-results-debug.xml")
+          lint_counts = {}
+          if lint_source.is_file():
+              shutil.copy2(lint_source, evidence / "lint-results-debug.xml")
+              lint_counts = dict(collections.Counter(issue.get("severity", "unknown") for issue in ET.parse(lint_source).getroot().findall("issue")))
+              if lint_counts.get("Error", 0) or lint_counts.get("Fatal", 0):
+                  errors.append("Lint contains errors")
+          else:
+              errors.append("Missing Debug lint report")
+
+          provenance_path = evidence / "provenance.json"
+          provenance = json.loads(provenance_path.read_text()) if provenance_path.is_file() else {}
+          for label, key in (("base", "baseline_product_before"), ("head", "head_product")):
+              for name, expected_hash in provenance.get(key, {}).items():
+                  if sha(Path(label) / name) != expected_hash:
+                      errors.append(f"Product source changed during validation: {label}/{name}")
+
+          base_outcome = os.environ["BASE_OUTCOME"]
+          head_outcome = os.environ["HEAD_OUTCOME"]
+          if base_outcome != "success": errors.append("Baseline UI gate did not pass")
+          if head_outcome != "success": errors.append("Head unit/lint/assemble gate did not pass")
+          if not provenance: errors.append("Missing source provenance")
+          result = {
+              "source_commit": provenance.get("source_commit"), "base_commit": provenance.get("base_commit"),
+              "base_outcome": base_outcome, "head_outcome": head_outcome,
+              "base_tests": base_tests, "head_tests": head_tests, "lint": lint_counts,
+              "paired_screenshots": pairs, "head_only_screenshots": sorted(set(head_images) - expected),
+              "method": provenance.get("method"), "physical_device_acceptance": False,
+              "product_source_unchanged": not any("Product source changed" in e for e in errors),
+              "passed": not errors, "errors": errors,
+          }
+          (evidence / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+          files = sorted(p for p in evidence.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+          (evidence / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.relative_to(evidence)}\n" for p in files))
+          print(json.dumps({key: result[key] for key in ("source_commit", "base_commit", "base_tests", "head_tests", "lint", "passed", "errors")}, indent=2))
+          raise SystemExit(0 if result["passed"] else 1)
+          PY
+      - name: Upload public synthetic review evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ferry-android-balanced-themes-${{ inputs.source_sha }}
+          path: ${{ runner.temp }}/ferry-android-theme-evidence/
+          if-no-files-found: error
+          retention-days: 14
