@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      FERRY_SOURCE_COMMIT: dac64e4cd3ea6fa1b477bf74e4e3734673efc682
+      FERRY_SOURCE_COMMIT: 5ee1f172a90418766e8f7355f939e0b85928c9e0
       FERRY_ANDROID_TREE: 1919c0df477f445d6012dd381eec8e331b6aa3f7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: dac64e4cd3ea6fa1b477bf74e4e3734673efc682
+          ref: 5ee1f172a90418766e8f7355f939e0b85928c9e0
           persist-credentials: false
       - name: Verify source checkout
         env:
