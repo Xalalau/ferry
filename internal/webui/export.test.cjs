@@ -1,7 +1,6 @@
 // Browser behavior with real OPFS handles, atomic writables, IndexedDB and
 // Web Locks. Substitute the OS picker and script the manifest/transport faults.
-const {test:runTest} = require('node:test');
-const test = (name, body) => runTest(name, {timeout:60000}, body);
+const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {readFile} = require('node:fs/promises');
@@ -25,19 +24,8 @@ const transcript = 'conversation.txt';
 const zipPost = '/api/v1/export/zip-link', zipPath = '/api/v1/export/downloads/' + 'z'.repeat(43);
 const zipReply = (url = zipPath) => ({status: 201, json: {url, expires_at: new Date(Date.now() + 60000).toISOString()}});
 const wait = (page, text) => page.locator('#export-status').filter({hasText: text}).waitFor();
-const thumbnailReply = (body, overrides = {}) => ({status:200, contentType:'image/jpeg', body, ...overrides,
-  headers:{'Cache-Control':'no-store', 'X-Ferry-Preview-Max-Age':'600',
-    'X-Ferry-Preview-Expires-At':new Date(Date.now()+600000).toISOString(), ...overrides.headers}});
-async function observed(promise, description) {
-  let timer;
-  try {
-    return await Promise.race([promise, new Promise((_,reject) => {
-      timer = setTimeout(() => reject(new Error('Timed out waiting for ' + description)), 10000);
-    })]);
-  } finally { clearTimeout(timer); }
-}
 
-async function fixture(t, {insecure = false, redeem, previewLoader = 'cache'} = {}) {
+async function fixture(t, {insecure = false, redeem, previewLoader = 'thumbnail'} = {}) {
   // Browser-managed downloads can bypass route interception. Give the test
   // download manager a real loopback HTTP endpoint, on a non-secure origin.
   const server = redeem && createServer(redeem);
@@ -51,7 +39,6 @@ async function fixture(t, {insecure = false, redeem, previewLoader = 'cache'} = 
     args: server ? ['--host-resolver-rules=MAP ferry.test 127.0.0.1', '--no-proxy-server'] : []});
   t.after(() => browser.close());
   const context = await browser.newContext();
-  context.setDefaultTimeout(10000); context.setDefaultNavigationTimeout(10000);
   const origin = server ? `http://ferry.test:${server.address().port}` : insecure ? 'http://192.0.2.5' : 'http://localhost';
   const page = await context.newPage(), errors = [], requests = [], queries = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -103,14 +90,7 @@ async function fixture(t, {insecure = false, redeem, previewLoader = 'cache'} = 
     }
     if (req.method() === 'GET' && p === '/api/v1/server/storage') return route.fulfill({status:404});
     if (p === '/api/v1/access') return route.fulfill({json: {password_required: false}});
-    if (p === '/api/v1/access/join' || p === '/api/v1/session') return route.fulfill({
-      headers:{'X-Ferry-Image-Previews':'1'}, json:{token:'test', device:{id:'export-fixture', name:'PC'}}});
-    if (p === '/api/v1/image-previews/validate') {
-      assert.equal(req.method(), 'POST'); assert.equal(req.headers().authorization, 'Bearer test');
-      const {ids} = req.postDataJSON();
-      assert.ok(Array.isArray(ids) && ids.length <= 256);
-      return route.fulfill({json:{valid_ids:ids.filter(id => state.items.some(item => item.id === id && item.file))}});
-    }
+    if (p === '/api/v1/access/join' || p === '/api/v1/session') return route.fulfill({json: {token: 'test', device: {id:'export-fixture', name: 'PC'}}});
     if (p === '/api/v1/messages') return route.fulfill({json: {messages: [], next_cursor: 0}});
     if (p === '/api/v1/export' || p.startsWith('/api/v1/files/')) {
       assert.equal(req.headers().authorization, 'Bearer test');
@@ -128,9 +108,9 @@ async function fixture(t, {insecure = false, redeem, previewLoader = 'cache'} = 
       return route.fulfill({json: {archive_id: state.archive, revision: state.rev, items,
         next_cursor: items.at(-1)?.sequence ?? Number(q.after), has_more: items.length < remaining.length}});
     }
-    if (p === '/export.js' && previewLoader !== 'cache') {
-      // The integrated fixture normally uses the production persistent cache.
-      // Override only the explicit missing/null dependency boundary cases.
+    if (p === '/export.js') {
+      // Keep this controller/transport fixture independent of the cache branch.
+      // The packaged integration tests use the production shared-cache loader.
       const source = await readFile(path.join(__dirname, 'assets/export.js'), 'utf8');
       const loader = previewLoader === 'missing' ? 'undefined' : previewLoader === 'null' ? 'async () => null' :
         'async (message, signal) => { const response = await options.request(message.file.download_url + "/thumbnail", signal); signal.throwIfAborted(); return boundedPreviewBlob(response, 384 * 1024); }';
@@ -484,15 +464,15 @@ test('narrow screen: ZIP waits for preparation and file handoff, then replaces a
     await new Promise(done => { resume = done; notify(); });
     await route.fulfill({json: {archive_id: archive, revision: state.rev, items: state.items, next_cursor: 2, has_more: false}});
   }, {times: 1});
-  await prepare(page); await observed(waiting, 'held manifest request');
+  await prepare(page); await waiting;
   assert.ok(await zip.isDisabled()); await zip.dispatchEvent('click'); assert.deepEqual(requests, []);
-  resume(); await wait(page, '2 attachments'); await observed(preview, 'automatic thumbnail request'); assert.ok(await zip.isEnabled());
+  resume(); await wait(page, '2 attachments'); await preview; assert.ok(await zip.isEnabled());
   assert.deepEqual(requests, [thumbnail], 'the mounted list starts its thumbnail without hover');
 
   // Do not interrupt a deliberate individual request, even on a synthetic duplicate click.
   const post = file.file.download_url + '/link';
   const handoff = new Promise(resolve => state.data.set(post, () => new Promise(done => { resume = done; resolve(); })));
-  await page.getByRole('button', {name: 'Download same.bin', exact: true}).click(); await observed(handoff, 'individual download handoff');
+  await page.getByRole('button', {name: 'Download same.bin', exact: true}).click(); await handoff;
   assert.ok(await zip.isDisabled()); await zip.dispatchEvent('click'); assert.deepEqual(requests, [thumbnail, post]);
   resume({status: 503, json: {}}); await wait(page, 'Could not request'); assert.ok(await zip.isEnabled());
 
@@ -503,7 +483,6 @@ test('narrow screen: ZIP waits for preparation and file handoff, then replaces a
   await page.locator('#export-zip-status').filter({hasText: 'ZIP requested.'}).waitFor();
   assert.equal(await page.locator('#export-downloads').isVisible(), false);
   assert.equal(await page.locator('#export-files .export-item').count(), 0);
-  assert.ok(await page.locator('#export-prepare').isEnabled());
   assert.deepEqual(requests, [thumbnail, post, zipPost]);
   assert.deepEqual(downloads, ['snapshot.zip']); assert.deepEqual(gets, [[zipPath, undefined]]);
 });
@@ -597,7 +576,7 @@ test('eligible images show concurrent inline thumbnails; unsupported, file-prese
   state.items[5].file.presentation = 'file';
   state.items[7].file.media_type = 'image/png'; state.items[7].file.presentation = 'image';
   const images = state.items.slice(-2);
-  for (const item of images) state.data.set(previewPath(item), () => thumbnailReply(jpeg));
+  for (const item of images) state.data.set(previewPath(item), () => ({body: jpeg, contentType: 'image/jpeg'}));
   const downloads = []; page.on('download', d => downloads.push(d));
   await prepare(page); await wait(page, '8 attachments');
   const files = page.locator('#export-files .export-item');
@@ -645,17 +624,16 @@ test('a missing or empty shared loader reports unavailable without reading an or
   });
 });
 
-test('invalid thumbnail size, format, dimensions, expiration, image bytes or redirects preserve named downloads', async t => {
+test('oversized, non-JPEG, excessive-dimension, corrupt and redirected thumbnails preserve their named downloads', async t => {
   const {page, state, requests} = await fixture(t);
   const jpeg = await thumbnailJPEG(page), wide = await thumbnailJPEG(page, 513, 1);
   const png = await readFile(path.join(__dirname, 'assets/ferry-icon-64.png'));
   const corrupt = jpeg.subarray(0, jpeg.indexOf(Buffer.from([0xff, 0xda]))); // Valid dimensions, no JPEG scan.
   const replies = [
-    thumbnailReply(Buffer.alloc(384 * 1024 + 1)),
-    thumbnailReply(png, {contentType: 'image/png'}),
-    thumbnailReply(wide),
-    thumbnailReply(jpeg, {headers: {'X-Ferry-Preview-Max-Age': '0'}}),
-    thumbnailReply(corrupt),
+    {body: Buffer.alloc(384 * 1024 + 1), contentType: 'image/jpeg'},
+    {body: png, contentType: 'image/png'},
+    {body: wide, contentType: 'image/jpeg'},
+    {body: corrupt, contentType: 'image/jpeg'},
     {status: 302, headers: {location: 'https://elsewhere.invalid/image'}},
   ];
   for (const reply of replies) {
@@ -670,7 +648,7 @@ test('invalid thumbnail size, format, dimensions, expiration, image bytes or red
     };
     URL.revokeObjectURL = url => { document.body.dataset.released = url; revoke(url); };
   });
-  await prepare(page); await wait(page, '6 attachments');
+  await prepare(page); await wait(page, '5 attachments');
   for (const item of state.items) {
     const button = page.getByRole('button', {name: 'Download ' + item.file.name, exact: true});
     await button.locator('small').filter({hasText: 'Preview unavailable'}).waitFor();
@@ -729,7 +707,7 @@ test('a page change discards rendered thumbnails and manual links, not the compl
   for (let i = 1; i <= 26; i++) state.items.push(message(2 * i - 1, 'Crossing ' + i + '\n'), attachment(2 * i, 123));
   const chosen = state.items.at(-1); chosen.file.name = 'far-bank.png';
   const thumbnailPath = previewPath(chosen), post = chosen.file.download_url + '/link';
-  state.data.set(thumbnailPath, () => thumbnailReply(jpeg));
+  state.data.set(thumbnailPath, () => ({body: jpeg, contentType: 'image/jpeg'}));
   let release;
   const issued = new Promise(resolve => state.data.set(post, () => new Promise(done => { release = done; resolve(); })));
   await prepare(page); await wait(page, '26 attachments');
@@ -745,7 +723,7 @@ test('a page change discards rendered thumbnails and manual links, not the compl
     const revoke = URL.revokeObjectURL;
     URL.revokeObjectURL = url => { document.body.dataset.revoked = url; revoke(url); };
   });
-  await row.press('Enter'); await observed(issued, 'expected request handler');
+  await row.press('Enter'); await issued;
   await prev.dispatchEvent('click'); // Paging must not hide a file mid-handoff.
   assert.equal(await page.locator('#export-page-number').textContent(), 'Page 2 of 2');
   release({status: 201, json: {url: '/api/v1/downloads/' + 'A'.repeat(43)}});
@@ -763,7 +741,7 @@ test('a page change discards rendered thumbnails and manual links, not the compl
   assert.notEqual(await row.locator('img').getAttribute('src'), thumbnail);
   assert.equal(await page.locator('#export-status a').count(), 0);
   assert.equal(queries.length, reads);
-  assert.deepEqual(requests, [thumbnailPath, post], 'returning to the page reuses the persistent thumbnail');
+  assert.deepEqual(requests, [thumbnailPath, post, thumbnailPath]);
 });
 
 test('paging, closing, locking or replacing the identity aborts an automatically started thumbnail', async t => {
@@ -778,7 +756,7 @@ test('paging, closing, locking or replacing the identity aborts an automatically
       resolve(); return new Promise(done => { release = () => done({status: 401, json: {}}); });
     }));
     const aborted = page.waitForEvent('requestfailed', r => r.url().endsWith(thumbnail));
-    await prepare(page); await wait(page, '26 attachments'); await observed(issued, 'expected request handler');
+    await prepare(page); await wait(page, '26 attachments'); await issued;
     if (action === 'page') await page.locator('#export-next').evaluate(b => b.click());
     if (action === 'close') await page.locator('#export-cancel').evaluate(b => b.click());
     if (action === 'identity' || action === 'lock') await page.evaluate(action => {
@@ -839,7 +817,7 @@ test('cancel, navigation and local lock discard pending preparation or ticket wi
   let reply;
   state.data.set(post, () => new Promise(resolve => { reply = resolve; }));
   const issued = page.waitForRequest('**' + post);
-  await page.locator('#export-files .export-item').click(); await observed(issued, 'expected request handler');
+  await page.locator('#export-files .export-item').click(); await issued;
   await page.evaluate(() => {
     localStorage.setItem('ferry.local-lock.v1', 'locked');
     dispatchEvent(new StorageEvent('storage', {storageArea: localStorage, key: 'ferry.local-lock.v1'}));

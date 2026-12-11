@@ -5,7 +5,7 @@
 // The local profile photo and name are this device's shared photo and display
 // name; the server holds a copy. A run shows the sender's shared name when it
 // has one, else the device name; a message's stored sender never changes.
-function createSenderRuns(list, {request, message, agentIcon, profile: currentProfile, openProfile, resolveNode = node => node, suspended = () => false}) {
+function createSenderRuns(list, {request, message, agentIcon, profile: currentProfile, resolveNode = node => node, suspended = () => false, openProfile}) {
   const photos = new Map(); // `${device}:${revision}` -> {url, failed, waiting: Set<img>}
   let frames = new WeakMap(); // Metadata on every surface, without retaining removed result rows.
   let controller = new AbortController(), generation = 0, viewing = null;

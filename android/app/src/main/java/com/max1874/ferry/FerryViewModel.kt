@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
@@ -264,6 +266,8 @@ class FerryViewModel(
     private val videoImages = PreviewMemory<Bitmap> { it.allocationByteCount }
     private var imageLane = ImageReadLane()
     private val shownImages = mutableMapOf<String, Int>()
+    private var imageReconciliation: Job? = null
+    private var imageValidationFailed = false
     private var nextImageReconciliation = 0L
     private val imageJobs = mutableMapOf<String, Job>()
     private var photoTicket: String? = null
@@ -296,8 +300,6 @@ class FerryViewModel(
     private var favoriteHeadDirty = false
     private var bulkRecallJob: Job? = null
     private val loadingImages = mutableSetOf<String>()
-    // An evicted bitmap is reloadable on demand; a failed decode stays resolved.
-    private val evictedImages = mutableSetOf<String>()
     private var galleryImageLease: Any? = null
     private var galleryImages = emptyList<String>()
     private var active = true
@@ -1405,14 +1407,11 @@ class FerryViewModel(
     }
 
     private fun removeMessage(id: String) {
-        endpoint?.let { server -> token?.let { credential ->
-            runCatching { service.forgetImagePreview(server, credential, id) }.onFailure { error ->
-                mutableState.update { it.copy(statusMessage = "The deleted item's local preview could not be removed: ${readable(error)}") }
-            }
-        } }
+        val server = endpoint
+        val credential = token
+        if (server != null && credential != null) service.forgetImagePreview(server, credential, id)
         imageJobs.remove(id)?.cancel(); imageJobs.remove("full:$id")?.cancel()
         loadingImages.remove(id); loadingImages.remove("full:$id")
-        evictedImages.remove(id)
         metadata.forget(id); videoImages.forget(id)
         favoriteJobs.remove(id)?.cancel()
         retracted.add(id)
@@ -1476,7 +1475,6 @@ class FerryViewModel(
     }
 
     private fun clearImageTracking(clearShown: Boolean = true) {
-        evictedImages.clear()
         if (clearShown) shownImages.clear()
         galleryImageLease = null
         galleryImages = emptyList()
@@ -1545,26 +1543,47 @@ class FerryViewModel(
         job.start()
     }
 
+    private fun pauseImagePreviews() {
+        imageReconciliation?.cancel()
+        imageReconciliation = null
+        nextImageReconciliation = 0L
+        service.pauseImagePreviews()
+    }
+
     /** Check all persisted timelines after foreground/reconnect, and periodically while connected.
      * Expiry is complementary; deletion is resolved against the server's authoritative live set. */
-    private suspend fun reconcileImagePreviews(current: Long, parsed: ServerEndpoint, credential: String) {
-        if (!state.value.features.imagePreviews || elapsedMillis() < nextImageReconciliation) return
+    private fun reconcileImagePreviewsIfDue(current: Long, parsed: ServerEndpoint, credential: String) {
+        if (!state.value.features.imagePreviews || imageReconciliation != null || elapsedMillis() < nextImageReconciliation) return
         val ids = state.value.images.keys + state.value.fullImages.keys
-        val removed = service.reconcileImagePreviews(parsed, credential, ids)
-        currentCoroutineContext().ensureActive()
-        if (current != generation || !active || state.value.locked) return
-        removed.forEach { id ->
-            imageJobs.remove(id)?.cancel(); imageJobs.remove("full:$id")?.cancel()
-            loadingImages.remove(id); loadingImages.remove("full:$id")
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val removed = service.reconcileImagePreviews(parsed, credential, ids)
+                currentCoroutineContext().ensureActive()
+                if (current != generation || !active || state.value.locked) return@launch
+                removed.forEach { id ->
+                    imageJobs.remove(id)?.cancel(); imageJobs.remove("full:$id")?.cancel()
+                    loadingImages.remove(id); loadingImages.remove("full:$id")
+                }
+                // Images that failed while validation was unavailable load again.
+                val failed = if (imageValidationFailed) state.value.images.filterValues { it == null }.keys else emptySet()
+                imageValidationFailed = false
+                mutableState.update { state ->
+                    val full = state.fullImages - removed
+                    val unavailable = galleryImages.firstOrNull()?.takeIf { it in removed }
+                    // Keep a resolved failure for the open page: no image remains and no request is pending.
+                    state.copy(images = state.images - removed - failed,
+                        fullImages = if (unavailable != null) full + (unavailable to null) else full)
+                }
+                nextImageReconciliation = elapsedMillis() + 60_000L
+            } catch (error: Exception) {
+                // Failed validation leaves disk bytes unadmitted. The feed stays live and can retry it.
+                if (error !is CancellationException) imageValidationFailed = true
+            } finally {
+                if (imageReconciliation === currentCoroutineContext()[Job]) imageReconciliation = null
+            }
         }
-        mutableState.update { state ->
-            val full = state.fullImages - removed
-            val unavailable = galleryImages.firstOrNull()?.takeIf { it in removed }
-            // Keep a resolved failure for the open page: no image remains and no request is pending.
-            state.copy(images = state.images - removed,
-                fullImages = if (unavailable != null) full + (unavailable to null) else full)
-        }
-        nextImageReconciliation = elapsedMillis() + 60_000L
+        imageReconciliation = job
+        job.start()
     }
 
     internal val systemDownloads: Boolean get() = downloads?.available == true
@@ -3286,8 +3305,7 @@ class FerryViewModel(
     /** Keep the draft, queue, scroll position and picker request in RAM, behind a new opening. */
     private fun sealOpening() {
         // A manual lock suspends the authenticated preview session just like leaving the app.
-        service.pauseImagePreviews()
-        nextImageReconciliation = 0L
+        pauseImagePreviews()
         persistComposerDraft()
         interruptAgent()
         mutableState.update { it.copy(reply = null) }
@@ -3921,15 +3939,25 @@ class FerryViewModel(
         job.start()
     }
 
-    private fun retireImagePreviews(): String? =
-        endpoint?.let { server -> token?.let { credential ->
-            runCatching { service.retireImagePreviews(server, credential) }.exceptionOrNull()?.let {
-                "This connection's cached previews could not be removed: ${readable(it)}"
+    private fun retireImagePreviews() =
+        endpoint?.let { server -> token?.let { credential -> service.retireImagePreviews(server, credential) } }
+
+    private fun reportPreviewRetirement(removal: Deferred<Exception?>?, disconnected: Boolean = false) {
+        if (removal == null) return
+        val session = sessionGeneration
+        scope.launch {
+            val error = removal.await() ?: return@launch
+            if (session != sessionGeneration) return@launch
+            val warning = "This connection's cached previews could not be removed: ${readable(error)}"
+            mutableState.update {
+                if (disconnected) it.copy(statusMessage = listOfNotNull(it.statusMessage, warning).joinToString(" "))
+                else it.copy(credentialWarning = listOfNotNull(it.credentialWarning, warning).joinToString(" "))
             }
-        } }
+        }
+    }
 
     fun disconnect() {
-        val previewRemovalError = retireImagePreviews()
+        val previewRemoval = retireImagePreviews()
         notificationsDisconnected()
         val oldOrigin = endpoint?.origin
         val oldDevice = draftScope?.device
@@ -3947,15 +3975,15 @@ class FerryViewModel(
                 locked = it.locked, lockConfigured = it.lockConfigured,
                 statusMessage = listOfNotNull(removalError?.let {
                     "Disconnected for now, but the saved credential could not be removed: ${readable(it)}"
-                }, draftRemovalError, previewRemovalError).joinToString(" ").ifEmpty { null },
+                }, draftRemovalError).joinToString(" ").ifEmpty { null },
             )
         }
+        reportPreviewRetirement(previewRemoval, disconnected = true)
     }
 
     fun setActive(value: Boolean) {
         if (!value) {
-            service.pauseImagePreviews()
-            nextImageReconciliation = 0L
+            pauseImagePreviews()
             imageJobs.values.toList().forEach { it.cancel() }
             imageJobs.clear(); loadingImages.clear()
             mutableState.update { it.copy(fullImages = emptyMap()) }
@@ -4019,7 +4047,7 @@ class FerryViewModel(
 
     private fun resetSession(newEndpoint: ServerEndpoint, newToken: String?): Long {
         val changed = endpoint?.origin != newEndpoint.origin || token != newToken
-        val previewRemovalError = if (changed) retireImagePreviews() else null
+        val previewRemoval = if (changed) retireImagePreviews() else null
         if (changed) notificationsDisconnected()
         invalidateSession()
         endpoint = newEndpoint
@@ -4038,17 +4066,17 @@ class FerryViewModel(
                 isSending = false,
                 downloadingMessageId = null, downloadProgress = null, savedDownload = null, savedDownloads = emptyMap(), downloadError = null, downloadAsk = null,
                 sendError = null,
-                credentialWarning = previewRemovalError,
+                credentialWarning = null,
             )
         }
         draftRevision++
         fileRevision++
+        reportPreviewRetirement(previewRemoval)
         return generation
     }
 
     private fun invalidateSession() {
-        service.pauseImagePreviews()
-        nextImageReconciliation = 0L
+        pauseImagePreviews()
         persistComposerDraft()
         draftScope = null
         draftDirty = false
@@ -4227,8 +4255,9 @@ class FerryViewModel(
     private suspend fun refresh(current: Long): Boolean {
         val parsed = endpoint ?: return false
         val credential = token ?: return false
+        if (current != generation || !active || state.value.locked) return false
+        reconcileImagePreviewsIfDue(current, parsed, credential)
         try {
-            reconcileImagePreviews(current, parsed, credential)
             if (!state.value.legacyFeed && state.value.timelinePage.before == null) {
                 val snapshot = try { service.history(parsed, credential, History.TIMELINE) }
                     catch (error: PagingUnavailable) {
@@ -4279,8 +4308,8 @@ class FerryViewModel(
         } catch (_: CancellationException) {
             return false
         } catch (error: Exception) {
-            service.pauseImagePreviews()
-            nextImageReconciliation = 0L
+            if (current != generation || !active || state.value.locked || !currentCoroutineContext().isActive) return false
+            pauseImagePreviews()
             handle(error, current, authenticated = true)
             return false
         }
@@ -4358,7 +4387,7 @@ class FerryViewModel(
         if (current != generation || error is CancellationException) return
         stopStorageRead(clear = true)
         if (authenticated && isUnauthorized(error)) {
-            val previewRemovalError = retireImagePreviews()
+            val previewRemoval = retireImagePreviews()
             notificationsDisconnected()
             val oldEndpoint = endpoint
             val oldDevice = draftScope?.device
@@ -4379,10 +4408,10 @@ class FerryViewModel(
                     messages = emptyList(), draft = "", draftError = null,
                     statusMessage = "This device is no longer connected." + destinationWarning + queueWarning +
                         (removalError?.let { " Its saved credential could not be removed: ${readable(it)}" } ?: "") +
-                        (draftRemovalError?.let { " $it" } ?: "") +
-                        (previewRemovalError?.let { " $it" } ?: ""),
+                        (draftRemovalError?.let { " $it" } ?: ""),
                 )
             }
+            reportPreviewRetirement(previewRemoval, disconnected = true)
             return
         }
         mutableState.update {

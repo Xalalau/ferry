@@ -107,13 +107,13 @@ function showImageGallery({origin, entries, initial, trigger, read, thumbnail, c
   function select(i) {
     if (closed || i < 0 || i >= entries.length) return;
     const followFocus = strip.contains(document.activeElement) || document.activeElement === retry || document.activeElement === save ||
-      (entries.length === 1 && [previous, next].includes(document.activeElement));
+      (entries.length === 1 && [previous,next].includes(document.activeElement));
     index = i;
     const entry = entries[i];
     const selectionChanged = dialog.dataset.messageId !== entry.message.id;
-    if (selectionChanged) zoom.reset();
     // A new explicit selection takes the shared read slot before unfinished
     // strip work. Completed thumbnails retain their element and owned URL.
+    if (selectionChanged) zoom.reset();
     if (selectionChanged) for (const [item,slot] of slots) {
       if (slot.started && !slot.settled) release(item,slot);
     }
