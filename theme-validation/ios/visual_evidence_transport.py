@@ -26,13 +26,14 @@ from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-SOURCE = "96e5f8745dc781f9690f3a78ed626e512b28c50d"
-VISUAL = "196e03fab01600ebf2f230cb4c3c4ff93d98eb99"
+SOURCE = "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58"
+VISUAL = "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5"
 BASELINE = "3f270fbc5bf554e11168b834762f21c0c4811419"
 SOURCES = {"candidate": SOURCE, "visual": VISUAL, "before": BASELINE}
 ORIGINAL = {
     "run_url": "https://github.com/Xalalau/ferry/actions/runs/48710579911",
     "workflow_sha": "e6a813f13d02d1d7063e94833941b4893a080aaa",
+    "source_sha": "96e5f8745dc781f9690f3a78ed626e512b28c50d",
     "workflow_log_sha256": "dd35c7c01405e600ca01fe2e4d1b033fcbaa5be3394de64001a7d66717349bcf",
     "workflow_conclusion": "failure",
     "artifact_upload_result": "ENOTFOUND",
@@ -267,7 +268,7 @@ def named_attachment(entry: dict, name: str, suffix: str) -> bool:
 
 
 def bundle(args: argparse.Namespace) -> int:
-    require(args.source_sha == SOURCE, "The recovery source must remain frozen at 96e5.")
+    require(args.source_sha == SOURCE, "The recovery source must match the frozen final candidate.")
     require(RUN.fullmatch(args.run_url) is not None, "An exact capture-run URL is required.")
     require(re.fullmatch(r"[0-9a-f]{40}", args.workflow_sha) is not None,
             "An exact capture workflow SHA is required.")
@@ -394,8 +395,8 @@ def bundle(args: argparse.Namespace) -> int:
         "sources": SOURCES, "capture_only": True, "complete": complete,
         "original_execution": ORIGINAL, "candidate_build_passed": build_ok,
         "gates": gates, "counts": counts, "problems": problems, "warnings": warnings,
-        "boundary": "A separate visual collection on the unchanged product source. "
-                    "Its one probe and two capture methods do not replace or rerun all six original methods. "
+        "boundary": "A focused visual collection after the scoped modal tint follow-up. "
+                    "The original six methods retain source 96e5; this one probe and two captures do not replace them. "
                     "Synthetic Simulator evidence only; no physical-device acceptance.",
     })
     payloads["file-manifest.json"] = jbytes({

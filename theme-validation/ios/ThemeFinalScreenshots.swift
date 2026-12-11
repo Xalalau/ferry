@@ -107,8 +107,8 @@ final class ThemeFinalScreenshots: XCTestCase {
         app.terminate()
     }
 
-    /// Recover only the visual evidence lost to artifact DNS in run 48710579911.
-    /// The three original functional journeys already passed there and remain unselected.
+    /// Focused visual validation of the final modal tint binding.
+    /// The original functional journeys passed on source 96e5 in run 48710579911 and remain unselected.
     func testRecoverPrincipalVisualEvidence() throws {
         let app = launch()
         try connect(app, onboarding: "recovery-onboarding", captureInputError: false)

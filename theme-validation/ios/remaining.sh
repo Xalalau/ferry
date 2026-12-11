@@ -47,9 +47,13 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for
     'prior_candidate_partial_result':'a740 build and three color/probe tests passed; broad UI journey failed in Files after Light/Dark captures; native tint did not use the intended asset.',
     'executed_functional_run':'https://github.com/Xalalau/ferry/actions/runs/48710579911',
     'executed_functional_workflow':'e6a813f13d02d1d7063e94833941b4893a080aaa',
+    'executed_functional_source':'96e5f8745dc781f9690f3a78ed626e512b28c50d',
+    'prior_visual_run':'https://github.com/Xalalau/ferry/actions/runs/48719557355',
+    'prior_visual_result':'Build, one repeated probe, two captures and both transports passed. Send was cyan, but the two Change server Connect controls remained native blue and failed post-run pixel review.',
+    'prior_visual_log_sha256':'45647e5eda14f34afd3b3aefacfc23d3fdc5fe00c53d5fcae47255bac8da3dc6',
     'executed_functional_result':'Candidate build, two FerryThemeTests, one tag probe and three original UI journeys passed in the preserved job log. The overall job failed because both artifact uploads could not resolve DNS; its PNG/JSON artifacts are unavailable.',
     'executed_functional_log_sha256':'dd35c7c01405e600ca01fe2e4d1b033fcbaa5be3394de64001a7d66717349bcf',
-    'scope':'Visual evidence recovery only on the identical candidate. A fresh runner requires build-for-testing. Two focused capture methods recover ten app screenshots and four action frames; the unchanged tag probe is repeated only to recover its missing JSON and two atlases. No original functional journey or FerryThemeTests is repeated, and no unique-test counts are added.',
+    'scope':'Focused visual validation after one explicit ChangeServerView tint binding. A fresh runner requires build-for-testing. The same two capture methods collect ten app screenshots and four action frames, and the same tag probe retains its JSON and two atlases. The original six functional methods remain attributed to source 96e5; no original functional journey or FerryThemeTests is repeated, and no unique-test counts are added.',
     'boundary':'serial Simulator/XCTest; no physical-device acceptance'},indent=2)+'\n')
 PY
   sw_vers > "$output/runner.txt"

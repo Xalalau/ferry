@@ -1,15 +1,15 @@
-name: Ferry iOS visual evidence recovery
+name: Ferry iOS modal tint visual validation
 on:
   workflow_dispatch:
     inputs:
       candidate_sha:
         description: Exact isolated integration candidate
         required: true
-        default: 96e5f8745dc781f9690f3a78ed626e512b28c50d
+        default: ca063fef6d2a6c9b5be8bf93788763a8c13a6a58
       visual_sha:
         description: Independent visual PR source, for manifest comparison only
         required: true
-        default: 196e03fab01600ebf2f230cb4c3c4ff93d98eb99
+        default: c4a193fa12b537eca39c31f0ed99df0f9fc33cf5
       baseline_sha:
         description: Existing baseline capture source, for manifest comparison only
         required: true
@@ -57,7 +57,7 @@ jobs:
       - name: Prepare one existing Simulator and source manifests
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Build identical candidate for focused visual recovery
+      - name: Build final candidate for focused visual validation
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Recover the existing tag probe data and atlases
