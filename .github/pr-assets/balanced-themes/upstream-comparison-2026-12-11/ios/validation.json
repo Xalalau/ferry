@@ -1,0 +1,560 @@
+{
+  "schema_version": 1,
+  "platform": "iOS",
+  "result": "passed",
+  "run": {
+    "id": 48831298997,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+    "conclusion": "success",
+    "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d"
+  },
+  "sources": {
+    "candidate_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "visual_sha": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
+    "ios_tree_sha": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff",
+    "upstream_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "upstream_ios_tree_sha": "5ce35588546aeef8e6b5e553d1a4f14354ef08a8"
+  },
+  "before": {
+    "capture_acceptance": "passed",
+    "workflow_result": "failure",
+    "run": {
+      "id": 48815528503,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48815528503",
+      "conclusion": "failure",
+      "workflow_sha": "bed6c3c32a8516e2feddb25461099bf88df4e401"
+    },
+    "receipt": {
+      "path": "ios/before-validation.json",
+      "sha256": "547e172d3b5ec20b70cadd2f92fa6b47dd017dea38a3d23e0098269800c2c298",
+      "bytes": 25353
+    },
+    "manifest": {
+      "path": "ios/before-manifest.json",
+      "sha256": "d2e16f797a9348ff7f1668f5644a3fb2700cac01ad4719d3f5c70dcec884ab3a",
+      "bytes": 56116
+    },
+    "raw_app_pngs": 46,
+    "published_app_pngs": 45,
+    "excluded_app_captures": [
+      {
+        "name": "before-dark-settings-content.png",
+        "sha256": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+        "decision": "Exclude from gallery; preserve original in artifact.",
+        "reason": "Timeline content controls are clipped at the bottom; the frame mainly shows Appearance.",
+        "finding_kind": "capture framing / intended scene coverage",
+        "production_defect_claimed": false,
+        "decision_confirmed_by": "/root"
+      }
+    ],
+    "native_failure": {
+      "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+      "result": "failed",
+      "failure_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:06.2695020Z /Users/runner/work/ferry/ferry/candidate/ios/Ferry/FerryUITests/ThemeComparisonScreenshots.swift:419: error: -[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark] : failed - Missing element: \"Browse\" Button",
+      "failed_steps": [
+        "Capture the paired native Light and Dark scenes and validate compact branding",
+        "Verify and bundle only synthetic PNG and JSON evidence"
+      ],
+      "capture_reuse": "46 app PNGs retained with verified provenance; 45 accepted for the gallery, excluding Dark content-settings for clipped controls. Queue/file-card Before scenes were not produced."
+    },
+    "native_method_receipts": [
+      {
+        "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+        "result": "failed",
+        "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:10.1070290Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark]' failed (1584.642 seconds).",
+        "failure_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:06.2695020Z /Users/runner/work/ferry/ferry/candidate/ios/Ferry/FerryUITests/ThemeComparisonScreenshots.swift:419: error: -[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark] : failed - Missing element: \"Browse\" Button"
+      }
+    ],
+    "missing_captures": [
+      "attachments/before-dark-file-card.png",
+      "attachments/before-dark-queue-action-frame.json",
+      "attachments/before-dark-queue-composer-appearance.json",
+      "attachments/before-dark-queue.png",
+      "attachments/before-light-file-card.png",
+      "attachments/before-light-queue-action-frame.json",
+      "attachments/before-light-queue-composer-appearance.json",
+      "attachments/before-light-queue.png",
+      "attachments/before-scene-coverage.json"
+    ],
+    "boundary": "The accepted real upstream screenshots are reused from the failed Files picker journey. Their acceptance does not turn that run or method into a pass."
+  },
+  "after": {
+    "capture_acceptance": "passed",
+    "workflow_result": "success",
+    "run": {
+      "id": 48831298997,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+      "conclusion": "success",
+      "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d"
+    },
+    "receipt": {
+      "path": "ios/after-validation.json",
+      "sha256": "b9b7b5dbf64c2a6b65fe4b5ff82db64884c6fe1b47bb4150969b01dd6ba9a6be",
+      "bytes": 31698
+    },
+    "manifest": {
+      "path": "ios/after-manifest.json",
+      "sha256": "5c94c4faecbfbb6751a3612d9241ec8b1ec517fec4a77c2b2e78878593fb7d3d",
+      "bytes": 63065
+    },
+    "raw_app_pngs": 50,
+    "published_app_pngs": 49,
+    "excluded_app_captures": [
+      {
+        "name": "after-dark-settings-sending.png",
+        "sha256": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+        "gallery_eligible": false,
+        "reason": "The frame mainly shows Timeline features (inline audio/video, play bar, compact media controls, expiring messages and auto-cleanup). Only the Writing and sending section title appears at the bottom; its controls are outside the viewport. Exclude this After from the gallery and preserve the original in the workflow artifact. Do not manufacture a matched pair."
+      }
+    ],
+    "native_gates": {
+      "candidate-colors": 3,
+      "visual-ui-light-dark": 1,
+      "visual-ui-system": 1,
+      "visual-ui-contrast": 1
+    },
+    "executed_test_methods": [
+      {
+        "method": "FerryTests/FerryThemeTests/testTextAndControlOutlinesRemainReadableInBothAppearances",
+        "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:29.6948260Z Test Case '-[FerryTests.FerryThemeTests testTextAndControlOutlinesRemainReadableInBothAppearances]' passed (0.005 seconds)."
+      },
+      {
+        "method": "FerryTests/FerryThemeTests/testIncreaseContrastStrengthensSecondaryTextAndControlOutlines",
+        "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:29.4947460Z Test Case '-[FerryTests.FerryThemeTests testIncreaseContrastStrengthensSecondaryTextAndControlOutlines]' passed (0.003 seconds)."
+      },
+      {
+        "method": "FerryTests/ThemeTagRendering/testNativeTagCompositionInLightAndDark",
+        "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:30.6982530Z Test Case '-[FerryTests.ThemeTagRendering testNativeTagCompositionInLightAndDark]' passed (1.701 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+        "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:49:46.9951260Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark]' passed (1228.080 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeComparisonScreenshots/testSystemDarkAndManualLight",
+        "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:56:08.8602070Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testSystemDarkAndManualLight]' passed (322.935 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeComparisonScreenshots/testIncreasedContrastDark",
+        "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:59:17.2612020Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testIncreasedContrastDark]' passed (104.760 seconds)."
+      }
+    ],
+    "composer_guard_count": 6,
+    "brand_guard_count": 4,
+    "composer_measurements": [
+      {
+        "capture": "after-light-timeline.png",
+        "editor_encoded_rgb_median": 0.9738562091503268,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9738562091503268,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "keyboard_present": false,
+        "refined_send_guard_applied": true,
+        "passed": true
+      },
+      {
+        "capture": "after-light-composer-focused.png",
+        "editor_encoded_rgb_median": 0.9738562091503268,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9738562091503268,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          1368,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          1453,
+          103,
+          88
+        ],
+        "keyboard_present": true,
+        "refined_send_guard_applied": true,
+        "passed": true
+      },
+      {
+        "capture": "after-light-queue.png",
+        "editor_encoded_rgb_median": 0.9738562091503268,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9738562091503268,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "keyboard_present": false,
+        "refined_send_guard_applied": true,
+        "passed": true
+      },
+      {
+        "capture": "after-dark-timeline.png",
+        "editor_encoded_rgb_median": 0.11895424836601307,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.11895424836601307,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "keyboard_present": false,
+        "refined_send_guard_applied": true,
+        "passed": true
+      },
+      {
+        "capture": "after-dark-composer-focused.png",
+        "editor_encoded_rgb_median": 0.12156862745098039,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.12156862745098039,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          1368,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          1453,
+          103,
+          88
+        ],
+        "keyboard_present": true,
+        "refined_send_guard_applied": true,
+        "passed": true
+      },
+      {
+        "capture": "after-dark-queue.png",
+        "editor_encoded_rgb_median": 0.11895424836601307,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.11895424836601307,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "keyboard_present": false,
+        "refined_send_guard_applied": true,
+        "passed": true
+      }
+    ],
+    "compact_brand_receipts": [
+      {
+        "receipt": "after-light-header-brand.json",
+        "appearance": "light",
+        "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+        "expected_brand_visible": false,
+        "kind": "compact-brand-placement",
+        "navigation_control_hittable": true,
+        "navigation_control_identifier": "open-menu",
+        "observed_brand_visible": false,
+        "passed": true,
+        "role": "after",
+        "surface": "timeline-header"
+      },
+      {
+        "receipt": "after-light-menu-brand.json",
+        "appearance": "light",
+        "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+        "expected_brand_visible": true,
+        "kind": "compact-brand-placement",
+        "navigation_control_hittable": true,
+        "navigation_control_identifier": "close-menu",
+        "observed_brand_visible": true,
+        "passed": true,
+        "role": "after",
+        "surface": "main-menu"
+      },
+      {
+        "receipt": "after-dark-header-brand.json",
+        "appearance": "dark",
+        "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+        "expected_brand_visible": false,
+        "kind": "compact-brand-placement",
+        "navigation_control_hittable": true,
+        "navigation_control_identifier": "open-menu",
+        "observed_brand_visible": false,
+        "passed": true,
+        "role": "after",
+        "surface": "timeline-header"
+      },
+      {
+        "receipt": "after-dark-menu-brand.json",
+        "appearance": "dark",
+        "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+        "expected_brand_visible": true,
+        "kind": "compact-brand-placement",
+        "navigation_control_hittable": true,
+        "navigation_control_identifier": "close-menu",
+        "observed_brand_visible": true,
+        "passed": true,
+        "role": "after",
+        "surface": "main-menu"
+      }
+    ],
+    "technical_atlases_retained_in_artifact": [
+      {
+        "name": "tag-pill-native-dark.png",
+        "kind": "production_tag_atlas",
+        "pixels": [
+          640,
+          864
+        ],
+        "bytes": 84440,
+        "sha256": "b008f0c7a53749a22f2315d82dc1309e9562de324cc6e1ddf4ac5bc778fc783c",
+        "renderer": "ImageRenderer production TagPills inside Simulator unit tests",
+        "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+        "ci_run_id": 48831298997
+      },
+      {
+        "name": "tag-pill-native-light.png",
+        "kind": "production_tag_atlas",
+        "pixels": [
+          640,
+          864
+        ],
+        "bytes": 81963,
+        "sha256": "93831dc159d2cf0062ecb610084c2eff8e529216e2bbad51e8ecda8a80b5364b",
+        "renderer": "ImageRenderer production TagPills inside Simulator unit tests",
+        "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+        "ci_run_id": 48831298997
+      }
+    ],
+    "native_picker_diagnostics_retained_in_artifact": [
+      {
+        "receipt": "after-files-picker-readiness-state.json",
+        "sha256": "a66401c68ac841a425a81cf2f55fbdeb3badaec4b3c75b3d68474cd39bf94445",
+        "wait_completed": false,
+        "fixture_exists": false,
+        "fixture_hittable": false,
+        "browse_exists": true,
+        "browse_hittable": true,
+        "published": false
+      }
+    ],
+    "diagnostic_images_retained_in_artifact": [
+      {
+        "name": "after-files-picker-readiness.png",
+        "kind": "native_picker_diagnostic",
+        "pixels": [
+          1206,
+          2622
+        ],
+        "bytes": 173139,
+        "sha256": "3099ee6ff4e3a78d3eb64e54f8caaa015a164cebe88847e1583eaa64a5005b89",
+        "renderer": "XCUIApplication.screenshot of the native Files picker on iPhone 17 Pro Simulator",
+        "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+        "ci_run_id": 48831298997
+      }
+    ]
+  },
+  "coverage": {
+    "paired_states": 44,
+    "before_app_pngs": 45,
+    "after_app_pngs": 49,
+    "published_app_pngs": 94,
+    "after_only": [
+      {
+        "theme": "dark",
+        "scene": "file-card",
+        "missing_before": {
+          "phase": "before",
+          "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+          "ci_run_id": 48815528503,
+          "kind": "not_captured",
+          "source_attachment": "before-dark-file-card.png",
+          "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+        }
+      },
+      {
+        "theme": "dark",
+        "scene": "queue",
+        "missing_before": {
+          "phase": "before",
+          "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+          "ci_run_id": 48815528503,
+          "kind": "not_captured",
+          "source_attachment": "before-dark-queue.png",
+          "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+        }
+      },
+      {
+        "theme": "dark",
+        "scene": "settings-content",
+        "missing_before": {
+          "phase": "before",
+          "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+          "ci_run_id": 48815528503,
+          "kind": "excluded_from_gallery",
+          "source_attachment": "before-dark-settings-content.png",
+          "sha256": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+          "reason": "Timeline content controls are clipped at the bottom; the frame mainly shows Appearance."
+        }
+      },
+      {
+        "theme": "light",
+        "scene": "file-card",
+        "missing_before": {
+          "phase": "before",
+          "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+          "ci_run_id": 48815528503,
+          "kind": "not_captured",
+          "source_attachment": "before-light-file-card.png",
+          "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+        }
+      },
+      {
+        "theme": "light",
+        "scene": "queue",
+        "missing_before": {
+          "phase": "before",
+          "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+          "ci_run_id": 48815528503,
+          "kind": "not_captured",
+          "source_attachment": "before-light-queue.png",
+          "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+        }
+      }
+    ],
+    "before_only": [
+      {
+        "theme": "dark",
+        "scene": "settings-sending",
+        "missing_after": {
+          "phase": "after",
+          "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+          "ci_run_id": 48831298997,
+          "kind": "excluded_from_gallery",
+          "source_attachment": "after-dark-settings-sending.png",
+          "sha256": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+          "reason": "The frame mainly shows Timeline features (inline audio/video, play bar, compact media controls, expiring messages and auto-cleanup). Only the Writing and sending section title appears at the bottom; its controls are outside the viewport. Exclude this After from the gallery and preserve the original in the workflow artifact. Do not manufacture a matched pair."
+        }
+      }
+    ],
+    "native_window": {
+      "kind": "window_points",
+      "width": 402,
+      "height": 874
+    },
+    "png_pixels": {
+      "width": 1206,
+      "height": 2622
+    },
+    "image_viewer_note": "Production ImageGallery explicitly uses Dark appearance in both application themes. Both original viewer PNGs remain assigned to their actual application-theme journey."
+  },
+  "artifact_downloads": [
+    {
+      "role": "before",
+      "run_id": 48815528503,
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48815528503",
+      "workflow_sha": "bed6c3c32a8516e2feddb25461099bf88df4e401",
+      "artifact_id": 16546580740,
+      "artifact_url": "https://github.com/Xalalau/ferry/actions/runs/48815528503/artifacts/16546580740",
+      "downloaded_zip_sha256": "sha256:01d4f3c11bc9e15ce17343adc38bc05c0673cc035eb1e3cf9b8815128538cf32",
+      "api_digest_matches": true,
+      "archive_bytes": 12319985,
+      "zip_crc_passed": true,
+      "source_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+      "native_bundle_complete": false,
+      "native_counts": {
+        "action_frames": 6,
+        "app_pngs": 46,
+        "brand_receipts": 4,
+        "composer_receipts": 4,
+        "probe_receipts": 0,
+        "scene_coverage_receipts": 0,
+        "tag_atlases": 0
+      },
+      "native_problems": [
+        "gate-not-passed:visual-ui-light-dark",
+        "missing-attachment:before-light-queue",
+        "missing-attachment:before-light-file-card",
+        "missing-attachment:before-dark-queue",
+        "missing-attachment:before-dark-file-card",
+        "missing-attachment:before-light-queue-action-frame",
+        "missing-attachment:before-dark-queue-action-frame",
+        "missing-attachment:before-light-queue-composer-appearance",
+        "missing-attachment:before-dark-queue-composer-appearance",
+        "missing-attachment:before-scene-coverage",
+        "frame-png-pair-incomplete:before-light-queue-action-frame",
+        "frame-png-pair-incomplete:before-dark-queue-action-frame",
+        "composer-appearance-not-passed:before-light-queue-composer-appearance",
+        "composer-appearance-not-passed:before-dark-queue-composer-appearance",
+        "paired-scene-coverage-incomplete"
+      ]
+    },
+    {
+      "role": "after",
+      "run_id": 48831298997,
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+      "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d",
+      "artifact_id": 16554487484,
+      "artifact_url": "https://github.com/Xalalau/ferry/actions/runs/48831298997/artifacts/16554487484",
+      "downloaded_zip_sha256": "sha256:f301c9e29919e8f12f4b03e81cf22fc3c0eaff5827d69e86fa327af23a83a9ea",
+      "api_digest_matches": true,
+      "archive_bytes": 10574516,
+      "zip_crc_passed": true,
+      "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+      "native_bundle_complete": true,
+      "native_counts": {
+        "action_frames": 8,
+        "app_pngs": 50,
+        "brand_receipts": 4,
+        "composer_receipts": 6,
+        "diagnostic_pngs": 1,
+        "diagnostic_receipts": 1,
+        "probe_receipts": 1,
+        "scene_coverage_receipts": 1,
+        "tag_atlases": 2
+      },
+      "native_problems": []
+    }
+  ],
+  "source_integrity_passed": true,
+  "published_hashes_verified": true,
+  "cancelled_attempt": {
+    "run_id": 48819437170,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48819437170",
+    "conclusion": "cancelled",
+    "native_tests_executed": false,
+    "reason": "The first queued After was canceled before native execution so the Files picker fallback could be corrected after the baseline failure."
+  },
+  "validation_boundary": "Serial iPhone 17 Pro Simulator evidence from the exact sources. Final application acceptance uses the successful After run, real compositor and branding guards, independent source/hash checks and manual image review. Technical atlases, picker diagnostics and rejected frames stay outside the app gallery. No physical-device acceptance; no recoloring, resizing or substituted Before images."
+}

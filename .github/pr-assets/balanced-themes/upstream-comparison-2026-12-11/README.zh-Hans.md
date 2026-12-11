@@ -1,44 +1,49 @@
-# Ferry 视觉对比：上游原版与当前候选版本
+# Ferry 视觉对比：未经修改的上游与最终实现
 
 > [English](README.md) | 简体中文
 
-**这是 [PR #108](https://github.com/max1874/ferry/pull/108) 的 Web + Android 阶段性证据。** iOS 验证仍在进行，PR 保持 Draft。Fork 的 main 仍为 **b08d98968705ebae18c9348efaa1caf7b98b046a**；集成候选版本 **b08003db61f3019f43df45032cdf825549a10b6e** 尚未提升至 main。
+这是 [PR #108](https://github.com/max1874/ferry/pull/108) 的最终对比。**调整前是未经修改的上游 bb9542c4a40dd1cc179cfa3e979c01d271252a7e**。此前的平衡主题细化图库仍保留为[历史证据](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11)。
 
 ## 来源
 
-调整前是未经修改的上游 **bb9542c4a40dd1cc179cfa3e979c01d271252a7e**。当前视觉分支提交为 **9a40db44071f7637cbba4bba128ca1de607f0b1c**。下表记录截图实际执行的源码提交。
+视觉分支提交：**9a40db44071f7637cbba4bba128ca1de607f0b1c**。Fork 集成提交：**b08003db61f3019f43df45032cdf825549a10b6e**。下表记录截图实际执行的源码。
 
-| 平台 | 实际执行的调整前提交 | 实际执行的调整后提交 | 成对对比 | 仅调整后 |
-| --- | --- | --- | ---: | ---: |
-| Web | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 | 80 | 0 |
-| Android | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 | 70 | 11 |
+| 平台 | 实际执行的调整前提交 | 实际执行的调整后提交 |
+| --- | --- | --- |
+| Web | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+| Android | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+| iOS | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | b08003db61f3019f43df45032cdf825549a10b6e |
 
-实际执行的调整后提交，其 Web 与 Android 应用目录树与当前视觉分支及集成候选版本完全一致。[源码记录](source-provenance.json) 保存这一等同性证明；截图仍保留真实执行提交。iOS 待验收的调整后源码为 **b08003db61f3019f43df45032cdf825549a10b6e**，本阶段图库不包含尚未验收的 iOS 截图。
+Web 与 Android 调整后截图实际执行于 53947e7；[source-provenance.json](source-provenance.json) 记录其完整平台目录树与视觉分支及集成提交等同。iOS 调整后使用精确提交 b08003d。截图中的源码 SHA 不会替换为后来评审或合并的提交。
 
-PNG 原始字节保持不变。[规范化清单](normalized-captures.json) 逐图记录路径、阶段、源码、场景、主题、渲染方式、视口、PNG 尺寸、原始附件及 SHA-256。[Web 原始清单](web/manifest.json) 与 [Android 原始清单](android/manifest.json) 保留为输入依据。
+[规范化清单](normalized-captures.json) 逐图记录路径、平台、阶段、源码、场景、主题、渲染方式、视口、PNG 尺寸、原始附件及 SHA-256。PNG 原始字节保持不变。
 
 ## 验证
 
-- **Web：**80 对、160 张原始 PNG；40 个场景覆盖浅色、深色、桌面、390 px 与 320 px。两次捕获无页面错误、跳过或横向溢出，并保持草稿、编辑器身份和导航行为。[调整前记录](web/before-receipt.json)、[调整后记录](web/after-receipt.json)。
-- **复用的 Web/Go 验证：**53 个浏览器用例及此前的 Go tests/vet，其完整相关输入与当前候选版本等同；[源码记录](source-provenance.json) 保留实际执行提交。
-- **Android 对比：**[48820187318](https://github.com/Xalalau/ferry/actions/runs/48820187318) 通过；上游16项、调整后360项测试均无失败、错误或跳过，Debug 构建通过，lint 无 Error/Fatal。[验证记录](android/validation.json) 说明外部截图 fixture、来源与复核范围。
-- **文档与仓库：**在集成候选 b08003d 上通过 repository-policy、palette、palette-regression 和 source-provenance；八份相连的中英文文档中158个相对链接完整。
-- **签名 Release：**[48818160185](https://github.com/Xalalau/ferry/actions/runs/48818160185) 从精确提交 b08003d 构建；349项原有测试、零失败/错误/跳过，Release lint 无 Error/Fatal，签名、对齐、非 debuggable 状态及184个构建输入已核验。APK SHA-256：`a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e`。main 提升完成前仍为候选产物。
-- **待完成：**iOS 验证与截图验收；PR 继续保持 Draft，main 尚未提升。
+- **Web：**已验收80对上游/最终实现截图，40个场景覆盖浅色、深色、桌面、390 px与320 px。两次捕获无页面错误、跳过或横向溢出，并保持草稿、编辑器身份与导航行为。
+- **复用的 Web/Go 验证：**53个浏览器用例与此前的 Go tests/vet，其完整相关输入与当前候选版本等同，记录保留实际执行提交。
+- **Android 对比：**[48820187318](https://github.com/Xalalau/ferry/actions/runs/48820187318) 通过；上游16项、调整后360项测试均无失败、错误或跳过，Debug 构建通过，lint 无 Error/Fatal。外部 fixture 包含 ThemeReviewUiTest 之外的342项测试、16项共享复核测试和两项仅调整后存在的品牌测试。70对截图和11张仅调整后截图保留真实执行来源；八张时间线/抽屉主图已在静止状态下复核。
+- **文档与仓库：**集成版本 b08003d 通过 repository-policy、palette、palette-regression 和 source-provenance；八份相连的参考文档中158个相对链接完整。
+- **iOS：**[最终运行48831298997](https://github.com/Xalalau/ferry/actions/runs/48831298997) 从精确版本 b08003d 通过：三项颜色/渲染测试和三项界面流程覆盖浅色/深色、系统主题与手动覆盖，以及增强对比度。六项输入区测量和四项品牌检查通过；49张最终应用截图通过来源、哈希与独立视觉复核。[上游运行48815528503](https://github.com/Xalalau/ferry/actions/runs/48815528503) 在生成46张应用图片后于文件选择器失败；经独立复核保留45张上游原图，不把失败的工作流改记为通过。上游深色内容设置截图与最终深色写作/发送截图因取景不完整而排除，原图仍保留在各自 artifact 中。验收集合包含44对、5张仅调整后状态和1张仅调整前状态。深色内容设置的调整后截图展示标题和两项完整控件，并非整节。标签技术图集与文件选择器诊断不计入应用图库。
+- **Fork main：**已确认为 **b08003db61f3019f43df45032cdf825549a10b6e**。签名 Release 从该精确提交构建，提升记录保存核验依据。
 
-### 捕获方法与范围
+**签名 Android Release：**[48818160185](https://github.com/Xalalau/ferry/actions/runs/48818160185) 从精确源码 **b08003db61f3019f43df45032cdf825549a10b6e** 执行 `:app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。**349项原有 Debug 单元测试**全部通过，失败、错误与跳过均为零；Release lint 无 Error/Fatal。签名 v2、ZIP 对齐、非 debuggable 状态、ZIP CRC 与184个构建输入哈希均已核验。APK 沿用已有的评审签名证书。
 
-Web 使用 Chromium 访问真实本地 Go 服务，生产资源未经修改。Android 使用 Robolectric 4.18.1 / Android SDK 36 / Native Graphics，渲染实际的生产 Compose 组件及 FerryApp。两者均使用合成内容。这些图像和测试不构成真实设备 LAN 全流程或软件键盘行为验收。
+APK SHA-256：`a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e`。其与 fork main 的对应关系见上方已核验的 main 记录。
 
-Android 的360项对比测试采用外部 fixture：ThemeReviewUiTest 之外的342项测试、16项共享复核测试和两项仅调整后存在的品牌测试。该 fixture 替换原有的七项截图测试。单独构建的 Release 运行349项原有测试。
+## 捕获方法与解读
 
-Android 每个主题的35个成对场景，在调整前后使用相同逻辑窗口：六个表单/对话框场景为320 × 1000 dp，其余29个为360 × 1000 dp。原生对话框和弹出菜单按各自边界截取。清单以 `viewport.kind = window_dp` 保存配置窗口，将实际 PNG 宽高独立记录，并保留适用的较窄 `component_width_dp`。Web 视口采用 CSS 像素；如出现 `capture_pixels` 回退，仅表示图像尺寸。
+Web 使用 Chromium、真实本地 Go 服务及未经修改的生产资源。Android 使用 Robolectric Native Graphics，渲染实际的生产 Compose 组件和 FerryApp。iOS 截图是 iOS 记录中标明的原始 Simulator 附件；保留图片的验收与测试及工作流结果分别记录。各渲染器使用合成评审内容，不构成真实设备 LAN 全流程验收。
 
-独立 SettingsChoice 场景在两种配色下都保留 Light 选项，以比较相同的选中状态。Composer-resting 表示菜单交互后未聚焦的原生编辑器，保留生产指针反馈。八张时间线/抽屉主图通过生产语义回调展示静止导航；均已直接复核，没有 Settings、菜单按钮或更多按钮的瞬态涟漪。
+Android 逻辑窗口保留为 `viewport.kind = window_dp`；裁剪后 PNG 的实际尺寸及适用的较窄组件宽度单独记录。六个成对表单/对话框场景在两个源码版本中使用相同的320 dp窗口，其余成对 Android 场景使用360 dp。原生对话框与弹出菜单保留各自边界。Web 视口使用 CSS 像素；任何 `capture_pixels` 回退仅表示 PNG 尺寸。
+
+iOS 记录402 × 874点的逻辑窗口（`window_points`），原始截图为1206 × 2622像素。生产代码的图片查看器在两种应用主题流程中都明确采用深色外观；查看器图片相同并不表示替换了主题。
+
+Android SettingsChoice 组件在两种配色下均保留 Light 选中，以比较相同的选择状态。Composer-resting 表示菜单交互后未聚焦的原生编辑器。导航主图通过生产语义回调捕获静止状态。未记录的主题保留为 null/未指定，不会推断为系统模式。
 
 ## 完整对比图库
 
-下面直接展示全部 **150 对**：**Web 80 对，Android 70 对**。移动端菜单与时间线排在前面。PR 描述为满足字节限制，按平台均衡选取部分对比；本 README 包含全部成对截图。
+下面直接展示全部 **194 对**。十二对移动端导航/时间线截图排在前面，其余按平台分组。PR 为满足字节限制，均衡选择部分对比；本 README 不限制成对数量。
 
 ### 移动端菜单与标题栏
 
@@ -48,10 +53,14 @@ Android 每个主题的35个成对场景，在调整前后使用相同逻辑窗�
 | Web · 深色 · 移动端导航已展开 | <img src="web/before/dark-31-mobile-menu.png" width="300" alt="Web · 深色 · 移动端导航已展开 — before"> | <img src="web/after/dark-31-mobile-menu.png" width="300" alt="Web · 深色 · 移动端导航已展开 — after"> |
 | Android · 浅色 · 导航展开的移动端时间线 | <img src="android/before/android-theme-timeline-drawer-light.png" width="300" alt="Android · 浅色 · 导航展开的移动端时间线 — before"> | <img src="android/after/android-theme-timeline-drawer-light.png" width="300" alt="Android · 浅色 · 导航展开的移动端时间线 — after"> |
 | Android · 深色 · 导航展开的移动端时间线 | <img src="android/before/android-theme-timeline-drawer-dark.png" width="300" alt="Android · 深色 · 导航展开的移动端时间线 — before"> | <img src="android/after/android-theme-timeline-drawer-dark.png" width="300" alt="Android · 深色 · 导航展开的移动端时间线 — after"> |
+| iOS · 浅色 · 打开的主导航 | <img src="ios/before/light-timeline-navigation.png" width="300" alt="iOS · 浅色 · 打开的主导航 — before"> | <img src="ios/after/light-timeline-navigation.png" width="300" alt="iOS · 浅色 · 打开的主导航 — after"> |
+| iOS · 深色 · 打开的主导航 | <img src="ios/before/dark-timeline-navigation.png" width="300" alt="iOS · 深色 · 打开的主导航 — before"> | <img src="ios/after/dark-timeline-navigation.png" width="300" alt="iOS · 深色 · 打开的主导航 — after"> |
 | Web · 浅色 · 移动端时间线 | <img src="web/before/light-30-mobile-timeline.png" width="300" alt="Web · 浅色 · 移动端时间线 — before"> | <img src="web/after/light-30-mobile-timeline.png" width="300" alt="Web · 浅色 · 移动端时间线 — after"> |
 | Web · 深色 · 移动端时间线 | <img src="web/before/dark-30-mobile-timeline.png" width="300" alt="Web · 深色 · 移动端时间线 — before"> | <img src="web/after/dark-30-mobile-timeline.png" width="300" alt="Web · 深色 · 移动端时间线 — after"> |
 | Android · 浅色 · 导航收起的移动端时间线 | <img src="android/before/android-theme-timeline-light.png" width="300" alt="Android · 浅色 · 导航收起的移动端时间线 — before"> | <img src="android/after/android-theme-timeline-light.png" width="300" alt="Android · 浅色 · 导航收起的移动端时间线 — after"> |
 | Android · 深色 · 导航收起的移动端时间线 | <img src="android/before/android-theme-timeline-dark.png" width="300" alt="Android · 深色 · 导航收起的移动端时间线 — before"> | <img src="android/after/android-theme-timeline-dark.png" width="300" alt="Android · 深色 · 导航收起的移动端时间线 — after"> |
+| iOS · 浅色 · 主时间线 | <img src="ios/before/light-timeline.png" width="300" alt="iOS · 浅色 · 主时间线 — before"> | <img src="ios/after/light-timeline.png" width="300" alt="iOS · 浅色 · 主时间线 — after"> |
+| iOS · 深色 · 主时间线 | <img src="ios/before/dark-timeline.png" width="300" alt="iOS · 深色 · 主时间线 — before"> | <img src="ios/after/dark-timeline.png" width="300" alt="iOS · 深色 · 主时间线 — after"> |
 
 <details open>
 <summary>Web：更多对比 (76)</summary>
@@ -211,11 +220,59 @@ Android 每个主题的35个成对场景，在调整前后使用相同逻辑窗�
 
 </details>
 
-## Android 额外状态：仅调整后
+<details open>
+<summary>iOS：更多对比 (40)</summary>
 
-这 **11 张原始截图没有对应的上游截图**，不计入成对对比数量。其中七张没有记录所选主题，清单中的主题保留为 null，标题标为“主题未记录”，不会推断为系统模式。
+| 场景 | Upstream 调整前 | 最终调整后 |
+| --- | --- | --- |
+| iOS · 浅色 · 外观设置 | <img src="ios/before/light-settings.png" width="300" alt="iOS · 浅色 · 外观设置 — before"> | <img src="ios/after/light-settings.png" width="300" alt="iOS · 浅色 · 外观设置 — after"> |
+| iOS · 深色 · 外观设置 | <img src="ios/before/dark-settings.png" width="300" alt="iOS · 深色 · 外观设置 — before"> | <img src="ios/after/dark-settings.png" width="300" alt="iOS · 深色 · 外观设置 — after"> |
+| iOS · 浅色 · 时间线内容设置 | <img src="ios/before/light-settings-content.png" width="300" alt="iOS · 浅色 · 时间线内容设置 — before"> | <img src="ios/after/light-settings-content.png" width="300" alt="iOS · 浅色 · 时间线内容设置 — after"> |
+| iOS · 浅色 · 时间线功能设置 | <img src="ios/before/light-settings-features.png" width="300" alt="iOS · 浅色 · 时间线功能设置 — before"> | <img src="ios/after/light-settings-features.png" width="300" alt="iOS · 浅色 · 时间线功能设置 — after"> |
+| iOS · 深色 · 时间线功能设置 | <img src="ios/before/dark-settings-features.png" width="300" alt="iOS · 深色 · 时间线功能设置 — before"> | <img src="ios/after/dark-settings-features.png" width="300" alt="iOS · 深色 · 时间线功能设置 — after"> |
+| iOS · 浅色 · 本地个人资料设置 | <img src="ios/before/light-settings-profile.png" width="300" alt="iOS · 浅色 · 本地个人资料设置 — before"> | <img src="ios/after/light-settings-profile.png" width="300" alt="iOS · 浅色 · 本地个人资料设置 — after"> |
+| iOS · 深色 · 本地个人资料设置 | <img src="ios/before/dark-settings-profile.png" width="300" alt="iOS · 深色 · 本地个人资料设置 — before"> | <img src="ios/after/dark-settings-profile.png" width="300" alt="iOS · 深色 · 本地个人资料设置 — after"> |
+| iOS · 浅色 · 写作与发送设置 | <img src="ios/before/light-settings-sending.png" width="300" alt="iOS · 浅色 · 写作与发送设置 — before"> | <img src="ios/after/light-settings-sending.png" width="300" alt="iOS · 浅色 · 写作与发送设置 — after"> |
+| iOS · 浅色 · 获得焦点的输入区 | <img src="ios/before/light-composer-focused.png" width="300" alt="iOS · 浅色 · 获得焦点的输入区 — before"> | <img src="ios/after/light-composer-focused.png" width="300" alt="iOS · 浅色 · 获得焦点的输入区 — after"> |
+| iOS · 深色 · 获得焦点的输入区 | <img src="ios/before/dark-composer-focused.png" width="300" alt="iOS · 深色 · 获得焦点的输入区 — before"> | <img src="ios/after/dark-composer-focused.png" width="300" alt="iOS · 深色 · 获得焦点的输入区 — after"> |
+| iOS · 浅色 · 选中消息 | <img src="ios/before/light-selection.png" width="300" alt="iOS · 浅色 · 选中消息 — before"> | <img src="ios/after/light-selection.png" width="300" alt="iOS · 浅色 · 选中消息 — after"> |
+| iOS · 深色 · 选中消息 | <img src="ios/before/dark-selection.png" width="300" alt="iOS · 深色 · 选中消息 — before"> | <img src="ios/after/dark-selection.png" width="300" alt="iOS · 深色 · 选中消息 — after"> |
+| iOS · 浅色 · 添加标签对话框 | <img src="ios/before/light-tag-dialog.png" width="300" alt="iOS · 浅色 · 添加标签对话框 — before"> | <img src="ios/after/light-tag-dialog.png" width="300" alt="iOS · 浅色 · 添加标签对话框 — after"> |
+| iOS · 深色 · 添加标签对话框 | <img src="ios/before/dark-tag-dialog.png" width="300" alt="iOS · 深色 · 添加标签对话框 — before"> | <img src="ios/after/dark-tag-dialog.png" width="300" alt="iOS · 深色 · 添加标签对话框 — after"> |
+| iOS · 浅色 · 添加时间线对话框 | <img src="ios/before/light-timeline-dialog.png" width="300" alt="iOS · 浅色 · 添加时间线对话框 — before"> | <img src="ios/after/light-timeline-dialog.png" width="300" alt="iOS · 浅色 · 添加时间线对话框 — after"> |
+| iOS · 深色 · 添加时间线对话框 | <img src="ios/before/dark-timeline-dialog.png" width="300" alt="iOS · 深色 · 添加时间线对话框 — before"> | <img src="ios/after/dark-timeline-dialog.png" width="300" alt="iOS · 深色 · 添加时间线对话框 — after"> |
+| iOS · 浅色 · 文本编辑器 | <img src="ios/before/light-editor.png" width="300" alt="iOS · 浅色 · 文本编辑器 — before"> | <img src="ios/after/light-editor.png" width="300" alt="iOS · 浅色 · 文本编辑器 — after"> |
+| iOS · 深色 · 文本编辑器 | <img src="ios/before/dark-editor.png" width="300" alt="iOS · 深色 · 文本编辑器 — before"> | <img src="ios/after/dark-editor.png" width="300" alt="iOS · 深色 · 文本编辑器 — after"> |
+| iOS · 浅色 · 更换服务器 | <img src="ios/before/light-connection.png" width="300" alt="iOS · 浅色 · 更换服务器 — before"> | <img src="ios/after/light-connection.png" width="300" alt="iOS · 浅色 · 更换服务器 — after"> |
+| iOS · 深色 · 更换服务器 | <img src="ios/before/dark-connection.png" width="300" alt="iOS · 深色 · 更换服务器 — before"> | <img src="ios/after/dark-connection.png" width="300" alt="iOS · 深色 · 更换服务器 — after"> |
+| iOS · 浅色 · 标签管理 | <img src="ios/before/light-tags.png" width="300" alt="iOS · 浅色 · 标签管理 — before"> | <img src="ios/after/light-tags.png" width="300" alt="iOS · 浅色 · 标签管理 — after"> |
+| iOS · 深色 · 标签管理 | <img src="ios/before/dark-tags.png" width="300" alt="iOS · 深色 · 标签管理 — before"> | <img src="ios/after/dark-tags.png" width="300" alt="iOS · 深色 · 标签管理 — after"> |
+| iOS · 浅色 · 设备管理 | <img src="ios/before/light-devices.png" width="300" alt="iOS · 浅色 · 设备管理 — before"> | <img src="ios/after/light-devices.png" width="300" alt="iOS · 浅色 · 设备管理 — after"> |
+| iOS · 深色 · 设备管理 | <img src="ios/before/dark-devices.png" width="300" alt="iOS · 深色 · 设备管理 — before"> | <img src="ios/after/dark-devices.png" width="300" alt="iOS · 深色 · 设备管理 — after"> |
+| iOS · 浅色 · 导出聊天 | <img src="ios/before/light-export.png" width="300" alt="iOS · 浅色 · 导出聊天 — before"> | <img src="ios/after/light-export.png" width="300" alt="iOS · 浅色 · 导出聊天 — after"> |
+| iOS · 深色 · 导出聊天 | <img src="ios/before/dark-export.png" width="300" alt="iOS · 深色 · 导出聊天 — before"> | <img src="ios/after/dark-export.png" width="300" alt="iOS · 深色 · 导出聊天 — after"> |
+| iOS · 浅色 · 收藏消息 | <img src="ios/before/light-favorites.png" width="300" alt="iOS · 浅色 · 收藏消息 — before"> | <img src="ios/after/light-favorites.png" width="300" alt="iOS · 浅色 · 收藏消息 — after"> |
+| iOS · 深色 · 收藏消息 | <img src="ios/before/dark-favorites.png" width="300" alt="iOS · 深色 · 收藏消息 — before"> | <img src="ios/after/dark-favorites.png" width="300" alt="iOS · 深色 · 收藏消息 — after"> |
+| iOS · 浅色 · 图片查看器 | <img src="ios/before/light-image-viewer.png" width="300" alt="iOS · 浅色 · 图片查看器 — before"> | <img src="ios/after/light-image-viewer.png" width="300" alt="iOS · 浅色 · 图片查看器 — after"> |
+| iOS · 深色 · 图片查看器 | <img src="ios/before/dark-image-viewer.png" width="300" alt="iOS · 深色 · 图片查看器 — before"> | <img src="ios/after/dark-image-viewer.png" width="300" alt="iOS · 深色 · 图片查看器 — after"> |
+| iOS · 浅色 · 消息操作菜单 | <img src="ios/before/light-message-actions.png" width="300" alt="iOS · 浅色 · 消息操作菜单 — before"> | <img src="ios/after/light-message-actions.png" width="300" alt="iOS · 浅色 · 消息操作菜单 — after"> |
+| iOS · 深色 · 消息操作菜单 | <img src="ios/before/dark-message-actions.png" width="300" alt="iOS · 深色 · 消息操作菜单 — before"> | <img src="ios/after/dark-message-actions.png" width="300" alt="iOS · 深色 · 消息操作菜单 — after"> |
+| iOS · 浅色 · 原生更多菜单 | <img src="ios/before/light-native-menu.png" width="300" alt="iOS · 浅色 · 原生更多菜单 — before"> | <img src="ios/after/light-native-menu.png" width="300" alt="iOS · 浅色 · 原生更多菜单 — after"> |
+| iOS · 深色 · 原生更多菜单 | <img src="ios/before/dark-native-menu.png" width="300" alt="iOS · 深色 · 原生更多菜单 — before"> | <img src="ios/after/dark-native-menu.png" width="300" alt="iOS · 深色 · 原生更多菜单 — after"> |
+| iOS · 浅色 · 展开的主导航下部 | <img src="ios/before/light-navigation.png" width="300" alt="iOS · 浅色 · 展开的主导航下部 — before"> | <img src="ios/after/light-navigation.png" width="300" alt="iOS · 浅色 · 展开的主导航下部 — after"> |
+| iOS · 深色 · 展开的主导航下部 | <img src="ios/before/dark-navigation.png" width="300" alt="iOS · 深色 · 展开的主导航下部 — before"> | <img src="ios/after/dark-navigation.png" width="300" alt="iOS · 深色 · 展开的主导航下部 — after"> |
+| iOS · 浅色 · 搜索 | <img src="ios/before/light-search.png" width="300" alt="iOS · 浅色 · 搜索 — before"> | <img src="ios/after/light-search.png" width="300" alt="iOS · 浅色 · 搜索 — after"> |
+| iOS · 深色 · 搜索 | <img src="ios/before/dark-search.png" width="300" alt="iOS · 深色 · 搜索 — before"> | <img src="ios/after/dark-search.png" width="300" alt="iOS · 深色 · 搜索 — after"> |
+| iOS · 浅色 · 类型筛选菜单 | <img src="ios/before/light-type-filter.png" width="300" alt="iOS · 浅色 · 类型筛选菜单 — before"> | <img src="ios/after/light-type-filter.png" width="300" alt="iOS · 浅色 · 类型筛选菜单 — after"> |
+| iOS · 深色 · 类型筛选菜单 | <img src="ios/before/dark-type-filter.png" width="300" alt="iOS · 深色 · 类型筛选菜单 — before"> | <img src="ios/after/dark-type-filter.png" width="300" alt="iOS · 深色 · 类型筛选菜单 — after"> |
 
-| 状态（仅调整后） | 原始截图 |
+</details>
+
+## 没有对应配对的额外状态
+
+这 **17 张原始截图**不计入成对数量。标题明确标注“仅调整前”或“仅调整后”，并如实保留未指定的主题。
+
+| 未配对状态 | 原始截图 |
 | --- | --- |
 | Android · 主题未记录 · 附件操作图标 · 仅调整后 | <img src="android/after/android-attachment-actions.png" width="300" alt="Android · 主题未记录 · 附件操作图标 · 仅调整后"> |
 | Android · 主题未记录 · 360 dp 输入区 · 仅调整后 | <img src="android/after/android-composer-360.png" width="300" alt="Android · 主题未记录 · 360 dp 输入区 · 仅调整后"> |
@@ -228,7 +285,13 @@ Android 每个主题的35个成对场景，在调整前后使用相同逻辑窗�
 | Android · 深色 · 次要按钮的键盘焦点 · 仅调整后 | <img src="android/after/android-theme-secondary-focus-dark.png" width="300" alt="Android · 深色 · 次要按钮的键盘焦点 · 仅调整后"> |
 | Android · 浅色 · 次要按钮的键盘焦点 · 仅调整后 | <img src="android/after/android-theme-secondary-focus-light.png" width="300" alt="Android · 浅色 · 次要按钮的键盘焦点 · 仅调整后"> |
 | Android · 主题未记录 · 时间线图片预览设置 · 仅调整后 | <img src="android/after/android-timeline-image-preview.png" width="300" alt="Android · 主题未记录 · 时间线图片预览设置 · 仅调整后"> |
+| iOS · 深色 · 已发送文件卡片 · 仅调整后 | <img src="ios/after/dark-file-card.png" width="300" alt="iOS · 深色 · 已发送文件卡片 · 仅调整后"> |
+| iOS · 深色 · 待发送文件队列 · 仅调整后 | <img src="ios/after/dark-queue.png" width="300" alt="iOS · 深色 · 待发送文件队列 · 仅调整后"> |
+| iOS · 深色 · 时间线内容设置 · 仅调整后 | <img src="ios/after/dark-settings-content.png" width="300" alt="iOS · 深色 · 时间线内容设置 · 仅调整后"> |
+| iOS · 浅色 · 已发送文件卡片 · 仅调整后 | <img src="ios/after/light-file-card.png" width="300" alt="iOS · 浅色 · 已发送文件卡片 · 仅调整后"> |
+| iOS · 浅色 · 待发送文件队列 · 仅调整后 | <img src="ios/after/light-queue.png" width="300" alt="iOS · 浅色 · 待发送文件队列 · 仅调整后"> |
+| iOS · 深色 · 写作与发送设置 · 仅调整前 | <img src="ios/before/dark-settings-sending.png" width="300" alt="iOS · 深色 · 写作与发送设置 · 仅调整前"> |
 
 ## 历史证据
 
-[此前的细化图库](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11) 保留为历史档案，其中较早的平衡主题截图不作为本次对比的调整前来源。
+[此前的细化图库](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11) 保留为档案，其中较早的平衡主题图像不作为本次对比的调整前来源。

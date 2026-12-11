@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "platform": "iOS",
+  "phase": "before",
+  "result": "retained_captures_verified",
+  "capture_acceptance": "passed",
+  "workflow_acceptance": "failed",
+  "run": {
+    "id": 48815528503,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48815528503",
+    "conclusion": "failure",
+    "workflow_sha": "bed6c3c32a8516e2feddb25461099bf88df4e401"
+  },
+  "sources": {
+    "executed_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "ios_tree_sha": "5ce35588546aeef8e6b5e553d1a4f14354ef08a8",
+    "upstream_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "candidate_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "visual_sha": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
+    "visual_reference_recorded_at_capture": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b"
+  },
+  "artifact_download_verification": {
+    "role": "before",
+    "run_id": 48815528503,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48815528503",
+    "workflow_sha": "bed6c3c32a8516e2feddb25461099bf88df4e401",
+    "artifact_id": 16546580740,
+    "artifact_url": "https://github.com/Xalalau/ferry/actions/runs/48815528503/artifacts/16546580740",
+    "downloaded_zip_sha256": "sha256:01d4f3c11bc9e15ce17343adc38bc05c0673cc035eb1e3cf9b8815128538cf32",
+    "api_digest_matches": true,
+    "archive_bytes": 12319985,
+    "zip_crc_passed": true,
+    "source_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "native_bundle_complete": false,
+    "native_counts": {
+      "action_frames": 6,
+      "app_pngs": 46,
+      "brand_receipts": 4,
+      "composer_receipts": 4,
+      "probe_receipts": 0,
+      "scene_coverage_receipts": 0,
+      "tag_atlases": 0
+    },
+    "native_problems": [
+      "gate-not-passed:visual-ui-light-dark",
+      "missing-attachment:before-light-queue",
+      "missing-attachment:before-light-file-card",
+      "missing-attachment:before-dark-queue",
+      "missing-attachment:before-dark-file-card",
+      "missing-attachment:before-light-queue-action-frame",
+      "missing-attachment:before-dark-queue-action-frame",
+      "missing-attachment:before-light-queue-composer-appearance",
+      "missing-attachment:before-dark-queue-composer-appearance",
+      "missing-attachment:before-scene-coverage",
+      "frame-png-pair-incomplete:before-light-queue-action-frame",
+      "frame-png-pair-incomplete:before-dark-queue-action-frame",
+      "composer-appearance-not-passed:before-light-queue-composer-appearance",
+      "composer-appearance-not-passed:before-dark-queue-composer-appearance",
+      "paired-scene-coverage-incomplete"
+    ]
+  },
+  "payload_files_verified": 68,
+  "file_manifest_sha256": "e13422978934047f4a9a6306cf9cba3fd3791a9a88fbb0e4311d049d198fdc84",
+  "source_manifest_sha256": "f01975dede46104c05bdad38fc3b2d189d69623a77ef8baabae507e1ab4fbace",
+  "coverage_complete": false,
+  "missing_optional_captures": [],
+  "missing_captures": [
+    "attachments/before-dark-file-card.png",
+    "attachments/before-dark-queue-action-frame.json",
+    "attachments/before-dark-queue-composer-appearance.json",
+    "attachments/before-dark-queue.png",
+    "attachments/before-light-file-card.png",
+    "attachments/before-light-queue-action-frame.json",
+    "attachments/before-light-queue-composer-appearance.json",
+    "attachments/before-light-queue.png",
+    "attachments/before-scene-coverage.json"
+  ],
+  "retained_scenes": [
+    "light-timeline",
+    "light-composer-focused",
+    "light-timeline-navigation",
+    "light-navigation",
+    "light-native-menu",
+    "light-selection",
+    "light-message-actions",
+    "light-type-filter",
+    "light-editor",
+    "light-timeline-dialog",
+    "light-search",
+    "light-favorites",
+    "light-tags",
+    "light-tag-dialog",
+    "light-devices",
+    "light-connection",
+    "light-image-viewer",
+    "light-settings",
+    "light-settings-profile",
+    "light-settings-content",
+    "light-settings-features",
+    "light-settings-sending",
+    "light-export",
+    "dark-timeline",
+    "dark-composer-focused",
+    "dark-timeline-navigation",
+    "dark-navigation",
+    "dark-native-menu",
+    "dark-selection",
+    "dark-message-actions",
+    "dark-type-filter",
+    "dark-editor",
+    "dark-timeline-dialog",
+    "dark-search",
+    "dark-favorites",
+    "dark-tags",
+    "dark-tag-dialog",
+    "dark-devices",
+    "dark-connection",
+    "dark-image-viewer",
+    "dark-settings",
+    "dark-settings-profile",
+    "dark-settings-content",
+    "dark-settings-features",
+    "dark-settings-sending",
+    "dark-export"
+  ],
+  "baseline_failure": {
+    "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+    "result": "failed",
+    "failure_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:06.2695020Z /Users/runner/work/ferry/ferry/candidate/ios/Ferry/FerryUITests/ThemeComparisonScreenshots.swift:419: error: -[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark] : failed - Missing element: \"Browse\" Button",
+    "failed_steps": [
+      "Capture the paired native Light and Dark scenes and validate compact branding",
+      "Verify and bundle only synthetic PNG and JSON evidence"
+    ],
+    "capture_reuse": "46 app PNGs retained with verified provenance; 45 accepted for the gallery, excluding Dark content-settings for clipped controls. Queue/file-card Before scenes were not produced."
+  },
+  "image_viewer_appearance": "Production ImageGallery forces Dark appearance in both application themes.",
+  "technical_atlases_retained_in_workflow_artifact": [],
+  "native_picker_diagnostics_retained_in_workflow_artifact": [],
+  "diagnostic_images_retained_in_workflow_artifact": [],
+  "artifact_counts": {
+    "action_frames": 6,
+    "app_pngs": 46,
+    "composer_receipts": 4,
+    "probe_receipts": 0,
+    "tag_atlases": 0,
+    "brand_receipts": 4,
+    "scene_coverage_receipts": 0
+  },
+  "published_app_pngs": 45,
+  "excluded_app_captures_retained_in_artifact": [
+    {
+      "name": "before-dark-settings-content.png",
+      "sha256": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+      "decision": "Exclude from gallery; preserve original in artifact.",
+      "reason": "Timeline content controls are clipped at the bottom; the frame mainly shows Appearance.",
+      "finding_kind": "capture framing / intended scene coverage",
+      "production_defect_claimed": false,
+      "decision_confirmed_by": "/root"
+    }
+  ],
+  "published_json_attachments": 14,
+  "native_gates": {
+    "visual-ui-light-dark": {
+      "expected_methods": 1,
+      "passed": false,
+      "observed_failed_methods": 1
+    }
+  },
+  "executed_test_methods": [
+    {
+      "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+      "result": "failed",
+      "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:10.1070290Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark]' failed (1584.642 seconds).",
+      "failure_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T16:33:06.2695020Z /Users/runner/work/ferry/ferry/candidate/ios/Ferry/FerryUITests/ThemeComparisonScreenshots.swift:419: error: -[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark] : failed - Missing element: \"Browse\" Button"
+    }
+  ],
+  "source_integrity_passed": true,
+  "file_hashes_verified": true,
+  "manual_visual_review": {
+    "schema_version": 1,
+    "result": "passed",
+    "reviewer": "/root/sandboxd_bridge",
+    "scope": "Visual acceptance of the explicitly accepted 45 preserved upstream Before screenshots only; not a successful workflow, completed UI journey, or physical-device acceptance.",
+    "source_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "run_id": 48815528503,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48815528503",
+    "workflow_conclusion": "failure",
+    "reviewed_png_count": 46,
+    "accepted_png_count": 45,
+    "accepted_counts_by_theme": {
+      "dark": 22,
+      "light": 23
+    },
+    "png_sha256": {
+      "before-dark-composer-focused.png": "f65765d098c87b549b3c0c7449e7629492a5cb79f3d24cbf5e22d7a05cd0664c",
+      "before-dark-connection.png": "e65e3317fa1a153906e338dc557ed6ab2e4c738fb1cd584dbfb59bbe1f8a6942",
+      "before-dark-devices.png": "299d56cabb3b60866d191cdf92fbf0b6eb084a1886fbb4e3cc84b3c7483b3714",
+      "before-dark-editor.png": "b5a783bacb0efd2ab4064a54743f13291e50c5b05a8d4e867c49136f7200b41f",
+      "before-dark-export.png": "f6e0dca4ecd829741c51b6263db206f33645e48de576ef761bd75411bf5db6eb",
+      "before-dark-favorites.png": "d36a2ab57de9b01035135317d4f391cfe1085e2d8d8dfcfc7a6f2b29dfb99609",
+      "before-dark-image-viewer.png": "38775e4316388306196c90a77ec0f7b401d9d11e62a7c77d1bfc427c4334be6c",
+      "before-dark-message-actions.png": "738813f0bfb7613a22fc32479567f990a261d22c78cecbe3df7ce5be6bb6ff0a",
+      "before-dark-native-menu.png": "d7d820b43868cae4fce140e4bb3e15271c15e6979c402071a9a630ffd074b0d6",
+      "before-dark-navigation.png": "63984119e633a4cd6d0c3a9dbbf70b5166c426a3231af5599f73958f5ff1e2c0",
+      "before-dark-search.png": "2824919b3527e459924714c3e14c4caf4fd1a7465257acbc7d3ea5e42521ed2d",
+      "before-dark-selection.png": "f447a29a96c4c3f8928833ec57a8b0310ee74a0afc8897becc4f581671c46353",
+      "before-dark-settings-content.png": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+      "before-dark-settings-features.png": "9c377bca66876cf1a7f947e55e061d9a51ba0869bddb002e699475b6c7f5935c",
+      "before-dark-settings-profile.png": "af396ec859a87e604e53411e140ff778b936efbd2e1f1f8c4b63472835ad7929",
+      "before-dark-settings-sending.png": "dbe3236722c1a4cd144a72dd70b74bbec049545a9dc9f21a0af27c17848fae7d",
+      "before-dark-settings.png": "635d185dd88f7433f886d6e6313d66848851b19d9279cb4d29af7f732c4f002b",
+      "before-dark-tag-dialog.png": "363e32e626f396f011151517857ab731a26c5251b1af9da9a891f9488eeef76d",
+      "before-dark-tags.png": "51387f196cefec904a7a34dcd46eeb3055a77cd40a9ac8fbba361faa8e448081",
+      "before-dark-timeline-dialog.png": "05dbf84631860facb9f0b39150a3d626b0c645f04d7f6950d6b3d75daf86acaf",
+      "before-dark-timeline-navigation.png": "dbdabe5dcbb0bae31d4b551df8379f0bc15d3ece78a2b3190f895b088af420d4",
+      "before-dark-timeline.png": "dd82d9325f3cada55385f1ee3233630a61c5cec1fda24cabb3d5cfb3f4ae3a9a",
+      "before-dark-type-filter.png": "ca6057d6ba4c9f18f610d6c0d2b67691252d761579c8de0a8e9f167e03e75169",
+      "before-light-composer-focused.png": "ad8d5001efde70808296eb9c0f70e61229169cd15b55978b446b36adf55e93a0",
+      "before-light-connection.png": "183f4571ebcfe21788a12f426434ee94fef51b9fd5dc535427ffc645b7b32dbe",
+      "before-light-devices.png": "a94814340d3baca6bdc5ca7db69596e70dde2a56f1ba93b3658eb5d61beef298",
+      "before-light-editor.png": "1670f4c223de2f424dd1d0703dc780bd66604c4854d51c885114dbe63e8dd60f",
+      "before-light-export.png": "23a589a6dbc4dfa996603c15bbc0e01f8746bde43fe5daf903a0e87b49ded659",
+      "before-light-favorites.png": "1416394cdd679879373c142ea17a4bff05a888c76c498e26d2f92193263d203c",
+      "before-light-image-viewer.png": "38775e4316388306196c90a77ec0f7b401d9d11e62a7c77d1bfc427c4334be6c",
+      "before-light-message-actions.png": "6977bf600adb3ba8d57ed23ec8cf08dc9b147b32a619c4fbe2b43c5d849639b7",
+      "before-light-native-menu.png": "349317e0fb4a7a8285e5473f95e4602387009a61edf87d25f07297e5d5adf3a6",
+      "before-light-navigation.png": "7eec9316130c1a84441170589e759c6a709da7af2a5346fa07b0c59a8b0f3e3a",
+      "before-light-search.png": "8faecd606362add7ae944632faea8359c6ac01829a2ca4c232f49b1e594d809b",
+      "before-light-selection.png": "f4c674a296a29d56410a53cf6b532e2d191841dfa3692bbddea84e92c7a8c798",
+      "before-light-settings-content.png": "2635d42c66cf70b44e1290cacdf0d5e65f48766602bd46eea7d96d40c09c7f52",
+      "before-light-settings-features.png": "09899abd99c105dd9f75da4ef0fe84a8e0b73d547c8afdf3490c2e2d7a5a76f5",
+      "before-light-settings-profile.png": "d3ce14e24943fbb82c4bd741830bfb152735ebe909d10a976b08c450122f3341",
+      "before-light-settings-sending.png": "6686317533ae50842758ea217ef60505361fc3654eec15527d1858fa112f80d9",
+      "before-light-settings.png": "1a56be2cc7a334862457f03ab4300b97ea0a9b049861f74e4f1d23d615eafc55",
+      "before-light-tag-dialog.png": "ee8ddc825c8874f4e6f7e603021c63251c71110f325553b3c7f41d707db714f1",
+      "before-light-tags.png": "fe30124891546e44c2b7c0f530d9ce3a29d88a9c0c191cf9b67a520c00d59334",
+      "before-light-timeline-dialog.png": "23a67b9d81f60900daf7b467a348cfb97248366a234aed58aee9e917d1679fdb",
+      "before-light-timeline-navigation.png": "ce22f1c4ab288c2d9d75c2d53d63eb4b0db9dbea03e17d0ba577acd1e69e2eb5",
+      "before-light-timeline.png": "9496763334c53c0ad2ecea157e9c2184cfd1b57d258cacad83ed6253b954f808",
+      "before-light-type-filter.png": "292fc918a88db8bc07b799c308327451b4dd3506e4ce3b21551b34a233b94d10"
+    },
+    "accepted_png_sha256": {
+      "before-dark-composer-focused.png": "f65765d098c87b549b3c0c7449e7629492a5cb79f3d24cbf5e22d7a05cd0664c",
+      "before-dark-connection.png": "e65e3317fa1a153906e338dc557ed6ab2e4c738fb1cd584dbfb59bbe1f8a6942",
+      "before-dark-devices.png": "299d56cabb3b60866d191cdf92fbf0b6eb084a1886fbb4e3cc84b3c7483b3714",
+      "before-dark-editor.png": "b5a783bacb0efd2ab4064a54743f13291e50c5b05a8d4e867c49136f7200b41f",
+      "before-dark-export.png": "f6e0dca4ecd829741c51b6263db206f33645e48de576ef761bd75411bf5db6eb",
+      "before-dark-favorites.png": "d36a2ab57de9b01035135317d4f391cfe1085e2d8d8dfcfc7a6f2b29dfb99609",
+      "before-dark-image-viewer.png": "38775e4316388306196c90a77ec0f7b401d9d11e62a7c77d1bfc427c4334be6c",
+      "before-dark-message-actions.png": "738813f0bfb7613a22fc32479567f990a261d22c78cecbe3df7ce5be6bb6ff0a",
+      "before-dark-native-menu.png": "d7d820b43868cae4fce140e4bb3e15271c15e6979c402071a9a630ffd074b0d6",
+      "before-dark-navigation.png": "63984119e633a4cd6d0c3a9dbbf70b5166c426a3231af5599f73958f5ff1e2c0",
+      "before-dark-search.png": "2824919b3527e459924714c3e14c4caf4fd1a7465257acbc7d3ea5e42521ed2d",
+      "before-dark-selection.png": "f447a29a96c4c3f8928833ec57a8b0310ee74a0afc8897becc4f581671c46353",
+      "before-dark-settings-features.png": "9c377bca66876cf1a7f947e55e061d9a51ba0869bddb002e699475b6c7f5935c",
+      "before-dark-settings-profile.png": "af396ec859a87e604e53411e140ff778b936efbd2e1f1f8c4b63472835ad7929",
+      "before-dark-settings-sending.png": "dbe3236722c1a4cd144a72dd70b74bbec049545a9dc9f21a0af27c17848fae7d",
+      "before-dark-settings.png": "635d185dd88f7433f886d6e6313d66848851b19d9279cb4d29af7f732c4f002b",
+      "before-dark-tag-dialog.png": "363e32e626f396f011151517857ab731a26c5251b1af9da9a891f9488eeef76d",
+      "before-dark-tags.png": "51387f196cefec904a7a34dcd46eeb3055a77cd40a9ac8fbba361faa8e448081",
+      "before-dark-timeline-dialog.png": "05dbf84631860facb9f0b39150a3d626b0c645f04d7f6950d6b3d75daf86acaf",
+      "before-dark-timeline-navigation.png": "dbdabe5dcbb0bae31d4b551df8379f0bc15d3ece78a2b3190f895b088af420d4",
+      "before-dark-timeline.png": "dd82d9325f3cada55385f1ee3233630a61c5cec1fda24cabb3d5cfb3f4ae3a9a",
+      "before-dark-type-filter.png": "ca6057d6ba4c9f18f610d6c0d2b67691252d761579c8de0a8e9f167e03e75169",
+      "before-light-composer-focused.png": "ad8d5001efde70808296eb9c0f70e61229169cd15b55978b446b36adf55e93a0",
+      "before-light-connection.png": "183f4571ebcfe21788a12f426434ee94fef51b9fd5dc535427ffc645b7b32dbe",
+      "before-light-devices.png": "a94814340d3baca6bdc5ca7db69596e70dde2a56f1ba93b3658eb5d61beef298",
+      "before-light-editor.png": "1670f4c223de2f424dd1d0703dc780bd66604c4854d51c885114dbe63e8dd60f",
+      "before-light-export.png": "23a589a6dbc4dfa996603c15bbc0e01f8746bde43fe5daf903a0e87b49ded659",
+      "before-light-favorites.png": "1416394cdd679879373c142ea17a4bff05a888c76c498e26d2f92193263d203c",
+      "before-light-image-viewer.png": "38775e4316388306196c90a77ec0f7b401d9d11e62a7c77d1bfc427c4334be6c",
+      "before-light-message-actions.png": "6977bf600adb3ba8d57ed23ec8cf08dc9b147b32a619c4fbe2b43c5d849639b7",
+      "before-light-native-menu.png": "349317e0fb4a7a8285e5473f95e4602387009a61edf87d25f07297e5d5adf3a6",
+      "before-light-navigation.png": "7eec9316130c1a84441170589e759c6a709da7af2a5346fa07b0c59a8b0f3e3a",
+      "before-light-search.png": "8faecd606362add7ae944632faea8359c6ac01829a2ca4c232f49b1e594d809b",
+      "before-light-selection.png": "f4c674a296a29d56410a53cf6b532e2d191841dfa3692bbddea84e92c7a8c798",
+      "before-light-settings-content.png": "2635d42c66cf70b44e1290cacdf0d5e65f48766602bd46eea7d96d40c09c7f52",
+      "before-light-settings-features.png": "09899abd99c105dd9f75da4ef0fe84a8e0b73d547c8afdf3490c2e2d7a5a76f5",
+      "before-light-settings-profile.png": "d3ce14e24943fbb82c4bd741830bfb152735ebe909d10a976b08c450122f3341",
+      "before-light-settings-sending.png": "6686317533ae50842758ea217ef60505361fc3654eec15527d1858fa112f80d9",
+      "before-light-settings.png": "1a56be2cc7a334862457f03ab4300b97ea0a9b049861f74e4f1d23d615eafc55",
+      "before-light-tag-dialog.png": "ee8ddc825c8874f4e6f7e603021c63251c71110f325553b3c7f41d707db714f1",
+      "before-light-tags.png": "fe30124891546e44c2b7c0f530d9ce3a29d88a9c0c191cf9b67a520c00d59334",
+      "before-light-timeline-dialog.png": "23a67b9d81f60900daf7b467a348cfb97248366a234aed58aee9e917d1679fdb",
+      "before-light-timeline-navigation.png": "ce22f1c4ab288c2d9d75c2d53d63eb4b0db9dbea03e17d0ba577acd1e69e2eb5",
+      "before-light-timeline.png": "9496763334c53c0ad2ecea157e9c2184cfd1b57d258cacad83ed6253b954f808",
+      "before-light-type-filter.png": "292fc918a88db8bc07b799c308327451b4dd3506e4ce3b21551b34a233b94d10"
+    },
+    "rejected_or_limited_captures": [
+      {
+        "name": "before-dark-settings-content.png",
+        "sha256": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+        "decision": "Exclude from gallery; preserve original in artifact.",
+        "reason": "Timeline content controls are clipped at the bottom; the frame mainly shows Appearance.",
+        "finding_kind": "capture framing / intended scene coverage",
+        "production_defect_claimed": false,
+        "decision_confirmed_by": "/root"
+      }
+    ],
+    "review_method": {
+      "all_frames": "All 46 complete frames inspected across eight scaled inspection-only sheets.",
+      "focused_full_frame_reviews": [
+        "before-light-timeline.png",
+        "before-dark-timeline.png",
+        "before-light-timeline-navigation.png",
+        "before-dark-timeline-navigation.png",
+        "before-light-settings-content.png",
+        "before-dark-settings-content.png"
+      ],
+      "preview_scale": "402 x 874 logical-size hero/detail previews derived from 1206 x 2622 PNGs; sheets use smaller complete-frame thumbnails.",
+      "inspection_aids_directory": "/tmp/ferry-ios-before-independent-inspection",
+      "inspection_aids_publishable": false,
+      "original_pngs_modified": false
+    },
+    "hero_acceptance": {
+      "result": "passed",
+      "names": [
+        "before-light-timeline.png",
+        "before-dark-timeline.png",
+        "before-light-timeline-navigation.png",
+        "before-dark-timeline-navigation.png"
+      ],
+      "notes": "Timeline and navigation states are visible and coherent. timeline-navigation uses the medium sheet; the separate navigation scene uses the expanded sheet. Both themes preserve those distinct states."
+    },
+    "duplicate_review": {
+      "unexpected_exact_duplicates": 0,
+      "expected_theme_independent_duplicate": {
+        "sha256": "38775e4316388306196c90a77ec0f7b401d9d11e62a7c77d1bfc427c4334be6c",
+        "names": [
+          "before-dark-image-viewer.png",
+          "before-light-image-viewer.png"
+        ]
+      },
+      "reason": "Both image-viewer frames visibly use the same Dark viewer; ios_refinement separately confirmed production forces Dark for this viewer."
+    },
+    "remaining_accepted_frames_findings": "No further concrete state, framing, unexpected-duplication or unreadable-capture issue observed in this visual review scope.",
+    "known_unfinished_journey_coverage": [
+      "queue",
+      "file-card"
+    ],
+    "source_identity_checks_repeated": false,
+    "application_or_ci_validation_rerun": false,
+    "assets_or_manifests_modified": false,
+    "known_after_run_pending": {
+      "run_id": 48831298997,
+      "expected_source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+      "acceptance_claimed": false
+    }
+  },
+  "composer_measurements": [
+    {
+      "capture": "before-light-timeline.png",
+      "editor_encoded_rgb_median": 0.9816993464052287,
+      "send_encoded_rgb_median": 0.4980392156862745,
+      "native_editor_device_rgb_median": 0.9816993464052287,
+      "native_send_device_rgb_median": 0.4980392156862745,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": false,
+      "passed": true
+    },
+    {
+      "capture": "before-light-composer-focused.png",
+      "editor_encoded_rgb_median": 0.9816993464052287,
+      "send_encoded_rgb_median": 0.4980392156862745,
+      "native_editor_device_rgb_median": 0.9816993464052287,
+      "native_send_device_rgb_median": 0.4980392156862745,
+      "editor_sample_pixels": [
+        1104,
+        1368,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        1453,
+        103,
+        88
+      ],
+      "keyboard_present": true,
+      "refined_send_guard_applied": false,
+      "passed": true
+    },
+    {
+      "capture": "before-dark-timeline.png",
+      "editor_encoded_rgb_median": 0.08366013071895424,
+      "send_encoded_rgb_median": 0.5215686274509804,
+      "native_editor_device_rgb_median": 0.08366013071895424,
+      "native_send_device_rgb_median": 0.5215686274509804,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": false,
+      "passed": true
+    },
+    {
+      "capture": "before-dark-composer-focused.png",
+      "editor_encoded_rgb_median": 0.09281045751633987,
+      "send_encoded_rgb_median": 0.5215686274509804,
+      "native_editor_device_rgb_median": 0.09281045751633987,
+      "native_send_device_rgb_median": 0.5215686274509804,
+      "editor_sample_pixels": [
+        1104,
+        1368,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        1453,
+        103,
+        88
+      ],
+      "keyboard_present": true,
+      "refined_send_guard_applied": false,
+      "passed": true
+    }
+  ],
+  "compact_brand_receipts": [
+    {
+      "receipt": "before-light-header-brand.json",
+      "appearance": "light",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "open-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "before",
+      "surface": "timeline-header"
+    },
+    {
+      "receipt": "before-light-menu-brand.json",
+      "appearance": "light",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "close-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "before",
+      "surface": "main-menu"
+    },
+    {
+      "receipt": "before-dark-header-brand.json",
+      "appearance": "dark",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "open-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "before",
+      "surface": "timeline-header"
+    },
+    {
+      "receipt": "before-dark-menu-brand.json",
+      "appearance": "dark",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "close-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "before",
+      "surface": "main-menu"
+    }
+  ],
+  "validation_boundary": "Retained real upstream captures are accepted independently of the failed capture workflow. The single Before journey ended at Missing element: Browse Button; 46 previously captured app PNGs have verified bytes and sources. 45 are accepted for the gallery; Dark content-settings is excluded for clipped controls. No queue/file-card Before evidence exists. No physical-device acceptance and no recoloring or resizing of Before/After PNGs."
+}

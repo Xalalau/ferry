@@ -1,0 +1,55 @@
+{
+  "app_frame_points" : [
+    0,
+    0,
+    402,
+    874
+  ],
+  "appearance" : "light",
+  "boundary" : "Editor, Send frames and sampled pixels belong to the same preserved production screenshot. No exact glass RGB is required.",
+  "editor_background_median_brightness" : 0.97385620915032678,
+  "editor_enabled" : false,
+  "editor_frame_points" : [
+    22.000000000000039,
+    722,
+    358,
+    42
+  ],
+  "editor_sample_pixels" : [
+    1104,
+    2271,
+    19,
+    9
+  ],
+  "expected_keyboard" : false,
+  "keyboard_present" : false,
+  "kind" : "native-composer-appearance",
+  "metric" : "Median per-pixel arithmetic RGB mean in Device RGB; appearance only, not a contrast ratio.",
+  "palette_profile" : "refined semantic accent",
+  "passed" : true,
+  "refined_send_guard_applied" : true,
+  "screenshot_name" : "after-light-queue",
+  "screenshot_pixels" : [
+    1206,
+    2622
+  ],
+  "send_fill_median_brightness" : 0.32549019607843138,
+  "send_frame_points" : [
+    323.33333333333331,
+    776,
+    56.666666666666686,
+    48
+  ],
+  "send_sample_pixels" : [
+    1003,
+    2356,
+    103,
+    88
+  ],
+  "thresholds" : {
+    "dark_editor_upper_exclusive" : 0.5,
+    "dark_send_lower_exclusive" : 0.55000000000000004,
+    "light_editor_lower_exclusive" : 0.59999999999999998,
+    "light_send_upper_exclusive" : 0.5
+  }
+}

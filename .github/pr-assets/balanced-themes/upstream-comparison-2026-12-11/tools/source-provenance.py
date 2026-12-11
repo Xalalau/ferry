@@ -74,7 +74,25 @@ record={
  'mainPromotion':'pending'
 }
 record['executedAfterSources'] = {'web': web_source, 'android': web_source}
-record['pendingAfterSource'] = {'ios': candidate}
+ios_path=Path('/tmp/ferry-screenshots/.github/pr-assets/balanced-themes/upstream-comparison-2026-12-11/ios/validation.json')
+ios=json.loads(ios_path.read_text())
+assert ios['result']=='passed' and ios['source_integrity_passed'] and ios['published_hashes_verified']
+assert ios['sources']['candidate_sha']==candidate and ios['sources']['visual_sha']==visual
+assert ios['sources']['upstream_sha']==baseline and ios['sources']['ios_tree_sha']==trees['ios']['after']
+assert ios['before']['capture_acceptance']=='passed' and ios['before']['workflow_result']=='failure'
+assert ios['after']['capture_acceptance']=='passed' and ios['after']['workflow_result']=='success'
+assert ios['run']['id']==48831298997 and ios['run']['workflow_sha']=='76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d'
+assert len(ios['after']['executed_test_methods'])==6 and ios['after']['composer_guard_count']==6 and ios['after']['brand_guard_count']==4
+record['executedAfterSources']['ios']=candidate
+record['platformTrees']['ios']['executedAfter']=git('rev-parse',candidate+':ios')
+record['iosAcceptance']={
+ 'receipt':'ios/validation.json','receiptSha256':hashlib.sha256(ios_path.read_bytes()).hexdigest(),
+ 'finalRun':ios['run'],'coverage':ios['coverage'],
+ 'beforeCaptureAcceptance':ios['before']['capture_acceptance'],
+ 'beforeWorkflowResult':ios['before']['workflow_result'],
+ 'afterCaptureAcceptance':ios['after']['capture_acceptance'],
+ 'afterWorkflowResult':ios['after']['workflow_result']
+}
 for platform,folder in [('web','internal/webui'),('android','android')]:
  assert git('rev-parse',web_source+':'+folder)==trees[platform]['after']
  record['platformTrees'][platform]['executedAfter']=git('rev-parse',web_source+':'+folder)

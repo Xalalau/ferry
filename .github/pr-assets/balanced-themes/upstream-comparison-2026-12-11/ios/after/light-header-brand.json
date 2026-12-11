@@ -1,0 +1,12 @@
+{
+  "appearance" : "light",
+  "boundary" : "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+  "expected_brand_visible" : false,
+  "kind" : "compact-brand-placement",
+  "navigation_control_hittable" : true,
+  "navigation_control_identifier" : "open-menu",
+  "observed_brand_visible" : false,
+  "passed" : true,
+  "role" : "after",
+  "surface" : "timeline-header"
+}

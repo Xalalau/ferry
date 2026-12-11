@@ -1,44 +1,49 @@
-# Ferry visual comparison: upstream to current candidate
+# Ferry visual comparison: unmodified upstream to final
 
 > English | [简体中文](README.zh-Hans.md)
 
-**Interim Web + Android evidence for [PR #108](https://github.com/max1874/ferry/pull/108).** The PR remains Draft while iOS validation is pending. Fork main remains at **b08d98968705ebae18c9348efaa1caf7b98b046a**; integration **b08003db61f3019f43df45032cdf825549a10b6e** has not been promoted.
+This is the final comparison for [PR #108](https://github.com/max1874/ferry/pull/108). **Before is unmodified upstream bb9542c4a40dd1cc179cfa3e979c01d271252a7e**. The previous balanced-theme refinement set remains [historical evidence](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11).
 
 ## Sources
 
-Before is unmodified upstream **bb9542c4a40dd1cc179cfa3e979c01d271252a7e**. Current visual head: **9a40db44071f7637cbba4bba128ca1de607f0b1c**. The table records the sources actually executed for these captures.
+Visual head: **9a40db44071f7637cbba4bba128ca1de607f0b1c**. Fork integration: **b08003db61f3019f43df45032cdf825549a10b6e**. The table records the actual execution sources.
 
-| Platform | Executed Before | Executed After | Matched pairs | After-only |
-| --- | --- | --- | ---: | ---: |
-| Web | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 | 80 | 0 |
-| Android | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 | 70 | 11 |
+| Platform | Executed Before | Executed After |
+| --- | --- | --- |
+| Web | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+| Android | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+| iOS | bb9542c4a40dd1cc179cfa3e979c01d271252a7e | b08003db61f3019f43df45032cdf825549a10b6e |
 
-The complete Web and Android application trees at the executed After commit match the current visual head and integration candidate. The [source receipt](source-provenance.json) records that equivalence; screenshots retain their actual source SHA. iOS's pending After source is **b08003db61f3019f43df45032cdf825549a10b6e**, and no pending iOS screenshot is included in this interim gallery.
+Web and Android After were executed at 53947e7, with complete platform-tree equality to the visual head and integration candidate recorded in [source-provenance.json](source-provenance.json). iOS After uses exact b08003d. Capture SHAs are not replaced with a later review or merge commit.
 
-Original PNG bytes are preserved. The [normalized manifest](normalized-captures.json) records each path, phase, source, scene, theme, renderer, viewport, PNG dimensions, attachment and SHA-256. The original [Web manifest](web/manifest.json) and [Android manifest](android/manifest.json) remain authoritative input receipts.
+The [normalized manifest](normalized-captures.json) records every path, platform, phase, source, scene, theme, renderer, viewport, PNG size, original attachment and SHA-256. Original PNG bytes remain unchanged.
 
 ## Validation
 
-- **Web:** 80 pairs / 160 original PNGs; 40 scenes in Light and Dark at desktop, 390 px and 320 px. Both runs completed without page errors, skips or horizontal overflow, retaining drafts, editor identity and navigation behavior. [Before receipt](web/before-receipt.json), [After receipt](web/after-receipt.json).
-- **Reused Web/Go gates:** 53 browser cases and prior Go tests/vet remain applicable through equality of their complete relevant inputs; the [source receipt](source-provenance.json) records the actual earlier execution commits.
-- **Android comparison:** [48820187318](https://github.com/Xalalau/ferry/actions/runs/48820187318) passed with 16 upstream tests and 360 After tests, zero failures/errors/skips, Debug assembly and no Error/Fatal lint findings. The [validation record](android/validation.json) identifies the external capture fixture, sources and visual review.
+- **Web:** 80 accepted upstream/final pairs from 40 scenes in Light and Dark, with desktop, 390 px and 320 px coverage. Both capture runs passed without page errors, skips or horizontal overflow, retaining draft/editor identity and navigation behavior.
+- **Reused Web/Go gates:** 53 browser cases and prior Go tests/vet remain applicable through equality of their complete relevant inputs. Receipts preserve the earlier execution commits.
+- **Android comparison:** [48820187318](https://github.com/Xalalau/ferry/actions/runs/48820187318) passed with 16 upstream tests and 360 After tests, zero failures/errors/skips, Debug assembly and no Error/Fatal lint findings. The external fixture uses 342 tests outside ThemeReviewUiTest, 16 shared review tests and two After-only branding tests. The 70 pairs and 11 After-only images retain their actual capture sources; all eight timeline/drawer heroes were reviewed at rest.
 - **Documentation and repository:** repository-policy, palette, palette-regression and source-provenance passed on integration b08003d; 158 relative links in the eight connected reference documents resolve.
-- **Signed Release:** [48818160185](https://github.com/Xalalau/ferry/actions/runs/48818160185) built exact commit b08003d with 349 original tests, zero failures/errors/skips, no Error/Fatal Release lint, signature/alignment and non-debuggable verification, and 184 checked build inputs. APK SHA-256: `a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e`. It remains a candidate until main promotion.
-- **Pending:** iOS validation and screenshot acceptance. The PR remains Draft and main promotion is pending.
+- **iOS:** [Final run 48831298997](https://github.com/Xalalau/ferry/actions/runs/48831298997) passed from exact b08003d: three color/rendering tests and three UI journeys covering Light/Dark, System with manual override, and Increase Contrast. Six composer measurements and four branding checks passed; 49 final app screenshots passed source, hash and independent visual review. [Upstream run 48815528503](https://github.com/Xalalau/ferry/actions/runs/48815528503) failed at the Files picker after producing 46 app images; 45 original upstream images were retained after independent review, without relabeling the failed workflow as passed. The underframed upstream Dark content-settings image and final Dark writing/sending image remain in their original artifacts and are excluded from this gallery. The accepted set contains 44 matched pairs, 5 After-only states and 1 Before-only state. The Dark content-settings After shows the heading and two complete controls, not the entire section. Technical tag atlases and Files picker diagnostics remain outside the app gallery.
+- **Fork main:** confirmed at **b08003db61f3019f43df45032cdf825549a10b6e**. The signed Release was built from this exact commit; the promotion receipt records the verification.
 
-### Capture methods and scope
+**Signed Android Release:** [48818160185](https://github.com/Xalalau/ferry/actions/runs/48818160185) built exact source **b08003db61f3019f43df45032cdf825549a10b6e** using `:app:testDebugUnitTest :app:lintRelease :app:assembleRelease`. All **349 original Debug unit tests** passed with zero failures/errors/skips; Release lint had no Error/Fatal findings. Signature v2, ZIP alignment, non-debuggable status, ZIP CRC and 184 build-input hashes were verified. The APK keeps the existing review signing certificate.
 
-Web uses Chromium against a real local Go server with unmodified production assets. Android uses Robolectric 4.18.1 / Android SDK 36 / Native Graphics and actual production Compose components, including FerryApp. Both use synthetic content. These images and tests do not establish physical-device LAN acceptance or software-keyboard behavior.
+APK SHA-256: `a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e`. Its relationship to fork main is recorded in the verified main statement above.
 
-Android's 360-test comparison suite uses an external fixture: 342 tests outside ThemeReviewUiTest, 16 shared review tests and two After-only branding tests. That fixture replaces the original seven-test screenshot fixture. The separately built Release runs the 349 original tests.
+## Capture methods and interpretation
 
-The 35 paired Android scenes per theme use equal logical windows in Before and After: six form/dialog scenes at 320 × 1000 dp and 29 scenes at 360 × 1000 dp. Native dialogs and popups are captured at their own bounds. The manifest keeps the configured window in `viewport.kind = window_dp`, actual PNG width/height separately, and any narrower `component_width_dp`. Web viewports use CSS pixels. A `capture_pixels` fallback, if present, describes image dimensions only.
+Web uses Chromium with a real local Go server and unmodified production assets. Android uses Robolectric Native Graphics with actual production Compose components and FerryApp. iOS screenshots are original Simulator attachments identified in the iOS receipts; acceptance of retained images is recorded separately from test and workflow outcomes. The renderers use synthetic review content and do not establish physical-device LAN acceptance.
 
-The isolated SettingsChoice scene keeps Light selected under both palettes to compare the same selection state. Composer-resting describes an unfocused native editor after menu interaction, with production pointer feedback retained. The eight timeline/drawer hero images use production semantic callbacks to show navigation at rest; they were directly reviewed and contain no transient Settings/hamburger/overflow ripples.
+Android's logical window remains `viewport.kind = window_dp`; actual cropped PNG dimensions and any narrower component width are recorded separately. The six paired form/dialog scenes use the same 320 dp window in both sources, and the other paired Android scenes use 360 dp. Native dialogs and popups retain their own bounds. Web viewports use CSS pixels. Any `capture_pixels` fallback describes only PNG dimensions.
+
+iOS records a 402 × 874 point logical window (`window_points`) and original 1206 × 2622 pixel screenshots. Its production image viewer deliberately uses Dark appearance in both application-theme journeys; identical viewer images do not imply a substituted theme.
+
+The Android SettingsChoice component keeps Light selected under both palettes to compare the same selected state. Composer-resting describes an unfocused native editor after menu interaction. The navigation heroes are captured at rest through production semantic callbacks. Unknown themes remain null/unspecified and are never inferred as System.
 
 ## Complete comparison gallery
 
-All **150 pairs** are embedded below: **80 Web + 70 Android**. Mobile menus and timelines come first. The PR description uses a balanced subset to remain within its byte limit; this README contains every pair.
+All **194 pairs** are embedded below. The twelve mobile navigation/timeline pairs come first; the remaining images are grouped by platform. The PR uses a balanced subset to stay within its byte limit; this README has no pair-count cap.
 
 ### Mobile menus and headers
 
@@ -48,10 +53,14 @@ All **150 pairs** are embedded below: **80 Web + 70 Android**. Mobile menus and 
 | Web · Dark · Mobile navigation open | <img src="web/before/dark-31-mobile-menu.png" width="300" alt="Web · Dark · Mobile navigation open — before"> | <img src="web/after/dark-31-mobile-menu.png" width="300" alt="Web · Dark · Mobile navigation open — after"> |
 | Android · Light · Mobile timeline with open navigation | <img src="android/before/android-theme-timeline-drawer-light.png" width="300" alt="Android · Light · Mobile timeline with open navigation — before"> | <img src="android/after/android-theme-timeline-drawer-light.png" width="300" alt="Android · Light · Mobile timeline with open navigation — after"> |
 | Android · Dark · Mobile timeline with open navigation | <img src="android/before/android-theme-timeline-drawer-dark.png" width="300" alt="Android · Dark · Mobile timeline with open navigation — before"> | <img src="android/after/android-theme-timeline-drawer-dark.png" width="300" alt="Android · Dark · Mobile timeline with open navigation — after"> |
+| iOS · Light · Main menu and FerryDrop brand | <img src="ios/before/light-timeline-navigation.png" width="300" alt="iOS · Light · Main menu and FerryDrop brand — before"> | <img src="ios/after/light-timeline-navigation.png" width="300" alt="iOS · Light · Main menu and FerryDrop brand — after"> |
+| iOS · Dark · Main menu and FerryDrop brand | <img src="ios/before/dark-timeline-navigation.png" width="300" alt="iOS · Dark · Main menu and FerryDrop brand — before"> | <img src="ios/after/dark-timeline-navigation.png" width="300" alt="iOS · Dark · Main menu and FerryDrop brand — after"> |
 | Web · Light · Mobile timeline | <img src="web/before/light-30-mobile-timeline.png" width="300" alt="Web · Light · Mobile timeline — before"> | <img src="web/after/light-30-mobile-timeline.png" width="300" alt="Web · Light · Mobile timeline — after"> |
 | Web · Dark · Mobile timeline | <img src="web/before/dark-30-mobile-timeline.png" width="300" alt="Web · Dark · Mobile timeline — before"> | <img src="web/after/dark-30-mobile-timeline.png" width="300" alt="Web · Dark · Mobile timeline — after"> |
 | Android · Light · Mobile timeline with closed navigation | <img src="android/before/android-theme-timeline-light.png" width="300" alt="Android · Light · Mobile timeline with closed navigation — before"> | <img src="android/after/android-theme-timeline-light.png" width="300" alt="Android · Light · Mobile timeline with closed navigation — after"> |
 | Android · Dark · Mobile timeline with closed navigation | <img src="android/before/android-theme-timeline-dark.png" width="300" alt="Android · Dark · Mobile timeline with closed navigation — before"> | <img src="android/after/android-theme-timeline-dark.png" width="300" alt="Android · Dark · Mobile timeline with closed navigation — after"> |
+| iOS · Light · Timeline | <img src="ios/before/light-timeline.png" width="300" alt="iOS · Light · Timeline — before"> | <img src="ios/after/light-timeline.png" width="300" alt="iOS · Light · Timeline — after"> |
+| iOS · Dark · Timeline | <img src="ios/before/dark-timeline.png" width="300" alt="iOS · Dark · Timeline — before"> | <img src="ios/after/dark-timeline.png" width="300" alt="iOS · Dark · Timeline — after"> |
 
 <details open>
 <summary>Web: more comparisons (76)</summary>
@@ -211,11 +220,59 @@ All **150 pairs** are embedded below: **80 Web + 70 Android**. Mobile menus and 
 
 </details>
 
-## Additional Android states — After-only
+<details open>
+<summary>iOS: more comparisons (40)</summary>
 
-These **11 original captures have no matching upstream image**. They are excluded from the pair count. Seven lack a recorded palette choice; their manifest theme is null and the captions say “Theme unspecified”. No System-mode selection is inferred.
+| Scene | Upstream Before | Final After |
+| --- | --- | --- |
+| iOS · Light · Appearance settings | <img src="ios/before/light-settings.png" width="300" alt="iOS · Light · Appearance settings — before"> | <img src="ios/after/light-settings.png" width="300" alt="iOS · Light · Appearance settings — after"> |
+| iOS · Dark · Appearance settings | <img src="ios/before/dark-settings.png" width="300" alt="iOS · Dark · Appearance settings — before"> | <img src="ios/after/dark-settings.png" width="300" alt="iOS · Dark · Appearance settings — after"> |
+| iOS · Light · Timeline content settings | <img src="ios/before/light-settings-content.png" width="300" alt="iOS · Light · Timeline content settings — before"> | <img src="ios/after/light-settings-content.png" width="300" alt="iOS · Light · Timeline content settings — after"> |
+| iOS · Light · Timeline features settings | <img src="ios/before/light-settings-features.png" width="300" alt="iOS · Light · Timeline features settings — before"> | <img src="ios/after/light-settings-features.png" width="300" alt="iOS · Light · Timeline features settings — after"> |
+| iOS · Dark · Timeline features settings | <img src="ios/before/dark-settings-features.png" width="300" alt="iOS · Dark · Timeline features settings — before"> | <img src="ios/after/dark-settings-features.png" width="300" alt="iOS · Dark · Timeline features settings — after"> |
+| iOS · Light · Profile settings | <img src="ios/before/light-settings-profile.png" width="300" alt="iOS · Light · Profile settings — before"> | <img src="ios/after/light-settings-profile.png" width="300" alt="iOS · Light · Profile settings — after"> |
+| iOS · Dark · Profile settings | <img src="ios/before/dark-settings-profile.png" width="300" alt="iOS · Dark · Profile settings — before"> | <img src="ios/after/dark-settings-profile.png" width="300" alt="iOS · Dark · Profile settings — after"> |
+| iOS · Light · Writing and sending settings | <img src="ios/before/light-settings-sending.png" width="300" alt="iOS · Light · Writing and sending settings — before"> | <img src="ios/after/light-settings-sending.png" width="300" alt="iOS · Light · Writing and sending settings — after"> |
+| iOS · Light · Focused composer | <img src="ios/before/light-composer-focused.png" width="300" alt="iOS · Light · Focused composer — before"> | <img src="ios/after/light-composer-focused.png" width="300" alt="iOS · Light · Focused composer — after"> |
+| iOS · Dark · Focused composer | <img src="ios/before/dark-composer-focused.png" width="300" alt="iOS · Dark · Focused composer — before"> | <img src="ios/after/dark-composer-focused.png" width="300" alt="iOS · Dark · Focused composer — after"> |
+| iOS · Light · Selected message | <img src="ios/before/light-selection.png" width="300" alt="iOS · Light · Selected message — before"> | <img src="ios/after/light-selection.png" width="300" alt="iOS · Light · Selected message — after"> |
+| iOS · Dark · Selected message | <img src="ios/before/dark-selection.png" width="300" alt="iOS · Dark · Selected message — before"> | <img src="ios/after/dark-selection.png" width="300" alt="iOS · Dark · Selected message — after"> |
+| iOS · Light · Add tag dialog | <img src="ios/before/light-tag-dialog.png" width="300" alt="iOS · Light · Add tag dialog — before"> | <img src="ios/after/light-tag-dialog.png" width="300" alt="iOS · Light · Add tag dialog — after"> |
+| iOS · Dark · Add tag dialog | <img src="ios/before/dark-tag-dialog.png" width="300" alt="iOS · Dark · Add tag dialog — before"> | <img src="ios/after/dark-tag-dialog.png" width="300" alt="iOS · Dark · Add tag dialog — after"> |
+| iOS · Light · Add timeline dialog | <img src="ios/before/light-timeline-dialog.png" width="300" alt="iOS · Light · Add timeline dialog — before"> | <img src="ios/after/light-timeline-dialog.png" width="300" alt="iOS · Light · Add timeline dialog — after"> |
+| iOS · Dark · Add timeline dialog | <img src="ios/before/dark-timeline-dialog.png" width="300" alt="iOS · Dark · Add timeline dialog — before"> | <img src="ios/after/dark-timeline-dialog.png" width="300" alt="iOS · Dark · Add timeline dialog — after"> |
+| iOS · Light · Text editor | <img src="ios/before/light-editor.png" width="300" alt="iOS · Light · Text editor — before"> | <img src="ios/after/light-editor.png" width="300" alt="iOS · Light · Text editor — after"> |
+| iOS · Dark · Text editor | <img src="ios/before/dark-editor.png" width="300" alt="iOS · Dark · Text editor — before"> | <img src="ios/after/dark-editor.png" width="300" alt="iOS · Dark · Text editor — after"> |
+| iOS · Light · Change server | <img src="ios/before/light-connection.png" width="300" alt="iOS · Light · Change server — before"> | <img src="ios/after/light-connection.png" width="300" alt="iOS · Light · Change server — after"> |
+| iOS · Dark · Change server | <img src="ios/before/dark-connection.png" width="300" alt="iOS · Dark · Change server — before"> | <img src="ios/after/dark-connection.png" width="300" alt="iOS · Dark · Change server — after"> |
+| iOS · Light · Tags | <img src="ios/before/light-tags.png" width="300" alt="iOS · Light · Tags — before"> | <img src="ios/after/light-tags.png" width="300" alt="iOS · Light · Tags — after"> |
+| iOS · Dark · Tags | <img src="ios/before/dark-tags.png" width="300" alt="iOS · Dark · Tags — before"> | <img src="ios/after/dark-tags.png" width="300" alt="iOS · Dark · Tags — after"> |
+| iOS · Light · Devices | <img src="ios/before/light-devices.png" width="300" alt="iOS · Light · Devices — before"> | <img src="ios/after/light-devices.png" width="300" alt="iOS · Light · Devices — after"> |
+| iOS · Dark · Devices | <img src="ios/before/dark-devices.png" width="300" alt="iOS · Dark · Devices — before"> | <img src="ios/after/dark-devices.png" width="300" alt="iOS · Dark · Devices — after"> |
+| iOS · Light · Export chat | <img src="ios/before/light-export.png" width="300" alt="iOS · Light · Export chat — before"> | <img src="ios/after/light-export.png" width="300" alt="iOS · Light · Export chat — after"> |
+| iOS · Dark · Export chat | <img src="ios/before/dark-export.png" width="300" alt="iOS · Dark · Export chat — before"> | <img src="ios/after/dark-export.png" width="300" alt="iOS · Dark · Export chat — after"> |
+| iOS · Light · Favorites | <img src="ios/before/light-favorites.png" width="300" alt="iOS · Light · Favorites — before"> | <img src="ios/after/light-favorites.png" width="300" alt="iOS · Light · Favorites — after"> |
+| iOS · Dark · Favorites | <img src="ios/before/dark-favorites.png" width="300" alt="iOS · Dark · Favorites — before"> | <img src="ios/after/dark-favorites.png" width="300" alt="iOS · Dark · Favorites — after"> |
+| iOS · Light · Image viewer | <img src="ios/before/light-image-viewer.png" width="300" alt="iOS · Light · Image viewer — before"> | <img src="ios/after/light-image-viewer.png" width="300" alt="iOS · Light · Image viewer — after"> |
+| iOS · Dark · Image viewer | <img src="ios/before/dark-image-viewer.png" width="300" alt="iOS · Dark · Image viewer — before"> | <img src="ios/after/dark-image-viewer.png" width="300" alt="iOS · Dark · Image viewer — after"> |
+| iOS · Light · Message context menu | <img src="ios/before/light-message-actions.png" width="300" alt="iOS · Light · Message context menu — before"> | <img src="ios/after/light-message-actions.png" width="300" alt="iOS · Light · Message context menu — after"> |
+| iOS · Dark · Message context menu | <img src="ios/before/dark-message-actions.png" width="300" alt="iOS · Dark · Message context menu — before"> | <img src="ios/after/dark-message-actions.png" width="300" alt="iOS · Dark · Message context menu — after"> |
+| iOS · Light · Timeline overflow menu | <img src="ios/before/light-native-menu.png" width="300" alt="iOS · Light · Timeline overflow menu — before"> | <img src="ios/after/light-native-menu.png" width="300" alt="iOS · Light · Timeline overflow menu — after"> |
+| iOS · Dark · Timeline overflow menu | <img src="ios/before/dark-native-menu.png" width="300" alt="iOS · Dark · Timeline overflow menu — before"> | <img src="ios/after/dark-native-menu.png" width="300" alt="iOS · Dark · Timeline overflow menu — after"> |
+| iOS · Light · Main menu lower section | <img src="ios/before/light-navigation.png" width="300" alt="iOS · Light · Main menu lower section — before"> | <img src="ios/after/light-navigation.png" width="300" alt="iOS · Light · Main menu lower section — after"> |
+| iOS · Dark · Main menu lower section | <img src="ios/before/dark-navigation.png" width="300" alt="iOS · Dark · Main menu lower section — before"> | <img src="ios/after/dark-navigation.png" width="300" alt="iOS · Dark · Main menu lower section — after"> |
+| iOS · Light · Search | <img src="ios/before/light-search.png" width="300" alt="iOS · Light · Search — before"> | <img src="ios/after/light-search.png" width="300" alt="iOS · Light · Search — after"> |
+| iOS · Dark · Search | <img src="ios/before/dark-search.png" width="300" alt="iOS · Dark · Search — before"> | <img src="ios/after/dark-search.png" width="300" alt="iOS · Dark · Search — after"> |
+| iOS · Light · Message type filter | <img src="ios/before/light-type-filter.png" width="300" alt="iOS · Light · Message type filter — before"> | <img src="ios/after/light-type-filter.png" width="300" alt="iOS · Light · Message type filter — after"> |
+| iOS · Dark · Message type filter | <img src="ios/before/dark-type-filter.png" width="300" alt="iOS · Dark · Message type filter — before"> | <img src="ios/after/dark-type-filter.png" width="300" alt="iOS · Dark · Message type filter — after"> |
 
-| State (After-only) | Original capture |
+</details>
+
+## Additional states without a matching pair
+
+These **17 original captures** are excluded from the pair count. Their captions identify Before-only or After-only and retain unspecified themes honestly.
+
+| Unpaired state | Original capture |
 | --- | --- |
 | Android · Theme unspecified · Attachment action icons · After-only | <img src="android/after/android-attachment-actions.png" width="300" alt="Android · Theme unspecified · Attachment action icons · After-only"> |
 | Android · Theme unspecified · Composer at 360 dp · After-only | <img src="android/after/android-composer-360.png" width="300" alt="Android · Theme unspecified · Composer at 360 dp · After-only"> |
@@ -228,7 +285,13 @@ These **11 original captures have no matching upstream image**. They are exclude
 | Android · Dark · Secondary button keyboard focus · After-only | <img src="android/after/android-theme-secondary-focus-dark.png" width="300" alt="Android · Dark · Secondary button keyboard focus · After-only"> |
 | Android · Light · Secondary button keyboard focus · After-only | <img src="android/after/android-theme-secondary-focus-light.png" width="300" alt="Android · Light · Secondary button keyboard focus · After-only"> |
 | Android · Theme unspecified · Timeline image preview settings · After-only | <img src="android/after/android-timeline-image-preview.png" width="300" alt="Android · Theme unspecified · Timeline image preview settings · After-only"> |
+| iOS · Dark · Sent file card · After-only | <img src="ios/after/dark-file-card.png" width="300" alt="iOS · Dark · Sent file card · After-only"> |
+| iOS · Dark · Queued file · After-only | <img src="ios/after/dark-queue.png" width="300" alt="iOS · Dark · Queued file · After-only"> |
+| iOS · Dark · Timeline content settings · After-only | <img src="ios/after/dark-settings-content.png" width="300" alt="iOS · Dark · Timeline content settings · After-only"> |
+| iOS · Light · Sent file card · After-only | <img src="ios/after/light-file-card.png" width="300" alt="iOS · Light · Sent file card · After-only"> |
+| iOS · Light · Queued file · After-only | <img src="ios/after/light-queue.png" width="300" alt="iOS · Light · Queued file · After-only"> |
+| iOS · Dark · Writing and sending settings · Before-only | <img src="ios/before/dark-settings-sending.png" width="300" alt="iOS · Dark · Writing and sending settings · Before-only"> |
 
 ## Historical evidence
 
-The [earlier refinement gallery](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11) remains an archive. Its earlier balanced-theme screenshots are not used as Before for this comparison.
+The [earlier refinement gallery](https://github.com/Xalalau/ferry/tree/93e53697ee590c048c2c4de6ca1b1b1e1d6d3fa5/.github/pr-assets/balanced-themes/refinement-2026-12-11) remains available as an archive. Its earlier balanced-theme images are not used as Before here.

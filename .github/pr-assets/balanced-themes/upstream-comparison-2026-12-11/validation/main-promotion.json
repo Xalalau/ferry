@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-11T18:19:16.741738+00:00",
+  "repository": "Xalalau/ferry",
+  "branch": "main",
+  "operation": "fast-forward",
+  "previous_sha": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "accepted_source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "remote_main_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "remote_heads_before": {
+    "main": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "visual": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
+    "integration": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "upstream": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e"
+  },
+  "verified": true,
+  "history_rewritten": false,
+  "upstream_merged": false,
+  "deployment_executed": false,
+  "compose_blob": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c",
+  "push_stdout": "",
+  "push_stderr": "To https://github.com/Xalalau/ferry.git\n   b08d989..b08003d  main -> main\n"
+}

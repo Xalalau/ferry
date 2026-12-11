@@ -1,0 +1,24 @@
+{
+  "action_enabled" : true,
+  "action_frame_points" : [
+    323.33333333333331,
+    475,
+    56.666666666666686,
+    48
+  ],
+  "action_identifier" : "send-message",
+  "app_frame_points" : [
+    0,
+    0,
+    402,
+    874
+  ],
+  "appearance" : "light",
+  "boundary" : "Observed production control geometry; exported PNG pixels are measured separately.",
+  "kind" : "native-action-frame",
+  "screenshot_name" : "after-light-composer-focused",
+  "screenshot_pixels" : [
+    1206,
+    2622
+  ]
+}

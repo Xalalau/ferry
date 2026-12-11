@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-11T16:16:51.611250+00:00",
+  "checkedAt": "2026-12-11T18:19:25.882237+00:00",
   "comparison": "unmodified upstream versus final visual implementation",
   "baseline": {
     "repository": "max1874/ferry",
@@ -61,7 +61,8 @@
     "ios": {
       "before": "5ce35588546aeef8e6b5e553d1a4f14354ef08a8",
       "visual": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff",
-      "after": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff"
+      "after": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff",
+      "executedAfter": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff"
     }
   },
   "visualCandidateDifferences": [
@@ -126,12 +127,122 @@
     "relativeLinksChecked": 158,
     "brokenLinks": []
   },
-  "mainPromotion": "pending",
+  "mainPromotion": {
+    "passed": true,
+    "remoteMain": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "priorMainPreserved": true
+  },
   "executedAfterSources": {
     "web": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
-    "android": "53947e79762ab41d9c8f1205ba6e7c6485f88912"
-  },
-  "pendingAfterSource": {
+    "android": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
     "ios": "b08003db61f3019f43df45032cdf825549a10b6e"
+  },
+  "iosAcceptance": {
+    "receipt": "ios/validation.json",
+    "receiptSha256": "b9d01a7b5d70abb92865c9ab35fe393632caec8142e736afa3badd65f66f7da4",
+    "finalRun": {
+      "id": 48831298997,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+      "conclusion": "success",
+      "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d"
+    },
+    "coverage": {
+      "paired_states": 44,
+      "before_app_pngs": 45,
+      "after_app_pngs": 49,
+      "published_app_pngs": 94,
+      "after_only": [
+        {
+          "theme": "dark",
+          "scene": "file-card",
+          "missing_before": {
+            "phase": "before",
+            "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+            "ci_run_id": 48815528503,
+            "kind": "not_captured",
+            "source_attachment": "before-dark-file-card.png",
+            "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+          }
+        },
+        {
+          "theme": "dark",
+          "scene": "queue",
+          "missing_before": {
+            "phase": "before",
+            "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+            "ci_run_id": 48815528503,
+            "kind": "not_captured",
+            "source_attachment": "before-dark-queue.png",
+            "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+          }
+        },
+        {
+          "theme": "dark",
+          "scene": "settings-content",
+          "missing_before": {
+            "phase": "before",
+            "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+            "ci_run_id": 48815528503,
+            "kind": "excluded_from_gallery",
+            "source_attachment": "before-dark-settings-content.png",
+            "sha256": "0fa567431f44ae618ac2b25ec89b2723657691f71b5288f02d9eb83da16529f7",
+            "reason": "Timeline content controls are clipped at the bottom; the frame mainly shows Appearance."
+          }
+        },
+        {
+          "theme": "light",
+          "scene": "file-card",
+          "missing_before": {
+            "phase": "before",
+            "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+            "ci_run_id": 48815528503,
+            "kind": "not_captured",
+            "source_attachment": "before-light-file-card.png",
+            "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+          }
+        },
+        {
+          "theme": "light",
+          "scene": "queue",
+          "missing_before": {
+            "phase": "before",
+            "source_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+            "ci_run_id": 48815528503,
+            "kind": "not_captured",
+            "source_attachment": "before-light-queue.png",
+            "reason": "The upstream capture journey stopped at the native Files picker before producing this state."
+          }
+        }
+      ],
+      "before_only": [
+        {
+          "theme": "dark",
+          "scene": "settings-sending",
+          "missing_after": {
+            "phase": "after",
+            "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+            "ci_run_id": 48831298997,
+            "kind": "excluded_from_gallery",
+            "source_attachment": "after-dark-settings-sending.png",
+            "sha256": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+            "reason": "The frame mainly shows Timeline features (inline audio/video, play bar, compact media controls, expiring messages and auto-cleanup). Only the Writing and sending section title appears at the bottom; its controls are outside the viewport. Exclude this After from the gallery and preserve the original in the workflow artifact. Do not manufacture a matched pair."
+          }
+        }
+      ],
+      "native_window": {
+        "kind": "window_points",
+        "width": 402,
+        "height": 874
+      },
+      "png_pixels": {
+        "width": 1206,
+        "height": 2622
+      },
+      "image_viewer_note": "Production ImageGallery explicitly uses Dark appearance in both application themes. Both original viewer PNGs remain assigned to their actual application-theme journey."
+    },
+    "beforeCaptureAcceptance": "passed",
+    "beforeWorkflowResult": "failure",
+    "afterCaptureAcceptance": "passed",
+    "afterWorkflowResult": "success"
   }
 }

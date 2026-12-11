@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "platform": "iOS",
+  "phase": "after",
+  "result": "passed",
+  "capture_acceptance": "passed",
+  "workflow_acceptance": "passed",
+  "run": {
+    "id": 48831298997,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+    "conclusion": "success",
+    "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d"
+  },
+  "sources": {
+    "executed_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "ios_tree_sha": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff",
+    "upstream_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "candidate_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "visual_sha": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
+    "visual_reference_recorded_at_capture": "9a40db44071f7637cbba4bba128ca1de607f0b1c"
+  },
+  "artifact_download_verification": {
+    "role": "after",
+    "run_id": 48831298997,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+    "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d",
+    "artifact_id": 16554487484,
+    "artifact_url": "https://github.com/Xalalau/ferry/actions/runs/48831298997/artifacts/16554487484",
+    "downloaded_zip_sha256": "sha256:f301c9e29919e8f12f4b03e81cf22fc3c0eaff5827d69e86fa327af23a83a9ea",
+    "api_digest_matches": true,
+    "archive_bytes": 10574516,
+    "zip_crc_passed": true,
+    "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "native_bundle_complete": true,
+    "native_counts": {
+      "action_frames": 8,
+      "app_pngs": 50,
+      "brand_receipts": 4,
+      "composer_receipts": 6,
+      "diagnostic_pngs": 1,
+      "diagnostic_receipts": 1,
+      "probe_receipts": 1,
+      "scene_coverage_receipts": 1,
+      "tag_atlases": 2
+    },
+    "native_problems": []
+  },
+  "payload_files_verified": 88,
+  "file_manifest_sha256": "cc7f10ba4b6074c64602977a21d45f6cc6f13618a6de41140d55ea7f63c088e2",
+  "source_manifest_sha256": "658a73405d4435503e354d1e0edfdae72aa42e62c537f441ee204fdb5ab8c5ef",
+  "coverage_complete": false,
+  "missing_optional_captures": [],
+  "missing_captures": [],
+  "retained_scenes": [],
+  "baseline_failure": null,
+  "image_viewer_appearance": "Production ImageGallery forces Dark appearance in both application themes; its two paired captures may be byte-identical.",
+  "technical_atlases_retained_in_workflow_artifact": [
+    {
+      "name": "tag-pill-native-dark.png",
+      "kind": "production_tag_atlas",
+      "pixels": [
+        640,
+        864
+      ],
+      "bytes": 84440,
+      "sha256": "b008f0c7a53749a22f2315d82dc1309e9562de324cc6e1ddf4ac5bc778fc783c",
+      "renderer": "ImageRenderer production TagPills inside Simulator unit tests",
+      "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+      "ci_run_id": 48831298997
+    },
+    {
+      "name": "tag-pill-native-light.png",
+      "kind": "production_tag_atlas",
+      "pixels": [
+        640,
+        864
+      ],
+      "bytes": 81963,
+      "sha256": "93831dc159d2cf0062ecb610084c2eff8e529216e2bbad51e8ecda8a80b5364b",
+      "renderer": "ImageRenderer production TagPills inside Simulator unit tests",
+      "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+      "ci_run_id": 48831298997
+    }
+  ],
+  "native_picker_diagnostics_retained_in_workflow_artifact": [
+    {
+      "receipt": "after-files-picker-readiness-state.json",
+      "sha256": "a66401c68ac841a425a81cf2f55fbdeb3badaec4b3c75b3d68474cd39bf94445",
+      "wait_completed": false,
+      "fixture_exists": false,
+      "fixture_hittable": false,
+      "browse_exists": true,
+      "browse_hittable": true,
+      "published": false
+    }
+  ],
+  "diagnostic_images_retained_in_workflow_artifact": [
+    {
+      "name": "after-files-picker-readiness.png",
+      "kind": "native_picker_diagnostic",
+      "pixels": [
+        1206,
+        2622
+      ],
+      "bytes": 173139,
+      "sha256": "3099ee6ff4e3a78d3eb64e54f8caaa015a164cebe88847e1583eaa64a5005b89",
+      "renderer": "XCUIApplication.screenshot of the native Files picker on iPhone 17 Pro Simulator",
+      "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+      "ci_run_id": 48831298997
+    }
+  ],
+  "artifact_counts": {
+    "action_frames": 8,
+    "app_pngs": 50,
+    "composer_receipts": 6,
+    "probe_receipts": 1,
+    "tag_atlases": 2,
+    "brand_receipts": 4,
+    "scene_coverage_receipts": 1,
+    "diagnostic_pngs": 1,
+    "diagnostic_receipts": 1
+  },
+  "published_app_pngs": 49,
+  "excluded_app_captures_retained_in_artifact": [
+    {
+      "name": "after-dark-settings-sending.png",
+      "sha256": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+      "gallery_eligible": false,
+      "reason": "The frame mainly shows Timeline features (inline audio/video, play bar, compact media controls, expiring messages and auto-cleanup). Only the Writing and sending section title appears at the bottom; its controls are outside the viewport. Exclude this After from the gallery and preserve the original in the workflow artifact. Do not manufacture a matched pair."
+    }
+  ],
+  "published_json_attachments": 20,
+  "native_gates": {
+    "candidate-colors": 3,
+    "visual-ui-light-dark": 1,
+    "visual-ui-system": 1,
+    "visual-ui-contrast": 1
+  },
+  "executed_test_methods": [
+    {
+      "method": "FerryTests/FerryThemeTests/testTextAndControlOutlinesRemainReadableInBothAppearances",
+      "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:29.6948260Z Test Case '-[FerryTests.FerryThemeTests testTextAndControlOutlinesRemainReadableInBothAppearances]' passed (0.005 seconds)."
+    },
+    {
+      "method": "FerryTests/FerryThemeTests/testIncreaseContrastStrengthensSecondaryTextAndControlOutlines",
+      "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:29.4947460Z Test Case '-[FerryTests.FerryThemeTests testIncreaseContrastStrengthensSecondaryTextAndControlOutlines]' passed (0.003 seconds)."
+    },
+    {
+      "method": "FerryTests/ThemeTagRendering/testNativeTagCompositionInLightAndDark",
+      "log_line": "ios\tVerify After adaptive colors boundaries and native tag contrast\t2026-12-11T17:28:30.6982530Z Test Case '-[FerryTests.ThemeTagRendering testNativeTagCompositionInLightAndDark]' passed (1.701 seconds)."
+    },
+    {
+      "method": "FerryUITests/ThemeComparisonScreenshots/testPairedLightAndDark",
+      "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:49:46.9951260Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testPairedLightAndDark]' passed (1228.080 seconds)."
+    },
+    {
+      "method": "FerryUITests/ThemeComparisonScreenshots/testSystemDarkAndManualLight",
+      "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:56:08.8602070Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testSystemDarkAndManualLight]' passed (322.935 seconds)."
+    },
+    {
+      "method": "FerryUITests/ThemeComparisonScreenshots/testIncreasedContrastDark",
+      "log_line": "ios\tCapture the paired native Light and Dark scenes and validate compact branding\t2026-12-11T17:59:17.2612020Z Test Case '-[FerryUITests.ThemeComparisonScreenshots testIncreasedContrastDark]' passed (104.760 seconds)."
+    }
+  ],
+  "source_integrity_passed": true,
+  "file_hashes_verified": true,
+  "manual_visual_review": {
+    "schema_version": 1,
+    "result": "passed",
+    "reviewer": "/root/sandboxd_bridge",
+    "reviewed_at_utc": "2026-12-11T18:17:18.266702+00:00",
+    "scope": "Independent visual acceptance of the 50 app screenshots, with one capture excluded. This receipt is not a new application test run or physical-device acceptance.",
+    "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "run_id": 48831298997,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48831298997",
+    "workflow_sha": "76c2c9dfb54135ae3eade17cb23ccf0c2b00be6d",
+    "workflow_conclusion": "success",
+    "source_identity_verification_owner": "/root/ios_refinement",
+    "source_directory": "/tmp/ferry-ios-upstream-after-48831298997-evidence/attachments",
+    "reviewed_png_count": 50,
+    "accepted_png_count": 49,
+    "rejected_png_count": 1,
+    "accepted_counts_by_theme": {
+      "dark": 24,
+      "light": 25
+    },
+    "viewport": {
+      "kind": "window_pt",
+      "width": 402,
+      "height": 874,
+      "scale": 3
+    },
+    "png_dimensions": {
+      "width": 1206,
+      "height": 2622
+    },
+    "png_sha256": {
+      "after-dark-composer-focused.png": "368d18693d0db8fa62bdb120d154226ecd189c1934c0b83d29efe78366d6d81a",
+      "after-dark-connection.png": "30a51943839e2584867bae4521f9f36f1ae01e11d6b8108f8301d8fb653d8560",
+      "after-dark-devices.png": "dbf2329eb60e978404eaaacd43b7721b97c8252cd052bd64c68968be7fe5759e",
+      "after-dark-editor.png": "482b7cc82575cf3ecb8b8c87658192bb61ce7a1ea1573ce0d2327d585ebcca07",
+      "after-dark-export.png": "4b299b7fdac078a8c4e735c0d0bdcb9d3b7d441e09b9d5b93bf4b65df13d0221",
+      "after-dark-favorites.png": "62eec388e7941d56835bdaf66ea8a9d938610e1ed92b820205e08b073338e23e",
+      "after-dark-file-card.png": "4d604408243cbbb9360ff732f6a5445cc60affee1fd9bc390931f05e944e6dba",
+      "after-dark-image-viewer.png": "bbb63f8ce48365dab792ae9244acb564e9c5de14d63d49e00c2d83739e13ffd4",
+      "after-dark-message-actions.png": "f2f701e97d08168e62e4aa24128246447dad2fdfeb4db45a367ba8bd670424b0",
+      "after-dark-native-menu.png": "18e2a0d194478c1051cbca741c53ab5740537e30bc4624c0584c9b95fb8a5b56",
+      "after-dark-navigation.png": "28999af4610b6a94525a0cae9eb00ffddea517ffe515107f12226b015bd56b9a",
+      "after-dark-queue.png": "a76a1f9553679106a20bdb97708f817bcd15143f5be98f42c6cb08038e001af5",
+      "after-dark-search.png": "b6ab79eadae5e228348a66d026a62a5cc915c949a8f52c50ffc973415c43f875",
+      "after-dark-selection.png": "92e104f6487ca1bb90f4196f850af7f431719bd8f1d45d44636bf574f3ef7c59",
+      "after-dark-settings-content.png": "032819f281b93dea8335be467db1d9188ab071c0e7cbd763e3723b60b091d589",
+      "after-dark-settings-features.png": "0dc0f502257a5d2d1c0f41f992941abff043b233b90f2bc29890a70a10bee383",
+      "after-dark-settings-profile.png": "d3281e3e16a27064b393697da000ce714a2e6a52a174493ff97d1bf0aef55638",
+      "after-dark-settings-sending.png": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+      "after-dark-settings.png": "36458889068c44b78c6e0408f5066bde74b48934785e3e180bf7924d383f1267",
+      "after-dark-tag-dialog.png": "d859670fc798353d6c58aa7d1f29cd3f6a9f88f40350bf6cc2ae97ad16d1a1eb",
+      "after-dark-tags.png": "6ac151f3415ec1c62e6bc7dce3aa12737349c444f4a6173e2e4f87bf5712fa5a",
+      "after-dark-timeline-dialog.png": "bf0f01b10eb06e50a9df30cb6a538315914385d5697d456f006507b088fb0dfa",
+      "after-dark-timeline-navigation.png": "4d5307845e54cf8a7f301c6bed8036a0777c5a5a7f0d36d7f52b7844594779ed",
+      "after-dark-timeline.png": "d84286cf212e105d56127824730375c59266d2e195f68d08b2ecc917fbc36a26",
+      "after-dark-type-filter.png": "44cb784f8a54809401fe2ee42af578f8453c01f120c8211c8d76012902bf227c",
+      "after-light-composer-focused.png": "e69f5600953964fdb0943e93f41104a06ac43a3f8b26a6ae2f8fad828908b7a7",
+      "after-light-connection.png": "b0833b9996ae86fedd5ad38a075f35920985b952543caa5138fae6f33196a8bb",
+      "after-light-devices.png": "d996ef0fe64d1b2a5fe5fb44819adc1676ee1d1d00dbd6b2cb0b1db92029cf2c",
+      "after-light-editor.png": "30bfdf604d9b1b35ec24229abbc4d1015c752a50a3bf3d92ba65c55f31991014",
+      "after-light-export.png": "d5024585b788d4499dc0cd701cb695a5a7fc1e2b5956549244ae37352b41c2c3",
+      "after-light-favorites.png": "d8dbc45566c2ce9c2c4a62dac83891f2d9c477450d3220ba1f412b00644bb26a",
+      "after-light-file-card.png": "ab853f80ba7ebc5b3cf25aa6c40eb520fd78d47ba70e7b42fb3fbe86aefa80e9",
+      "after-light-image-viewer.png": "bbb63f8ce48365dab792ae9244acb564e9c5de14d63d49e00c2d83739e13ffd4",
+      "after-light-message-actions.png": "87d99dbc3abb52ce6ced86a98737e969054c37a4ae713179156855381b273248",
+      "after-light-native-menu.png": "5eb7f43bfb6543427dd926d67ded3bce0eb0402422efe9ffab4b9345f674fefc",
+      "after-light-navigation.png": "ea335bfb0ef0847dd9fefb49f749f7410fa9c6360df7c088f6667f2692fbd916",
+      "after-light-queue.png": "0bf7a811e689bfefc8f98c3bc654baaf9c6ac852d52cb9768df0cf00845a6274",
+      "after-light-search.png": "b29371d2aedf4cbe755192b67481eeb57c6b656ee1e2d9643e15d188ce3cea7b",
+      "after-light-selection.png": "33c5b50d792759270d491b9f181707461d1a3a2419a0a3f55a8b9ab2eea940f5",
+      "after-light-settings-content.png": "16cbd56b25f84db803cc5fbc27521fd677bb577ee3724502927139811179d9a5",
+      "after-light-settings-features.png": "980790ef5e344bfa92105f9691766db86dee1ba8e3dc39309fd617e74cf01ac3",
+      "after-light-settings-profile.png": "f5c4b5a63f816018e85d40bac3902ed023ff88680668fcdd3506a6e58477910f",
+      "after-light-settings-sending.png": "0b64b50348c844a6e3e5dbeb11dcb9b337ae9dab3044d1d123dccbcef20cf158",
+      "after-light-settings.png": "6d94b9f4b8286c7df2ff1d7da767c5b64e555bba2dca50c461c84136b62825d0",
+      "after-light-tag-dialog.png": "1ce70216ccb4743eb5f12f64cac70d235136cf3c109cc94e09f81977e2d16a21",
+      "after-light-tags.png": "a34eb070a539d00b5c5a5304a3263db191e574a831279e7e1c1087146837d20e",
+      "after-light-timeline-dialog.png": "39b7e443f04b2dcf83ae988fba436aca901aa7a584546afc8671ed39a0f9d3aa",
+      "after-light-timeline-navigation.png": "b013cab67a48b982ae3c6fdf444891bf6bd97766419dccc73c918e1a31d0e2cf",
+      "after-light-timeline.png": "3d37f34873adb596bb9ddd8022b3c80bc976a107f378bd7bf74ee0f2067847cf",
+      "after-light-type-filter.png": "39f5001bd7a8cad3ac0f572e3192afac3115f9436f74975e359ef021c78d0e04"
+    },
+    "accepted_png_sha256": {
+      "after-dark-composer-focused.png": "368d18693d0db8fa62bdb120d154226ecd189c1934c0b83d29efe78366d6d81a",
+      "after-dark-connection.png": "30a51943839e2584867bae4521f9f36f1ae01e11d6b8108f8301d8fb653d8560",
+      "after-dark-devices.png": "dbf2329eb60e978404eaaacd43b7721b97c8252cd052bd64c68968be7fe5759e",
+      "after-dark-editor.png": "482b7cc82575cf3ecb8b8c87658192bb61ce7a1ea1573ce0d2327d585ebcca07",
+      "after-dark-export.png": "4b299b7fdac078a8c4e735c0d0bdcb9d3b7d441e09b9d5b93bf4b65df13d0221",
+      "after-dark-favorites.png": "62eec388e7941d56835bdaf66ea8a9d938610e1ed92b820205e08b073338e23e",
+      "after-dark-file-card.png": "4d604408243cbbb9360ff732f6a5445cc60affee1fd9bc390931f05e944e6dba",
+      "after-dark-image-viewer.png": "bbb63f8ce48365dab792ae9244acb564e9c5de14d63d49e00c2d83739e13ffd4",
+      "after-dark-message-actions.png": "f2f701e97d08168e62e4aa24128246447dad2fdfeb4db45a367ba8bd670424b0",
+      "after-dark-native-menu.png": "18e2a0d194478c1051cbca741c53ab5740537e30bc4624c0584c9b95fb8a5b56",
+      "after-dark-navigation.png": "28999af4610b6a94525a0cae9eb00ffddea517ffe515107f12226b015bd56b9a",
+      "after-dark-queue.png": "a76a1f9553679106a20bdb97708f817bcd15143f5be98f42c6cb08038e001af5",
+      "after-dark-search.png": "b6ab79eadae5e228348a66d026a62a5cc915c949a8f52c50ffc973415c43f875",
+      "after-dark-selection.png": "92e104f6487ca1bb90f4196f850af7f431719bd8f1d45d44636bf574f3ef7c59",
+      "after-dark-settings-content.png": "032819f281b93dea8335be467db1d9188ab071c0e7cbd763e3723b60b091d589",
+      "after-dark-settings-features.png": "0dc0f502257a5d2d1c0f41f992941abff043b233b90f2bc29890a70a10bee383",
+      "after-dark-settings-profile.png": "d3281e3e16a27064b393697da000ce714a2e6a52a174493ff97d1bf0aef55638",
+      "after-dark-settings.png": "36458889068c44b78c6e0408f5066bde74b48934785e3e180bf7924d383f1267",
+      "after-dark-tag-dialog.png": "d859670fc798353d6c58aa7d1f29cd3f6a9f88f40350bf6cc2ae97ad16d1a1eb",
+      "after-dark-tags.png": "6ac151f3415ec1c62e6bc7dce3aa12737349c444f4a6173e2e4f87bf5712fa5a",
+      "after-dark-timeline-dialog.png": "bf0f01b10eb06e50a9df30cb6a538315914385d5697d456f006507b088fb0dfa",
+      "after-dark-timeline-navigation.png": "4d5307845e54cf8a7f301c6bed8036a0777c5a5a7f0d36d7f52b7844594779ed",
+      "after-dark-timeline.png": "d84286cf212e105d56127824730375c59266d2e195f68d08b2ecc917fbc36a26",
+      "after-dark-type-filter.png": "44cb784f8a54809401fe2ee42af578f8453c01f120c8211c8d76012902bf227c",
+      "after-light-composer-focused.png": "e69f5600953964fdb0943e93f41104a06ac43a3f8b26a6ae2f8fad828908b7a7",
+      "after-light-connection.png": "b0833b9996ae86fedd5ad38a075f35920985b952543caa5138fae6f33196a8bb",
+      "after-light-devices.png": "d996ef0fe64d1b2a5fe5fb44819adc1676ee1d1d00dbd6b2cb0b1db92029cf2c",
+      "after-light-editor.png": "30bfdf604d9b1b35ec24229abbc4d1015c752a50a3bf3d92ba65c55f31991014",
+      "after-light-export.png": "d5024585b788d4499dc0cd701cb695a5a7fc1e2b5956549244ae37352b41c2c3",
+      "after-light-favorites.png": "d8dbc45566c2ce9c2c4a62dac83891f2d9c477450d3220ba1f412b00644bb26a",
+      "after-light-file-card.png": "ab853f80ba7ebc5b3cf25aa6c40eb520fd78d47ba70e7b42fb3fbe86aefa80e9",
+      "after-light-image-viewer.png": "bbb63f8ce48365dab792ae9244acb564e9c5de14d63d49e00c2d83739e13ffd4",
+      "after-light-message-actions.png": "87d99dbc3abb52ce6ced86a98737e969054c37a4ae713179156855381b273248",
+      "after-light-native-menu.png": "5eb7f43bfb6543427dd926d67ded3bce0eb0402422efe9ffab4b9345f674fefc",
+      "after-light-navigation.png": "ea335bfb0ef0847dd9fefb49f749f7410fa9c6360df7c088f6667f2692fbd916",
+      "after-light-queue.png": "0bf7a811e689bfefc8f98c3bc654baaf9c6ac852d52cb9768df0cf00845a6274",
+      "after-light-search.png": "b29371d2aedf4cbe755192b67481eeb57c6b656ee1e2d9643e15d188ce3cea7b",
+      "after-light-selection.png": "33c5b50d792759270d491b9f181707461d1a3a2419a0a3f55a8b9ab2eea940f5",
+      "after-light-settings-content.png": "16cbd56b25f84db803cc5fbc27521fd677bb577ee3724502927139811179d9a5",
+      "after-light-settings-features.png": "980790ef5e344bfa92105f9691766db86dee1ba8e3dc39309fd617e74cf01ac3",
+      "after-light-settings-profile.png": "f5c4b5a63f816018e85d40bac3902ed023ff88680668fcdd3506a6e58477910f",
+      "after-light-settings-sending.png": "0b64b50348c844a6e3e5dbeb11dcb9b337ae9dab3044d1d123dccbcef20cf158",
+      "after-light-settings.png": "6d94b9f4b8286c7df2ff1d7da767c5b64e555bba2dca50c461c84136b62825d0",
+      "after-light-tag-dialog.png": "1ce70216ccb4743eb5f12f64cac70d235136cf3c109cc94e09f81977e2d16a21",
+      "after-light-tags.png": "a34eb070a539d00b5c5a5304a3263db191e574a831279e7e1c1087146837d20e",
+      "after-light-timeline-dialog.png": "39b7e443f04b2dcf83ae988fba436aca901aa7a584546afc8671ed39a0f9d3aa",
+      "after-light-timeline-navigation.png": "b013cab67a48b982ae3c6fdf444891bf6bd97766419dccc73c918e1a31d0e2cf",
+      "after-light-timeline.png": "3d37f34873adb596bb9ddd8022b3c80bc976a107f378bd7bf74ee0f2067847cf",
+      "after-light-type-filter.png": "39f5001bd7a8cad3ac0f572e3192afac3115f9436f74975e359ef021c78d0e04"
+    },
+    "rejected_or_limited_captures": [
+      {
+        "name": "after-dark-settings-sending.png",
+        "sha256": "80883060142790a93fbc8a8e2218086938ed750fec8bb42a41282b9d91169f66",
+        "gallery_eligible": false,
+        "reason": "The frame mainly shows Timeline features (inline audio/video, play bar, compact media controls, expiring messages and auto-cleanup). Only the Writing and sending section title appears at the bottom; its controls are outside the viewport. Exclude this After from the gallery and preserve the original in the workflow artifact. Do not manufacture a matched pair."
+      }
+    ],
+    "technical_artifact_only": [
+      {
+        "name": "after-files-picker-readiness.png",
+        "sha256": "3099ee6ff4e3a78d3eb64e54f8caaa015a164cebe88847e1583eaa64a5005b89",
+        "reason": "System Files picker readiness diagnostic; artifact evidence only, not an app gallery screenshot.",
+        "gallery_eligible": false
+      },
+      {
+        "name": "tag-pill-native-light.png",
+        "sha256": "93831dc159d2cf0062ecb610084c2eff8e529216e2bbad51e8ecda8a80b5364b",
+        "reason": "Native tag palette atlas; technical renderer evidence only, not an app gallery screenshot.",
+        "gallery_eligible": false
+      },
+      {
+        "name": "tag-pill-native-dark.png",
+        "sha256": "b008f0c7a53749a22f2315d82dc1309e9562de324cc6e1ddf4ac5bc778fc783c",
+        "reason": "Native tag palette atlas; technical renderer evidence only, not an app gallery screenshot.",
+        "gallery_eligible": false
+      }
+    ],
+    "accepted_with_scope_notes": [
+      {
+        "name": "after-dark-settings-content.png",
+        "sha256": "032819f281b93dea8335be467db1d9188ab071c0e7cbd763e3723b60b091d589",
+        "gallery_role": "after-only",
+        "note": "Appearance occupies the upper area. The Timeline content heading and the two complete controls Group files sent together and YouTube video previews are visible. This is coverage of the beginning of that section, not every content control. The clipped Before counterpart remains excluded."
+      }
+    ],
+    "expected_duplicate_groups": [
+      {
+        "names": [
+          "after-dark-image-viewer.png",
+          "after-light-image-viewer.png"
+        ],
+        "sha256": "bbb63f8ce48365dab792ae9244acb564e9c5de14d63d49e00c2d83739e13ffd4",
+        "reason": "The production image viewer uses a dark presentation in both app themes."
+      }
+    ],
+    "review_method": {
+      "private_inspection_directory": "/tmp/ferry-ios-after-independent-inspection",
+      "overview_sheets_reviewed": [
+        "light-02.jpg",
+        "light-03.jpg",
+        "light-04.jpg",
+        "light-05.jpg",
+        "dark-02.jpg",
+        "dark-03.jpg",
+        "dark-04.jpg",
+        "dark-05.jpg"
+      ],
+      "logical_size_detail_pairs_reviewed": [
+        "detail-timeline.jpg",
+        "detail-timeline-navigation.jpg",
+        "detail-navigation.jpg",
+        "detail-native-menu.jpg",
+        "detail-type-filter.jpg",
+        "detail-composer-focused.jpg",
+        "detail-queue.jpg",
+        "detail-settings-content.jpg",
+        "detail-settings-sending.jpg"
+      ],
+      "original_pngs_inspected_directly": [
+        "after-dark-settings-content.png",
+        "after-dark-image-viewer.png"
+      ],
+      "diagnostic_images_only": "Contact sheets and logical-size inspection previews are private aids, never product screenshots or gallery assets. Original PNG bytes were not changed.",
+      "checks": "Target scene and visible state, clipping of relevant controls, duplicate captures, legible menus and dialogs, selection treatment, FerryDrop placement, and composer surface/focus boundaries. No quantitative accessibility or physical-device testing is claimed."
+    },
+    "observations": [
+      "Both timeline heroes show the main toolbar without the FerryDrop title; the navigation sheet contains FerryDrop above the separate Theme iPhone device profile.",
+      "Default selection is visible in both navigation themes without a colored leading rail. The medium navigation sheet and expanded navigation capture are intentionally distinct states.",
+      "Native menus, type filters, dialogs, selection, search, favorites, tags, devices, export and connection capture their intended states without a further scene or framing rejection.",
+      "Focused and queued composers preserve the draft and use one outer boundary; the standalone edit dialog correctly retains its own field boundary.",
+      "Queue and file-card are After-only evidence when the final gallery is paired with the accepted partial Before inventory.",
+      "The only exact duplicate pair is the expected image viewer, whose production presentation stays dark in both themes."
+    ],
+    "assets_or_manifests_modified": false,
+    "application_or_ci_validation_rerun": false,
+    "source_identity_checks_repeated": false
+  },
+  "composer_measurements": [
+    {
+      "capture": "after-light-timeline.png",
+      "editor_encoded_rgb_median": 0.9738562091503268,
+      "send_encoded_rgb_median": 0.3254901960784314,
+      "native_editor_device_rgb_median": 0.9738562091503268,
+      "native_send_device_rgb_median": 0.3254901960784314,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": true,
+      "passed": true
+    },
+    {
+      "capture": "after-light-composer-focused.png",
+      "editor_encoded_rgb_median": 0.9738562091503268,
+      "send_encoded_rgb_median": 0.3254901960784314,
+      "native_editor_device_rgb_median": 0.9738562091503268,
+      "native_send_device_rgb_median": 0.3254901960784314,
+      "editor_sample_pixels": [
+        1104,
+        1368,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        1453,
+        103,
+        88
+      ],
+      "keyboard_present": true,
+      "refined_send_guard_applied": true,
+      "passed": true
+    },
+    {
+      "capture": "after-light-queue.png",
+      "editor_encoded_rgb_median": 0.9738562091503268,
+      "send_encoded_rgb_median": 0.3254901960784314,
+      "native_editor_device_rgb_median": 0.9738562091503268,
+      "native_send_device_rgb_median": 0.3254901960784314,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": true,
+      "passed": true
+    },
+    {
+      "capture": "after-dark-timeline.png",
+      "editor_encoded_rgb_median": 0.11895424836601307,
+      "send_encoded_rgb_median": 0.7529411764705882,
+      "native_editor_device_rgb_median": 0.11895424836601307,
+      "native_send_device_rgb_median": 0.7529411764705882,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": true,
+      "passed": true
+    },
+    {
+      "capture": "after-dark-composer-focused.png",
+      "editor_encoded_rgb_median": 0.12156862745098039,
+      "send_encoded_rgb_median": 0.7529411764705882,
+      "native_editor_device_rgb_median": 0.12156862745098039,
+      "native_send_device_rgb_median": 0.7529411764705882,
+      "editor_sample_pixels": [
+        1104,
+        1368,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        1453,
+        103,
+        88
+      ],
+      "keyboard_present": true,
+      "refined_send_guard_applied": true,
+      "passed": true
+    },
+    {
+      "capture": "after-dark-queue.png",
+      "editor_encoded_rgb_median": 0.11895424836601307,
+      "send_encoded_rgb_median": 0.7529411764705882,
+      "native_editor_device_rgb_median": 0.11895424836601307,
+      "native_send_device_rgb_median": 0.7529411764705882,
+      "editor_sample_pixels": [
+        1104,
+        2271,
+        19,
+        9
+      ],
+      "send_sample_pixels": [
+        1003,
+        2356,
+        103,
+        88
+      ],
+      "keyboard_present": false,
+      "refined_send_guard_applied": true,
+      "passed": true
+    }
+  ],
+  "compact_brand_receipts": [
+    {
+      "receipt": "after-light-header-brand.json",
+      "appearance": "light",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": false,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "open-menu",
+      "observed_brand_visible": false,
+      "passed": true,
+      "role": "after",
+      "surface": "timeline-header"
+    },
+    {
+      "receipt": "after-light-menu-brand.json",
+      "appearance": "light",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "close-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "after",
+      "surface": "main-menu"
+    },
+    {
+      "receipt": "after-dark-header-brand.json",
+      "appearance": "dark",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": false,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "open-menu",
+      "observed_brand_visible": false,
+      "passed": true,
+      "role": "after",
+      "surface": "timeline-header"
+    },
+    {
+      "receipt": "after-dark-menu-brand.json",
+      "appearance": "dark",
+      "boundary": "Observed iPhone compact navigation bar; onboarding and contextual titles are not changed.",
+      "expected_brand_visible": true,
+      "kind": "compact-brand-placement",
+      "navigation_control_hittable": true,
+      "navigation_control_identifier": "close-menu",
+      "observed_brand_visible": true,
+      "passed": true,
+      "role": "after",
+      "surface": "main-menu"
+    }
+  ],
+  "validation_boundary": "Fresh complete serial Simulator validation from the exact final integration source; all six native methods, six composer appearance guards and four branding checks must pass. No physical-device acceptance and no recoloring or resizing of Before/After PNGs.",
+  "native_capture_coverage_complete": true,
+  "gallery_capture_coverage_complete": false,
+  "gallery_coverage_boundary": "Published gallery coverage excludes the explicitly rejected frames, even when the native helper captured every requested filename. Native methods and guards are evaluated separately.",
+  "composer_visual_review": {
+    "schema_version": 1,
+    "result": "passed",
+    "reviewer": "/root/ios_refinement",
+    "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "run_id": 48831298997,
+    "scope": "Full original native PNG review of the six composer appearance scenes, separate from the numerical appearance guards.",
+    "png_sha256": {
+      "after-light-timeline.png": "3d37f34873adb596bb9ddd8022b3c80bc976a107f378bd7bf74ee0f2067847cf",
+      "after-light-composer-focused.png": "e69f5600953964fdb0943e93f41104a06ac43a3f8b26a6ae2f8fad828908b7a7",
+      "after-light-queue.png": "0bf7a811e689bfefc8f98c3bc654baaf9c6ac852d52cb9768df0cf00845a6274",
+      "after-dark-timeline.png": "d84286cf212e105d56127824730375c59266d2e195f68d08b2ecc917fbc36a26",
+      "after-dark-composer-focused.png": "368d18693d0db8fa62bdb120d154226ecd189c1934c0b83d29efe78366d6d81a",
+      "after-dark-queue.png": "a76a1f9553679106a20bdb97708f817bcd15143f5be98f42c6cb08038e001af5"
+    },
+    "observations": {
+      "light": "Light surface, dark text, dark teal Send fill and Light native keyboard when focused.",
+      "dark": "Dark surface, light text, bright cyan Send fill and Dark native keyboard when focused.",
+      "focus": "A single outer focus ring is clearly visible in both focused captures. The message editor has no redundant inner rounded frame.",
+      "queue": "The real 52-byte TXT is queued; the text draft is retained and visibly disabled while queued. The queue and file-pill borders stay separate from the composer.",
+      "branding": "The timeline header has no FerryDrop title in these six captures; navigation controls remain visible."
+    },
+    "production_rendering_modified": false,
+    "boundary": "Manual visual review of these synthetic iPhone Simulator screenshots. This receipt does not claim physical-device coverage or substitute for native test/source verification."
+  }
+}
