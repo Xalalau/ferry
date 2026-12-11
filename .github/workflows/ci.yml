@@ -1,15 +1,13 @@
-name: Ferry iOS modal tint visual validation
+name: Ferry iOS refined themes validation
 on:
   workflow_dispatch:
     inputs:
       candidate_sha:
-        description: Exact isolated integration candidate
+        description: Exact final candidate commit to build and validate
         required: true
-        default: ca063fef6d2a6c9b5be8bf93788763a8c13a6a58
       visual_sha:
         description: Independent visual PR source, for manifest comparison only
         required: true
-        default: c4a193fa12b537eca39c31f0ed99df0f9fc33cf5
       baseline_sha:
         description: Existing baseline capture source, for manifest comparison only
         required: true
@@ -34,17 +32,24 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          persist-credentials: false
           path: validation-source
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: candidate_checkout
         with:
+          persist-credentials: false
           ref: ${{ inputs.candidate_sha }}
           path: candidate
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: visual_checkout
         with:
+          persist-credentials: false
           ref: ${{ inputs.visual_sha }}
           path: visual
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: baseline_checkout
         with:
+          persist-credentials: false
           ref: ${{ inputs.baseline_sha }}
           path: before
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -56,15 +61,19 @@ jobs:
         run: python3 validation-source/theme-validation/ios/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
       - name: Prepare one existing Simulator and source manifests
         timeout-minutes: 20
+        env:
+          ACTUAL_CANDIDATE_SHA: ${{ steps.candidate_checkout.outputs.commit }}
+          ACTUAL_VISUAL_SHA: ${{ steps.visual_checkout.outputs.commit }}
+          ACTUAL_BASELINE_SHA: ${{ steps.baseline_checkout.outputs.commit }}
         run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Build final candidate for focused visual validation
+      - name: Build final candidate for visual and behavior validation
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Recover the existing tag probe data and atlases
+      - name: Verify adaptive colors, boundaries and rendered tag contrast
         timeout-minutes: 8
-        run: bash validation-source/theme-validation/ios/remaining.sh candidate-probe "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Recover principal Light Dark and Increase Contrast screenshots
-        timeout-minutes: 15
+        run: bash validation-source/theme-validation/ios/remaining.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Verify Light Dark System and Increase Contrast with actual native captures
+        timeout-minutes: 35
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Restore owned Simulator settings and export local evidence
         if: always()
@@ -100,7 +109,7 @@ jobs:
         if: always()
         continue-on-error: true
         with:
-          name: ferry-ios-visual-recovery
+          name: ferry-ios-refinement-evidence
           path: ${{ runner.temp }}/ferry-ios-visual-recovery/
           if-no-files-found: error
           retention-days: 14

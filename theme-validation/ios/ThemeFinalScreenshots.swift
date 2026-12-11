@@ -193,6 +193,14 @@ final class ThemeFinalScreenshots: XCTestCase {
 
     private func captureSurfaces(_ mode: String, in app: XCUIApplication) throws {
         try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", in: app)
+        let input = app.textViews["message-input"]
+        try requireHittable(input)
+        input.tap()
+        try require(app.keyboards.firstMatch)
+        try assertDraft(in: app)
+        capture(mode + "-composer-focused", in: app)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.40)).tap()
+        try requireGone(app.keyboards.firstMatch)
         app.buttons["more-options"].tap()
         try require(app.buttons["select-messages"])
         capture(mode + "-native-menu", in: app)

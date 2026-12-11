@@ -26,8 +26,8 @@ from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-SOURCE = "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58"
-VISUAL = "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5"
+SOURCE = "d91c1c23d083c00337b069b0a02b194fbb00aa67"
+VISUAL = "4a0c2a12a9810a263dcb8234e38cb9d513792b2d"
 BASELINE = "3f270fbc5bf554e11168b834762f21c0c4811419"
 SOURCES = {"candidate": SOURCE, "visual": VISUAL, "before": BASELINE}
 ORIGINAL = {
@@ -45,23 +45,24 @@ ORIGINAL = {
     "boundary": "Nominal method PASS is from the original workflow log; the overall run failed. "
                 "This recovery preserves that failure and does not relabel it as a successful run.",
 }
-MAX_ARCHIVE = 5 * 1024 * 1024
+MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_EXPANDED = 32 * 1024 * 1024
 CHUNK_BYTES = 2048
-PNG_NAMES = (
-    "after-recovery-onboarding",
+APP_PNG_NAMES = (
+    "after-system-light-onboarding",
     *(f"after-{mode}-{surface}" for mode in ("light", "dark")
-      for surface in ("settings", "timeline", "editor", "connection")),
+      for surface in ("settings", "timeline", "editor", "timeline-navigation", "queue", "composer-focused", "connection")),
     "after-increased-contrast-dark-settings",
-    "tag-pill-native-light", "tag-pill-native-dark",
 )
+TAG_PNG_NAMES = ("tag-pill-native-light", "tag-pill-native-dark")
+PNG_NAMES = APP_PNG_NAMES + TAG_PNG_NAMES
 FRAME_NAMES = tuple(f"after-{mode}-{surface}-action-frame"
                     for mode in ("light", "dark") for surface in ("timeline", "connection"))
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
                **{name: ".json" for name in FRAME_NAMES},
                "tag-pill-native-contrast": ".json"}
-GATES = ("candidate-probe", "visual-ui-light-dark", "visual-ui-contrast")
-ROOT_JSON = ("source-manifests.json",
+GATES = {"candidate-colors": 3, "visual-ui-light-dark": 1, "visual-ui-system": 1, "visual-ui-contrast": 1}
+ROOT_JSON = ("source-manifests.json", "source-integrity.json",
              *(f"{gate}.{suffix}.json" for gate in GATES for suffix in ("summary", "test-count")))
 GENERATED = {"dns-initial.json", "dns-final.json", "selected-attachments.json",
              "capture-recovery.json", "file-manifest.json"}
@@ -159,11 +160,12 @@ def source_pins(data: bytes) -> dict:
     return {row["label"]: row["commit"] for row in rows}
 
 
-def passed_gate(summary: bytes, receipt: bytes) -> bool:
+def passed_gate(summary: bytes, receipt: bytes, expected: int) -> bool:
     actual, count = strict_json(summary), strict_json(receipt)
-    return (all(actual.get(key) == value for key, value in SUMMARY.items())
-            and count.get("passed") is True and count.get("expected") == 1
-            and count.get("xcode_exit") == 0 and count.get("observed") == SUMMARY)
+    wanted = {**SUMMARY, "totalTestCount": expected, "passedTests": expected}
+    return (all(actual.get(key) == value for key, value in wanted.items())
+            and count.get("passed") is True and count.get("expected") == expected
+            and count.get("xcode_exit") == 0 and count.get("observed") == wanted)
 
 
 def dns(args: argparse.Namespace) -> int:
@@ -312,13 +314,16 @@ def bundle(args: argparse.Namespace) -> int:
         build_ok = False
     if not build_ok:
         problems.append("candidate-build-not-passed")
+    integrity = strict_json(payloads.get("source-integrity.json", b"{}"))
+    if integrity != {"passed": True, "changed_original_files": []}:
+        problems.append("original-ios-sources-changed")
     gates = {}
     for gate in GATES:
         try:
-            valid = passed_gate(payloads[gate + ".summary.json"], payloads[gate + ".test-count.json"])
+            valid = passed_gate(payloads[gate + ".summary.json"], payloads[gate + ".test-count.json"], GATES[gate])
         except (KeyError, TypeError, ValueError):
             valid = False
-        gates[gate] = {"expected_methods": 1, "passed": valid}
+        gates[gate] = {"expected_methods": GATES[gate], "passed": valid}
         if not valid:
             problems.append("gate-not-passed:" + gate)
 
@@ -331,10 +336,16 @@ def bundle(args: argparse.Namespace) -> int:
         problems.append("invalid-or-missing-selected-attachments")
     retained, used_sources = [], set()
     for name, suffix in ATTACHMENTS.items():
-        matches = [entry for entry in attachments if named_attachment(entry, name, suffix)]
-        if len(matches) != 1:
-            problems.append("missing-or-ambiguous-attachment:" + name)
+        gate = ("candidate-colors" if name.startswith("tag-pill-native")
+                else "visual-ui-contrast" if "increased-contrast" in name
+                else "visual-ui-light-dark")
+        matches = [entry for entry in attachments if named_attachment(entry, name, suffix)
+                   and entry.get("path", "").startswith(gate + "-screenshots/")]
+        if not matches:
+            problems.append("missing-attachment:" + name)
             continue
+        # The same theme picker is revisited during the queue/relaunch checks. Retain
+        # its first screenshot from the principal journey and record that choice.
         entry = matches[0]
         relative = entry["path"]
         if relative in used_sources:
@@ -354,7 +365,7 @@ def bundle(args: argparse.Namespace) -> int:
             problems.append("invalid-attachment:" + name)
             continue
         used_sources.add(relative)
-        retained.append({"path": target, "source_path": relative, "bytes": len(data),
+        retained.append({"path": target, "source_path": relative, "gate": gate, "matching_visits": len(matches), "retained_visit": 1, "bytes": len(data),
                          "sha256": sha(data), "suggestedHumanReadableName": entry["suggestedHumanReadableName"],
                          "exportedFileName": Path(target).name})
     for name in FRAME_NAMES:
@@ -370,7 +381,7 @@ def bundle(args: argparse.Namespace) -> int:
         except (KeyError, TypeError, ValueError):
             problems.append("frame-png-pair-incomplete:" + name)
     payloads["selected-attachments.json"] = jbytes({
-        "attachments": retained, "scope": "Only the fixed native recovery PNG/JSON allowlist.",
+        "attachments": retained, "scope": "Fixed refined-theme PNG/JSON allowlist; repeated settings visits retain the first principal-journey capture.",
         "raw_selected_attachments_sha256": listed.get("selected-attachments.json"),
     })
     for name, path in (("dns-initial.json", args.dns_initial), ("dns-final.json", args.dns_final)):
@@ -382,8 +393,8 @@ def bundle(args: argparse.Namespace) -> int:
                                     "timeout_seconds": 10, "addresses": []})
             warnings.append("diagnostic-unavailable:" + name)
     counts = {
-        "app_pngs": sum("attachments/" + name + ".png" in payloads for name in PNG_NAMES[:10]),
-        "tag_atlases": sum("attachments/" + name + ".png" in payloads for name in PNG_NAMES[10:]),
+        "app_pngs": sum("attachments/" + name + ".png" in payloads for name in APP_PNG_NAMES),
+        "tag_atlases": sum("attachments/" + name + ".png" in payloads for name in TAG_PNG_NAMES),
         "action_frames": sum("attachments/" + name + ".json" in payloads for name in FRAME_NAMES),
         "probe_receipts": int("attachments/tag-pill-native-contrast.json" in payloads),
     }
@@ -392,11 +403,11 @@ def bundle(args: argparse.Namespace) -> int:
                 "workflow_sha": args.workflow_sha, "generator_sha256": file_sha(Path(__file__))}
     payloads["capture-recovery.json"] = jbytes({
         "schema_version": 1, "kind": "native-visual-capture-recovery", **identity,
-        "sources": SOURCES, "capture_only": True, "complete": complete,
+        "sources": SOURCES, "capture_only": False, "complete": complete,
         "original_execution": ORIGINAL, "candidate_build_passed": build_ok,
         "gates": gates, "counts": counts, "problems": problems, "warnings": warnings,
-        "boundary": "A focused visual collection after the scoped modal tint follow-up. "
-                    "The original six methods retain source 96e5; this one probe and two captures do not replace them. "
+        "boundary": "Fresh adaptive-color tests, one tag-rendering probe and three serial UI journeys on the pinned source. "
+                    "Historical baseline and prior failures remain attributed to their actual sources. "
                     "Synthetic Simulator evidence only; no physical-device acceptance.",
     })
     payloads["file-manifest.json"] = jbytes({
@@ -418,8 +429,8 @@ def bundle(args: argparse.Namespace) -> int:
     if len(archive_data) > MAX_ARCHIVE:
         write_new(args.receipt, jbytes({"schema_version": 1, **identity, "complete": False,
                                        "archive_written": False, "archive_bytes": len(archive_data),
-                                       "problems": [*problems, "archive-exceeds-5-MiB"]}))
-        raise Invalid("Transport ZIP exceeds 5 MiB; no transport archive was written.")
+                                       "problems": [*problems, "archive-exceeds-8-MiB"]}))
+        raise Invalid("Transport ZIP exceeds 8 MiB; no transport archive was written.")
     receipt = {
         "schema_version": 1, "kind": "native-visual-transport", **identity,
         "complete": complete, "archive_bytes": len(archive_data), "archive_sha256": sha(archive_data),
@@ -436,7 +447,7 @@ def bundle(args: argparse.Namespace) -> int:
 
 
 def verify_archive(data: bytes, receipt: dict) -> None:
-    require(0 < len(data) <= MAX_ARCHIVE, "Archive violates the 5 MiB transport bound.")
+    require(0 < len(data) <= MAX_ARCHIVE, "Archive violates the 8 MiB transport bound.")
     require(receipt.get("kind") == "native-visual-transport" and receipt.get("schema_version") == 1
             and type(receipt.get("complete")) is bool, "Invalid transport receipt.")
     require(receipt.get("archive_bytes") == len(data) and receipt.get("archive_sha256") == sha(data),
@@ -491,8 +502,10 @@ def verify_archive(data: bytes, receipt: dict) -> None:
                 and recovery.get("candidate_build_passed") is True,
                 "A complete receipt lacks required captures or the build gate.")
         require(source_pins(payloads["source-manifests.json"]) == SOURCES, "Frozen source pins differ.")
+        require(strict_json(payloads["source-integrity.json"]) == {"passed": True, "changed_original_files": []},
+                "Original iOS source integrity failed.")
         for gate in GATES:
-            require(passed_gate(payloads[gate + ".summary.json"], payloads[gate + ".test-count.json"]),
+            require(passed_gate(payloads[gate + ".summary.json"], payloads[gate + ".test-count.json"], GATES[gate]),
                     "A complete receipt has a failing capture/probe gate.")
 
 

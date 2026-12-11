@@ -30,6 +30,8 @@ sources=[]
 for label,path,key in [('candidate',sys.argv[2],'FERRY_THEME_CANDIDATE_SHA'),('visual',sys.argv[3],'FERRY_THEME_VISUAL_SHA'),('before',sys.argv[4],'FERRY_THEME_BASE_SHA')]:
     sha=os.environ[key]
     if not re.fullmatch('[0-9a-f]{40}',sha): raise SystemExit('A complete source SHA is required.')
+    actual_key={'candidate':'ACTUAL_CANDIDATE_SHA','visual':'ACTUAL_VISUAL_SHA','before':'ACTUAL_BASELINE_SHA'}[label]
+    if os.environ.get(actual_key)!=sha: raise SystemExit('Checkout receipt does not match requested '+label+' commit.')
     root=Path(path)
     files=[{'path':str(p.relative_to(root)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
            for p in sorted((root/'ios').rglob('*')) if p.is_file()]
@@ -48,12 +50,15 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for
     'executed_functional_run':'https://github.com/Xalalau/ferry/actions/runs/48710579911',
     'executed_functional_workflow':'e6a813f13d02d1d7063e94833941b4893a080aaa',
     'executed_functional_source':'96e5f8745dc781f9690f3a78ed626e512b28c50d',
+    'pre_refinement_visual_run':'https://github.com/Xalalau/ferry/actions/runs/48724453125',
+    'pre_refinement_visual_source':'ca063fef6d2a6c9b5be8bf93788763a8c13a6a58',
+    'pre_refinement_visual_result':'Candidate build, native tag probe and two focused capture tests passed. Its verified PNG/JSON artifact preserves the final prior root/modal tint state; it is reused only as visual evidence at that source, not attributed to the new candidate.',
     'prior_visual_run':'https://github.com/Xalalau/ferry/actions/runs/48719557355',
     'prior_visual_result':'Build, one repeated probe, two captures and both transports passed. Send was cyan, but the two Change server Connect controls remained native blue and failed post-run pixel review.',
     'prior_visual_log_sha256':'45647e5eda14f34afd3b3aefacfc23d3fdc5fe00c53d5fcae47255bac8da3dc6',
     'executed_functional_result':'Candidate build, two FerryThemeTests, one tag probe and three original UI journeys passed in the preserved job log. The overall job failed because both artifact uploads could not resolve DNS; its PNG/JSON artifacts are unavailable.',
     'executed_functional_log_sha256':'dd35c7c01405e600ca01fe2e4d1b033fcbaa5be3394de64001a7d66717349bcf',
-    'scope':'Focused visual validation after one explicit ChangeServerView tint binding. A fresh runner requires build-for-testing. The same two capture methods collect ten app screenshots and four action frames, and the same tag probe retains its JSON and two atlases. The original six functional methods remain attributed to source 96e5; no original functional journey or FerryThemeTests is repeated, and no unique-test counts are added.',
+    'scope':'Final refined themes: two production adaptive-color tests, one native tag-composition probe and three serial UI journeys. The current candidate is built from its exact requested commit. Prior baseline captures keep their source and original outcomes; no baseline is rerendered.',
     'boundary':'serial Simulator/XCTest; no physical-device acceptance'},indent=2)+'\n')
 PY
   sw_vers > "$output/runner.txt"
@@ -110,13 +115,14 @@ run_xcode() {
   local bundle="$output/$label.xcresult"
   if test -d "$bundle"; then
     xcrun xcresulttool get test-results summary --path "$bundle" > "$output/$label.summary.json" 2> "$output/$label.summary-error.txt" || true
-    if [[ "$label" == *ui-* || "$label" = candidate-probe ]]; then
+    if [[ "$label" == *ui-* || "$label" = candidate-colors ]]; then
       mkdir -p "$output/$label-screenshots"
       xcrun xcresulttool export attachments --path "$bundle" --output-path "$output/$label-screenshots" > "$output/$label.export.log" 2>&1
     fi
   fi
-  if [[ "$label" == *ui-* || "$label" = candidate-probe ]]; then
+  if [[ "$label" == *ui-* || "$label" = candidate-colors ]]; then
     local expected=1
+    if test "$label" = candidate-colors; then expected=3; fi
     set +e
     python3 - "$output" "$label" "$expected" "$result" <<'PY'
 from pathlib import Path
@@ -188,7 +194,7 @@ if test "$stage" = finalize; then
   fi
   # A hard step deadline can stop run_xcode before it exports existing attachments.
   # Recover readable results here; this performs no Simulator/build/test action.
-  for bundle in "$output"/*ui-*.xcresult "$output"/candidate-probe.xcresult; do
+  for bundle in "$output"/*ui-*.xcresult "$output"/candidate-colors.xcresult; do
     test -d "$bundle" || continue
     label=$(basename "$bundle" .xcresult)
     if ! test -s "$output/$label.summary.json"; then
@@ -199,6 +205,21 @@ if test "$stage" = finalize; then
       xcrun xcresulttool export attachments --path "$bundle" --output-path "$output/$label-screenshots" > "$output/$label.finalize-export.log" 2>&1 || true
     fi
   done
+  python3 - "$output" "$candidate_source" "$visual_source" "$base_source" <<'PY'
+from pathlib import Path
+import hashlib,json,sys
+out=Path(sys.argv[1]); manifests=json.loads((out/'source-manifests.json').read_text())
+roots=dict(zip(('candidate','visual','before'),map(Path,sys.argv[2:])))
+failures=[]
+for source in manifests['sources']:
+    root=roots[source['label']]
+    for entry in source['ios_manifest']:
+        path=root/entry['path']
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=entry['sha256']:
+            failures.append(source['label']+'/'+entry['path'])
+(out/'source-integrity.json').write_text(json.dumps({'passed':not failures,'changed_original_files':failures},indent=2)+'\n')
+if failures: raise SystemExit('Original iOS source changed during validation.')
+PY
   python3 - "$output" "$review" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,sys
@@ -246,22 +267,25 @@ case "$stage" in
     run_xcode candidate-build build-for-testing -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
       -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-build.xcresult" FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
-  candidate-probe)
-    run_xcode candidate-probe test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-probe.xcresult" \
-      -only-testing:FerryTests/ThemeTagRendering FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+  candidate-colors)
+    run_xcode candidate-colors test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-colors.xcresult" \
+      -only-testing:FerryTests/FerryThemeTests -only-testing:FerryTests/ThemeTagRendering FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   candidate-ui)
     start_fixture after "$candidate_derived"
     xcrun simctl ui "$device" appearance light
     run_xcode visual-ui-light-dark test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
       -derivedDataPath "$candidate_derived" -resultBundlePath "$output/visual-ui-light-dark.xcresult" \
-      -only-testing:FerryUITests/ThemeFinalScreenshots/testRecoverPrincipalVisualEvidence FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+      -only-testing:FerryUITests/ThemeFinalScreenshots/testCandidateLightAndManualDark FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     xcrun simctl ui "$device" appearance dark
+    run_xcode visual-ui-system test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/visual-ui-system.xcresult" \
+      -only-testing:FerryUITests/ThemeFinalScreenshots/testSystemDarkAndManualLight FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     xcrun simctl ui "$device" increase_contrast enabled
     run_xcode visual-ui-contrast test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
       -derivedDataPath "$candidate_derived" -resultBundlePath "$output/visual-ui-contrast.xcresult" \
-      -only-testing:FerryUITests/ThemeFinalScreenshots/testRecoverIncreasedContrastVisualEvidence FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+      -only-testing:FerryUITests/ThemeFinalScreenshots/testIncreasedContrastDark FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   *) printf 'Unknown stage: %s\n' "$stage" >&2; exit 2 ;;
 esac
