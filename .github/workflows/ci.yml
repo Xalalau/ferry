@@ -25,7 +25,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       FERRY_THEME_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
@@ -55,16 +55,16 @@ jobs:
         timeout-minutes: 15
         run: bash validation-source/theme-validation/ios/final.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Compile the independent visual PR
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/final.sh visual-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Build the upstream baseline for Dark screenshots
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/final.sh baseline-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Capture the missing baseline Dark surfaces
         timeout-minutes: 10
         run: bash validation-source/theme-validation/ios/final.sh baseline-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Build the integrated candidate and external probes
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/final.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Check adaptive colors and rendered tag contrast
         timeout-minutes: 8
