@@ -1,0 +1,215 @@
+{
+  "synthetic_fixture_only": true,
+  "files": [
+    {
+      "path": "web/before/light-01-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 76741,
+      "sha256": "b0b83a7c5ccf7115f60ed3c073e734bcc9c7d35061928db7752056c06c1ea84c"
+    },
+    {
+      "path": "web/before/dark-01-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 76953,
+      "sha256": "6f078d1987f68517e9e546a54d30037d1af19cbaf0a25eba32d3fe3c5492440b"
+    },
+    {
+      "path": "web/before/light-04-settings.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 92631,
+      "sha256": "b5fd82b1d6db25ad0d676ae72be011b48381406e524e16e153009a670f264ace"
+    },
+    {
+      "path": "web/before/dark-04-settings.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 92922,
+      "sha256": "640dc9547eef2f5e446ef95307715d7fb1aa686e5676332c7b20c068f2910bcc"
+    },
+    {
+      "path": "web/before/light-05-settings-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 120790,
+      "sha256": "992469861750327b3fe13fc69f9670de5f9937cddf4e5f86709f4f46105b1735"
+    },
+    {
+      "path": "web/before/dark-05-settings-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 120830,
+      "sha256": "f8bc422ddbf84f049602b927f9f3329c17c649e5e5837cb8fd2f4f46ec435b20"
+    },
+    {
+      "path": "web/before/light-13-mobile-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 54338,
+      "sha256": "7f3303f93276d0d054fe939c8a24012beb4f09efc4d305f3b4ab4bafe3677518"
+    },
+    {
+      "path": "web/before/dark-13-mobile-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 53798,
+      "sha256": "255ef9d0384da8a90f1798025ec932231803a4d1f83d28a66fe6b4adc2e2da7e"
+    },
+    {
+      "path": "web/before/light-09-export.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 90619,
+      "sha256": "0f797506f1f916555fca5b9c6843a9734aec827fe286119c7ecc5f91df8beb3b"
+    },
+    {
+      "path": "web/before/dark-11-dialog.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 96647,
+      "sha256": "a9082a1736a2bcb487004d2ec539d6dbf77b6bd4fc107e7de2174f29615c1164"
+    },
+    {
+      "path": "web/after/light-01-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 87046,
+      "sha256": "5cd1d43307e15e9afa9f8e29de8163e85aa1a71fa9fd6975451b2df5a65ff10b"
+    },
+    {
+      "path": "web/after/dark-01-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 90207,
+      "sha256": "529cecab4a8d5b97a01cbebb213bf61be84791941806051468284a6e7fa93b4b"
+    },
+    {
+      "path": "web/after/light-04-settings.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 101437,
+      "sha256": "b07fcda47e36fdeec8fe7bfedd37f5c00256e6fd6903ad0842c0561acab546e0"
+    },
+    {
+      "path": "web/after/dark-04-settings.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 102301,
+      "sha256": "222f7731b322b2c53f6e94bce8c99c4caa3b3470c0364f3f2752212e5b5c99a0"
+    },
+    {
+      "path": "web/after/light-05-settings-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 136084,
+      "sha256": "e41bd2e4c3472109ab709f886161521123239f342c392ffd47acee752c6ecca3"
+    },
+    {
+      "path": "web/after/dark-05-settings-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 138046,
+      "sha256": "77fcecbd2548dbeeffd16c50ab612393ad20492037323523ecf154ee3cabd3be"
+    },
+    {
+      "path": "web/after/light-13-mobile-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 65620,
+      "sha256": "e02203b5108fc8d2e9f637bc48920898fa8c3170c4c818db08b540f8ab2e7627"
+    },
+    {
+      "path": "web/after/dark-13-mobile-timeline.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 68078,
+      "sha256": "76e919194ee509f09f5a8b48616d5236173141d34fa4f6d96221ab6c3e9aa484"
+    },
+    {
+      "path": "web/after/light-09-export.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 101316,
+      "sha256": "a22eb3e8010d1969fcb295d197eeb66bc0fb88be9f3e5be074ccacc282c9b8ba"
+    },
+    {
+      "path": "web/after/dark-11-dialog.png",
+      "source": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "renderer": "Chromium with Patchright; production embedded Web app",
+      "size": 103319,
+      "sha256": "0aff7097aac1b7e064be1d797ff3eda4771b984b32331ad33217fe1ac36cf9e1"
+    },
+    {
+      "path": "android/before/android-theme-messages-queue-light.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 56381,
+      "sha256": "7fe36855b34f5e3dcfa03ab888f174dc948c21e2531e6ba9d71a2e5fe166cfff"
+    },
+    {
+      "path": "android/before/android-theme-settings-preview-dark.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 62378,
+      "sha256": "808704a1edddcae92d3077ee8b53e7e4f3427750b6656b502c2d0a58199776ba"
+    },
+    {
+      "path": "android/before/android-theme-message-menu-dark.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 9874,
+      "sha256": "cbddfd87653eb9b3ce2834ffda4a4da533d532a3d5f46a5e6d7f9123162eb04b"
+    },
+    {
+      "path": "android/before/android-theme-delete-dialog-light.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 11475,
+      "sha256": "0c5274e629cf50c06ac74c183f7203674d9a7148f9295f580a065465e7ec28e9"
+    },
+    {
+      "path": "android/after/android-theme-messages-queue-light.png",
+      "source": "6e28784cceed925f278ae09784c0ac6824c1c22b",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 57382,
+      "sha256": "3531a5c49f1401755fa2055d1b1160e20d7b3ca7347c3821cb188da51968682d"
+    },
+    {
+      "path": "android/after/android-theme-settings-preview-dark.png",
+      "source": "6e28784cceed925f278ae09784c0ac6824c1c22b",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 63479,
+      "sha256": "aae97a28cb33c3a5614ce56713fea2cd81b0e035a75a66b63bc9842d11aeff60"
+    },
+    {
+      "path": "android/after/android-theme-message-menu-dark.png",
+      "source": "6e28784cceed925f278ae09784c0ac6824c1c22b",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 9800,
+      "sha256": "8804b8038c1737d6fbc7fc4b97a2127d1778fc3760f305539a02ca8af51db41b"
+    },
+    {
+      "path": "android/after/android-theme-delete-dialog-light.png",
+      "source": "6e28784cceed925f278ae09784c0ac6824c1c22b",
+      "renderer": "Robolectric 4.18.1 / SDK 36 Native Graphics; production Compose",
+      "size": 11121,
+      "sha256": "7efde3fcca94e8b0c2734eb87c0a040a8a3e51cc3e72ae5ebb73d5d2e3ef06a2"
+    },
+    {
+      "path": "integration/individual-preview-desktop.png",
+      "source": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
+      "renderer": "Chromium with Patchright; combined fork candidate",
+      "size": 48337,
+      "sha256": "9dc2f4ddcec768d00f05af0b4c7f28ebfc80722316b918c3d4c09cf0efef2050"
+    },
+    {
+      "path": "integration/individual-preview-mobile-web.png",
+      "source": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
+      "renderer": "Chromium with Patchright; combined fork candidate",
+      "size": 45687,
+      "sha256": "e07cab5271ad76084559e8827c6a103a9da428dca9826aa72d1e45c93b0a406b"
+    }
+  ]
+}
