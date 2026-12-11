@@ -1,0 +1,7 @@
+{
+  "previous_sha256": "526944c57d780e9f171d97c54b1e910e925a7669793e25fae5ade6af7cff4cf7",
+  "current_sha256": "eea607688667de158db84c8aba4779d9e0e8a107095842e9331b5c285dea3571",
+  "diff_sha256": "dfb9dd3788239d87c6edf4890e0d1c7a13c5455d30f010e56f5926521715eee2",
+  "root_review": "approved after source check: keyboard absence only after openMenu clears composerFocused",
+  "scope": "Only external driver lifecycle and diagnostic PNG checkpoints. Product, fixture, test order, selectors, and existing assertions preserved. Checkpoints are not extra functional surfaces."
+}

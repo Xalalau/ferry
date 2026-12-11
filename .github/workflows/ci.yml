@@ -1,129 +1,86 @@
-name: Ferry iOS baseline attachment recovery
+name: Ferry iOS remaining candidate theme validation
 on:
   workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Exact isolated integration candidate
+        required: true
+        default: a7401a66b7e8192b843a83a40c2868801b95e0fb
+      visual_sha:
+        description: Already compiled visual PR source, for manifest comparison only
+        required: true
+        default: c8f52f90ed83ded8eb555d27de25ca4aefe44e75
+      baseline_sha:
+        description: Existing baseline capture source, for manifest comparison only
+        required: true
+        default: 3f270fbc5bf554e11168b834762f21c0c4811419
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: ferry-ios-theme-validation
   cancel-in-progress: false
 
 jobs:
-  recover:
+  ios:
     runs-on: macos-26-intel
-    timeout-minutes: 15
+    timeout-minutes: 70
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      FERRY_THEME_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      FERRY_THEME_VISUAL_SHA: ${{ inputs.visual_sha }}
+      FERRY_THEME_BASE_SHA: ${{ inputs.baseline_sha }}
     steps:
-      - name: Download only the recorded source result artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          artifact-ids: 16476038851
-          merge-multiple: true
-          path: ${{ runner.temp }}/ferry-ios-source-results
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: Xalalau/ferry
-          run-id: 48686787579
-          digest-mismatch: error
-      - name: Verify source and recover existing Dark attachments once
+          path: validation-source
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.visual_sha }}
+          path: visual
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.baseline_sha }}
+          path: before
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: candidate/go.mod
+          cache-dependency-path: candidate/go.sum
+      - name: Prepare one existing Simulator and source manifests
+        timeout-minutes: 15
+        run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Build the integrated candidate and external probes
+        timeout-minutes: 20
+        run: bash validation-source/theme-validation/ios/remaining.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Check adaptive colors and rendered tag contrast
         timeout-minutes: 8
-        shell: bash
-        run: |
-          set -euo pipefail
-          export FERRY_RECOVERY_SOURCE="$RUNNER_TEMP/ferry-ios-source-results"
-          export FERRY_RECOVERY_OUT="$RUNNER_TEMP/ferry-ios-recovered-dark"
-          export FERRY_RECOVERY_RAW="$RUNNER_TEMP/ferry-ios-exported-attachments"
-          mkdir -p "$FERRY_RECOVERY_OUT" "$FERRY_RECOVERY_RAW"
-          python3 - <<'PY'
-          from pathlib import Path
-          import hashlib,json,os,shutil
-          source=Path(os.environ['FERRY_RECOVERY_SOURCE'])
-          out=Path(os.environ['FERRY_RECOVERY_OUT'])
-          manifests=list(source.rglob('XCRESULT_SHA256SUMS'))
-          if len(manifests)!=1:raise SystemExit('Need exactly one source checksum manifest.')
-          manifest=manifests[0];root=manifest.parent
-          def digest(path):
-              h=hashlib.sha256()
-              with path.open('rb') as f:
-                  while chunk:=f.read(262144):h.update(chunk)
-              return h.hexdigest()
-          count=0;matched=0;total=0;bad=[];missing=[]
-          for line in manifest.read_text().splitlines():
-              expected,relative=line.split('  ',1);p=(root/relative).resolve()
-              if not p.is_relative_to(root.resolve()):raise SystemExit('Unexpected source path.')
-              count+=1
-              if not p.is_file():
-                  missing.append(relative);continue
-              total+=p.stat().st_size
-              if digest(p)!=expected:bad.append(relative)
-              else:matched+=1
-          metadata=json.loads((root/'source-manifests.json').read_text())
-          sources={item['label']:item['commit'] for item in metadata['sources']}
-          expected={'candidate':'a7401a66b7e8192b843a83a40c2868801b95e0fb','visual':'c8f52f90ed83ded8eb555d27de25ca4aefe44e75','before':'3f270fbc5bf554e11168b834762f21c0c4811419'}
-          identity_matches=count==462 and sources==expected
-          receipt={'source_run':'https://github.com/Xalalau/ferry/actions/runs/48686787579','source_workflow_sha':'eb6896a45994b1891c3521c084b2790c83caf2f3','artifact_id':16476038851,'artifact_zip_sha256':'2e74786481b407c39c15b3f6c11c95e51d907cb5b16a65ce40d42d72d7317281','archive_digest_verified_by_download_action':True,'manifest_entry_count':count,'matched_file_count':matched,'present_bytes':total,'mismatched':bad,'missing':missing,'sources':sources,'identity_matches':identity_matches,'sidecar_verified':identity_matches and not bad and not missing,'scope':'Artifact recovery only. No Simulator, build or XCTest execution.','integrity_boundary':'The complete archive digest is verified before this step. The pre-upload sidecar is checked separately; transient Staging files may have moved during XCTest finalization. Every missing or changed path remains reported, without claiming that all sidecar hashes matched.'}
-          (out/'source-verification.json').write_text(json.dumps(receipt,indent=2)+'\n')
-          shutil.copy2(root/'source-manifests.json',out/'source-manifests.json')
-          shutil.copy2(manifest,out/'source-XCRESULT_SHA256SUMS')
-          if not identity_matches:raise SystemExit('Source artifact identity did not match.')
-          bundle=root/'before-ui-dark.xcresult'
-          if not bundle.is_dir():raise SystemExit('The recorded UI result bundle is missing.')
-          (out/'bundle-path.txt').write_text(str(bundle)+'\n')
-          PY
-          bundle=$(cat "$FERRY_RECOVERY_OUT/bundle-path.txt")
-          xcrun --find xcresulttool > "$FERRY_RECOVERY_OUT/xcresulttool-path.txt"
-          set +e
-          xcrun xcresulttool get test-results summary --path "$bundle" > "$FERRY_RECOVERY_OUT/baseline-dark.summary.json" 2> "$FERRY_RECOVERY_OUT/summary-error.txt"
-          summary_exit=$?
-          xcrun xcresulttool export attachments --path "$bundle" --output-path "$FERRY_RECOVERY_RAW" > "$FERRY_RECOVERY_OUT/export.log" 2>&1
-          export_exit=$?
-          set -e
-          printf '%s\n' "$summary_exit" > "$FERRY_RECOVERY_OUT/summary.exit"
-          printf '%s\n' "$export_exit" > "$FERRY_RECOVERY_OUT/export.exit"
-          python3 - <<'PY'
-          from pathlib import Path
-          import hashlib,json,os,shutil,struct
-          raw=Path(os.environ['FERRY_RECOVERY_RAW']);out=Path(os.environ['FERRY_RECOVERY_OUT'])
-          expected={'before-system-dark-onboarding','before-dark-settings','before-dark-timeline','before-dark-native-menu','before-dark-selection','before-dark-timeline-navigation','before-dark-navigation','before-dark-editor'}
-          manifest=raw/'manifest.json';kept=[];found=set();total=0
-          if manifest.exists():
-              shutil.copy2(manifest,out/'export-manifest-all.json')
-              for case in json.loads(manifest.read_text()):
-                  for entry in case.get('attachments',[]):
-                      p=(raw/entry['exportedFileName']).resolve()
-                      if not p.is_relative_to(raw.resolve()):raise SystemExit('Unexpected exported path.')
-                      if p.suffix not in {'.png','.txt','.json'}:continue
-                      size=p.stat().st_size
-                      if size>8*1024*1024:raise SystemExit('Unexpectedly large review attachment.')
-                      total+=size
-                      if total>25*1024*1024:raise SystemExit('Compact review limit exceeded.')
-                      data=p.read_bytes();label=entry['suggestedHumanReadableName'].split('_0_',1)[0]
-                      item=dict(entry,path=p.name,bytes=size,sha256=hashlib.sha256(data).hexdigest())
-                      if p.suffix=='.png':
-                          if data[:8]!=b'\x89PNG\r\n\x1a\n':raise SystemExit('Unexpected screenshot encoding.')
-                          item['viewport_pixels']=list(struct.unpack('>II',data[16:24]))
-                          item['kind']='native-manual-capture' if label in expected else 'test-diagnostic'
-                          if label in expected:
-                              if item['viewport_pixels']!=[1206,2622]:raise SystemExit('Unexpected native viewport.')
-                              found.add(label)
-                      else:item['kind']='test-diagnostic'
-                      shutil.copy2(p,out/p.name);kept.append(item)
-          exported=int((out/'export.exit').read_text())
-          success=exported==0 and found==expected
-          record={'recovery_complete':success,'source_run':'https://github.com/Xalalau/ferry/actions/runs/48686787579','baseline_sha':'3f270fbc5bf554e11168b834762f21c0c4811419','source_test_status':'failed: XCTest snapshot/query timeout after returning from editor to menu; workflow deadline followed later','summary_exit':int((out/'summary.exit').read_text()),'export_exit':exported,'manual_capture_count':len(found),'missing':sorted(expected-found),'attachments':kept,'boundary':'Recovered original attachments only. This is not a new UI test or a passing baseline journey.'}
-          (out/'recovery.json').write_text(json.dumps(record,indent=2)+'\n')
-          files=[p for p in sorted(out.rglob('*')) if p.is_file() and p.name!='SHA256SUMS']
-          (out/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+str(p.relative_to(out))+'\n' for p in files))
-          print(json.dumps({'recovery_complete':success,'manual_capture_count':len(found),'retained_attachments':len(kept),'retained_bytes':total}))
-          if not success:raise SystemExit('The single recovery attempt did not recover all eight recorded native captures.')
-          PY
-      - name: Preserve compact recovery output and errors
+        run: bash validation-source/theme-validation/ios/remaining.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Capture candidate Light Dark System and Increase Contrast
+        timeout-minutes: 18
+        run: bash validation-source/theme-validation/ios/remaining.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Restore owned Simulator settings and package evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        timeout-minutes: 5
+        run: bash validation-source/theme-validation/ios/remaining.sh finalize "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
         with:
-          name: ferry-ios-recovered-baseline-dark
-          path: ${{ runner.temp }}/ferry-ios-recovered-dark/
+          name: ferry-ios-theme-review
+          path: ${{ runner.temp }}/ferry-ios-theme-review/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ferry-ios-theme-xcresults
+          path: |
+            ${{ runner.temp }}/ferry-ios-theme-evidence/*.xcresult/
+            ${{ runner.temp }}/ferry-ios-theme-evidence/source-manifests.json
+            ${{ runner.temp }}/ferry-ios-theme-evidence/XCRESULT_SHA256SUMS
           if-no-files-found: warn
           retention-days: 14
