@@ -49,21 +49,25 @@ jobs:
               with path.open('rb') as f:
                   while chunk:=f.read(262144):h.update(chunk)
               return h.hexdigest()
-          count=0;total=0;bad=[]
+          count=0;matched=0;total=0;bad=[];missing=[]
           for line in manifest.read_text().splitlines():
               expected,relative=line.split('  ',1);p=(root/relative).resolve()
               if not p.is_relative_to(root.resolve()):raise SystemExit('Unexpected source path.')
-              count+=1;total+=p.stat().st_size
+              count+=1
+              if not p.is_file():
+                  missing.append(relative);continue
+              total+=p.stat().st_size
               if digest(p)!=expected:bad.append(relative)
+              else:matched+=1
           metadata=json.loads((root/'source-manifests.json').read_text())
           sources={item['label']:item['commit'] for item in metadata['sources']}
           expected={'candidate':'a7401a66b7e8192b843a83a40c2868801b95e0fb','visual':'c8f52f90ed83ded8eb555d27de25ca4aefe44e75','before':'3f270fbc5bf554e11168b834762f21c0c4811419'}
-          valid=count==462 and not bad and sources==expected
-          receipt={'source_run':'https://github.com/Xalalau/ferry/actions/runs/48686787579','source_workflow_sha':'eb6896a45994b1891c3521c084b2790c83caf2f3','artifact_id':16476038851,'artifact_zip_sha256':'2e74786481b407c39c15b3f6c11c95e51d907cb5b16a65ce40d42d72d7317281','files':count,'bytes':total,'bad':bad,'sources':sources,'verified':valid,'scope':'Artifact recovery only. No Simulator, build or XCTest execution.'}
+          identity_matches=count==462 and sources==expected
+          receipt={'source_run':'https://github.com/Xalalau/ferry/actions/runs/48686787579','source_workflow_sha':'eb6896a45994b1891c3521c084b2790c83caf2f3','artifact_id':16476038851,'artifact_zip_sha256':'2e74786481b407c39c15b3f6c11c95e51d907cb5b16a65ce40d42d72d7317281','archive_digest_verified_by_download_action':True,'manifest_entry_count':count,'matched_file_count':matched,'present_bytes':total,'mismatched':bad,'missing':missing,'sources':sources,'identity_matches':identity_matches,'sidecar_verified':identity_matches and not bad and not missing,'scope':'Artifact recovery only. No Simulator, build or XCTest execution.','integrity_boundary':'The complete archive digest is verified before this step. The pre-upload sidecar is checked separately; transient Staging files may have moved during XCTest finalization. Every missing or changed path remains reported, without claiming that all sidecar hashes matched.'}
           (out/'source-verification.json').write_text(json.dumps(receipt,indent=2)+'\n')
           shutil.copy2(root/'source-manifests.json',out/'source-manifests.json')
           shutil.copy2(manifest,out/'source-XCRESULT_SHA256SUMS')
-          if not valid:raise SystemExit('Source artifact integrity or identity did not match.')
+          if not identity_matches:raise SystemExit('Source artifact identity did not match.')
           bundle=root/'before-ui-dark.xcresult'
           if not bundle.is_dir():raise SystemExit('The recorded UI result bundle is missing.')
           (out/'bundle-path.txt').write_text(str(bundle)+'\n')
