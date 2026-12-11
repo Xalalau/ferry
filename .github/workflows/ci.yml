@@ -1,13 +1,17 @@
-name: Ferry iOS theme validation
+name: Ferry iOS integrated theme validation
 on:
   workflow_dispatch:
     inputs:
-      product_sha:
-        description: Exact product commit
+      candidate_sha:
+        description: Exact isolated integration candidate
         required: true
-        default: ad4fc6130075d02ecb3d7e012126922b5563a4d4
+        default: a7401a66b7e8192b843a83a40c2868801b95e0fb
+      visual_sha:
+        description: Independent visual PR commit to compile
+        required: true
+        default: c8f52f90ed83ded8eb555d27de25ca4aefe44e75
       baseline_sha:
-        description: Exact upstream baseline
+        description: Exact upstream source for the missing Dark comparison
         required: true
         default: 3f270fbc5bf554e11168b834762f21c0c4811419
 
@@ -21,10 +25,11 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      FERRY_THEME_HEAD_SHA: ${{ inputs.product_sha }}
+      FERRY_THEME_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      FERRY_THEME_VISUAL_SHA: ${{ inputs.visual_sha }}
       FERRY_THEME_BASE_SHA: ${{ inputs.baseline_sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -32,22 +37,59 @@ jobs:
           path: validation-source
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: ${{ inputs.product_sha }}
-          path: after
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.visual_sha }}
+          path: visual
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ inputs.baseline_sha }}
           path: before
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: after/go.mod
-          cache-dependency-path: after/go.sum
-      - name: Serial tests and real before-after Simulator screenshots
-        run: bash validation-source/theme-validation/ios/run.sh "$GITHUB_WORKSPACE/after" "$GITHUB_WORKSPACE/before"
+          go-version-file: candidate/go.mod
+          cache-dependency-path: candidate/go.sum
+      - name: Prepare one existing Simulator and source manifests
+        timeout-minutes: 15
+        run: bash validation-source/theme-validation/ios/final.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Compile the independent visual PR
+        timeout-minutes: 12
+        run: bash validation-source/theme-validation/ios/final.sh visual-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Build the upstream baseline for Dark screenshots
+        timeout-minutes: 12
+        run: bash validation-source/theme-validation/ios/final.sh baseline-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Capture the missing baseline Dark surfaces
+        timeout-minutes: 10
+        run: bash validation-source/theme-validation/ios/final.sh baseline-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Build the integrated candidate and external probes
+        timeout-minutes: 12
+        run: bash validation-source/theme-validation/ios/final.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Check adaptive colors and rendered tag contrast
+        timeout-minutes: 8
+        run: bash validation-source/theme-validation/ios/final.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Capture candidate Light Dark System and Increase Contrast
+        timeout-minutes: 18
+        run: bash validation-source/theme-validation/ios/final.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Restore owned Simulator settings and package evidence
+        if: always()
+        timeout-minutes: 5
+        run: bash validation-source/theme-validation/ios/final.sh finalize "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: ferry-ios-theme-evidence
-          path: ${{ runner.temp }}/ferry-ios-theme-evidence/
+          name: ferry-ios-theme-review
+          path: ${{ runner.temp }}/ferry-ios-theme-review/
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ferry-ios-theme-xcresults
+          path: |
+            ${{ runner.temp }}/ferry-ios-theme-evidence/*.xcresult/
+            ${{ runner.temp }}/ferry-ios-theme-evidence/source-manifests.json
+            ${{ runner.temp }}/ferry-ios-theme-evidence/XCRESULT_SHA256SUMS
+          if-no-files-found: warn
           retention-days: 14
