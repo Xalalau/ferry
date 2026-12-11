@@ -210,6 +210,177 @@
       "renderer": "Chromium with Patchright; combined fork candidate",
       "size": 45687,
       "sha256": "e07cab5271ad76084559e8827c6a103a9da428dca9826aa72d1e45c93b0a406b"
+    },
+    {
+      "path": "ios/before/light-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 280221,
+      "sha256": "99dc814d5ab263f63c46ae3d407f478245f61aee3fadfccfa15b80424df7da38",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48673147117",
+      "capture_label": "before-light-timeline",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey."
+    },
+    {
+      "path": "ios/before/light-settings.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 333271,
+      "sha256": "bbb2971da30256c8a062b3a2269fdda85159f896d2a1fe95230024ae47adde1f",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48673147117",
+      "capture_label": "before-light-settings",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey."
+    },
+    {
+      "path": "ios/before/light-editor.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 270001,
+      "sha256": "01d7dde03b31cc7f1018c8c62bc3874a802ecb1d583bbf241fa121a001636f10",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48673147117",
+      "capture_label": "before-light-editor",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey."
+    },
+    {
+      "path": "ios/before/dark-timeline.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 247467,
+      "sha256": "20030e24f31d834d9bf3e1d4aabc3fb3e3cc8861026e06b20f7beb7a7cb4c57c",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48686787579",
+      "capture_label": "before-dark-timeline",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey.",
+      "recovery_run_url": "https://github.com/Xalalau/ferry/actions/runs/48694839959"
+    },
+    {
+      "path": "ios/before/dark-settings.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 332110,
+      "sha256": "9b0330d62fa5df936479009f59d1ffd56746f562ce1f1b350a98fff276d64df8",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48686787579",
+      "capture_label": "before-dark-settings",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey.",
+      "recovery_run_url": "https://github.com/Xalalau/ferry/actions/runs/48694839959"
+    },
+    {
+      "path": "ios/before/dark-editor.png",
+      "source": "3f270fbc5bf554e11168b834762f21c0c4811419",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 234500,
+      "sha256": "234810673f38975e5d8cbba92185602ff473ee387ace3b5171d559b10e929a34",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48686787579",
+      "capture_label": "before-dark-editor",
+      "execution_boundary": "Retained native image from a failed capture invocation; this image is not a passing UI journey.",
+      "recovery_run_url": "https://github.com/Xalalau/ferry/actions/runs/48694839959"
+    },
+    {
+      "path": "ios/after/light-timeline.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 288949,
+      "sha256": "0ec65e1b87e326db2e39d4fbf847337a1a63d5902d010b5cc3ca7a7a7492ec5f",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-light-timeline",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
+    },
+    {
+      "path": "ios/after/light-settings.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 277858,
+      "sha256": "c8251794c0e77294606ead85d9d2f81f0f4782450ade32d0385c52be122acd2e",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-light-settings",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
+    },
+    {
+      "path": "ios/after/light-editor.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 263582,
+      "sha256": "f9a60bc0ecf846a20789f61b3d98c1785d7445a875159e071d9e45b36f5de2fe",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-light-editor",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
+    },
+    {
+      "path": "ios/after/dark-timeline.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 249936,
+      "sha256": "fbb70758127e396d1de5e38232415f4728acd5bf3dbc5388a9085544c1ad32c2",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-dark-timeline",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
+    },
+    {
+      "path": "ios/after/dark-settings.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 259990,
+      "sha256": "a8d5eec1f86f6a85377ab6e26d422447bc5992fbdb16655bb9a5a4851d594afb",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-dark-settings",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
+    },
+    {
+      "path": "ios/after/dark-editor.png",
+      "source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "renderer": "iOS 26.5 Simulator, iPhone 17 Pro, Xcode 26.6; production SwiftUI",
+      "size": 247724,
+      "sha256": "a149d365f4d8afb176b0c38c89270981afe96c32a815b725f3a90d14edc6aab1",
+      "viewport_pixels": [
+        1206,
+        2622
+      ],
+      "capture_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+      "capture_label": "after-dark-editor",
+      "execution_boundary": "Original native capture from the successful focused final visual run on the combined candidate; earlier six functional passes remain attributed to source 96e5f874."
     }
   ]
 }

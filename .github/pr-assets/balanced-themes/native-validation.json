@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "synthetic_fixture_only": true,
+  "current_sources": {
+    "candidate": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+    "theme": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+    "upstream": "3f270fbc5bf554e11168b834762f21c0c4811419"
+  },
+  "run": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+  "workflow_sha": "e008c56e67ffeb3a6df4603306c23482f6e184c3",
+  "workflow_conclusion": "success",
+  "selection": "One existing native tag-rendering probe and two focused capture methods; not a rerun of the original complete functional suite.",
+  "steps": [
+    {
+      "name": "Prepare one existing Simulator and source manifests",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build final candidate for focused visual validation",
+      "conclusion": "success"
+    },
+    {
+      "name": "Recover the existing tag probe data and atlases",
+      "conclusion": "success"
+    },
+    {
+      "name": "Recover principal Light Dark and Increase Contrast screenshots",
+      "conclusion": "success"
+    },
+    {
+      "name": "Restore owned Simulator settings and export local evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Record final bounded artifact DNS diagnostic",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify and bundle only synthetic PNG and JSON evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Preserve mandatory verified recovery copy in this job log",
+      "conclusion": "success"
+    },
+    {
+      "name": "Upload the compact visual evidence through the normal artifact service",
+      "conclusion": "success"
+    },
+    {
+      "name": "Record normal artifact transport outcome",
+      "conclusion": "success"
+    }
+  ],
+  "transport": {
+    "mandatory_log_copy": "success",
+    "normal_artifact_upload": "success",
+    "selected_collection": "Verified mandatory log copy; no redundant artifact download.",
+    "compact_zip_bytes": 2297534,
+    "compact_zip_sha256": "c35ac240a35c28bc01e8feac8190615cdf3b77fa0fde3cc493bc60e745a766e0",
+    "verified_files": 29,
+    "sha256_mismatches": 0,
+    "log_sha256": "c4943d61ea019cafa8ece597476992a1817894a1e32ec34d5ef4dd1226a87764"
+  },
+  "rendered_actions": {
+    "all_passed": true,
+    "method": "Original sRGB screenshot pixels, mapped from the same XCTest frame attachment. Samples avoid antialiased glyph edges. Foreground is measured from matching interior onAccent pixels; fill is measured, not assumed from the asset. Liquid Glass RGB equality to the named asset is deliberately not required.",
+    "boundary": "Four captured enabled Connect/Send controls only. Requires independent visual review of tint propagation and the native surfaces; not a general WCAG or physical-device claim.",
+    "results": [
+      {
+        "appearance": "dark",
+        "action_identifier": "connect-device",
+        "screenshot_name": "after-dark-connection",
+        "screenshot_path": "attachments/after-dark-connection.png",
+        "screenshot_sha256": "ffec5fff2ad5c6fcd3ccb36eb897beb2af82630488acd6c9b26fae7e9a549484",
+        "frame_path": "attachments/after-dark-connection-action-frame.json",
+        "frame_sha256": "fa1e5e9d8408ba2c975a92c7c350bcfafa1350e1639b24cb24cdc9a3c0954c47",
+        "png_profile": "sRGB",
+        "action_frame_points": [
+          46,
+          552.6666666666666,
+          310,
+          50.33333333333337
+        ],
+        "scale": 3.0,
+        "fill_rectangle_pixels": [
+          249,
+          1725,
+          399,
+          1742
+        ],
+        "glyph_rectangle_pixels": [
+          370,
+          1688,
+          836,
+          1779
+        ],
+        "fill_pixel_count": 2550,
+        "fill_unique_colors": 1,
+        "median_fill_rgb": [
+          110,
+          216,
+          250
+        ],
+        "observed_glyph_interior_rgb": [
+          4,
+          53,
+          68
+        ],
+        "matching_glyph_interior_pixels": 1408,
+        "minimum_sampled_contrast": 8.051802853707633,
+        "median_fill_contrast": 8.051802853707633,
+        "minimum_required": 4.5,
+        "passed": true
+      },
+      {
+        "appearance": "dark",
+        "action_identifier": "send-message",
+        "screenshot_name": "after-dark-timeline",
+        "screenshot_path": "attachments/after-dark-timeline.png",
+        "screenshot_sha256": "fbb70758127e396d1de5e38232415f4728acd5bf3dbc5388a9085544c1ad32c2",
+        "frame_path": "attachments/after-dark-timeline-action-frame.json",
+        "frame_sha256": "9b630de70354c3ca5cf2291a32f743521367aa895b35a64a19eb2b1e76ab7157",
+        "png_profile": "sRGB",
+        "action_frame_points": [
+          323.3333333333333,
+          776,
+          56.666666666666686,
+          48
+        ],
+        "scale": 3.0,
+        "fill_rectangle_pixels": [
+          990,
+          2392,
+          1018,
+          2408
+        ],
+        "glyph_rectangle_pixels": [
+          1012,
+          2356,
+          1098,
+          2444
+        ],
+        "fill_pixel_count": 448,
+        "fill_unique_colors": 1,
+        "median_fill_rgb": [
+          110,
+          216,
+          250
+        ],
+        "observed_glyph_interior_rgb": [
+          4,
+          53,
+          68
+        ],
+        "matching_glyph_interior_pixels": 307,
+        "minimum_sampled_contrast": 8.051802853707633,
+        "median_fill_contrast": 8.051802853707633,
+        "minimum_required": 4.5,
+        "passed": true
+      },
+      {
+        "appearance": "light",
+        "action_identifier": "connect-device",
+        "screenshot_name": "after-light-connection",
+        "screenshot_path": "attachments/after-light-connection.png",
+        "screenshot_sha256": "220bbc77d0b3f4e6eff28521a6d77219a1a50042e216bcd41392d2d7b9d0f29c",
+        "frame_path": "attachments/after-light-connection-action-frame.json",
+        "frame_sha256": "f42075e4d7303cbf323e8e74ad99fd2090810153d7c1b2b4b5f0eaa87356818a",
+        "png_profile": "sRGB",
+        "action_frame_points": [
+          46,
+          552.6666666666666,
+          310,
+          50.33333333333337
+        ],
+        "scale": 3.0,
+        "fill_rectangle_pixels": [
+          249,
+          1725,
+          399,
+          1742
+        ],
+        "glyph_rectangle_pixels": [
+          370,
+          1688,
+          836,
+          1779
+        ],
+        "fill_pixel_count": 2550,
+        "fill_unique_colors": 1,
+        "median_fill_rgb": [
+          0,
+          108,
+          141
+        ],
+        "observed_glyph_interior_rgb": [
+          255,
+          255,
+          255
+        ],
+        "matching_glyph_interior_pixels": 1408,
+        "minimum_sampled_contrast": 5.949611336149291,
+        "median_fill_contrast": 5.949611336149291,
+        "minimum_required": 4.5,
+        "passed": true
+      },
+      {
+        "appearance": "light",
+        "action_identifier": "send-message",
+        "screenshot_name": "after-light-timeline",
+        "screenshot_path": "attachments/after-light-timeline.png",
+        "screenshot_sha256": "0ec65e1b87e326db2e39d4fbf847337a1a63d5902d010b5cc3ca7a7a7492ec5f",
+        "frame_path": "attachments/after-light-timeline-action-frame.json",
+        "frame_sha256": "5263e462381c6f448a90124bf1d9c67859b9a948d726ef544db2f3056d98bfb7",
+        "png_profile": "sRGB",
+        "action_frame_points": [
+          323.3333333333333,
+          776,
+          56.666666666666686,
+          48
+        ],
+        "scale": 3.0,
+        "fill_rectangle_pixels": [
+          990,
+          2392,
+          1018,
+          2408
+        ],
+        "glyph_rectangle_pixels": [
+          1012,
+          2356,
+          1098,
+          2444
+        ],
+        "fill_pixel_count": 448,
+        "fill_unique_colors": 1,
+        "median_fill_rgb": [
+          0,
+          108,
+          141
+        ],
+        "observed_glyph_interior_rgb": [
+          255,
+          255,
+          255
+        ],
+        "matching_glyph_interior_pixels": 307,
+        "minimum_sampled_contrast": 5.949611336149291,
+        "median_fill_contrast": 5.949611336149291,
+        "minimum_required": 4.5,
+        "passed": true
+      }
+    ]
+  },
+  "tag_matrix": {
+    "pairs": 216,
+    "minimum": 5.889406381684987,
+    "minimum_by_appearance": {
+      "light": 11.623121122908033,
+      "dark": 5.889406381684987
+    }
+  },
+  "visual_review": {
+    "all_passed": true,
+    "principal_and_connection_scenes": 8,
+    "additional_scenes_or_atlases": 4,
+    "root_receipt_sha256": "eb24355b7322d0be15c3555f2b7472f4b608f114ae874b4d68c2639586b7186c",
+    "agent_receipt_sha256": "d1ed08de3e616a92d007f672739aa90c96ce0d4779116847e93b83a248bd1ce9",
+    "inspection": "Current main scenes were viewed as 603x1311 nearest-neighbor copies without color transformation. The current Increase Contrast scene was viewed separately; three byte-identical onboarding/tag files reused actual prior inspection with SHA-256 equivalence. Published images and numeric measurements use unmodified originals."
+  },
+  "earlier_functional_run": {
+    "run": "https://github.com/Xalalau/ferry/actions/runs/48710579911",
+    "candidate_sha": "96e5f8745dc781f9690f3a78ed626e512b28c50d",
+    "workflow_sha": "e6a813f13d02d1d7063e94833941b4893a080aaa",
+    "named_methods_passed": 6,
+    "scope": "Two FerryThemeTests, one tag-rendering probe, three serial UI journeys. These six passes are not reassigned to the final candidate.",
+    "overall_conclusion": "failure",
+    "failure": "Both artifact uploads returned ENOTFOUND; zero artifacts. Full log preserves all six named passes."
+  },
+  "earlier_visual_run": {
+    "run": "https://github.com/Xalalau/ferry/actions/runs/48719557355",
+    "candidate_sha": "96e5f8745dc781f9690f3a78ed626e512b28c50d",
+    "workflow_conclusion": "success",
+    "visual_accepted": false,
+    "reason": "Connect in the full-screen server-change presentation retained system blue; measured contrast 3.704738486732691:1 Light and 4.02616287874539:1 Dark, below the reviewed 4.5:1 target. The final source explicitly binds the app accent at that presentation root."
+  },
+  "baseline_boundary": "Light originals: run 48673147117. Dark originals: run 48686787579, recovered without new Simulator execution in 48694839959. Both baseline journeys failed later. Original image reuse is not a passing journey claim.",
+  "acceptance_boundary": "Synthetic iPhone 17 Pro Simulator scenes, not physical-device/LAN acceptance or whole-app accessibility certification.",
+  "final_integration": {
+    "source": "9513213cc0b590347158577c565c759022db76ab",
+    "upstream": "6857eaedd5882ba6b7ebdd48e163848283bfe61a",
+    "captured_source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+    "product_content_identical": true,
+    "changed_paths": [
+      "docs/product-core.md",
+      "docs/product-core.zh-Hans.md"
+    ],
+    "equivalence_receipt_sha256": "d9c6913d4129cfd2e4fab6e6eb29b381577d2929def0c13b15e14932cc90caa1",
+    "boundary": "Capture and test execution sources are not reassigned to the documentation-only upstream integration."
+  },
+  "baseline_visual_review": {
+    "completed": true,
+    "original_scenes_reviewed": 6,
+    "reviewer": "inline_export_report",
+    "receipt_sha256": "a4061de2e3dbee8dfc54ca3935b3c868d99ba1aebcd426dbb3c40505f63a94dc",
+    "method": "Each original baseline was reviewed through a bounded nearest-neighbor inspection copy; original and copy hashes were rechecked. Keyboard is visible in both editors; Settings has different recorded scroll offsets. The original baseline journeys still retain their later failure outcomes."
+  }
+}
