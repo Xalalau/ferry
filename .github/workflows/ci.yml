@@ -1,17 +1,15 @@
-name: Ferry iOS refined themes validation
+name: Ferry iOS upstream visual comparison
 on:
   workflow_dispatch:
     inputs:
-      candidate_sha:
-        description: Exact final candidate commit to build and validate
+      comparison_role:
+        description: Build unchanged upstream Before or the pinned integration After
         required: true
-      visual_sha:
-        description: Independent visual PR source, for manifest comparison only
-        required: true
-      baseline_sha:
-        description: Existing baseline capture source, for manifest comparison only
-        required: true
-        default: 3f270fbc5bf554e11168b834762f21c0c4811419
+        type: choice
+        options:
+          - before
+          - after
+        default: before
 
 permissions:
   contents: read
@@ -23,98 +21,85 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 70
+    timeout-minutes: 85
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      FERRY_THEME_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
-      FERRY_THEME_VISUAL_SHA: ${{ inputs.visual_sha }}
-      FERRY_THEME_BASE_SHA: ${{ inputs.baseline_sha }}
+      FERRY_COMPARISON_ROLE: ${{ inputs.comparison_role }}
+      FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'bb9542c4a40dd1cc179cfa3e979c01d271252a7e' || '53947e79762ab41d9c8f1205ba6e7c6485f88912' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
           path: validation-source
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        id: candidate_checkout
+        id: source_checkout
         with:
+          repository: ${{ inputs.comparison_role == 'before' && 'max1874/ferry' || 'Xalalau/ferry' }}
+          ref: ${{ env.FERRY_COMPARISON_SOURCE_SHA }}
           persist-credentials: false
-          ref: ${{ inputs.candidate_sha }}
           path: candidate
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        id: visual_checkout
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.visual_sha }}
-          path: visual
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        id: baseline_checkout
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.baseline_sha }}
-          path: before
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: candidate/go.mod
           cache-dependency-path: candidate/go.sum
       - name: Record bounded artifact DNS preflight
         timeout-minutes: 1
-        run: python3 validation-source/theme-validation/ios/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
-      - name: Prepare one existing Simulator and source manifests
+        run: python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
+      - name: Prepare one existing Simulator and the exact source manifest
         timeout-minutes: 20
         env:
-          ACTUAL_CANDIDATE_SHA: ${{ steps.candidate_checkout.outputs.commit }}
-          ACTUAL_VISUAL_SHA: ${{ steps.visual_checkout.outputs.commit }}
-          ACTUAL_BASELINE_SHA: ${{ steps.baseline_checkout.outputs.commit }}
-        run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Build final candidate for visual and behavior validation
+          ACTUAL_SOURCE_SHA: ${{ steps.source_checkout.outputs.commit }}
+        run: bash validation-source/theme-validation/ios-comparison/run.sh prepare "$GITHUB_WORKSPACE/candidate"
+      - name: Build the pinned production source and external capture helper
         timeout-minutes: 20
-        run: bash validation-source/theme-validation/ios/remaining.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Verify adaptive colors, boundaries and rendered tag contrast
+        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
+      - name: Verify After adaptive colors boundaries and native tag contrast
+        if: inputs.comparison_role == 'after'
         timeout-minutes: 8
-        run: bash validation-source/theme-validation/ios/remaining.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Verify Light Dark System and Increase Contrast with actual native captures
-        timeout-minutes: 35
-        run: bash validation-source/theme-validation/ios/remaining.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-colors "$GITHUB_WORKSPACE/candidate"
+      - name: Capture the paired native Light and Dark scenes and validate compact branding
+        timeout-minutes: 45
+        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"
       - name: Restore owned Simulator settings and export local evidence
         if: always()
         timeout-minutes: 5
-        run: bash validation-source/theme-validation/ios/remaining.sh finalize "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+        run: bash validation-source/theme-validation/ios-comparison/run.sh finalize "$GITHUB_WORKSPACE/candidate"
       - name: Record final bounded artifact DNS diagnostic
         if: always()
         timeout-minutes: 1
-        run: python3 validation-source/theme-validation/ios/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-final.json"
+        run: python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-final.json"
       - name: Verify and bundle only synthetic PNG and JSON evidence
         if: always()
-        timeout-minutes: 2
+        timeout-minutes: 3
         run: |
-          python3 validation-source/theme-validation/ios/visual_evidence_transport.py bundle \
-            --review "$RUNNER_TEMP/ferry-ios-theme-review" \
-            --output-dir "$RUNNER_TEMP/ferry-ios-visual-recovery" \
-            --archive "$RUNNER_TEMP/ferry-ios-visual-recovery.zip" \
-            --receipt "$RUNNER_TEMP/ferry-ios-visual-recovery-transport.json" \
+          python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py bundle \
+            --review "$RUNNER_TEMP/ferry-ios-comparison-review" \
+            --output-dir "$RUNNER_TEMP/ferry-ios-comparison-export" \
+            --archive "$RUNNER_TEMP/ferry-ios-comparison-export.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-comparison-transport.json" \
             --dns-initial "$RUNNER_TEMP/ios-dns-initial.json" \
             --dns-final "$RUNNER_TEMP/ios-dns-final.json" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --source-sha "$FERRY_THEME_CANDIDATE_SHA" --workflow-sha "$GITHUB_SHA"
-      - name: Preserve mandatory verified recovery copy in this job log
+            --source-sha "$FERRY_COMPARISON_SOURCE_SHA" --workflow-sha "$GITHUB_SHA"
+      - name: Preserve verified recovery copy in this job log
         if: always()
-        timeout-minutes: 2
+        timeout-minutes: 4
         run: |
-          python3 validation-source/theme-validation/ios/visual_evidence_transport.py emit \
-            --archive "$RUNNER_TEMP/ferry-ios-visual-recovery.zip" \
-            --receipt "$RUNNER_TEMP/ferry-ios-visual-recovery-transport.json"
-      - name: Upload the compact visual evidence through the normal artifact service
+          python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py emit \
+            --archive "$RUNNER_TEMP/ferry-ios-comparison-export.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-comparison-transport.json"
+      - name: Upload compact paired comparison evidence
         id: native_upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         continue-on-error: true
         with:
-          name: ferry-ios-refinement-evidence
-          path: ${{ runner.temp }}/ferry-ios-visual-recovery/
+          name: ferry-ios-upstream-comparison-${{ inputs.comparison_role }}
+          path: ${{ runner.temp }}/ferry-ios-comparison-export/
           if-no-files-found: error
           retention-days: 14
       - name: Record normal artifact transport outcome
         if: always()
         env:
           NATIVE_UPLOAD_OUTCOME: ${{ steps.native_upload.outcome }}
-        run: printf 'Primary artifact upload outcome=%s. Mandatory log copy requires independent bytes/SHA/CRC verification before acceptance.\n' "$NATIVE_UPLOAD_OUTCOME"
+        run: printf 'Primary artifact upload outcome=%s. Log fallback requires independent bytes/SHA/CRC verification.\n' "$NATIVE_UPLOAD_OUTCOME"

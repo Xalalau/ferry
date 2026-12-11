@@ -1,0 +1,44 @@
+# Paired iOS upstream comparison
+
+This fork-only external harness captures the real application on one existing iPhone 17 Pro Simulator (iOS 26.5, Xcode 26.6). It adds XCTest source files after hashing all original iOS files. It never changes a production source file, asset, palette or accessibility identifier.
+
+## Frozen sources
+
+| Role | Repository | Actual source |
+| --- | --- | --- |
+| Before | max1874/ferry | bb9542c4a40dd1cc179cfa3e979c01d271252a7e |
+| After | Xalalau/ferry | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+
+The independent visual PR source is 6d988b9e75cf679fe12eb19963c0ee1c1d498e7b. Earlier refinement captures remain historical evidence; they are not the upstream Before.
+
+Dispatch the workflow on ci/ferry-upstream-comparison-ios with comparison_role=before, then comparison_role=after. The shared concurrency group prevents overlapping iOS builds or Simulators. Use /root/novidades.sh for every Git/GitHub operation; the runner itself uses actions/checkout with persistent credentials disabled.
+
+## Scenes
+
+Each source captures the same 25 actual scenes in Light and Dark, for 50 app PNGs:
+
+- timeline; focused composer; queued file; sent file card
+- main navigation top and lower section; native overflow menu; selected message; message context menu; type filter menu
+- text editor; Add timeline dialog; Search; Favorites; Tags; Add tag dialog
+- Devices; Change server; image viewer; Export chat
+- Settings appearance, local profile, timeline content, timeline features, and writing/sending
+
+Names contain the source role for transport, for example before-dark-timeline. Publication may remove only the role prefix to produce equal basenames across Before and After. Original attachment names and source/run/hash receipts must be preserved. Images are never resized, recolored or synthesized for the comparison.
+
+Unavailable optional Settings/Favorites controls are recorded as unavailable. No substitute image is created, and missing requested PNGs make the transport coverage incomplete. UI action failures preserve existing attachments and remain failures.
+
+## Native checks
+
+Before builds unchanged upstream and runs one paired capture journey. It checks the upstream compact title and menu brand, preserves draft/queue behavior, samples the transparent editor appearance and records native Send pixels. It does not inject FerryTheme tests or impose the refined Send palette.
+
+After runs six methods: the two production FerryThemeTests, the production TagPills rendering probe, the extended paired Light/Dark journey, System/override persistence, and Increase Contrast. The paired journey requires the compact timeline header to omit FerryDrop and the open main menu to contain FerryDrop, with both menu controls still hittable.
+
+Both phases retain same-screenshot editor/Send frame receipts. After also enforces the established broad Send brightness ranges. These measurements test appearance, not contrast compliance. Final acceptance still requires manual review of the actual native PNGs, including focused keyboard and focus outline.
+
+The two After tag atlases are ImageRenderer output from production TagPills inside native unit tests; they are separate from the 50 app screenshots.
+
+## Evidence
+
+The exporter keeps only a fixed PNG/JSON allowlist, original-source SHA-256 manifest, XCTest summaries/counts, action/appearance/branding receipts and coverage. It verifies PNG CRCs, payload hashes and the bounded ZIP before normal artifact upload and a chunked job-log recovery copy. No signing keys, tokens, raw logs or private configuration enter this artifact.
+
+Transport bounds: 24 MiB ZIP, 80 MiB expanded, 2048-byte encoded parts. Local verification selects FERRY_COMPARISON_ROLE=before or after. The bundle's complete flag means its explicit native gates and requested attachments passed; it does not replace visual review or physical-device testing.
