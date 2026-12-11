@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ComposerDraftStoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:23.833Z" hostname="runnervm5g69j" time="0.195">
+  <properties/>
+  <testcase name="utf8LimitRejectsOversizeAndInvalidTextWithoutTruncatingOrReplacingTheSavedDraft" classname="com.max1874.ferry.ComposerDraftStoreTest" time="0.107"/>
+  <testcase name="unreadableSavedDataIsAnErrorAndRetirementOnlyRemovesTheSpecifiedIdentity" classname="com.max1874.ferry.ComposerDraftStoreTest" time="0.045"/>
+  <testcase name="filesPreserveExactTextAcrossStoreRecreationAndIsolateEveryScope" classname="com.max1874.ferry.ComposerDraftStoreTest" time="0.027"/>
+  <testcase name="unknownIdentityRetirementRequiresTheSameCredentialFingerprint" classname="com.max1874.ferry.ComposerDraftStoreTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

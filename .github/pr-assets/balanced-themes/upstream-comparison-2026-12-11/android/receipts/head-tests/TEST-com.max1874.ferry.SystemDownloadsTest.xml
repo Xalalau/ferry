@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.SystemDownloadsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:49.852Z" hostname="runnervm5g69j" time="0.011">
+  <properties/>
+  <testcase name="completedTransferIsPublishedBeforeSuccessAndNeverDeletesAnotherEntry" classname="com.max1874.ferry.SystemDownloadsTest" time="0.002"/>
+  <testcase name="notificationOpenResolvesTypesAndAlwaysRoutesApkToDownloads" classname="com.max1874.ferry.SystemDownloadsTest" time="0.002"/>
+  <testcase name="progressAndNotificationStagesHaveDistinctFeedback" classname="com.max1874.ferry.SystemDownloadsTest" time="0.0"/>
+  <testcase name="notificationDenialStillPublishesAndDoesNotPostAFalseFailure" classname="com.max1874.ferry.SystemDownloadsTest" time="0.002"/>
+  <testcase name="cancellationRemovesOnlyTheOwnedPendingEntryWithoutPublishingIt" classname="com.max1874.ferry.SystemDownloadsTest" time="0.002"/>
+  <testcase name="localLocksHideNamesAndFailureDetailsAndUnreadableLocksFailClosed" classname="com.max1874.ferry.SystemDownloadsTest" time="0.0"/>
+  <testcase name="failedTransferAndFailedPublicationRemoveTheirPendingEntry" classname="com.max1874.ferry.SystemDownloadsTest" time="0.002"/>
+  <testcase name="aNotificationFailureCannotUndoAPublishedFile" classname="com.max1874.ferry.SystemDownloadsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

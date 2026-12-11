@@ -2,12 +2,13 @@
 Every Git call uses the user-selected novidades.sh manager.
 """
 from pathlib import Path
-import subprocess,json,re,hashlib,datetime
+import subprocess,json,re,hashlib,datetime,sys
 repo=Path('/tmp/ferry-integration')
 out=Path('/tmp/ferry-upstream-source-provenance.json')
 baseline='bb9542c4a40dd1cc179cfa3e979c01d271252a7e'
-visual='6d988b9e75cf679fe12eb19963c0ee1c1d498e7b'
-candidate='53947e79762ab41d9c8f1205ba6e7c6485f88912'
+visual='9a40db44071f7637cbba4bba128ca1de607f0b1c'
+candidate='b08003db61f3019f43df45032cdf825549a10b6e'
+web_source='53947e79762ab41d9c8f1205ba6e7c6485f88912'
 prior='b08d98968705ebae18c9348efaa1caf7b98b046a'
 def git(*args):
  return subprocess.check_output(['/root/novidades.sh','macaco',*args],cwd=repo,text=True).strip()
@@ -35,7 +36,7 @@ oldgo='d91c1c23d083c00337b069b0a02b194fbb00aa67'
 assert not git('diff','--name-only',oldweb,candidate,'--','cmd','internal','scripts','go.mod','go.sum')
 assert not git('diff','--name-only',oldgo,candidate,'--','cmd','internal','go.mod','go.sum')
 captures={}
-for phase,sha in [('before',baseline),('after',candidate)]:
+for phase,sha in [('before',baseline),('after',web_source)]:
  root=Path('/tmp/ferry-web-upstream-comparison')/phase
  receipt=json.loads((root/'capture-receipt.json').read_text())
  assert receipt['sourceSha']==sha and receipt['phase']==phase
@@ -72,5 +73,14 @@ record={
  'newWebCaptures':captures,'documentation':{'sourceSha':candidate,'files':files,'relativeLinksChecked':checked,'brokenLinks':[]},
  'mainPromotion':'pending'
 }
+record['executedAfterSources'] = {'web': web_source, 'android': web_source}
+record['pendingAfterSource'] = {'ios': candidate}
+for platform,folder in [('web','internal/webui'),('android','android')]:
+ assert git('rev-parse',web_source+':'+folder)==trees[platform]['after']
+ record['platformTrees'][platform]['executedAfter']=git('rev-parse',web_source+':'+folder)
+if '--verify-main-promotion' in sys.argv:
+ remote=git('ls-remote','origin','refs/heads/main').split()[0]
+ assert remote==candidate, ('Remote main must be the accepted candidate',remote)
+ record['mainPromotion']={'passed':True,'remoteMain':remote,'priorMainPreserved':ancestor(prior,remote)}
 out.write_text(json.dumps(record,indent=2)+'\n')
 print(json.dumps({'output':str(out),'sourceIdentities':'passed','webImagesVerified':160,'relativeDocumentationLinks':checked,'forkOnlyCompose':'preserved'}))

@@ -1,0 +1,229 @@
+{
+  "schema_version": 2,
+  "platform": "android",
+  "result": "passed",
+  "run": {
+    "id": 48820187318,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48820187318",
+    "conclusion": "success",
+    "status": "completed",
+    "workflow_sha": "fdb2f2491eba6d386dc49447d1fe818628c38b37"
+  },
+  "artifact": {
+    "id": 16543710905,
+    "size_in_bytes": 3758251,
+    "digest": "sha256:3236a1feebccdda0ba4e9eea84dbc39622648320584dbaa1f384c1097df7ecb1"
+  },
+  "sources": {
+    "before_repository": "max1874/ferry",
+    "before_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "after_repository": "Xalalau/ferry",
+    "after_sha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+    "final_candidate_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+    "after_android_tree_sha": "e767fbefded7b09903b55e0c277fddd5665791cc",
+    "final_candidate_android_tree_sha": "e767fbefded7b09903b55e0c277fddd5665791cc",
+    "after_and_final_android_trees_identical": true,
+    "source_attribution": "Every Before PNG was rendered from exact upstream bb9542c. Every After PNG was rendered from 53947e7; equality of the full Android tree proves applicability to b08003d."
+  },
+  "counts": {
+    "before": 70,
+    "after": 81,
+    "matching_before_after_pairs": 70,
+    "after_only": 11,
+    "scenes_per_theme": 35,
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "tests": {
+    "before": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "after": {
+      "tests": 360,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 51
+    },
+    "after_composition": {
+      "existing_tests_outside_ThemeReviewUiTest": 342,
+      "shared_expanded_review_tests": 16,
+      "head_only_branding_tests": 2
+    },
+    "scope": "The validation checkout replaces the original seven-test screenshot fixture with a sixteen-test fixture and adds two branding tests; no production source is overlaid."
+  },
+  "lint": {
+    "findings": {
+      "Warning": 40,
+      "Hint": 2
+    },
+    "errors": 0,
+    "fatal": 0
+  },
+  "build": {
+    "variant": "Debug",
+    "assemble": "passed",
+    "release_signing_in_this_run": false
+  },
+  "rendering": {
+    "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+    "physical_device_acceptance": false,
+    "keyboard_scope": "Native EditText focus and pixels; no software keyboard or physical-device acceptance",
+    "app_shell_fixture": "Real FerryApp composition in the Compose test host; production picker contracts register on a CREATED ComponentActivity, with no system picker opened",
+    "navigation_capture_activation": "Six navigation actions use production OnClick semantics to capture resting menus without injected pointer ripples; touch and focus behavior tests are unchanged",
+    "dialog_viewport_workaround": {
+      "issue": "https://github.com/robolectric/robolectric/issues/8460",
+      "width_dp": 320,
+      "height_dp": 1000,
+      "production_modified": false,
+      "scenes": [
+        "tags",
+        "tag-editor",
+        "edit-dialog",
+        "edit-conflict",
+        "timeline-add-dialog",
+        "timeline-remove-dialog"
+      ]
+    },
+    "viewport_note": "Configured window sizes are separate from the PNG width/height; native dialogs and popups use their own capture bounds. After-only layout tests also record their narrower component width when applicable.",
+    "settings_choice_note": "The isolated SettingsChoice fixture keeps Light selected under both palettes to compare the same selection state; it is a controlled production-component scene, not the app-wide theme preference.",
+    "unlabelled_extra_themes": "After-only PNGs without a light/dark filename retain theme=null instead of inferring an explicit palette selection.",
+    "composer_interaction_state_note": "The composer-resting scene denotes an unfocused native editor. Composer scenes follow real attachment and expiry-menu interactions and preserve native pointer feedback; they do not assert that every control animation is at rest."
+  },
+  "verification": {
+    "original_artifact_checksums": 208,
+    "all_copied_artifact_files_byte_identical": true,
+    "actual_png_dimensions_sizes_sha256_verified": true,
+    "original_comparison_png_sha256_unique_within_each_phase": true,
+    "baseline_production_files_matched_to_git_blobs": 121,
+    "head_production_files_matched_to_git_blobs": 123,
+    "harness_files_matched_to_workflow_git_blobs": 3,
+    "product_source_unchanged": true,
+    "before_after_pair_count": 70,
+    "head_only_frames_excluded_from_pairs": 11
+  },
+  "visual_review": {
+    "result": "passed",
+    "hero_paths": [
+      "android/before/android-theme-timeline-light.png",
+      "android/before/android-theme-timeline-dark.png",
+      "android/before/android-theme-timeline-drawer-light.png",
+      "android/before/android-theme-timeline-drawer-dark.png",
+      "android/after/android-theme-timeline-light.png",
+      "android/after/android-theme-timeline-dark.png",
+      "android/after/android-theme-timeline-drawer-light.png",
+      "android/after/android-theme-timeline-drawer-dark.png"
+    ],
+    "reviewed_by": [
+      "android_refinement",
+      "sandboxd_bridge"
+    ],
+    "scope": "All eight timeline/timeline-drawer hero images were directly inspected. Representative settings, selection menus, composer/queue and dialog scenes were also inspected; unchanged representative frames were checked by hash against the successful previous run.",
+    "findings": "No remaining hero ripple artifacts; Default is the sole drawer selection; FerryDrop appears in the menu above the distinct device/profile identity. No remaining finding in this reviewed scope.",
+    "representative_frames_byte_identical_to_inspected_prior_run": [
+      "android-theme-settings-appearance-dark.png",
+      "android-theme-settings-preview-light.png",
+      "android-theme-settings-choice-menu-light.png",
+      "android-theme-settings-choice-menu-dark.png",
+      "android-theme-edit-conflict-dark.png",
+      "android-theme-tag-editor-light.png",
+      "android-theme-timeline-remove-dialog-dark.png",
+      "android-theme-messages-queue-dark.png",
+      "android-theme-messages-queue-light.png"
+    ],
+    "additional_final_frames_directly_inspected": [
+      "android-theme-composer-focused-dark.png",
+      "android-theme-composer-resting-dark.png"
+    ]
+  },
+  "prior_attempts": [
+    {
+      "run_id": 48814020604,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48814020604",
+      "workflow_sha": "24ada06e10ac0714c0912727856a2e1ae6d7041d",
+      "conclusion": "failure",
+      "before_tests": {
+        "tests": 16,
+        "failures": 3
+      },
+      "after_tests": {
+        "tests": 360,
+        "failures": 3
+      },
+      "reason": "Three Dialog/TextField capture methods timed out under Robolectric at 360 dp in both sources; lint was not reached. Baseline and head production sources remained unchanged.",
+      "correction": "Use the same 320 dp platform-dialog viewport for the six affected scene keys in both phases; align Settings sections through production scroll semantics and reject duplicate comparison PNGs.",
+      "published_pngs_from_attempt": 0
+    },
+    {
+      "run_id": 48817413496,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48817413496",
+      "workflow_sha": "72c091ae85b33d814fb4a5eedaf575fa87679fe3",
+      "conclusion": "success",
+      "functional_acceptance": "passed",
+      "before_tests": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 1
+      },
+      "after_tests": {
+        "tests": 360,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 51
+      },
+      "reason_for_evidence_refresh": "Transient injected-touch ripples persisted in static Dark navigation captures. Six navigation capture actions now invoke the same production OnClick callbacks without injected pointer events; assertions, product sources, viewports and gates remain unchanged.",
+      "published_pngs_from_attempt": 0
+    }
+  ],
+  "receipts": [
+    {
+      "path": "receipts/comparison.json",
+      "bytes": 57951,
+      "sha256": "46491fa7508fbb70154371ceed83371eabecc0354b3e1331be2f34269aa1338a"
+    },
+    {
+      "path": "receipts/provenance.json",
+      "bytes": 35574,
+      "sha256": "4ee9a65f4f2c529615cba6c57c0ff0c12c6bad88b116e8cf86544c2adb70e943"
+    },
+    {
+      "path": "receipts/independent-audit.json",
+      "bytes": 1762,
+      "sha256": "08991e71b5319cd374cba4b74f2f77cf0dcf86a2377902cefa03b2c8ad34e447"
+    },
+    {
+      "path": "receipts/base-gradle.log",
+      "bytes": 11088,
+      "sha256": "ebec4df901a83163df39a82d843b74b5f73138489cb5f54da29a359afd9744ff"
+    },
+    {
+      "path": "receipts/head-gradle.log",
+      "bytes": 13455,
+      "sha256": "4671d3d57aa94176520cc42f34308c7631ea62c22a6f95a8f3198a08eed42c58"
+    },
+    {
+      "path": "receipts/lint-results-debug.xml",
+      "bytes": 39698,
+      "sha256": "eebad284f9a5ccaae06dbccc0da31285c973167fc073978b62d63ea821b2e803"
+    },
+    {
+      "path": "receipts/artifact-SHA256SUMS",
+      "bytes": 23438,
+      "sha256": "5d9c5ed6878441e044921b9b25ec0f6499c2888e3c25276a4ffcc10fa74e73ee"
+    }
+  ],
+  "raw_test_reports": {
+    "before": "receipts/base-tests",
+    "after": "receipts/head-tests"
+  },
+  "ci_harness_url": "https://github.com/Xalalau/ferry/tree/fdb2f2491eba6d386dc49447d1fe818628c38b37/theme-validation/android"
+}

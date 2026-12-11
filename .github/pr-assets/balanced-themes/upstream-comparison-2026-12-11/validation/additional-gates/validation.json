@@ -1,0 +1,48 @@
+{
+  "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "gates": [
+    {
+      "name": "repository-policy",
+      "command": [
+        "bash",
+        "-c",
+        "git() { env -u \"BASH_FUNC_git%%\" /root/novidades.sh macaco \"$@\"; }; export -f git; bash scripts/check-repo.sh"
+      ],
+      "exit_code": 0,
+      "log": "repository-policy.log",
+      "sha256": "8d84e3906cbbea6ca8e2fd7ecc2482672e7eb20be10d80aa0125743ba64b9d57"
+    },
+    {
+      "name": "palette",
+      "command": [
+        "node",
+        "scripts/check-theme-palette.cjs"
+      ],
+      "exit_code": 0,
+      "log": "palette.log",
+      "sha256": "ecaf3c90a11bfbba4673f4c9735febb4f1d9924fa4abfaf56d941b1e3f91721e"
+    },
+    {
+      "name": "palette-regression",
+      "command": [
+        "node",
+        "--test",
+        "scripts/theme-palette.test.cjs"
+      ],
+      "exit_code": 0,
+      "log": "palette-regression.log",
+      "sha256": "dd0f9d65fe738975708ec49ce4b115306c572ced3e6ccbd968124ebeaa474472"
+    },
+    {
+      "name": "source-provenance",
+      "command": [
+        "python3",
+        "/tmp/ferry-upstream-source-provenance.py"
+      ],
+      "exit_code": 0,
+      "log": "source-provenance.log",
+      "sha256": "bcb9edb76fff316f763fb7b1d21274278869feddad67068283c1bc8f5be7c8dd"
+    }
+  ],
+  "result": "passed"
+}

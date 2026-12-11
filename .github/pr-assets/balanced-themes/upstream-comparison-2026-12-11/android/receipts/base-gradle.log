@@ -1,0 +1,89 @@
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:mergeDebugUnitTestManifest
+> Task :app:processDebugUnitTestManifest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/DisplayOptions.kt:52:26 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/ExpiryUi.kt:124:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:546:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:628:147 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:781:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:192:44 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:1638:83 Unnecessary safe call on a non-null receiver of type 'ExportPanel'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2647:39 Cast is redundant.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2746:78 Unnecessary safe call on a non-null receiver of type 'QueuedFile'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2839:60 Unnecessary safe call on a non-null receiver of type 'LocalAiStatus'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:4379:87 Unnecessary safe call on a non-null receiver of type 'ChatSearch'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/FileLimitSettings.kt:53:71 Unnecessary safe call on a non-null receiver of type 'FerryDevice'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/MessagePresentation.kt:55:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/SelectionActions.kt:99:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/main/java/com/max1874/ferry/TagsScreen.kt:122:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/ActionMenuIconsTest.kt:34:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/ComposerLayoutTest.kt:38:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:301:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:306:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:2265:27 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:2270:18 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/ImageLimitSettingsTest.kt:29:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:50:18 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:64:22 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/RowRecompositionTest.kt:64:62 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/SelectionActionsUiTest.kt:28:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/SystemDownloadsTest.kt:20:34 The corresponding parameter in the supertype 'LockStore' is named 'record'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/ferry/ferry/base/android/app/src/test/java/com/max1874/ferry/ThemeReviewUiTest.kt:62:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///home/runner/work/ferry/ferry/base/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 36s
+29 actionable tasks: 29 executed

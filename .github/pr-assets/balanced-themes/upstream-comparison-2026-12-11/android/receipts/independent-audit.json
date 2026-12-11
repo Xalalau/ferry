@@ -1,0 +1,56 @@
+{
+  "result": "passed",
+  "run_id": 48820187318,
+  "workflow_sha": "fdb2f2491eba6d386dc49447d1fe818628c38b37",
+  "baseline_sha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+  "source_sha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+  "final_candidate_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "android_tree_sha": "e767fbefded7b09903b55e0c277fddd5665791cc",
+  "final_android_tree_identical": true,
+  "checksums_verified": 208,
+  "before_image_count": 70,
+  "after_image_count": 81,
+  "paired_screenshots": 70,
+  "after_only_screenshots": 11,
+  "scenes_per_theme": 35,
+  "actual_png_dimensions_size_and_sha256_verified": true,
+  "comparison_images_unique_by_file_sha256": true,
+  "baseline_production_files_verified_against_git_blobs": 121,
+  "head_production_files_verified_against_git_blobs": 123,
+  "harness_files_verified_against_git_blobs": 3,
+  "tests": {
+    "base": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "head": {
+      "tests": 360,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 51
+    }
+  },
+  "lint": {
+    "Warning": 40,
+    "Hint": 2
+  },
+  "artifact": {
+    "id": 16543710905,
+    "size_in_bytes": 3758251,
+    "digest": "sha256:3236a1feebccdda0ba4e9eea84dbc39622648320584dbaa1f384c1097df7ecb1"
+  },
+  "comparison_image_uniqueness_method": "Original PNG SHA-256",
+  "visual_review": {
+    "result": "passed",
+    "scope": "Eight timeline/timeline-drawer heroes across Before/After and Light/Dark",
+    "reviewed_by": [
+      "android_refinement",
+      "sandboxd_bridge"
+    ],
+    "findings": "No remaining pointer ripples in Settings, hamburger or overflow; Default is the sole drawer selection; brand and profile are distinct."
+  }
+}

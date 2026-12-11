@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ImageReadLaneTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:44.915Z" hostname="runnervm5g69j" time="0.014">
+  <properties/>
+  <testcase name="failureReleasesTheLaneForQueuedAndLaterReaders" classname="com.max1874.ferry.ImageReadLaneTest" time="0.003"/>
+  <testcase name="cancellationAfterGrantBeforeDispatchTransfersThePermitExactlyOnce" classname="com.max1874.ferry.ImageReadLaneTest" time="0.004"/>
+  <testcase name="cancellationBeforeGrantRemovesTheWaiterWithoutReleasingTheOwner" classname="com.max1874.ferry.ImageReadLaneTest" time="0.003"/>
+  <testcase name="selectedOriginalsRunNextWithFifoWithinPrioritiesAndNoOverlap" classname="com.max1874.ferry.ImageReadLaneTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

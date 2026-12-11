@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.CameraFilesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:23.771Z" hostname="runnervm5g69j" time="0.052">
+  <properties/>
+  <testcase name="unknownTruncatedOrWrongKindDoesNotBecomeAnMp4OrJpeg" classname="com.max1874.ferry.CameraFilesTest" time="0.025"/>
+  <testcase name="snapshotUsesTheActualContainerNotTheOutputExtension" classname="com.max1874.ferry.CameraFilesTest" time="0.019"/>
+  <testcase name="coldSweepRevokesOnlyAbandonedOutputsAndDoesNotRaceAnotherActivitysLiveShot" classname="com.max1874.ferry.CameraFilesTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

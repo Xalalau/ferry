@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ImageLimitSettingsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:43.635Z" hostname="runnervm5g69j" time="1.24">
+  <properties/>
+  <testcase name="changingTheSliderUpdatesTheExampleButOnlySaveChangesTheServer" classname="com.max1874.ferry.ImageLimitSettingsTest" time="1.236"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-11T15:33:34.270212+00:00",
+  "checkedAt": "2026-12-11T16:16:51.611250+00:00",
   "comparison": "unmodified upstream versus final visual implementation",
   "baseline": {
     "repository": "max1874/ferry",
@@ -10,38 +10,38 @@
   "visual": {
     "repository": "Xalalau/ferry",
     "ref": "feat/balanced-themes",
-    "sourceSha": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b"
+    "sourceSha": "9a40db44071f7637cbba4bba128ca1de607f0b1c"
   },
   "candidate": {
     "repository": "Xalalau/ferry",
     "ref": "work/ferry-main-integration",
-    "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912"
+    "sourceSha": "b08003db61f3019f43df45032cdf825549a10b6e"
   },
   "priorMain": "b08d98968705ebae18c9348efaa1caf7b98b046a",
   "ancestry": [
     {
       "ancestor": "b08d98968705ebae18c9348efaa1caf7b98b046a",
-      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "descendant": "b08003db61f3019f43df45032cdf825549a10b6e",
       "passed": true
     },
     {
-      "ancestor": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
-      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "ancestor": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
+      "descendant": "b08003db61f3019f43df45032cdf825549a10b6e",
       "passed": true
     },
     {
       "ancestor": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
-      "descendant": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
+      "descendant": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
       "passed": true
     },
     {
       "ancestor": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
-      "descendant": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
+      "descendant": "9a40db44071f7637cbba4bba128ca1de607f0b1c",
       "passed": true
     },
     {
       "ancestor": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
-      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "descendant": "b08003db61f3019f43df45032cdf825549a10b6e",
       "passed": true
     }
   ],
@@ -49,17 +49,19 @@
     "web": {
       "before": "0e938f495f39dc4d40a38db588a96d4d74934407",
       "visual": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
-      "after": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db"
+      "after": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+      "executedAfter": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db"
     },
     "android": {
       "before": "bd46f55a2bb7745adc4bfbcff5afa10090b16298",
       "visual": "e767fbefded7b09903b55e0c277fddd5665791cc",
-      "after": "e767fbefded7b09903b55e0c277fddd5665791cc"
+      "after": "e767fbefded7b09903b55e0c277fddd5665791cc",
+      "executedAfter": "e767fbefded7b09903b55e0c277fddd5665791cc"
     },
     "ios": {
       "before": "5ce35588546aeef8e6b5e553d1a4f14354ef08a8",
-      "visual": "1acdb50f1c407ec9df19c306b957230cdb23daf9",
-      "after": "1acdb50f1c407ec9df19c306b957230cdb23daf9"
+      "visual": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff",
+      "after": "a6f8f9c6a30fe208fe9a582d624507ef9f537eff"
     }
   },
   "visualCandidateDifferences": [
@@ -110,7 +112,7 @@
     }
   },
   "documentation": {
-    "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+    "sourceSha": "b08003db61f3019f43df45032cdf825549a10b6e",
     "files": [
       "AGENTS.md",
       "AGENTS.zh-Hans.md",
@@ -124,5 +126,12 @@
     "relativeLinksChecked": 158,
     "brokenLinks": []
   },
-  "mainPromotion": "pending"
+  "mainPromotion": "pending",
+  "executedAfterSources": {
+    "web": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+    "android": "53947e79762ab41d9c8f1205ba6e7c6485f88912"
+  },
+  "pendingAfterSource": {
+    "ios": "b08003db61f3019f43df45032cdf825549a10b6e"
+  }
 }

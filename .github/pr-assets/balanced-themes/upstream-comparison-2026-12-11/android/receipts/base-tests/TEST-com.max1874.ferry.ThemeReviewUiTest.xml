@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ThemeReviewUiTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:03:10.390Z" hostname="runnervm5g69j" time="19.3">
+  <properties/>
+  <testcase name="messageActionsAndDeleteConfirmationUseTheCurrentTheme" classname="com.max1874.ferry.ThemeReviewUiTest" time="7.308"/>
+  <testcase name="tagsAndTheColorEditorUseProductionScreens" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.87"/>
+  <testcase name="composerRestingFocusAndNativeMenusShareTheSameEditor" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.986"/>
+  <testcase name="customTokenDialogAndItsScopeSelectorUseTheCurrentTheme" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.481"/>
+  <testcase name="messagesOfflineWarningAndQueuedErrorUseProductionSurfaces" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.251"/>
+  <testcase name="selectionToolbarAndItsActionsKeepTheirNativeDisabledState" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.332"/>
+  <testcase name="devicesAndRevokeConfirmationRemainSeparateFromTheirContext" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.362"/>
+  <testcase name="messageEditingAndConflictKeepDraftAndRecoveryActionsVisible" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.25"/>
+  <testcase name="compactTimelineAndItsMenusUseTheRealAppShell" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.575"/>
+  <testcase name="navigationSelectionAndDisabledManagementActionsRemainVisible" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.282"/>
+  <testcase name="exportOptionsKeepTheirRadioSemanticsAndDisabledConfirmation" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.204"/>
+  <testcase name="appearancePreviewMatchesTheThemeUsedBySettings" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.763"/>
+  <testcase name="emptyTimelineStillOffersItsRealNavigationAndComposer" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.188"/>
+  <testcase name="settingsChoicesAndDisabledControlsUseProductionMenus" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.201"/>
+  <testcase name="searchResultsAndTypeAndTagMenusUseProductionViews" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.471"/>
+  <testcase name="timelineAddAndDestructiveConfirmationUseProductionForms" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.199"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

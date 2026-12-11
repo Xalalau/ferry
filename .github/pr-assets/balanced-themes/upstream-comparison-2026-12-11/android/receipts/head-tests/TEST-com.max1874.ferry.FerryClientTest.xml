@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.FerryClientTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:29.148Z" hostname="runnervm5g69j" time="0.43">
+  <properties/>
+  <testcase name="pasteAboveTheServerFileLimitIsRejectedAndLeavesNoSnapshot" classname="com.max1874.ferry.FerryClientTest" time="0.005"/>
+  <testcase name="pastedImageUploadsItsSnapshotWithoutReopeningTheUri" classname="com.max1874.ferry.FerryClientTest" time="0.018"/>
+  <testcase name="imageLimitUsesAnUnscopedCompareAndSetAndChecksTheAcknowledgment" classname="com.max1874.ferry.FerryClientTest" time="0.009"/>
+  <testcase name="aLargePastedPhotoIsStagedToDiskAndCanBeRetriedAfterItsGrantExpires" classname="com.max1874.ferry.FerryClientTest" time="0.034"/>
+  <testcase name="forwardCopiesUseOnlySourceReferencesAndPreserveTextAndFileVersions" classname="com.max1874.ferry.FerryClientTest" time="0.008"/>
+  <testcase name="devicesUseAuthenticatedListAndTolerateMissingOrMalformedLastSeen" classname="com.max1874.ferry.FerryClientTest" time="0.005"/>
+  <testcase name="favoritesRejectMismatchedAcknowledgmentsAndPartialOrUnorderedStreams" classname="com.max1874.ferry.FerryClientTest" time="0.005"/>
+  <testcase name="accessSettingsUseAuthenticatedReadsAndExplicitPasswordWrites" classname="com.max1874.ferry.FerryClientTest" time="0.004"/>
+  <testcase name="authenticatedDownloadWritesOnlyTheDeclaredPayload" classname="com.max1874.ferry.FerryClientTest" time="0.003"/>
+  <testcase name="thumbnailDiskReadsSurviveClientRestartAfterGlobalValidation" classname="com.max1874.ferry.FerryClientTest" time="0.015"/>
+  <testcase name="failedCleanupIsPartOfTheVisibleDownloadError" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="thumbnailRequestsNeverFallBackToTheOriginalAndRespectPersistedPresentation" classname="com.max1874.ferry.FerryClientTest" time="0.003"/>
+  <testcase name="unknownMetadataCannotBypassTheStreamingUploadLimit" classname="com.max1874.ferry.FerryClientTest" time="0.001"/>
+  <testcase name="unauthorizedDownloadPreservesTheCleanupFailureFlag" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="joinUsesAndroidIdentityAndExactJsonContract" classname="com.max1874.ferry.FerryClientTest" time="0.002"/>
+  <testcase name="forwardsRejectUnconfirmedStatusReusedIdsAndMismatchedCopiedContent" classname="com.max1874.ferry.FerryClientTest" time="0.008"/>
+  <testcase name="cancellationDisconnectsBlockingNetworkIo" classname="com.max1874.ferry.FerryClientTest" time="0.005"/>
+  <testcase name="textEditsSendTheReviewedVersionAndRejectAnUnconfirmedResponse" classname="com.max1874.ferry.FerryClientTest" time="0.014"/>
+  <testcase name="imageLimitCapabilityRequiresAValidSessionValueAndPreservesLegacyServers" classname="com.max1874.ferry.FerryClientTest" time="0.013"/>
+  <testcase name="modernFeedKeepsLargeMetadataAndFileLimitWritesUseCompareAndSet" classname="com.max1874.ferry.FerryClientTest" time="0.016"/>
+  <testcase name="sizeMismatchDeletesThePartialDestination" classname="com.max1874.ferry.FerryClientTest" time="0.001"/>
+  <testcase name="boundsFullCreationAndEditPagesOfMaximallyEscapedText" classname="com.max1874.ferry.FerryClientTest" time="0.223"/>
+  <testcase name="messageForwardCapabilityRequiresTheExplicitSessionHeader" classname="com.max1874.ferry.FerryClientTest" time="0.018"/>
+  <testcase name="serverStorageIsAnAuthenticatedBoundedIntegerMeasurement" classname="com.max1874.ferry.FerryClientTest" time="0.007"/>
+  <testcase name="profilePhotosUseTheRasterBodyAndAuthenticatedDeviceRoute" classname="com.max1874.ferry.FerryClientTest" time="0.005"/>
+  <testcase name="filePresentationControlsPreviewsWithoutChangingOriginalMetadata" classname="com.max1874.ferry.FerryClientTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

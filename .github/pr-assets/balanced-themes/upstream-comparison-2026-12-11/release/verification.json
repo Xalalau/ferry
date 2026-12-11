@@ -1,0 +1,28 @@
+{
+  "source_commit": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "android_tree": "e767fbefded7b09903b55e0c277fddd5665791cc",
+  "workflow_commit": "361f5387f75fbac5a179a864d6ba389f32e3aebd",
+  "ci_run_url": "https://github.com/Xalalau/ferry/actions/runs/48818160185",
+  "apk_path": "/tmp/ferry-release-b08003d/ferry-release-review-b08003db61f3.apk",
+  "apk_size_bytes": 10495611,
+  "apk_sha256": "a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e",
+  "variant": "release",
+  "debuggable": false,
+  "signing_certificate_sha256": "49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7",
+  "test_results": {
+    "suites": 50,
+    "tests": 349,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint_results": {
+    "Warning": 40,
+    "Hint": 2
+  },
+  "source_inputs_verified_against_exact_commit": 184,
+  "artifact_files_sha256_verified": 10,
+  "zip_crc_verified": true,
+  "ci_signature_v2_and_zip_alignment_verified": true,
+  "public_certificate_digest_recomputed": true
+}

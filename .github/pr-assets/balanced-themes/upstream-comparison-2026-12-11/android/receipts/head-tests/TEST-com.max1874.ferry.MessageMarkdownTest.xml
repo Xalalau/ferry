@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.MessageMarkdownTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:05:47.032Z" hostname="runnervm5g69j" time="0.171">
+  <properties/>
+  <testcase name="excessiveDepthFallsBackWithoutTruncatingTheOriginal" classname="com.max1874.ferry.MessageMarkdownTest" time="0.029"/>
+  <testcase name="nestedListsKeepStructureMarkersAndLooseParagraphs" classname="com.max1874.ferry.MessageMarkdownTest" time="0.007"/>
+  <testcase name="tablesKeepAlignmentHeaderRolesInlineStylesAndEscapedPipes" classname="com.max1874.ferry.MessageMarkdownTest" time="0.005"/>
+  <testcase name="htmlIsLiteralAndCannotCreateLinksOrRequests" classname="com.max1874.ferry.MessageMarkdownTest" time="0.003"/>
+  <testcase name="incompleteLiveMarkdownAndOrdinaryPlainTextStayReadable" classname="com.max1874.ferry.MessageMarkdownTest" time="0.0"/>
+  <testcase name="unicodeAndNestedStylesDoNotShiftLinkHitRanges" classname="com.max1874.ferry.MessageMarkdownTest" time="0.012"/>
+  <testcase name="headingsQuotesAndRulesKeepTheirBlockRoles" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <testcase name="previewAdmissionIsTheIntersectionOfExistingTokensAndVisibleNonImageLinks" classname="com.max1874.ferry.MessageMarkdownTest" time="0.002"/>
+  <testcase name="standardOrderedListsKeepTheirIndependentStartNumbers" classname="com.max1874.ferry.MessageMarkdownTest" time="0.006"/>
+  <testcase name="gfmStrikeAcceptsOneOrTwoMatchingTildesAndLeavesThreeLiteral" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <testcase name="imageAltIsReadableAndOnlyItsExplicitSafeLinkCanBeOpened" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <testcase name="datedContinuedNumbersWithoutBlankLinesKeepTheirVisibleLineBreaks" classname="com.max1874.ferry.MessageMarkdownTest" time="0.004"/>
+  <testcase name="utf8LimitFallsBackToCompleteLiteralTextWithNoPreviewAdmission" classname="com.max1874.ferry.MessageMarkdownTest" time="0.018"/>
+  <testcase name="orderedTasksKeepTheirNumbersBesideTheReadOnlyCheckbox" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <testcase name="inlineAndFencedAndIndentedCodeNeverCreateLinks" classname="com.max1874.ferry.MessageMarkdownTest" time="0.002"/>
+  <testcase name="inlineReferenceAndAutomaticLinksResolveSafeDestinations" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <testcase name="excessiveNodeCountFallsBackWithoutTruncatingTheOriginal" classname="com.max1874.ferry.MessageMarkdownTest" time="0.062"/>
+  <testcase name="softAndHardBreaksAreVisibleNewlinesWithoutSmartPunctuation" classname="com.max1874.ferry.MessageMarkdownTest" time="0.0"/>
+  <testcase name="inlineStylesEscapesEntitiesAndCodeUseRenderedOffsets" classname="com.max1874.ferry.MessageMarkdownTest" time="0.012"/>
+  <testcase name="unsafeSchemesCredentialsAndMisleadingAuthoritiesStayInert" classname="com.max1874.ferry.MessageMarkdownTest" time="0.002"/>
+  <testcase name="taskListsKeepCheckedAndUncheckedStateIncludingNestedItems" classname="com.max1874.ferry.MessageMarkdownTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

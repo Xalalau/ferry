@@ -1,0 +1,11 @@
+{
+  "source_sha": "b08003db61f3019f43df45032cdf825549a10b6e",
+  "ci_run_url": "https://github.com/Xalalau/ferry/actions/runs/48818160185",
+  "status": "verified_candidate",
+  "main_promotion": "pending",
+  "apk_name": "ferry-release-review-b08003db61f3.apk",
+  "apk_size_bytes": 10495611,
+  "apk_sha256": "a4747d7cc8bebf5eed079c44944faf95e44fe7ff927e4a089bd3dffde7b95f1e",
+  "apk_in_gallery_repository": false,
+  "artifact_checksums_scope": "artifact-SHA256SUMS is the original build artifact receipt, including the APK distributed separately; global SHA256SUMS lists only published gallery files."
+}
