@@ -5,11 +5,11 @@ on:
       candidate_sha:
         description: Exact isolated integration candidate
         required: true
-        default: a7401a66b7e8192b843a83a40c2868801b95e0fb
+        default: 96e5f8745dc781f9690f3a78ed626e512b28c50d
       visual_sha:
-        description: Already compiled visual PR source, for manifest comparison only
+        description: Independent visual PR source, for manifest comparison only
         required: true
-        default: c8f52f90ed83ded8eb555d27de25ca4aefe44e75
+        default: 196e03fab01600ebf2f230cb4c3c4ff93d98eb99
       baseline_sha:
         description: Existing baseline capture source, for manifest comparison only
         required: true
@@ -61,7 +61,7 @@ jobs:
         timeout-minutes: 8
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Capture candidate Light Dark System and Increase Contrast
-        timeout-minutes: 18
+        timeout-minutes: 30
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Restore owned Simulator settings and package evidence
         if: always()

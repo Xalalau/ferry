@@ -43,7 +43,9 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for
     'baseline_dark_recovered_by':'https://github.com/Xalalau/ferry/actions/runs/48694839959',
     'baseline_dark_screenshots':8,
     'baseline_dark_journey_result':'failed; only the original eight named captures are reused',
-    'scope':'Only the integrated candidate is compiled/tested in this run; prior builds and baselines remain separate evidence.',
+    'prior_candidate_partial_run':'https://github.com/Xalalau/ferry/actions/runs/48702262280',
+    'prior_candidate_partial_result':'a740 build and three color/probe tests passed; broad UI journey failed in Files after Light/Dark captures; native tint did not use the intended asset.',
+    'scope':'Only the new integrated candidate is compiled/tested. Its changed tint binding justifies recapturing the affected Light/Dark matrix and rerunning the same three color/probe tests. Prior builds/baselines remain separate evidence.',
     'boundary':'serial Simulator/XCTest; no physical-device acceptance'},indent=2)+'\n')
 PY
   sw_vers > "$output/runner.txt"

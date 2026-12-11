@@ -140,7 +140,7 @@ final class ThemeFinalScreenshots: XCTestCase {
     }
 
     private func captureSurfaces(_ mode: String, in app: XCUIApplication) throws {
-        capture(mode + "-timeline", in: app)
+        try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", in: app)
         app.buttons["more-options"].tap()
         try require(app.buttons["select-messages"])
         capture(mode + "-native-menu", in: app)
@@ -203,7 +203,7 @@ final class ThemeFinalScreenshots: XCTestCase {
         app.navigationBars["Add timeline"].buttons["Cancel"].tap()
         try chooseMenu("Change server", in: app)
         try require(app.textFields["change-server-address"])
-        capture(mode + "-connection", in: app)
+        try captureAction(mode + "-connection", appearance: mode, identifier: "connect-device", in: app)
         app.buttons["cancel-change-server"].tap()
 
         let image = app.descendants(matching: .any).matching(identifier: "message-image").firstMatch
@@ -222,19 +222,15 @@ final class ThemeFinalScreenshots: XCTestCase {
         let files = app.collectionViews["File View"].firstMatch
         let fixture = files.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@ OR label BEGINSWITH %@", "ios-theme-fixture", "ios-theme-fixture")).firstMatch
         if !fixture.waitForExistence(timeout: 2) {
-            // Observed in attempt 1: the native picker first opens Recents and only exposes its
-            // tab bar after loading. Never skip Browse or match the app's background title.
+            // Run 48702262280 AX shows Browse opens the FerryDrop folder with the fixture Cell.
+            // "On My iPhone" is that folder's BackButton, so no location/folder navigation is needed.
             let browse = app.tabBars["DOC.browsingModeTabBar"].buttons["Browse"]
-            try require(browse, timeout: 20)
+            try requireHittable(browse, timeout: 20)
             browse.tap()
-            let local = app.staticTexts["On My iPhone"].firstMatch
-            try require(local)
-            local.tap()
-            let folder = files.cells.containing(.staticText, identifier: "FerryDrop").firstMatch
-            try require(folder)
-            folder.tap()
         }
-        try require(fixture, timeout: 15)
+        try require(files, timeout: 15)
+        capture("files-picker-checkpoint", in: app)
+        try requireHittable(fixture, timeout: 15)
         fixture.tap()
         let open = app.buttons["Open"].firstMatch
         if open.waitForExistence(timeout: 5) { open.tap() }
@@ -352,6 +348,37 @@ final class ThemeFinalScreenshots: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    /// Preserve button geometry with the same scene PNG, so native fill/glyph pixels can be
+    /// measured after export. Liquid Glass may compose the asset; no exact-RGB assertion is made here.
+    private func captureAction(_ name: String, appearance: String, identifier: String, in app: XCUIApplication) throws {
+        let action = app.buttons[identifier]
+        try requireHittable(action)
+        let frame = action.frame
+        let appFrame = app.frame
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = variant + "-" + name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let image = try XCTUnwrap(UIImage(data: screenshot.pngRepresentation)?.cgImage)
+        let record: [String: Any] = [
+            "kind": "native-action-frame",
+            "appearance": appearance,
+            "action_identifier": identifier,
+            "screenshot_name": variant + "-" + name,
+            "action_frame_points": [Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)],
+            "app_frame_points": [Double(appFrame.minX), Double(appFrame.minY), Double(appFrame.width), Double(appFrame.height)],
+            "screenshot_pixels": [image.width, image.height],
+            "action_enabled": action.isEnabled,
+            "boundary": "Observed production control geometry; exported PNG pixels are measured separately."
+        ]
+        let receipt = XCTAttachment(data: try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys]),
+                                    uniformTypeIdentifier: "public.json")
+        receipt.name = variant + "-" + name + "-action-frame"
+        receipt.lifetime = .keepAlways
+        add(receipt)
+    }
+
     private func assertCanvas(dark: Bool, in app: XCUIApplication) throws {
         var brightness = 0.0
         for _ in 0..<6 {
