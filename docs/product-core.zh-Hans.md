@@ -171,7 +171,7 @@
 - **Decided（Max，2026-12-08，Xalalau 提出）**：Settings 保留按任务划分的组。Maximum file size 和 Link previews 移至 **Timeline & sending**，与 Maximum image size 放在一起。范围标签使用较小、较淡的文字，放在各节副标题或服务器控件旁；顶层任务标题不再包含范围标签（[设置](settings.zh-Hans.md)）。
 - **Decided（Max，2026-12-08，Xalalau 提出）**：Web、Android 和 iOS 的选择消息模式除删除外，还提供适用的复制、转发、收藏和标签操作。编辑保留在单条消息的上下文菜单中。转发选择器显示目标时间线，不预览消息内容。复制保留原始文本；转发按会话顺序复制文本、文件、照片及混合选择，保留当前草稿，不自动重放已确认或结果不明确的写入。文件副本在删除源消息后仍然可用，并要求服务器提供转发能力；Agent 目标只接受纯文本选择。手机上也能访问这些操作，反馈区域使用独立的视觉样式并保持输入框可见（[已选消息操作](message-selection.zh-Hans.md)）。
 
-- **Decided (Xalalau, 2026-12-10)**：Web、Android 和 iOS 在认证后恢复按服务器和设备隔离的上次时间线。最新目录确认保存的目标；目标不可用时回到 Default。明确链接和正在运行的视图保留自己的目的地，不移动或发送草稿（[上次时间线](last-timeline.zh-Hans.md)）。
+- **Decided (Max, 2026-12-11; proposed by Xalalau)**：Web、Android 和 iOS 在认证后恢复按服务器和设备隔离的上次时间线。最新目录确认保存的目标；目标不可用时回到 Default。明确链接和正在运行的视图保留自己的目的地，不移动或发送草稿（[上次时间线](last-timeline.zh-Hans.md)）。
 - **Decided（Xalalau，2026-12-10，修订）**：Web 单独导出直接显示符合条件的图片缩略图，不设 Preview 按钮，复用时间线的共享持久化图片缓存。本地缓存未命中时获取服务器缩略图；预览路径绝不自动下载原件。已存图片/文件呈现方式与旧消息边界保持权威，明确下载仍返回原件（[单独导出预览](individual-export-previews.zh-Hans.md)）。
 - **已决定（Xalalau，2026-12-10）**：Web、Android 和 iOS 时间线中已加载的头像可以点击，展开已有的共享资料照片。图片查看器支持有边界的双指缩放和平移，Web 还支持鼠标滚轮。切换图片或重新打开查看器时恢复适应窗口，保存仍返回原始附件（[图片查看](image-inspection.zh-Hans.md)）。
 - **Decided (Xalalau, 2026-12-10)**：Web、Android 和 iOS 在本地保留有界的服务器缩略图，完整图片仅在明确打开时加载。实时撤回及重连后的全缓存核对清除所有时间线中已删除原件的预览；固定 60 天过期仅为补充。仍挂载的消息保留缩略图，直到其界面被释放，不受磁盘淘汰影响（[持久化图片预览](image-preview-cache.zh-Hans.md)）。
