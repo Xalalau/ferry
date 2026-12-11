@@ -1,0 +1,58 @@
+{
+  "method": "Real Chromium browser, local Go server, production assets; synthetic content",
+  "source": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+  "images": [
+    "light-01-timeline.png",
+    "light-02-composer-focus.png",
+    "light-03-expiry-selection.png",
+    "light-04-action-menu.png",
+    "light-05-message-menu.png",
+    "light-06-queue.png",
+    "light-07-settings.png",
+    "light-08-settings-sending.png",
+    "light-09-field-focus.png",
+    "light-10-dialog.png",
+    "light-11-mobile-timeline.png",
+    "light-12-mobile-composer-focus.png",
+    "light-13-narrow-timeline.png",
+    "dark-01-timeline.png",
+    "dark-02-composer-focus.png",
+    "dark-03-expiry-selection.png",
+    "dark-04-action-menu.png",
+    "dark-05-message-menu.png",
+    "dark-06-queue.png",
+    "dark-07-settings.png",
+    "dark-08-settings-sending.png",
+    "dark-09-field-focus.png",
+    "dark-10-dialog.png",
+    "dark-11-mobile-timeline.png",
+    "dark-12-mobile-composer-focus.png",
+    "dark-13-narrow-timeline.png"
+  ],
+  "checks": [
+    {
+      "mode": "light",
+      "composer": {
+        "draft": "Keep this draft while changing theme.",
+        "same": true,
+        "focused": true,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "3px"
+      }
+    },
+    {
+      "mode": "dark",
+      "composer": {
+        "draft": "Keep this draft while changing theme.",
+        "same": true,
+        "focused": true,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "3px"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "physicalDeviceAcceptance": false
+}

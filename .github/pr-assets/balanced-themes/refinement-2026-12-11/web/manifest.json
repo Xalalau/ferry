@@ -1,0 +1,529 @@
+{
+  "synthetic_fixture_only": true,
+  "physical_device_acceptance": false,
+  "pairs": 26,
+  "before_description": "Previous visual implementation normally merged with current upstream; clean source before refinements.",
+  "after_description": "Clean Web capture source 4a0c2a1; later follow-ups are outside the Web implementation. source-provenance.json records the source-tree comparison with the final visual and integration heads.",
+  "files": [
+    {
+      "path": "web/before/light-01-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 61322,
+      "width": 1280,
+      "height": 840,
+      "sha256": "1f6bb4a7574041487b1a54f728234ceeb638a6f4e778a513b9d35520bf8ee8b4"
+    },
+    {
+      "path": "web/before/light-02-composer-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 62265,
+      "width": 1280,
+      "height": 840,
+      "sha256": "71adf9cc266611daebcc228d5d7302c3607d4ff5925169260dcb0c96a60501f6"
+    },
+    {
+      "path": "web/before/light-03-expiry-selection.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 78852,
+      "width": 1280,
+      "height": 840,
+      "sha256": "76239b73c3454ba5f99ba4105daa8a619adccb589a2334d02dded9776b3fafac"
+    },
+    {
+      "path": "web/before/light-04-action-menu.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 70839,
+      "width": 1280,
+      "height": 840,
+      "sha256": "3746c92cfb9a647bcba89ba839f3f58260c25e334c9e2fb435fcee698925cbd3"
+    },
+    {
+      "path": "web/before/light-05-message-menu.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 70390,
+      "width": 1280,
+      "height": 840,
+      "sha256": "a16a0db37308a4e8e26786548ad28a430dabe51ea0f1d9bd7b8e8ee20129a098"
+    },
+    {
+      "path": "web/before/light-06-queue.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 68074,
+      "width": 1280,
+      "height": 840,
+      "sha256": "1d64c00ee6fe1b053360045f52015ea804fd7a88828861afde6cf7bb0f173638"
+    },
+    {
+      "path": "web/before/light-07-settings.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 88636,
+      "width": 1280,
+      "height": 840,
+      "sha256": "054c5c1ab0744b2548f2df6013f8b6025bdf3db0af9773b3b5edbb81fa04357f"
+    },
+    {
+      "path": "web/before/light-08-settings-sending.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 98258,
+      "width": 1280,
+      "height": 840,
+      "sha256": "bf0f1359d1b5b4ed0b7167f2c869bc374bf84289adda1c60abf57fda7edbf712"
+    },
+    {
+      "path": "web/before/light-09-field-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 98572,
+      "width": 1280,
+      "height": 840,
+      "sha256": "20a2222e02f1268565c3ab7ba47c262a649ef7b3c3507802492f50b2e0547054"
+    },
+    {
+      "path": "web/before/light-10-dialog.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 87954,
+      "width": 1280,
+      "height": 840,
+      "sha256": "34a9a4a6cca4b4a93de22431485637969f7f34834140f8f7e75ebc7351a254aa"
+    },
+    {
+      "path": "web/before/light-11-mobile-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 48025,
+      "width": 390,
+      "height": 844,
+      "sha256": "9c890473d58beb65730c6d9bba8f557db41910a86dfbc011509a10830b2a3c47"
+    },
+    {
+      "path": "web/before/light-12-mobile-composer-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 48795,
+      "width": 390,
+      "height": 844,
+      "sha256": "90983e4dc912a0ea22501d2c2f1252c2f49e917d200b18da4d2d33de5459ef25"
+    },
+    {
+      "path": "web/before/light-13-narrow-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 49775,
+      "width": 320,
+      "height": 760,
+      "sha256": "f9f00ad0d14bcec62ebf48cab8f36aa6e8ed7193cbf4158b91ee0b31f44c1533"
+    },
+    {
+      "path": "web/before/dark-01-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 64057,
+      "width": 1280,
+      "height": 840,
+      "sha256": "45e3d540879ce4474d4499930499d4e8c6d6faf7901c966871a2cc0c7a1a1efd"
+    },
+    {
+      "path": "web/before/dark-02-composer-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 64893,
+      "width": 1280,
+      "height": 840,
+      "sha256": "7e12434c5da355a2d269a1a20739606942af680c15c7e0bf0586967adc7f89ce"
+    },
+    {
+      "path": "web/before/dark-03-expiry-selection.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 80939,
+      "width": 1280,
+      "height": 840,
+      "sha256": "6e2ae21c31065158542c782b4942032f68a9cc5691a6f5778a9bf04d8c4df97d"
+    },
+    {
+      "path": "web/before/dark-04-action-menu.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 72750,
+      "width": 1280,
+      "height": 840,
+      "sha256": "45c36891c35cee6c53945467c71448c6c732721572dd07e92d97de4624e53345"
+    },
+    {
+      "path": "web/before/dark-05-message-menu.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 72566,
+      "width": 1280,
+      "height": 840,
+      "sha256": "11a09887dd6d8553619dc3bb7ec910aa2868873bb37af9285e1c98ae40c07f2b"
+    },
+    {
+      "path": "web/before/dark-06-queue.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 71470,
+      "width": 1280,
+      "height": 840,
+      "sha256": "4d966081586acb634f364927781afe732dcf36f9557fd7ed8b7dc3972ec71a3f"
+    },
+    {
+      "path": "web/before/dark-07-settings.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 89614,
+      "width": 1280,
+      "height": 840,
+      "sha256": "2efd2af671ecbffe780f6f6523e289ce9970c24762fc138996c7dd269fd27d24"
+    },
+    {
+      "path": "web/before/dark-08-settings-sending.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 100211,
+      "width": 1280,
+      "height": 840,
+      "sha256": "368fc28069f5df7526fc41522a1958dfc1e7ec405b219ced147e314140b7783d"
+    },
+    {
+      "path": "web/before/dark-09-field-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 100442,
+      "width": 1280,
+      "height": 840,
+      "sha256": "6e96360f17fdd157b5a6770e2f1586531d8018ff065e5803171973d04eb633b5"
+    },
+    {
+      "path": "web/before/dark-10-dialog.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 88161,
+      "width": 1280,
+      "height": 840,
+      "sha256": "f0d48a0b192422575bf4c64ed3b4ca6d3b9b2f2fb28168059a38313d32d35a17"
+    },
+    {
+      "path": "web/before/dark-11-mobile-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 50209,
+      "width": 390,
+      "height": 844,
+      "sha256": "b31c78ba0658f08e7f81e4ec5f4e01a203868741a338cdea1b989e9446d88319"
+    },
+    {
+      "path": "web/before/dark-12-mobile-composer-focus.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 50880,
+      "width": 390,
+      "height": 844,
+      "sha256": "b5cab3e55c09a0025ca311b49abc446ad242c408a31378ac8148ca29c18b080c"
+    },
+    {
+      "path": "web/before/dark-13-narrow-timeline.png",
+      "phase": "before",
+      "source_commit": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 51603,
+      "width": 320,
+      "height": 760,
+      "sha256": "0965cecd8d86e9f436fcf3fdb183c88083689f0be5e9cb90c869070993948b77"
+    },
+    {
+      "path": "web/after/light-01-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 60380,
+      "width": 1280,
+      "height": 840,
+      "sha256": "85d91cb073fec2a98ca46df24fd402c92b0a0ae4aa4570a2a0fdd9ba6b76b326"
+    },
+    {
+      "path": "web/after/light-02-composer-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 61378,
+      "width": 1280,
+      "height": 840,
+      "sha256": "147e7e45a804cb97e462caa7aa3bab83b9877aab16542da46f12528918049cbe"
+    },
+    {
+      "path": "web/after/light-03-expiry-selection.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 77889,
+      "width": 1280,
+      "height": 840,
+      "sha256": "0e1a78544371976afe57a0750944aff56da8d2b21355f5f25c2e108cba521fdd"
+    },
+    {
+      "path": "web/after/light-04-action-menu.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 69850,
+      "width": 1280,
+      "height": 840,
+      "sha256": "09401d6f5c9594c65c883ae5930b1f75e7e2bed990ceca3ac21498948e836251"
+    },
+    {
+      "path": "web/after/light-05-message-menu.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 69411,
+      "width": 1280,
+      "height": 840,
+      "sha256": "00448a0364816b68244eb39306efefa0700baa6f98e787fffbf1c2d90a9cd2b1"
+    },
+    {
+      "path": "web/after/light-06-queue.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 66679,
+      "width": 1280,
+      "height": 840,
+      "sha256": "6a0f6c8a6371b3cd04199a45d28e44cac609dccf162eb6bf896a732734bd9881"
+    },
+    {
+      "path": "web/after/light-07-settings.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 88599,
+      "width": 1280,
+      "height": 840,
+      "sha256": "3053cde187f7a59cc86c9158feaf8f7272ca3df15eb6123592da7f2704e36783"
+    },
+    {
+      "path": "web/after/light-08-settings-sending.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 98371,
+      "width": 1280,
+      "height": 840,
+      "sha256": "a3fa2bf07d63481c75ece7fdeea6442cb1468737cf4ab7bb843686a798cefc7a"
+    },
+    {
+      "path": "web/after/light-09-field-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 98614,
+      "width": 1280,
+      "height": 840,
+      "sha256": "c539e23f23049034d5aac5b68127d2a54e1c151310d6d426efb7e8cab819a53b"
+    },
+    {
+      "path": "web/after/light-10-dialog.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 87435,
+      "width": 1280,
+      "height": 840,
+      "sha256": "db1bb7dadf9e1b9520601a565d88b579c296974e699d406784a286553d535ea1"
+    },
+    {
+      "path": "web/after/light-11-mobile-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 46708,
+      "width": 390,
+      "height": 844,
+      "sha256": "9e08e00d53f8ae0dc3599fc728b17d1f8e7bda6cadf987408e75319dc550f0a3"
+    },
+    {
+      "path": "web/after/light-12-mobile-composer-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 47545,
+      "width": 390,
+      "height": 844,
+      "sha256": "6b7884cd32a003211616616d7034f1ef156de8a439a31230ada6c459690d716e"
+    },
+    {
+      "path": "web/after/light-13-narrow-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 48208,
+      "width": 320,
+      "height": 760,
+      "sha256": "f58753986c019d1f595618f406dfeb2ce7e06e61f4c682d0d8d95956ca15304a"
+    },
+    {
+      "path": "web/after/dark-01-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 61570,
+      "width": 1280,
+      "height": 840,
+      "sha256": "ee30ed239fa4450dde05846b79b857bad8466beb2b19ee1897eb650022399d85"
+    },
+    {
+      "path": "web/after/dark-02-composer-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 62468,
+      "width": 1280,
+      "height": 840,
+      "sha256": "75784be2a51dbeadf4dd0178217603799db6460439be6c7ff4fb4fdc2ac2d20f"
+    },
+    {
+      "path": "web/after/dark-03-expiry-selection.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 77886,
+      "width": 1280,
+      "height": 840,
+      "sha256": "9d2005452df0cadf054ad2687feaced5fc8df8a97caef8c26d86a2c4304b205a"
+    },
+    {
+      "path": "web/after/dark-04-action-menu.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 69888,
+      "width": 1280,
+      "height": 840,
+      "sha256": "1499b4aeff152214d9b9d8787ec2ce38337b86ba22a18b1bc3f93669146713f3"
+    },
+    {
+      "path": "web/after/dark-05-message-menu.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 69622,
+      "width": 1280,
+      "height": 840,
+      "sha256": "d01f021fbb1aafac010d54a305a4f46944d320bd0ee503c917c6581dc7af5392"
+    },
+    {
+      "path": "web/after/dark-06-queue.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 68625,
+      "width": 1280,
+      "height": 840,
+      "sha256": "3eabd662bf2e7d21b60fd27dbaf8f12e426ad2374acb3c595d0f1accb01b573e"
+    },
+    {
+      "path": "web/after/dark-07-settings.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 88941,
+      "width": 1280,
+      "height": 840,
+      "sha256": "254e4ac45e465a00c157843eac64b4763e3b40556318462aebd4570b25db9d2c"
+    },
+    {
+      "path": "web/after/dark-08-settings-sending.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 99323,
+      "width": 1280,
+      "height": 840,
+      "sha256": "8114eb6ce68723207c12a20bc3f7fcc02920acc61614d9bbf5d93ada65d0d2c5"
+    },
+    {
+      "path": "web/after/dark-09-field-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 99573,
+      "width": 1280,
+      "height": 840,
+      "sha256": "73e56bd1e43f970cf9d292cbc42342efaffb3fa5571245fdc3188a7244552f3f"
+    },
+    {
+      "path": "web/after/dark-10-dialog.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 87537,
+      "width": 1280,
+      "height": 840,
+      "sha256": "424e78aa7de096fc743e8d2b4fb4ce4d98056363af4dbaaf5a747160827df09b"
+    },
+    {
+      "path": "web/after/dark-11-mobile-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 48375,
+      "width": 390,
+      "height": 844,
+      "sha256": "30e2302eb90cb47362ea8ee8ce82e246f2d203a2f24c45e49c02373e03274bdb"
+    },
+    {
+      "path": "web/after/dark-12-mobile-composer-focus.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 49171,
+      "width": 390,
+      "height": 844,
+      "sha256": "d0798f9060ec4e8208f71cc562b5af4f37eb2ca1bb62a606d25033bdc669ad3f"
+    },
+    {
+      "path": "web/after/dark-13-narrow-timeline.png",
+      "phase": "after",
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "renderer": "Chromium 158.0.8127.107 (Alpine Linux), Playwright 1.65.2, production Go server and embedded Web assets",
+      "bytes": 49634,
+      "width": 320,
+      "height": 760,
+      "sha256": "d8a1d62774a794a57fed9b3bef547d9d559e4225b3a8644115cc532a9b11bf3f"
+    }
+  ]
+}

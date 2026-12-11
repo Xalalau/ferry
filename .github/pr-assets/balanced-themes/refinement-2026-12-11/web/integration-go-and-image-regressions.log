@@ -1,0 +1,29 @@
+To https://github.com/Xalalau/ferry.git
+   9513213..d91c1c2  work/ferry-main-integration -> work/ferry-main-integration
+ok  	github.com/max1874/ferry/cmd/ferry	0.010s
+ok  	github.com/max1874/ferry/cmd/ferry-export	0.265s
+ok  	github.com/max1874/ferry/internal/ferry	45.435s
+?   	github.com/max1874/ferry/internal/limits	[no test files]
+ok  	github.com/max1874/ferry/internal/webui	0.048s
+{"status":"passed","commonRoles":16,"webExtraRoles":12,"materialRoles":48,"languages":2}
+✔ rendered thumbnails survive image-count pressure, persist across reload, and open only selected original (8716.280046ms)
+✔ reconnecting removes persisted previews of an off-timeline original deleted while client was offline (2922.515368ms)
+✔ thumbnail failure preserves the original and an authoritative recall closes the explicit viewer (4546.912593ms)
+✔ individual export reuses bounded thumbnails and revokes a preview after confirmed deletion (2516.44787ms)
+✔ a new client on an older server does not fetch originals for export hover previews (2446.751305ms)
+✔ authoritative preview validation closes a Search or Favorites gallery and retires every local URL for the deleted original (2979.409945ms)
+✔ virtualizing a cached image retires a stalled decoder without blocking another rendered preview (7287.614656ms)
+✔ image setting uses task groups, explicit Save and shared CAS on desktop and mobile (3027.250779ms)
+✔ only large photos become files and a partial retry reports confirmed downgrades once (3741.602153ms)
+✔ new images beyond the legacy limit preview; legacy or file presentation never bypasses eligibility (10802.659559ms)
+✔ a lost upload receipt does not count a photo as a confirmed file (2178.46697ms)
+✔ older servers leave the new setting unavailable and do not receive an image-limit request (2198.602652ms)
+✔ image reads are serial and mounted thumbnails stay when more images load (3610.048147ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58597.358553

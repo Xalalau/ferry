@@ -1,0 +1,62 @@
+{
+  "source_content_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+  "final_visual_commit": "767da715e116985e869858b138349c293c4ca4c1",
+  "integration_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "web_tree": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+  "execution_note": "Interface/export/gallery tests ran against the final prepared Web source content before it was committed as 4a0c2a1. Clean-source captures were rebuilt from 4a0c2a1. The integration Go/image-regression checks executed at d91c1c2. Subsequent Android test-fixture and iOS composer changes do not alter the tested Go/Web trees; source-provenance.json verifies the exact per-platform equivalence.",
+  "interface_tests": {
+    "tests": 15,
+    "passed": 15,
+    "failures": 0,
+    "skipped": 0
+  },
+  "export_gallery_tests": {
+    "tests": 25,
+    "passed": 25,
+    "failures": 0,
+    "skipped": 0
+  },
+  "integration_image_regressions": {
+    "tests": 13,
+    "passed": 13,
+    "failures": 0,
+    "skipped": 0
+  },
+  "go_tests": {
+    "command": "GOMAXPROCS=4 go test -p 2 ./...",
+    "passed": true
+  },
+  "go_vet": {
+    "command": "GOMAXPROCS=4 go vet -p 2 ./...",
+    "passed": true
+  },
+  "repository_policy": {
+    "passed": true,
+    "git_operations_routed_through_user_manager": true
+  },
+  "palette_checker": {
+    "passed": true,
+    "common_roles": 16,
+    "web_extra_roles": 12,
+    "material_roles": 48,
+    "languages": 2
+  },
+  "capture_pairs": 26,
+  "capture_page_errors": [],
+  "capture_horizontal_overflow": false,
+  "viewports": [
+    [
+      1280,
+      840
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      760
+    ]
+  ],
+  "physical_device_acceptance": false
+}

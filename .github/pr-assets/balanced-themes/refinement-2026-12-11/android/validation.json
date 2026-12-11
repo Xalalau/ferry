@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "platform": "Android",
+  "result": "passed",
+  "run": {
+    "id": 48786332744,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48786332744",
+    "conclusion": "success",
+    "workflow_sha": "49def8e0319e6db96e0eb5dd4d1c2f454225b922",
+    "workflow_branch": "ci/ferry-balanced-themes-android",
+    "source_sha_input": "e889eac684d1fddd90e862de58e62ef64e4ef226"
+  },
+  "sources": {
+    "before_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+    "after_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+    "integration_sha": "639905be2072f3205853a77d94edb5120e60f4fc",
+    "android_tree_sha_at_after_and_integration": "abad14069062b78722f333de59ba17821ea4d0ea",
+    "same_capture_fixture_sha256": "6f3c3473475c59b2e12d0359b6870580d80125a887bc8554196a5364f8d3168f",
+    "baseline_overlay": "Only the current synthetic capture fixture; the baseline uses its own production FerryTheme and components",
+    "baseline_production_unchanged": true,
+    "head_test_overlay": null,
+    "production_input_files_verified_against_after_and_integration": 123,
+    "source_inputs_receipt": {
+      "path": "source-inputs.json",
+      "original_artifact_path": "provenance.json",
+      "size_bytes": 33592,
+      "sha256": "cfb3d8435a950dbbe7018ab9c583b5d8199254778664f7bbe166352d1e538e65"
+    }
+  },
+  "renderer": {
+    "method": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+    "review_scene_qualifiers": "360 x 1000 dp at mdpi; synthetic content",
+    "native_platform": "Android SDK 36 via Robolectric Native Graphics",
+    "synthetic_content": true,
+    "physical_device_acceptance": false,
+    "scope": "Component rendering and automated behavior checks; not a physical-device or end-to-end LAN acceptance run.",
+    "individual_image_bounds": "Each PNG records its actual captured dimensions; dialogs, popups and additional regression captures use component bounds or their own test viewport."
+  },
+  "tests": {
+    "baseline_capture_suite": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "head_all_unit_suites": {
+      "tests": 349,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 50
+    },
+    "skipped_tests_are_not_success": true
+  },
+  "build": {
+    "variant": "Debug",
+    "tasks": [
+      ":app:testDebugUnitTest",
+      ":app:lintDebug",
+      ":app:assembleDebug"
+    ],
+    "head_outcome": "success",
+    "baseline_outcome": "success",
+    "release_signing_used": false
+  },
+  "lint": {
+    "variant": "Debug",
+    "errors": 0,
+    "fatal": 0,
+    "warnings": 40,
+    "hints": 2,
+    "findings_by_rule": [
+      {
+        "severity": "Hint",
+        "id": "AutoboxingStateCreation",
+        "count": 2
+      },
+      {
+        "severity": "Warning",
+        "id": "AndroidGradlePluginVersion",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "ExifInterface",
+        "count": 2
+      },
+      {
+        "severity": "Warning",
+        "id": "GradleDependency",
+        "count": 2
+      },
+      {
+        "severity": "Warning",
+        "id": "IconLauncherShape",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "ModifierParameter",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "OldTargetApi",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "UnusedResources",
+        "count": 4
+      },
+      {
+        "severity": "Warning",
+        "id": "UseKtx",
+        "count": 27
+      },
+      {
+        "severity": "Warning",
+        "id": "ViewConstructor",
+        "count": 1
+      }
+    ]
+  },
+  "screenshots": {
+    "before_count": 20,
+    "after_count": 31,
+    "matching_pair_count": 20,
+    "after_only": [
+      "after/android-attachment-actions.png",
+      "after/android-composer-360.png",
+      "after/android-composer-800.png",
+      "after/android-image-size-settings.png",
+      "after/android-message-actions.png",
+      "after/android-selection-actions-320.png",
+      "after/android-theme-focused-composer-dark.png",
+      "after/android-theme-focused-composer-light.png",
+      "after/android-theme-secondary-focus-dark.png",
+      "after/android-theme-secondary-focus-light.png",
+      "after/android-timeline-image-preview.png"
+    ],
+    "pairs": [
+      {
+        "basename": "android-theme-delete-dialog-dark.png",
+        "before": "before/android-theme-delete-dialog-dark.png",
+        "after": "after/android-theme-delete-dialog-dark.png",
+        "before_sha256": "86c96318ca3f99ffde87bb1a17cb15529cb0e5ec3e00fa07c6ab8ef82a5fd193",
+        "after_sha256": "32b750c5dde53e63b65603afaaf063fd9bf7f287ac487ff7f4183388d48e9895",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          208
+        ],
+        "after_dimensions_px": [
+          360,
+          208
+        ]
+      },
+      {
+        "basename": "android-theme-delete-dialog-light.png",
+        "before": "before/android-theme-delete-dialog-light.png",
+        "after": "after/android-theme-delete-dialog-light.png",
+        "before_sha256": "7efde3fcca94e8b0c2734eb87c0a040a8a3e51cc3e72ae5ebb73d5d2e3ef06a2",
+        "after_sha256": "c2d557eb0133c184486f3a2f509087d604ae5cb7edb9edcf810ce7f9f24352ca",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          208
+        ],
+        "after_dimensions_px": [
+          360,
+          208
+        ]
+      },
+      {
+        "basename": "android-theme-export-options-dark.png",
+        "before": "before/android-theme-export-options-dark.png",
+        "after": "after/android-theme-export-options-dark.png",
+        "before_sha256": "799dbc991466961c576ed47a90cbf0d04f3a373b1af984cce77a938cd8999206",
+        "after_sha256": "00f34a67dede6244882dfe45b7e86689a5f43b5e803ec5c8c208a9942905a72f",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          392
+        ],
+        "after_dimensions_px": [
+          360,
+          392
+        ]
+      },
+      {
+        "basename": "android-theme-export-options-light.png",
+        "before": "before/android-theme-export-options-light.png",
+        "after": "after/android-theme-export-options-light.png",
+        "before_sha256": "b2b34235d962db0cae601038d6c3f2dafb66ca576fb60e82e59dac7d89ef6651",
+        "after_sha256": "6e27befcac167aa8e1b2864845c40a972b486f9f90b9ef3f3ae399f992df76d1",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          392
+        ],
+        "after_dimensions_px": [
+          360,
+          392
+        ]
+      },
+      {
+        "basename": "android-theme-message-menu-dark.png",
+        "before": "before/android-theme-message-menu-dark.png",
+        "after": "after/android-theme-message-menu-dark.png",
+        "before_sha256": "8804b8038c1737d6fbc7fc4b97a2127d1778fc3760f305539a02ca8af51db41b",
+        "after_sha256": "92f2bdbe4f3e79dbea10581d544b38b4d6c87e92347a9a7b94074e63b7741097",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          164,
+          304
+        ],
+        "after_dimensions_px": [
+          164,
+          304
+        ]
+      },
+      {
+        "basename": "android-theme-message-menu-light.png",
+        "before": "before/android-theme-message-menu-light.png",
+        "after": "after/android-theme-message-menu-light.png",
+        "before_sha256": "1c7459fb6342eeb09bc7d39864afbfcacebc7bb5d884b55a5d5ec9ae194a3fdb",
+        "after_sha256": "f315d02cfb13dd0fdf3e7cc535c84f070bc7aed1fb67aebde7b5f731811b96fb",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          164,
+          304
+        ],
+        "after_dimensions_px": [
+          164,
+          304
+        ]
+      },
+      {
+        "basename": "android-theme-messages-queue-dark.png",
+        "before": "before/android-theme-messages-queue-dark.png",
+        "after": "after/android-theme-messages-queue-dark.png",
+        "before_sha256": "282dafb287a714711f082105a2ce6c8598aff752d2fc870a0516ced720597106",
+        "after_sha256": "ca9a65d7761cf0586080cab0a28954fe50690ca38d681f2e371d3f8607ce7881",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-messages-queue-light.png",
+        "before": "before/android-theme-messages-queue-light.png",
+        "after": "after/android-theme-messages-queue-light.png",
+        "before_sha256": "3531a5c49f1401755fa2055d1b1160e20d7b3ca7347c3821cb188da51968682d",
+        "after_sha256": "842a178cd46631ea176f9e469355180d6265eee0a3779d36973500589a4d96ff",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-navigation-dark.png",
+        "before": "before/android-theme-navigation-dark.png",
+        "after": "after/android-theme-navigation-dark.png",
+        "before_sha256": "8192fc60aeac16ec1f7831320e65218b7a6df28fe85962e5bac72ed78eb1e6ab",
+        "after_sha256": "833a7e335a84d4a39046e0c9877e33716373d800426419608e85a49a5439a882",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-navigation-light.png",
+        "before": "before/android-theme-navigation-light.png",
+        "after": "after/android-theme-navigation-light.png",
+        "before_sha256": "24762d74ff1a599a8746056765814d4b7ec7a0315ed871a34378c6ed2081c4ce",
+        "after_sha256": "fde0f358ea8bd7ba08ac8a11838315a4f92407d9708815ea8006fcb14deaa91f",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-navigation-menu-dark.png",
+        "before": "before/android-theme-navigation-menu-dark.png",
+        "after": "after/android-theme-navigation-menu-dark.png",
+        "before_sha256": "5df24b4467f71693071700ee141478b110c45a44f09f916fcae3b35784fcc830",
+        "after_sha256": "0ecd24cfbfa42e494cea9f16eeb87da91e64b160548df0eb7ee6bda2f29d0c9d",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          272,
+          204
+        ],
+        "after_dimensions_px": [
+          272,
+          204
+        ]
+      },
+      {
+        "basename": "android-theme-navigation-menu-light.png",
+        "before": "before/android-theme-navigation-menu-light.png",
+        "after": "after/android-theme-navigation-menu-light.png",
+        "before_sha256": "5752a523e0f3f17c937249811902d688a0a4fd2c245ddb3b3f01e2996b2321ed",
+        "after_sha256": "3e2eeaac65430070c84977a5819f3714fe7ba4d1ca0215ac0997ba0e537646a8",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          272,
+          204
+        ],
+        "after_dimensions_px": [
+          272,
+          204
+        ]
+      },
+      {
+        "basename": "android-theme-settings-choice-menu-dark.png",
+        "before": "before/android-theme-settings-choice-menu-dark.png",
+        "after": "after/android-theme-settings-choice-menu-dark.png",
+        "before_sha256": "e714f6c061b7fd6b677847977445f58f5a43274db0b902a09a5f9999415adc90",
+        "after_sha256": "08ab3aff1f3b5e57c7809383aa53ac145dae133d86e24388a6bbe059fe40f6f6",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          112,
+          160
+        ],
+        "after_dimensions_px": [
+          112,
+          160
+        ]
+      },
+      {
+        "basename": "android-theme-settings-choice-menu-light.png",
+        "before": "before/android-theme-settings-choice-menu-light.png",
+        "after": "after/android-theme-settings-choice-menu-light.png",
+        "before_sha256": "b673de647c00b14c1657f678c5246280d888c3ab810c4e84f85262dffc4d534e",
+        "after_sha256": "d244731907410df5b5ad098771580c2b425c2411e9b526e94d7c23634528b2fb",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          112,
+          160
+        ],
+        "after_dimensions_px": [
+          112,
+          160
+        ]
+      },
+      {
+        "basename": "android-theme-settings-preview-dark.png",
+        "before": "before/android-theme-settings-preview-dark.png",
+        "after": "after/android-theme-settings-preview-dark.png",
+        "before_sha256": "aae97a28cb33c3a5614ce56713fea2cd81b0e035a75a66b63bc9842d11aeff60",
+        "after_sha256": "1ab78c5ef0611ca3445b3146d10e40a63a9c43fa7dcd0c0e64a3f2cd666c240e",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-settings-preview-light.png",
+        "before": "before/android-theme-settings-preview-light.png",
+        "after": "after/android-theme-settings-preview-light.png",
+        "before_sha256": "d4251218045fc4e2a796640017bb447da8f44f0810f6a3acb13ce5f66e71178e",
+        "after_sha256": "d8d1e66e4f0b260db945970fcee650284ae7146925f1d2a28d613c6d197a0d8a",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          360,
+          1000
+        ],
+        "after_dimensions_px": [
+          360,
+          1000
+        ]
+      },
+      {
+        "basename": "android-theme-token-dialog-dark.png",
+        "before": "before/android-theme-token-dialog-dark.png",
+        "after": "after/android-theme-token-dialog-dark.png",
+        "before_sha256": "b9f0422f5225cf9de43dee3fd646dff23dc7b2c6aba2a0b2a90a5fd325c14e34",
+        "after_sha256": "b37929434a070ec30b89c65b623299de49520decbc10b7fafd27975c4f26e0db",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          338,
+          494
+        ],
+        "after_dimensions_px": [
+          338,
+          494
+        ]
+      },
+      {
+        "basename": "android-theme-token-dialog-light.png",
+        "before": "before/android-theme-token-dialog-light.png",
+        "after": "after/android-theme-token-dialog-light.png",
+        "before_sha256": "a16ea6394fb1804c5ba73c1696ba948e95a4092ce8f4543f12ce7f4099ae4638",
+        "after_sha256": "3fe827b00bd099a59548224f7c5aee4d2697221b64eac21f3162b243d966a431",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          338,
+          494
+        ],
+        "after_dimensions_px": [
+          338,
+          494
+        ]
+      },
+      {
+        "basename": "android-theme-token-scope-menu-dark.png",
+        "before": "before/android-theme-token-scope-menu-dark.png",
+        "after": "after/android-theme-token-scope-menu-dark.png",
+        "before_sha256": "90171600cff4afbb25aada5d6c8c432cc0bf8599e8daaa3fbd6077f5d5e7497e",
+        "after_sha256": "0d1d56898f120aba953e70f77f84239227759cd3e58eab9a440f928bea445352",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          122,
+          112
+        ],
+        "after_dimensions_px": [
+          158,
+          112
+        ]
+      },
+      {
+        "basename": "android-theme-token-scope-menu-light.png",
+        "before": "before/android-theme-token-scope-menu-light.png",
+        "after": "after/android-theme-token-scope-menu-light.png",
+        "before_sha256": "2e2eb9c6a5ee4bff2e17027a9ea5bb944737ddf2bfbb8dd9fb616a5ee613eece",
+        "after_sha256": "be8080801469ae5a7a394bc6f9cb254525a79bff149b06d97e78bf58de3ec06b",
+        "pixels_changed": true,
+        "before_dimensions_px": [
+          122,
+          112
+        ],
+        "after_dimensions_px": [
+          158,
+          112
+        ]
+      }
+    ],
+    "dimensions_note": "The token-scope menu grows from 122 to 158 px wide for the native trailing checkmark; the other 18 pairs keep their original dimensions.",
+    "visual_review": [
+      "Light selection is visible across the full menu row and checked; no colored side rail.",
+      "Dark surfaces are darker and more neutral; decorative borders and queue boundaries remain quiet.",
+      "The composer has one external boundary; focused captures preserve a visible focus boundary.",
+      "Secondary-button focus is visible in both themes; selection, focus persistence and disabled interactions pass their tests."
+    ]
+  },
+  "artifact": {
+    "id": 16523342609,
+    "name": "ferry-android-refined-themes-e889eac684d1fddd90e862de58e62ef64e4ef226",
+    "size_bytes": 1177064,
+    "digest": "sha256:61136ff86cfda2386cbb30f0b6ef93225fdb76e006f82547658a5cf169357e5c",
+    "expires_at": "2026-12-25T12:57:25Z",
+    "all_manifest_files_independently_verified": 107,
+    "published_subset": "51 original PNGs, a byte-preserved source-input receipt, and compact derived manifests; raw XML and logs remain in the run artifact."
+  },
+  "previous_attempt": {
+    "run_id": 48784961007,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48784961007",
+    "source_sha": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+    "conclusion": "failure",
+    "baseline_tests": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    },
+    "head_tests": {
+      "tests": 349,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 50
+    },
+    "failed_test": "FerryComponentsUiTest.secondaryActionKeepsNativeFocusAcrossThemesAndCannotActivateWhenDisabled",
+    "observed_failure": "The initial native Button focus assertion reported Focused=false while the fixture was still in touch input mode.",
+    "correction_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+    "correction_scope": "Only FerryComponentsUiTest.kt setup: request Keyboard input mode, request focus in a separate synchronized runOnIdle block, and assert initial focus before theme changes.",
+    "production_sources_changed_by_correction": false,
+    "initial_focus_gate_retained": true,
+    "assertions_disabled_or_tests_skipped": false,
+    "final_rerun_passed": true
+  }
+}

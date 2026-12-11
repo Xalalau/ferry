@@ -1,0 +1,76 @@
+✔ narrow composer puts writing above tools while keeping the focused draft, selection and IME editor (2715.431248ms)
+✔ available composer space reacts to the sidebar, visible controls and editor font size (3583.801925ms)
+2026/12/11 12:30:01 listening on 127.0.0.1:42651
+2026/12/11 12:30:01 open Ferry at http://127.0.0.1:42651 on this computer only; other devices need the server's LAN IP
+✔ desktop sidebar collapses to an icon rail, is remembered, and the narrow overlay leaves that choice alone (5660.852471ms)
+2026/12/11 12:30:06 listening on 127.0.0.1:33199
+2026/12/11 12:30:06 open Ferry at http://127.0.0.1:33199 on this computer only; other devices need the server's LAN IP
+✔ the privacy notice moves from the composer to Local and its compact icon (1949.482627ms)
+2026/12/11 12:30:08 listening on 127.0.0.1:34915
+2026/12/11 12:30:08 open Ferry at http://127.0.0.1:34915 on this computer only; other devices need the server's LAN IP
+✔ the narrow overlay covers the timeline without moving it, the draft or the selection (4551.175789ms)
+2026/12/11 12:30:13 listening on 127.0.0.1:45309
+2026/12/11 12:30:13 open Ferry at http://127.0.0.1:45309 on this computer only; other devices need the server's LAN IP
+✔ the 320px rail has no horizontal overflow and short screens keep every sidebar control reachable (1937.068947ms)
+2026/12/11 12:30:15 listening on 127.0.0.1:35545
+2026/12/11 12:30:15 open Ferry at http://127.0.0.1:35545 on this computer only; other devices need the server's LAN IP
+✔ Settings changes shared access only after Save or confirmed removal, while preserving the draft (1936.604753ms)
+2026/12/11 12:30:17 listening on 127.0.0.1:39359
+2026/12/11 12:30:17 open Ferry at http://127.0.0.1:39359 on this computer only; other devices need the server's LAN IP
+✔ a lost Settings write response requires a fresh read and is never replayed (1802.371499ms)
+2026/12/11 12:30:19 listening on 127.0.0.1:41087
+2026/12/11 12:30:19 open Ferry at http://127.0.0.1:41087 on this computer only; other devices need the server's LAN IP
+✔ the local lock works over HTTP, survives reopening, and keeps its password off the server (9436.21269ms)
+2026/12/11 12:30:28 listening on 127.0.0.1:35037
+2026/12/11 12:30:28 open Ferry at http://127.0.0.1:35037 on this computer only; other devices need the server's LAN IP
+✔ tab switches retain sends and pagehide guards stale responses before the next unlock (6178.775672ms)
+2026/12/11 12:30:34 listening on 127.0.0.1:33237
+2026/12/11 12:30:34 open Ferry at http://127.0.0.1:33237 on this computer only; other devices need the server's LAN IP
+✔ local profiles autosave the latest edit, survive sync failures and expand their saved photo (2380.464041ms)
+✔ theme is resolved before the application script loads, including saved overrides (2953.570075ms)
+✔ balanced themes preserve local choices and drafts with readable surfaces, focus and tag composites (9109.746808ms)
+ℹ [{"mode":"light","surfaces":{"canvas":"rgb(245, 245, 247)","navigation":"rgb(235, 236, 239)","composer":"rgb(255, 255, 255)","incoming":"rgb(255, 255, 255)","outgoing":"rgb(233, 237, 245)"},"minimumText":{"label":"#messages article.is-current-device .message-text a","ratio":6.032592570859418,"color":"rgb(0, 87, 173)","background":[233,237,245,255]},"minimumAttachment":{"label":"#choose-files small","ratio":5.394533092210202,"color":"rgb(83, 91, 103)","background":[226,228,233,255]},"minimumMenu":{"label":"#select-messages","ratio":12.071242134129175,"color":"rgb(34, 37, 43)","background":[226,228,233,255]},"minimumTag":{"label":"#select-messages / coral","ratio":4.77073290383409,"color":"rgb(191, 54, 12)","background":[255,232,225,255]},"minimumSettings":{"label":"#device-preferences .appearance-preview figcaption","ratio":6.302607758286861,"color":"rgb(83, 91, 103)","background":[245,245,247,255]},"minimumDialog":{"label":"#tag-scope-note","ratio":6.862546216424775,"color":"rgb(83, 91, 103)","background":[255,255,255,255]},"minimumFocus":{"label":"#theme","ratio":7.078562499496731,"color":"rgb(0, 87, 173)","background":[255,255,255,255],"outlineWidth":2}},{"mode":"dark","surfaces":{"canvas":"rgb(24, 25, 28)","navigation":"rgb(19, 20, 22)","composer":"rgb(21, 22, 25)","incoming":"rgb(34, 36, 40)","outgoing":"rgb(41, 46, 57)"},"minimumText":{"label":"#messages article.is-current-device .message-text a","ratio":6.9486526508281266,"color":"rgb(157, 187, 234)","background":[41,46,57,255]},"minimumAttachment":{"label":"#choose-files small","ratio":6.407286150323468,"color":"rgb(184, 189, 199)","background":[52,54,60,255]},"minimumMenu":{"label":"#select-messages","ratio":10.78097123209701,"color":"rgb(241, 242, 244)","background":[52,54,60,255]},"minimumTag":{"label":"#select-messages / red","ratio":5.842371141626128,"color":"rgb(255, 138, 128)","background":[82,31,31,255]},"minimumSettings":{"label":"#device-preferences .settings-scope","ratio":8.247042409831709,"color":"rgb(184, 189, 199)","background":[34,36,40,255]},"minimumDialog":{"label":"#tag-scope-note","ratio":7.310274038800518,"color":"rgb(184, 189, 199)","background":[43,45,50,255]},"minimumFocus":{"label":"#theme","ratio":7.942114158780668,"color":"rgb(157, 187, 234)","background":[34,36,40,255],"outlineWidth":2}}]
+✔ compact filter matches action height and opens from its larger touch target (2120.389859ms)
+✔ timeline filters browse scoped history read-only and restore the normal chat (10713.756938ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70951.706551
+✔ close failure on an empty attachment is retryable; refresh, reopen and double-click do not redownload successes (2263.898803ms)
+✔ short/overlong bodies, revision races and local conflicts never replace the previous transcript (1668.189128ms)
+✔ marker and path conflicts are fail-closed, including an unrelated empty file with a valid marker (1675.644021ms)
+✔ two histories share a parent, never a marked archive directory (1372.343686ms)
+✔ an explicit cancel releases the lock; another tab cannot start or queue a duplicate run (1975.734079ms)
+✔ a close followed by a lost receipt recovers from local bytes; a different parent is an independent destination (2200.220384ms)
+✔ a file redirect is not followed and a storage-session change stops an in-flight retry (1604.888967ms)
+✔ the English transcript leaves unowned and receipted legacy files alone; attachment receipts still work (2002.609243ms)
+✔ plain HTTP: prepared manifest downloads actual UTF-8 and original file bytes one click at a time (2365.253057ms)
+✔ ordinary HTTP ZIP handoff: one request and one download even on a double click (1274.059395ms)
+✔ narrow screen: ZIP waits for preparation and file handoff, then replaces an idle list and its pending thumbnail (1409.343226ms)
+✔ cancelled ZIP navigation offers only the same ticket for an explicit manual handoff (1202.018674ms)
+✔ ZIP fails closed on old servers, unsafe tickets or session loss; no separate downloads are started (1810.961471ms)
+✔ leaving Export or locking while ZIP JSON is pending cannot hand off a stale ticket (1316.219884ms)
+✔ eligible images show concurrent inline thumbnails; unsupported, file-presented and legacy oversized items stay metadata-only (1893.014471ms)
+▶ a missing or empty shared loader reports unavailable without reading an original
+  ✔ missing (1270.15573ms)
+  ✔ null (1161.686336ms)
+✔ a missing or empty shared loader reports unavailable without reading an original (2433.177841ms)
+✔ oversized, non-JPEG, excessive-dimension, corrupt and redirected thumbnails preserve their named downloads (1389.228243ms)
+✔ a changing or oversized transcript is never offered partially; attachments page independently (3746.981243ms)
+✔ a page change discards rendered thumbnails and manual links, not the complete transcript (1817.70408ms)
+✔ paging, closing, locking or replacing the identity aborts an automatically started thumbnail (2089.459363ms)
+✔ folder permission failure offers explicit downloads; malformed manifest or ticket never navigates (1581.179889ms)
+✔ cancel, navigation and local lock discard pending preparation or ticket without handing off a download (1577.176398ms)
+✔ a new gallery selection passes stalled strip reads and preserves completed thumbnails (873.936131ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43149.426571

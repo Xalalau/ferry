@@ -1,0 +1,687 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "run": {
+    "id": 48799334776,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",
+    "conclusion": "success",
+    "workflow_sha": "624191dba7316d232894468a2fbb9deacc2b16d5"
+  },
+  "sources": {
+    "candidate_sha": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "visual_sha": "767da715e116985e869858b138349c293c4ca4c1",
+    "ios_tree_sha": "906695a0c06bdbe39ca2b91218cb8a406e0be136"
+  },
+  "platform": "iOS",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",
+  "executed_source_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "screenshot_production_source_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "visual_pr_source_commit": "767da715e116985e869858b138349c293c4ca4c1",
+  "workflow_commit": "624191dba7316d232894468a2fbb9deacc2b16d5",
+  "ios_tree": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+  "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro",
+  "renderers": {
+    "app_screenshots": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; XCUIScreenshot of the production app",
+    "tag_atlases": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; SwiftUI.ImageRenderer of production TagPill views inside Simulator unit tests"
+  },
+  "candidate_build_passed": true,
+  "passed_test_methods": 6,
+  "failed_test_methods": 0,
+  "skipped_test_methods": 0,
+  "executed_test_methods": [
+    "FerryTests/FerryThemeTests/testTextAndControlOutlinesRemainReadableInBothAppearances",
+    "FerryTests/FerryThemeTests/testIncreaseContrastStrengthensSecondaryTextAndControlOutlines",
+    "FerryTests/ThemeTagRendering/testNativeTagCompositionInLightAndDark",
+    "FerryUITests/ThemeFinalScreenshots/testCandidateLightAndManualDark",
+    "FerryUITests/ThemeFinalScreenshots/testSystemDarkAndManualLight",
+    "FerryUITests/ThemeFinalScreenshots/testIncreasedContrastDark"
+  ],
+  "gates": {
+    "candidate-colors": {
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "x86_64",
+              "deviceId": "6BB964B5-D0D5-4AEB-AFAE-2F834031F90B",
+              "deviceName": "iPhone 17 Pro",
+              "modelName": "iPhone 17 Pro",
+              "osBuildNumber": "23F77",
+              "osVersion": "26.5",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 3,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Ferry \u00b7 Built with macOS 26.7.3",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1796999419.842,
+        "passedTests": 3,
+        "result": "Passed",
+        "skippedTests": 0,
+        "startTime": 1796999392.468,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Ferry",
+        "topInsights": [],
+        "totalTestCount": 3
+      },
+      "test_count_receipt": {
+        "expected": 3,
+        "xcode_exit": 0,
+        "observed": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "expectedFailures": 0
+        },
+        "passed": true
+      }
+    },
+    "visual-ui-light-dark": {
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "x86_64",
+              "deviceId": "6BB964B5-D0D5-4AEB-AFAE-2F834031F90B",
+              "deviceName": "iPhone 17 Pro",
+              "modelName": "iPhone 17 Pro",
+              "osBuildNumber": "23F77",
+              "osVersion": "26.5",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Ferry \u00b7 Built with macOS 26.7.3",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1797000602.5,
+        "passedTests": 1,
+        "result": "Passed",
+        "skippedTests": 0,
+        "startTime": 1796999448.322,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Ferry",
+        "topInsights": [],
+        "totalTestCount": 1
+      },
+      "test_count_receipt": {
+        "expected": 1,
+        "xcode_exit": 0,
+        "observed": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "expectedFailures": 0
+        },
+        "passed": true
+      }
+    },
+    "visual-ui-system": {
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "x86_64",
+              "deviceId": "6BB964B5-D0D5-4AEB-AFAE-2F834031F90B",
+              "deviceName": "iPhone 17 Pro",
+              "modelName": "iPhone 17 Pro",
+              "osBuildNumber": "23F77",
+              "osVersion": "26.5",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Ferry \u00b7 Built with macOS 26.7.3",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1797001029.428,
+        "passedTests": 1,
+        "result": "Passed",
+        "skippedTests": 0,
+        "startTime": 1797000690.525,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Ferry",
+        "topInsights": [],
+        "totalTestCount": 1
+      },
+      "test_count_receipt": {
+        "expected": 1,
+        "xcode_exit": 0,
+        "observed": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "expectedFailures": 0
+        },
+        "passed": true
+      }
+    },
+    "visual-ui-contrast": {
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "x86_64",
+              "deviceId": "6BB964B5-D0D5-4AEB-AFAE-2F834031F90B",
+              "deviceName": "iPhone 17 Pro",
+              "modelName": "iPhone 17 Pro",
+              "osBuildNumber": "23F77",
+              "osVersion": "26.5",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Ferry \u00b7 Built with macOS 26.7.3",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1797001166.197,
+        "passedTests": 1,
+        "result": "Passed",
+        "skippedTests": 0,
+        "startTime": 1797001052.503,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Ferry",
+        "topInsights": [],
+        "totalTestCount": 1
+      },
+      "test_count_receipt": {
+        "expected": 1,
+        "xcode_exit": 0,
+        "observed": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "expectedFailures": 0
+        },
+        "passed": true
+      }
+    }
+  },
+  "native_artifact": {
+    "id": 16536220138,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48799334776/artifacts/16536220138",
+    "digest": "sha256:7177eb6298a89895dd15c880d45e332ad5b00ca49f4d7415cefb40c8d04454fd",
+    "size_in_bytes": 3808127
+  },
+  "artifact_verification": {
+    "artifact_verified": true,
+    "candidate_sha": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "visual_sha": "767da715e116985e869858b138349c293c4ca4c1",
+    "workflow_sha": "624191dba7316d232894468a2fbb9deacc2b16d5",
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",
+    "files_verified": 43,
+    "test_methods_passed": 6,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "candidate_ios_identical_to_visual": true,
+    "source_integrity_passed": true,
+    "executed_method_receipts": [
+      {
+        "method": "FerryTests/FerryThemeTests/testTextAndControlOutlinesRemainReadableInBothAppearances",
+        "log_line": "ios\tVerify adaptive colors, boundaries and rendered tag contrast\t2026-12-11T14:30:18.1459260Z Test Case '-[FerryTests.FerryThemeTests testTextAndControlOutlinesRemainReadableInBothAppearances]' passed (0.006 seconds)."
+      },
+      {
+        "method": "FerryTests/FerryThemeTests/testIncreaseContrastStrengthensSecondaryTextAndControlOutlines",
+        "log_line": "ios\tVerify adaptive colors, boundaries and rendered tag contrast\t2026-12-11T14:30:18.1451560Z Test Case '-[FerryTests.FerryThemeTests testIncreaseContrastStrengthensSecondaryTextAndControlOutlines]' passed (0.004 seconds)."
+      },
+      {
+        "method": "FerryTests/ThemeTagRendering/testNativeTagCompositionInLightAndDark",
+        "log_line": "ios\tVerify adaptive colors, boundaries and rendered tag contrast\t2026-12-11T14:30:19.3218880Z Test Case '-[FerryTests.ThemeTagRendering testNativeTagCompositionInLightAndDark]' passed (1.306 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeFinalScreenshots/testCandidateLightAndManualDark",
+        "log_line": "ios\tVerify Light Dark System and Increase Contrast with actual native captures\t2026-12-11T14:49:43.4241740Z Test Case '-[FerryUITests.ThemeFinalScreenshots testCandidateLightAndManualDark]' passed (1112.531 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeFinalScreenshots/testSystemDarkAndManualLight",
+        "log_line": "ios\tVerify Light Dark System and Increase Contrast with actual native captures\t2026-12-11T14:57:07.4580050Z Test Case '-[FerryUITests.ThemeFinalScreenshots testSystemDarkAndManualLight]' passed (305.347 seconds)."
+      },
+      {
+        "method": "FerryUITests/ThemeFinalScreenshots/testIncreasedContrastDark",
+        "log_line": "ios\tVerify Light Dark System and Increase Contrast with actual native captures\t2026-12-11T14:59:25.5247090Z Test Case '-[FerryUITests.ThemeFinalScreenshots testIncreasedContrastDark]' passed (98.024 seconds)."
+      }
+    ],
+    "composer_appearance_measurements": [
+      {
+        "capture": "after-light-timeline.png",
+        "editor_encoded_rgb_median": 0.9738562091503268,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9738562091503268,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": false
+      },
+      {
+        "capture": "after-light-composer-focused.png",
+        "editor_encoded_rgb_median": 0.9725490196078431,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9725490196078431,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          1368,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          1453,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": true
+      },
+      {
+        "capture": "after-light-queue.png",
+        "editor_encoded_rgb_median": 0.9738562091503268,
+        "send_encoded_rgb_median": 0.3254901960784314,
+        "native_editor_device_rgb_median": 0.9738562091503268,
+        "native_send_device_rgb_median": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": false
+      },
+      {
+        "capture": "after-dark-timeline.png",
+        "editor_encoded_rgb_median": 0.11895424836601307,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.11895424836601307,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": false
+      },
+      {
+        "capture": "after-dark-composer-focused.png",
+        "editor_encoded_rgb_median": 0.12156862745098039,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.12156862745098039,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          1368,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          1453,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": true
+      },
+      {
+        "capture": "after-dark-queue.png",
+        "editor_encoded_rgb_median": 0.11895424836601307,
+        "send_encoded_rgb_median": 0.7529411764705882,
+        "native_editor_device_rgb_median": 0.11895424836601307,
+        "native_send_device_rgb_median": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1104,
+          2271,
+          19,
+          9
+        ],
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "same_broad_appearance_limits_passed": true,
+        "keyboard_present": false
+      }
+    ],
+    "measurement_boundary": "Independent measurement decodes preserved PNG RGB8 pixels inside the recorded native sampling rectangles. Native Device RGB and encoded PNG medians are listed separately; broad appearance limits must pass in both, with no exact translucent pixel or WCAG contrast claim."
+  },
+  "source_integrity": {
+    "passed": true,
+    "changed_original_files": []
+  },
+  "source_equivalence": {
+    "kind": "ios-source-tree-equivalence",
+    "executed_candidate": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "executed_visual": "767da715e116985e869858b138349c293c4ca4c1",
+    "candidate_ios_tree": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+    "visual_ios_tree": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+    "candidate_visual_ios_identical": true,
+    "runner_source_manifest_matches_inspected_ios_files": true,
+    "boundary": "Screenshots and tests actually execute integration candidate b08d989. The separate visual PR commit is 767da715; its full iOS tree and per-file SHA256 manifest match the executed candidate. This does not claim execution on another commit."
+  },
+  "visual_review": {
+    "passed": true,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",
+    "executed_source": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "visual_pr_source": "767da715e116985e869858b138349c293c4ca4c1",
+    "inspected": [
+      "after-dark-composer-focused.png",
+      "after-dark-connection.png",
+      "after-dark-editor.png",
+      "after-dark-queue.png",
+      "after-dark-settings.png",
+      "after-dark-timeline-navigation.png",
+      "after-dark-timeline.png",
+      "after-increased-contrast-dark-settings.png",
+      "after-light-composer-focused.png",
+      "after-light-connection.png",
+      "after-light-editor.png",
+      "after-light-queue.png",
+      "after-light-settings.png",
+      "after-light-timeline-navigation.png",
+      "after-light-timeline.png",
+      "after-system-light-onboarding.png",
+      "tag-pill-native-dark.png",
+      "tag-pill-native-light.png"
+    ],
+    "app_screenshots_inspected": 16,
+    "production_tag_atlases_inspected": 2,
+    "observations": [
+      "Light and Dark timeline composers each have one external editing surface; the redundant internal text-field outline is absent.",
+      "Dark timeline, focused composer and queued-file composer now render Dark glass, light text and the Dark cyan Send variant. The focused native keyboard is Dark.",
+      "The Light focused composer renders the Light surface, dark text, Light teal Send variant and a Light native keyboard.",
+      "Both focused composers have a clearly visible external accent focus ring and native caret. The ring is absent in the unfocused timeline and queue captures.",
+      "Queued-file text is correctly disabled while the queued file can be sent; the draft stays visible. Queue boundaries are subtle and coherent with their palette.",
+      "Navigation sheets use a full selected-row fill and native checkmark without a colored lateral selection stripe. The Light selected fill is clearly distinct from the unselected row.",
+      "Standalone edit dialogs retain their essential input outline and native keyboard appearance in both themes. Decorative panel and list boundaries remain quieter than the editable field boundary.",
+      "Both Change server modals and the System Light onboarding preserve the intended Ferry cyan/teal primary action; no native-blue modal tint regression is visible.",
+      "Settings, message previews, native toggles and Increase Contrast Dark remain readable and preserve their native layout hierarchy.",
+      "The two production TagPill ImageRenderer atlases remain visually coherent across the four sampled surfaces in each appearance; the passing native contrast receipt is retained."
+    ],
+    "independent_confirmation": "The parent independently approved Dark timeline, Dark focus, Light focus and Dark queue before publication.",
+    "causal_scope": "The production change between rejected d91 and accepted b08 is the focus-overlay/glassEffect ordering. The observed corrected rendering supports that composition fix for the validated iOS 26.5 Simulator configuration; no editor or keyboard color override was added.",
+    "boundary": "Visual review of the 16 preserved production app screenshots and two native production-tag atlases, with six independently remeasured compositor receipts. This does not claim physical-device testing or coverage of every OS/device combination."
+  },
+  "counts": {
+    "pngs": 18,
+    "app_pngs": 16,
+    "tag_atlases": 2,
+    "action_frames": 4,
+    "composer_appearance_receipts": 6,
+    "tag_probe_receipts": 1
+  },
+  "failed_visual_attempt": {
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834",
+    "executed_source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+    "ios_tree": "93ac61134bdad2824cfd35de16d11315f1acf9c7",
+    "workflow_commit": "7dc8c75c353d258ae1bb28b89f5257f11cf5a3e0",
+    "native_artifact_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834/artifacts/16526223875",
+    "native_artifact_digest": "sha256:72d0e0c5a1660592784ed8b43c929a3d4814d6a48676f714158c964e1da9ebe9",
+    "functional_test_methods_passed": 6,
+    "functional_test_methods_failed": 0,
+    "visual_acceptance": "rejected",
+    "reason": [
+      "Light composer has one external editing surface and no redundant inner field outline.",
+      "Dark timeline, focused composer and later send queue retain a Light compositor subtree: light gray glass, black text, Light teal Send and a Light keyboard in the focused capture.",
+      "Dark standalone editor and its keyboard use the correct Dark appearance.",
+      "The previous ca063fef capture renders Dark glass, white composer text and the Dark cyan Send color."
+    ],
+    "timing_note": "Mismatch remains in the later queue screenshot after multiple intervening production views and actions, so it is not confined to the immediate theme transition or a focused keyboard screenshot.",
+    "boundary": "Functional XCTest and palette gates passed, but actual Dark composer glass/text/Send/keyboard remained Light. That immutable run is retained as a rejected visual attempt; none of its PNGs are published as final After evidence."
+  },
+  "failed_harness_attempt": {
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48797184273",
+    "workflow_commit": "321ac56236cb6768670d4054bb8c6367f7b59bfe",
+    "source_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "outcome": "compilation_failed",
+    "phase": "build-for-testing",
+    "failure_owner": "external CI-only XCTest harness",
+    "location": "theme-validation/ios/ThemeFinalScreenshots.swift:525:22",
+    "compiler_error": "The compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions.",
+    "affected_expression": "stride(...).map { arithmetic RGB mean }.sorted()",
+    "correction": "Explicit [Double] array, separated Double channel values, a for loop, division by 765.0 and values.sort(); the sample coordinates, arithmetic, median index and appearance thresholds are unchanged.",
+    "executed_native_test_methods": 0,
+    "captured_final_pngs": 0,
+    "log_sha256": "f0de0b675bd1dc672b87f22e6bab456c5ee855be48bc453d367fb767c0bc7e54",
+    "boundary": "This run did not execute UI journeys or evaluate the product appearance. It is retained separately from the earlier functional pass with rejected visual appearance."
+  },
+  "guard_calibration": {
+    "metric": "Median per-pixel arithmetic RGB mean; broad appearance ranges, not a contrast ratio or exact translucent pixel match.",
+    "thresholds": {
+      "dark_editor_upper_exclusive": 0.5,
+      "light_editor_lower_exclusive": 0.6,
+      "dark_send_lower_exclusive": 0.55,
+      "light_send_upper_exclusive": 0.5
+    },
+    "boundary": "Retained timeline Send receipts belong to their own PNG. Focus/queue have no historical AX geometry and are explicitly calibrated from PNG paint bounds. Editor calibration rectangles are observed PNG regions, not invented AX frames. The next native capture records both live AX frames with its single preserved screenshot.",
+    "all_expected_results_observed": true,
+    "cases": [
+      {
+        "case": "prior-dark-timeline",
+        "appearance": "dark",
+        "expected_accept": true,
+        "accepted": true,
+        "editor_background_median_brightness": 0.12026143790849673,
+        "send_fill_median_brightness": 0.7529411764705882,
+        "editor_sample_pixels": [
+          1098,
+          2270,
+          18,
+          9
+        ],
+        "editor_sample_basis": "Visually identified empty inset in retained PNG; historical AX editor frame was not recorded.",
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "source_attachment": "after-dark-timeline.png",
+        "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+        "run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+        "send_sample_source": {
+          "kind": "same-screenshot native action-frame receipt",
+          "path": "after-dark-timeline-action-frame.json"
+        }
+      },
+      {
+        "case": "current-dark-timeline",
+        "appearance": "dark",
+        "expected_accept": false,
+        "accepted": false,
+        "editor_background_median_brightness": 0.726797385620915,
+        "send_fill_median_brightness": 0.3032679738562091,
+        "editor_sample_pixels": [
+          1098,
+          2270,
+          18,
+          9
+        ],
+        "editor_sample_basis": "Visually identified empty inset in retained PNG; historical AX editor frame was not recorded.",
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "source_attachment": "after-dark-timeline.png",
+        "source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+        "run_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834",
+        "send_sample_source": {
+          "kind": "same-screenshot native action-frame receipt",
+          "path": "after-dark-timeline-action-frame.json"
+        }
+      },
+      {
+        "case": "current-light-timeline",
+        "appearance": "light",
+        "expected_accept": true,
+        "accepted": true,
+        "editor_background_median_brightness": 0.9738562091503268,
+        "send_fill_median_brightness": 0.3254901960784314,
+        "editor_sample_pixels": [
+          1098,
+          2270,
+          18,
+          9
+        ],
+        "editor_sample_basis": "Visually identified empty inset in retained PNG; historical AX editor frame was not recorded.",
+        "send_sample_pixels": [
+          1003,
+          2356,
+          103,
+          88
+        ],
+        "source_attachment": "after-light-timeline.png",
+        "source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+        "run_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834",
+        "send_sample_source": {
+          "kind": "same-screenshot native action-frame receipt",
+          "path": "after-light-timeline-action-frame.json"
+        }
+      },
+      {
+        "case": "current-dark-focused",
+        "appearance": "dark",
+        "expected_accept": false,
+        "accepted": false,
+        "editor_background_median_brightness": 0.726797385620915,
+        "send_fill_median_brightness": 0.3032679738562091,
+        "editor_sample_pixels": [
+          1098,
+          1370,
+          18,
+          9
+        ],
+        "editor_sample_basis": "Visually identified empty inset in retained PNG; historical AX editor frame was not recorded.",
+        "send_sample_pixels": [
+          1004,
+          1453,
+          102,
+          88
+        ],
+        "source_attachment": "after-dark-composer-focused.png",
+        "source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+        "run_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834",
+        "send_sample_source": {
+          "kind": "Send paint bounds measured from this PNG; no historical AX frame exists",
+          "paint_bounds_pixels": [
+            970,
+            1425,
+            170,
+            144
+          ]
+        }
+      },
+      {
+        "case": "current-dark-queue",
+        "appearance": "dark",
+        "expected_accept": false,
+        "accepted": false,
+        "editor_background_median_brightness": 0.726797385620915,
+        "send_fill_median_brightness": 0.3032679738562091,
+        "editor_sample_pixels": [
+          1098,
+          2270,
+          18,
+          9
+        ],
+        "editor_sample_basis": "Visually identified empty inset in retained PNG; historical AX editor frame was not recorded.",
+        "send_sample_pixels": [
+          1004,
+          2356,
+          102,
+          88
+        ],
+        "source_attachment": "after-dark-queue.png",
+        "source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+        "run_url": "https://github.com/Xalalau/ferry/actions/runs/48785261834",
+        "send_sample_source": {
+          "kind": "Send paint bounds measured from this PNG; no historical AX frame exists",
+          "paint_bounds_pixels": [
+            970,
+            2328,
+            170,
+            144
+          ]
+        }
+      }
+    ]
+  },
+  "focused_composer_captures": [
+    "ios/after/light-composer-focused.png",
+    "ios/after/dark-composer-focused.png"
+  ],
+  "boundary": "The actual Simulator build, tests and screenshots are attributed to b08d989. Its full iOS source tree equals the independently published visual PR source 767da715. The native composer receipt and independent PNG remeasurement are appearance gates using broad median ranges, not exact translucent pixel requirements or contrast-ratio claims. Visual review includes focused/unfocused/queued composer and native focus visibility. No raw build logs, credentials or physical-device acceptance are included."
+}

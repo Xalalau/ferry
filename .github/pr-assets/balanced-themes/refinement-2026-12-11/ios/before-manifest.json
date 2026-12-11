@@ -1,0 +1,140 @@
+{
+  "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+  "ci_run_url": "https://github.com/Xalalau/ferry/actions/runs/48724453125",
+  "provenance_note": "Original, unchanged prior captures. Theme, TimelineView and composer source was unchanged between this captured source and the pre-refinement 502ec20 tree; complete iOS trees differ because upstream accepted image-cache fixes. These files are not relabeled as new execution evidence.",
+  "files": [
+    {
+      "path": "ios/before/dark-connection.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 173150,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "ffec5fff2ad5c6fcd3ccb36eb897beb2af82630488acd6c9b26fae7e9a549484"
+    },
+    {
+      "path": "ios/before/dark-editor.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 247724,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "a149d365f4d8afb176b0c38c89270981afe96c32a815b725f3a90d14edc6aab1"
+    },
+    {
+      "path": "ios/before/dark-settings.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 259990,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "a8d5eec1f86f6a85377ab6e26d422447bc5992fbdb16655bb9a5a4851d594afb"
+    },
+    {
+      "path": "ios/before/dark-timeline.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 249936,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "fbb70758127e396d1de5e38232415f4728acd5bf3dbc5388a9085544c1ad32c2"
+    },
+    {
+      "path": "ios/before/increased-contrast-dark-settings.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 297336,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "3edfff507e5a25731423fa495b13e49da6aa21f91dec355d3e79ed002df0cf4a"
+    },
+    {
+      "path": "ios/before/light-connection.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 183542,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "220bbc77d0b3f4e6eff28521a6d77219a1a50042e216bcd41392d2d7b9d0f29c"
+    },
+    {
+      "path": "ios/before/light-editor.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 263582,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "f9a60bc0ecf846a20789f61b3d98c1785d7445a875159e071d9e45b36f5de2fe"
+    },
+    {
+      "path": "ios/before/light-settings.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 277858,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "c8251794c0e77294606ead85d9d2f81f0f4782450ade32d0385c52be122acd2e"
+    },
+    {
+      "path": "ios/before/light-timeline.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 288949,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "0ec65e1b87e326db2e39d4fbf847337a1a63d5902d010b5cc3ca7a7a7492ec5f"
+    },
+    {
+      "path": "ios/before/recovery-onboarding.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "Xcode 26.6; iOS 26.5 Simulator; iPhone 17 Pro; production SwiftUI",
+      "reused_original": true,
+      "bytes": 182530,
+      "width": 1206,
+      "height": 2622,
+      "sha256": "c7665df9993b773837b4caaf8616cb3c3a789e61cd43d4381d85b353dff4482e"
+    },
+    {
+      "path": "ios/before/tag-pill-native-dark.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "SwiftUI ImageRenderer of production TagPills in tests running on iOS 26.5 Simulator / Xcode 26.6; not an app-screen screenshot",
+      "reused_original": true,
+      "bytes": 84372,
+      "width": 640,
+      "height": 864,
+      "sha256": "f95bd77e7d2d71e3dbd7b8f88487eb91a4e210a0b191a65fdeb2ecb3c26ec810"
+    },
+    {
+      "path": "ios/before/tag-pill-native-light.png",
+      "source_commit": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+      "ci_run_id": 48724453125,
+      "renderer": "SwiftUI ImageRenderer of production TagPills in tests running on iOS 26.5 Simulator / Xcode 26.6; not an app-screen screenshot",
+      "reused_original": true,
+      "bytes": 78654,
+      "width": 640,
+      "height": 864,
+      "sha256": "d12ed82a2eebbb617737ae8bbf780b8fcf3c5bd9744e6712f1fc1b186bbb1bda"
+    }
+  ],
+  "source_equivalence_receipt": "before-source-equivalence.json"
+}

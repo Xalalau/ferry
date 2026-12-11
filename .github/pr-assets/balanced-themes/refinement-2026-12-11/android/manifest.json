@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "platform": "Android",
+  "before_source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+  "after_source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48786332744",
+  "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+  "capture_content": "Synthetic review content in real production Compose components.",
+  "physical_device_acceptance": false,
+  "png_bytes_preserved": true,
+  "counts": {
+    "before": 20,
+    "after": 31,
+    "matching_before_after_pairs": 20,
+    "after_only": 11
+  },
+  "files": [
+    {
+      "path": "before/android-theme-delete-dialog-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11652,
+      "width_px": 360,
+      "height_px": 208,
+      "sha256": "86c96318ca3f99ffde87bb1a17cb15529cb0e5ec3e00fa07c6ab8ef82a5fd193"
+    },
+    {
+      "path": "before/android-theme-delete-dialog-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11121,
+      "width_px": 360,
+      "height_px": 208,
+      "sha256": "7efde3fcca94e8b0c2734eb87c0a040a8a3e51cc3e72ae5ebb73d5d2e3ef06a2"
+    },
+    {
+      "path": "before/android-theme-export-options-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 26095,
+      "width_px": 360,
+      "height_px": 392,
+      "sha256": "799dbc991466961c576ed47a90cbf0d04f3a373b1af984cce77a938cd8999206"
+    },
+    {
+      "path": "before/android-theme-export-options-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 25333,
+      "width_px": 360,
+      "height_px": 392,
+      "sha256": "b2b34235d962db0cae601038d6c3f2dafb66ca576fb60e82e59dac7d89ef6651"
+    },
+    {
+      "path": "before/android-theme-message-menu-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9800,
+      "width_px": 164,
+      "height_px": 304,
+      "sha256": "8804b8038c1737d6fbc7fc4b97a2127d1778fc3760f305539a02ca8af51db41b"
+    },
+    {
+      "path": "before/android-theme-message-menu-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9847,
+      "width_px": 164,
+      "height_px": 304,
+      "sha256": "1c7459fb6342eeb09bc7d39864afbfcacebc7bb5d884b55a5d5ec9ae194a3fdb"
+    },
+    {
+      "path": "before/android-theme-messages-queue-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 58387,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "282dafb287a714711f082105a2ce6c8598aff752d2fc870a0516ced720597106"
+    },
+    {
+      "path": "before/android-theme-messages-queue-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 57382,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "3531a5c49f1401755fa2055d1b1160e20d7b3ca7347c3821cb188da51968682d"
+    },
+    {
+      "path": "before/android-theme-navigation-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 23617,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "8192fc60aeac16ec1f7831320e65218b7a6df28fe85962e5bac72ed78eb1e6ab"
+    },
+    {
+      "path": "before/android-theme-navigation-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 22680,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "24762d74ff1a599a8746056765814d4b7ec7a0315ed871a34378c6ed2081c4ce"
+    },
+    {
+      "path": "before/android-theme-navigation-menu-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9024,
+      "width_px": 272,
+      "height_px": 204,
+      "sha256": "5df24b4467f71693071700ee141478b110c45a44f09f916fcae3b35784fcc830"
+    },
+    {
+      "path": "before/android-theme-navigation-menu-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 8909,
+      "width_px": 272,
+      "height_px": 204,
+      "sha256": "5752a523e0f3f17c937249811902d688a0a4fd2c245ddb3b3f01e2996b2321ed"
+    },
+    {
+      "path": "before/android-theme-settings-choice-menu-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3312,
+      "width_px": 112,
+      "height_px": 160,
+      "sha256": "e714f6c061b7fd6b677847977445f58f5a43274db0b902a09a5f9999415adc90"
+    },
+    {
+      "path": "before/android-theme-settings-choice-menu-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3287,
+      "width_px": 112,
+      "height_px": 160,
+      "sha256": "b673de647c00b14c1657f678c5246280d888c3ab810c4e84f85262dffc4d534e"
+    },
+    {
+      "path": "before/android-theme-settings-preview-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 63479,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "aae97a28cb33c3a5614ce56713fea2cd81b0e035a75a66b63bc9842d11aeff60"
+    },
+    {
+      "path": "before/android-theme-settings-preview-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 63075,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "d4251218045fc4e2a796640017bb447da8f44f0810f6a3acb13ce5f66e71178e"
+    },
+    {
+      "path": "before/android-theme-token-dialog-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 33728,
+      "width_px": 338,
+      "height_px": 494,
+      "sha256": "b9f0422f5225cf9de43dee3fd646dff23dc7b2c6aba2a0b2a90a5fd325c14e34"
+    },
+    {
+      "path": "before/android-theme-token-dialog-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 32289,
+      "width_px": 338,
+      "height_px": 494,
+      "sha256": "a16ea6394fb1804c5ba73c1696ba948e95a4092ce8f4543f12ce7f4099ae4638"
+    },
+    {
+      "path": "before/android-theme-token-scope-menu-dark.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 2719,
+      "width_px": 122,
+      "height_px": 112,
+      "sha256": "90171600cff4afbb25aada5d6c8c432cc0bf8599e8daaa3fbd6077f5d5e7497e"
+    },
+    {
+      "path": "before/android-theme-token-scope-menu-light.png",
+      "phase": "before",
+      "source_sha": "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 2945,
+      "width_px": 122,
+      "height_px": 112,
+      "sha256": "2e2eb9c6a5ee4bff2e17027a9ea5bb944737ddf2bfbb8dd9fb616a5ee613eece"
+    },
+    {
+      "path": "after/android-attachment-actions.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 2717,
+      "width_px": 112,
+      "height_px": 112,
+      "sha256": "444484cd84f12029fb404b9dea6ecbdede632cab07d70545c4bb0dcb48be03a0"
+    },
+    {
+      "path": "after/android-composer-360.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 14270,
+      "width_px": 360,
+      "height_px": 202,
+      "sha256": "b01a6a93d539b8d7f5bf29dd91c2fcb2e74669ac65935c158484379720575d46"
+    },
+    {
+      "path": "after/android-composer-800.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 15720,
+      "width_px": 800,
+      "height_px": 125,
+      "sha256": "e673fe90bb53cb6a4cf0405987005c433a904dc0285dfc377083e4892de95006"
+    },
+    {
+      "path": "after/android-image-size-settings.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 70638,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "088cbe4a59973d0ac2edae622e858724eefa1215b29b18db7e6cb90886a025a2"
+    },
+    {
+      "path": "after/android-message-actions.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9787,
+      "width_px": 164,
+      "height_px": 304,
+      "sha256": "d45f64aa49e59b03622c11f8c32f4eed51252b0b826f1eb0839b04d6e50784b2"
+    },
+    {
+      "path": "after/android-selection-actions-320.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 7351,
+      "width_px": 164,
+      "height_px": 208,
+      "sha256": "0af1941a89b2a455db62f7ff77020462eb11d8694d676f48d64d141b61460dd1"
+    },
+    {
+      "path": "after/android-theme-delete-dialog-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11685,
+      "width_px": 360,
+      "height_px": 208,
+      "sha256": "32b750c5dde53e63b65603afaaf063fd9bf7f287ac487ff7f4183388d48e9895"
+    },
+    {
+      "path": "after/android-theme-delete-dialog-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11186,
+      "width_px": 360,
+      "height_px": 208,
+      "sha256": "c2d557eb0133c184486f3a2f509087d604ae5cb7edb9edcf810ce7f9f24352ca"
+    },
+    {
+      "path": "after/android-theme-export-options-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 26029,
+      "width_px": 360,
+      "height_px": 392,
+      "sha256": "00f34a67dede6244882dfe45b7e86689a5f43b5e803ec5c8c208a9942905a72f"
+    },
+    {
+      "path": "after/android-theme-export-options-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 25804,
+      "width_px": 360,
+      "height_px": 392,
+      "sha256": "6e27befcac167aa8e1b2864845c40a972b486f9f90b9ef3f3ae399f992df76d1"
+    },
+    {
+      "path": "after/android-theme-focused-composer-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11443,
+      "width_px": 360,
+      "height_px": 160,
+      "sha256": "b4f7835e29131994d71886939128dd42f4dcb6eb287536f23345c0ca0322893c"
+    },
+    {
+      "path": "after/android-theme-focused-composer-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 11401,
+      "width_px": 360,
+      "height_px": 160,
+      "sha256": "351868ceb6a3fbc2cbe5426f8f3651b7fe867f6126bfc2ab48f48856050bedb9"
+    },
+    {
+      "path": "after/android-theme-message-menu-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9916,
+      "width_px": 164,
+      "height_px": 304,
+      "sha256": "92f2bdbe4f3e79dbea10581d544b38b4d6c87e92347a9a7b94074e63b7741097"
+    },
+    {
+      "path": "after/android-theme-message-menu-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9772,
+      "width_px": 164,
+      "height_px": 304,
+      "sha256": "f315d02cfb13dd0fdf3e7cc535c84f070bc7aed1fb67aebde7b5f731811b96fb"
+    },
+    {
+      "path": "after/android-theme-messages-queue-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 57378,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "ca9a65d7761cf0586080cab0a28954fe50690ca38d681f2e371d3f8607ce7881"
+    },
+    {
+      "path": "after/android-theme-messages-queue-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 56608,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "842a178cd46631ea176f9e469355180d6265eee0a3779d36973500589a4d96ff"
+    },
+    {
+      "path": "after/android-theme-navigation-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 23507,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "833a7e335a84d4a39046e0c9877e33716373d800426419608e85a49a5439a882"
+    },
+    {
+      "path": "after/android-theme-navigation-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 22947,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "fde0f358ea8bd7ba08ac8a11838315a4f92407d9708815ea8006fcb14deaa91f"
+    },
+    {
+      "path": "after/android-theme-navigation-menu-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 9007,
+      "width_px": 272,
+      "height_px": 204,
+      "sha256": "0ecd24cfbfa42e494cea9f16eeb87da91e64b160548df0eb7ee6bda2f29d0c9d"
+    },
+    {
+      "path": "after/android-theme-navigation-menu-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 8892,
+      "width_px": 272,
+      "height_px": 204,
+      "sha256": "3e2eeaac65430070c84977a5819f3714fe7ba4d1ca0215ac0997ba0e537646a8"
+    },
+    {
+      "path": "after/android-theme-secondary-focus-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 2296,
+      "width_px": 100,
+      "height_px": 40,
+      "sha256": "78a4cb977de0dfb90348908d79627c7fe3d5651ff1461e4f30935b51a7efc445"
+    },
+    {
+      "path": "after/android-theme-secondary-focus-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 2344,
+      "width_px": 100,
+      "height_px": 40,
+      "sha256": "2292fe45faf52f40b31f85cc31936f30755a3ce620c0867d57d282a7d9d472ce"
+    },
+    {
+      "path": "after/android-theme-settings-choice-menu-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3642,
+      "width_px": 112,
+      "height_px": 160,
+      "sha256": "08ab3aff1f3b5e57c7809383aa53ac145dae133d86e24388a6bbe059fe40f6f6"
+    },
+    {
+      "path": "after/android-theme-settings-choice-menu-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3600,
+      "width_px": 112,
+      "height_px": 160,
+      "sha256": "d244731907410df5b5ad098771580c2b425c2411e9b526e94d7c23634528b2fb"
+    },
+    {
+      "path": "after/android-theme-settings-preview-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 62660,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "1ab78c5ef0611ca3445b3146d10e40a63a9c43fa7dcd0c0e64a3f2cd666c240e"
+    },
+    {
+      "path": "after/android-theme-settings-preview-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 63003,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "d8d1e66e4f0b260db945970fcee650284ae7146925f1d2a28d613c6d197a0d8a"
+    },
+    {
+      "path": "after/android-theme-token-dialog-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 32729,
+      "width_px": 338,
+      "height_px": 494,
+      "sha256": "b37929434a070ec30b89c65b623299de49520decbc10b7fafd27975c4f26e0db"
+    },
+    {
+      "path": "after/android-theme-token-dialog-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 32308,
+      "width_px": 338,
+      "height_px": 494,
+      "sha256": "3fe827b00bd099a59548224f7c5aee4d2697221b64eac21f3162b243d966a431"
+    },
+    {
+      "path": "after/android-theme-token-scope-menu-dark.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3844,
+      "width_px": 158,
+      "height_px": 112,
+      "sha256": "0d1d56898f120aba953e70f77f84239227759cd3e58eab9a440f928bea445352"
+    },
+    {
+      "path": "after/android-theme-token-scope-menu-light.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 3929,
+      "width_px": 158,
+      "height_px": 112,
+      "sha256": "be8080801469ae5a7a394bc6f9cb254525a79bff149b06d97e78bf58de3ec06b"
+    },
+    {
+      "path": "after/android-timeline-image-preview.png",
+      "phase": "after",
+      "source_sha": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
+      "size_bytes": 67725,
+      "width_px": 360,
+      "height_px": 1000,
+      "sha256": "0ae05f98845f2fe14c0833a5dddfce3feec1ca05175ffe287701b1636a5b9ec9"
+    }
+  ],
+  "source_inputs_receipt": {
+    "path": "source-inputs.json",
+    "original_artifact_path": "provenance.json",
+    "size_bytes": 33592,
+    "sha256": "cfb3d8435a950dbbe7018ab9c583b5d8199254778664f7bbe166352d1e538e65"
+  }
+}

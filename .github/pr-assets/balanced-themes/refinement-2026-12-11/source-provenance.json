@@ -1,0 +1,270 @@
+{
+  "schema_version": 2,
+  "visual_commit": "767da715e116985e869858b138349c293c4ca4c1",
+  "integration_candidate": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "prior_fork_main": "9513213cc0b590347158577c565c759022db76ab",
+  "upstream_main_at_merge": "5dcb40a229ccbb03658d957842e510492eb47df3",
+  "upstream_observation": {
+    "ref": "upstream/main",
+    "commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "upstream_at_merge": "5dcb40a229ccbb03658d957842e510492eb47df3",
+    "upstream_at_merge_is_ancestor": true,
+    "changes_since_upstream_at_merge": [
+      ".github/workflows/ci.yml"
+    ],
+    "changes_are_ci_only": true,
+    "ci_path": ".github/workflows/ci.yml",
+    "ci_blob": "b01b3c67565ed286cea1371494573ad9acc57750",
+    "ci_blob_matches_integration": true,
+    "observed_commit_is_ancestor_of_integration": false,
+    "interpretation": "The accepted upstream CI content already matches the validated fork candidate; this receipt does not add the observed commit to its history."
+  },
+  "calculated_upstream_visual_merge": {
+    "method": "novidades.sh macaco merge-tree --write-tree",
+    "upstream_commit": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+    "visual_commit": "767da715e116985e869858b138349c293c4ca4c1",
+    "calculated_tree": "d39c6d30e19147f5f4642d02e064fa39cfad8e4d",
+    "integration_tree": "7c9a80484c4e16efa6f29c892201035eec1cb1a3",
+    "differences_from_integration": [
+      "compose.xala.yaml"
+    ],
+    "calculated_only": true,
+    "branch_or_worktree_merge_performed": false
+  },
+  "integration_parents": [
+    "639905be2072f3205853a77d94edb5120e60f4fc",
+    "767da715e116985e869858b138349c293c4ca4c1"
+  ],
+  "application_trees": {
+    "android": {
+      "visual": "abad14069062b78722f333de59ba17821ea4d0ea",
+      "integration": "abad14069062b78722f333de59ba17821ea4d0ea"
+    },
+    "ios": {
+      "visual": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+      "integration": "906695a0c06bdbe39ca2b91218cb8a406e0be136"
+    },
+    "internal/webui": {
+      "visual": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+      "integration": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db"
+    },
+    "internal/ferry": {
+      "visual": "b114afc19b20722b451b5a6893b0a05b28ee3986",
+      "integration": "b114afc19b20722b451b5a6893b0a05b28ee3986"
+    }
+  },
+  "platform_sources": {
+    "web": {
+      "source_commit": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "source_role": "capture_source",
+      "equivalence_scope": "Only the listed source inputs are compared for this platform.",
+      "source_objects": {
+        "internal/webui": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+          "visual": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+          "integration": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+          "equal": true
+        },
+        "cmd": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "visual": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "integration": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "equal": true
+        },
+        "internal": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "visual": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "integration": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "equal": true
+        },
+        "scripts": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "ee1de97a0cdfba5e3bc70d64bc7b55fa3c94bff1",
+          "visual": "ee1de97a0cdfba5e3bc70d64bc7b55fa3c94bff1",
+          "integration": "ee1de97a0cdfba5e3bc70d64bc7b55fa3c94bff1",
+          "equal": true
+        },
+        "go.mod": {
+          "kind": "blob",
+          "mode": "100644",
+          "recorded_source": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "visual": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "integration": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "equal": true
+        },
+        "go.sum": {
+          "kind": "blob",
+          "mode": "100644",
+          "recorded_source": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "visual": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "integration": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "equal": true
+        }
+      },
+      "source_equivalent_to_visual_and_integration": true,
+      "execution_success_inferred_from_equivalence": false
+    },
+    "android": {
+      "source_commit": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "source_role": "execution_source",
+      "equivalence_scope": "Only the listed source inputs are compared for this platform.",
+      "source_objects": {
+        "android": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "abad14069062b78722f333de59ba17821ea4d0ea",
+          "visual": "abad14069062b78722f333de59ba17821ea4d0ea",
+          "integration": "abad14069062b78722f333de59ba17821ea4d0ea",
+          "equal": true
+        }
+      },
+      "source_equivalent_to_visual_and_integration": true,
+      "execution_success_inferred_from_equivalence": false
+    },
+    "ios": {
+      "source_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "source_role": "candidate_execution_source",
+      "equivalence_scope": "Only the listed source inputs are compared for this platform.",
+      "source_objects": {
+        "ios": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+          "visual": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+          "integration": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+          "equal": true
+        }
+      },
+      "source_equivalent_to_visual_and_integration": true,
+      "execution_success_inferred_from_equivalence": false
+    },
+    "go": {
+      "source_commit": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+      "source_role": "execution_source",
+      "equivalence_scope": "Only the listed source inputs are compared for this platform.",
+      "source_objects": {
+        "cmd": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "visual": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "integration": "d7e5f2ab9acc2743125860584738830d857617bd",
+          "equal": true
+        },
+        "internal": {
+          "kind": "tree",
+          "mode": "040000",
+          "recorded_source": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "visual": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "integration": "700dab1023a986a491e5ba95ea12cb01caf6d8be",
+          "equal": true
+        },
+        "go.mod": {
+          "kind": "blob",
+          "mode": "100644",
+          "recorded_source": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "visual": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "integration": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+          "equal": true
+        },
+        "go.sum": {
+          "kind": "blob",
+          "mode": "100644",
+          "recorded_source": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "visual": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "integration": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+          "equal": true
+        }
+      },
+      "source_equivalent_to_visual_and_integration": true,
+      "execution_success_inferred_from_equivalence": false
+    }
+  },
+  "visual_integration_differences": [
+    ".github/workflows/ci.yml",
+    "compose.xala.yaml"
+  ],
+  "fork_specific_configuration_paths": [
+    "compose.xala.yaml"
+  ],
+  "fork_compose_blob_preserved": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c",
+  "visual_history_contains_fork_compose": false,
+  "ancestry_checks": [
+    {
+      "role": "prior_main",
+      "ancestor": "9513213cc0b590347158577c565c759022db76ab",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "visual",
+      "ancestor": "767da715e116985e869858b138349c293c4ca4c1",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "upstream_at_merge",
+      "ancestor": "5dcb40a229ccbb03658d957842e510492eb47df3",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "web_source",
+      "ancestor": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "android_source",
+      "ancestor": "e889eac684d1fddd90e862de58e62ef64e4ef226",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "ios_source",
+      "ancestor": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    },
+    {
+      "role": "go_source",
+      "ancestor": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+      "descendant": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "is_ancestor": true
+    }
+  ],
+  "history_preserved": true,
+  "source_equivalence_note": "Each platform retains its actual capture or execution source. Web, Android and Go inputs are verified separately against the current visual and integration candidate. The current iOS candidate is compared only to its iOS inputs; older Web or Android executions are not required to contain the later iOS follow-up. Source equivalence does not establish test success, visual acceptance, release completion or main promotion.",
+  "ios_acceptance": {
+    "status": "passed",
+    "candidate_execution_source": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "candidate_run_id": 48799334776,
+    "candidate_run_url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",
+    "reason": "Acceptance is recorded from the matching passed validation receipt, not inferred from source equivalence.",
+    "run_success_assumed": false,
+    "run_conclusion": "success",
+    "workflow_sha": "624191dba7316d232894468a2fbb9deacc2b16d5",
+    "ios_tree_sha": "906695a0c06bdbe39ca2b91218cb8a406e0be136",
+    "validation_receipt": {
+      "path": "ios/validation.json",
+      "sha256": "9f36a63f1fa573bdd67dbe0d1caa966340a85c5457bfdb9ede89a32ff0eaca82",
+      "size_bytes": 28429
+    }
+  },
+  "main_promotion_check": {
+    "status": "verified",
+    "remote": "origin",
+    "ref": "refs/heads/main",
+    "expected_candidate": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "observed_commit": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+    "prior_main_is_ancestor_of_candidate": true
+  },
+  "main_promotion_verified": true
+}

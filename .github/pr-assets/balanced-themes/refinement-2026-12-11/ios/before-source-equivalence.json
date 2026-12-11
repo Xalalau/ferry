@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "original_capture_source": "ca063fef6d2a6c9b5be8bf93788763a8c13a6a58",
+  "original_run_id": 48724453125,
+  "pre_refinement_source": "502ec200e681c87eea91f70b2c20f9cc28188fd1",
+  "visual_definitions_unchanged": [
+    {
+      "path": "ios/Ferry/Ferry/FerryTheme.swift",
+      "original_capture_source_blob": "772ca7283d4d01c93298744e56a7354f91695644",
+      "pre_refinement_source_blob": "772ca7283d4d01c93298744e56a7354f91695644",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/TimelineView.swift",
+      "original_capture_source_blob": "c0caa999b8d4759ad069ef8edae6b6de177090cc",
+      "pre_refinement_source_blob": "c0caa999b8d4759ad069ef8edae6b6de177090cc",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/MessageInput.swift",
+      "original_capture_source_blob": "0d574ef3b9e212b04bcc3ad438e99ab8702f36fe",
+      "pre_refinement_source_blob": "0d574ef3b9e212b04bcc3ad438e99ab8702f36fe",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/ComposerLayout.swift",
+      "original_capture_source_blob": "4ce7197ba79930bd39758d2e346c780855abefdf",
+      "pre_refinement_source_blob": "4ce7197ba79930bd39758d2e346c780855abefdf",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/RootView.swift",
+      "original_capture_source_blob": "180eb426bc39b627f99e50624e570bdf8359cfd9",
+      "pre_refinement_source_blob": "180eb426bc39b627f99e50624e570bdf8359cfd9",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/SettingsView.swift",
+      "original_capture_source_blob": "fcbd8a62ceb9d2c0345bda66848d4b834a962490",
+      "pre_refinement_source_blob": "fcbd8a62ceb9d2c0345bda66848d4b834a962490",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/MessageEditView.swift",
+      "original_capture_source_blob": "fae22e8d0208fc041c16ae6065e931484437fe1c",
+      "pre_refinement_source_blob": "fae22e8d0208fc041c16ae6065e931484437fe1c",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/MessagePresentation.swift",
+      "original_capture_source_blob": "d3c2376b9b44a3690ef340f7ebd7468d5549560d",
+      "pre_refinement_source_blob": "d3c2376b9b44a3690ef340f7ebd7468d5549560d",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/NavigationMenu.swift",
+      "original_capture_source_blob": "f540cb4b58278790b3ac590cef38e7edf4d10631",
+      "pre_refinement_source_blob": "f540cb4b58278790b3ac590cef38e7edf4d10631",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/TagsView.swift",
+      "original_capture_source_blob": "eb3d5c15a0e6d0110c8b10488ff7a67de095a771",
+      "pre_refinement_source_blob": "eb3d5c15a0e6d0110c8b10488ff7a67de095a771",
+      "identical": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "original_capture_source_blob": "d66e343a495dded1c0ab7f86872faa0481202d10",
+      "pre_refinement_source_blob": "d66e343a495dded1c0ab7f86872faa0481202d10",
+      "identical": true
+    }
+  ],
+  "complete_ios_tree_identical": false,
+  "changed_paths": [
+    "ios/Ferry/Ferry/AppModel.swift",
+    "ios/Ferry/Ferry/FerryClient.swift",
+    "ios/Ferry/Ferry/ImagePreviewCache.swift",
+    "ios/Ferry/Ferry/ImagePreviewClient.swift",
+    "ios/Ferry/FerryTests/FerryTests.swift",
+    "ios/Ferry/FerryTests/ImagePreviewCacheTests.swift"
+  ],
+  "scope": "The named palette, containers, timeline, editor, composer, message, tag and navigation definitions are identical. Existing original PNGs are reused only as a static visual comparison at their recorded source. AppModel/client/cache behavior and the full older application tree are not claimed equivalent."
+}

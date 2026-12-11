@@ -2,6 +2,8 @@
 
 > English | [简体中文](README.zh-Hans.md)
 
+This is the retained first-implementation record. See the [11 December refinement](refinement-2026-12-11/README.md) for the final neutral surfaces, selected states, quieter borders and composer updates. The historical sources and outcomes below remain unchanged.
+
 These are actual application captures from synthetic review fixtures. This asset branch is separate from the implementation branch. It contains no private reference images, credentials or real user content.
 
 ## Provenance
