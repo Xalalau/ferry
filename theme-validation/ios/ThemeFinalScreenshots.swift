@@ -522,9 +522,15 @@ final class ThemeFinalScreenshots: XCTestCase {
                 bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
             context.draw(crop, in: CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)))
         }
-        let values = stride(from: 0, to: rgba.count, by: 4).map { index in
-            (Double(rgba[index]) + Double(rgba[index + 1]) + Double(rgba[index + 2])) / (3 * 255)
-        }.sorted()
+        var values: [Double] = []
+        values.reserveCapacity(width * height)
+        for index in stride(from: 0, to: rgba.count, by: 4) {
+            let red = Double(rgba[index])
+            let green = Double(rgba[index + 1])
+            let blue = Double(rgba[index + 2])
+            values.append((red + green + blue) / 765.0)
+        }
+        values.sort()
         return (values[values.count / 2], pixels)
     }
 
