@@ -121,6 +121,7 @@ jobs:
               "head_product": product_files(head),
               "head_test_overlay": {"ThemeReviewUiTest.kt": sha(head_fixture), "NavigationBrandUiTest.kt": sha(brand_test)},
               "app_shell_fixture": "Real FerryApp composition in the Compose test host; production picker contracts register on a CREATED ComponentActivity, with no system picker opened",
+              "navigation_capture_activation": "Six navigation actions use production OnClick semantics to capture resting menus without injected pointer ripples; touch and focus behavior tests are unchanged",
               "keyboard_scope": "Native EditText focus and pixels; no software keyboard or physical-device acceptance",
               "run_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
               "workflow_commit": os.environ["GITHUB_SHA"],

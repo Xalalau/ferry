@@ -149,17 +149,18 @@ class ThemeReviewUiTest {
         }
     }
 
+    // Resting navigation captures invoke the real semantics callback without injecting a touch ripple.
     @Test fun navigationSelectionAndDisabledManagementActionsRemainVisible() {
         val state = base.copy(timelines = listOf(base.timeline, TimelineInfo("3".repeat(32), "Travel plans")))
         show { NavigationMenu(state, model, open = false, close = {}) }
         bothThemes { mode ->
             compose.onNodeWithText("Travel plans").assertIsDisplayed()
             compose.onNodeWithTag("theme-review-scene").saveUiScreenshot("android-theme-navigation-$mode.png")
-            compose.onNodeWithContentDescription("Manage timelines").performClick()
+            compose.onNodeWithContentDescription("Manage timelines").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
             compose.onNodeWithText("Rename timeline").assertIsNotEnabled()
             compose.onNodeWithText("Remove timeline").assertIsNotEnabled()
             compose.onNode(isPopup()).saveUiScreenshot("android-theme-navigation-menu-$mode.png")
-            compose.onNodeWithText("Add timeline").performClick()
+            compose.onNodeWithText("Add timeline").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
         }
     }
 
@@ -259,14 +260,14 @@ class ThemeReviewUiTest {
             compose.onNodeWithContentDescription("Open menu").assertIsDisplayed()
             compose.onNodeWithText(incoming.text).assertIsDisplayed()
             compose.onNodeWithTag("theme-review-scene").saveUiScreenshot("android-theme-timeline-$mode.png")
-            compose.onNodeWithContentDescription("More options").performClick()
+            compose.onNodeWithContentDescription("More options").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
             compose.onNodeWithText("Select messages").assertIsEnabled()
             compose.onNode(isPopup()).saveUiScreenshot("android-theme-timeline-more-menu-$mode.png")
-            compose.onNodeWithText("Select messages").performClick()
-            compose.onNodeWithContentDescription("Open menu").performClick()
+            compose.onNodeWithText("Select messages").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
+            compose.onNodeWithContentDescription("Open menu").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
             compose.onNodeWithText("Travel plans").assertIsDisplayed()
             compose.onNodeWithTag("theme-review-scene").saveUiScreenshot("android-theme-timeline-drawer-$mode.png")
-            compose.onNodeWithText("Settings").performClick()
+            compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
             compose.onNodeWithContentDescription("More options").assertIsDisplayed()
         }
     }
