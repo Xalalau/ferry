@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      FERRY_SOURCE_COMMIT: ca063fef6d2a6c9b5be8bf93788763a8c13a6a58
+      FERRY_SOURCE_COMMIT: 9513213cc0b590347158577c565c759022db76ab
       FERRY_SOURCE_REF: refs/heads/work/ferry-main-integration
       FERRY_ANDROID_TREE: 5264089ab224599da7d9fbc6b824258acf130520
       FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: ca063fef6d2a6c9b5be8bf93788763a8c13a6a58
+          ref: 9513213cc0b590347158577c565c759022db76ab
           persist-credentials: false
       - name: Verify source checkout
         env:
@@ -242,7 +242,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ferry-themed-review-release-ca063fef
+          name: ferry-themed-review-release-9513213
           path: ${{ runner.temp }}/ferry-review-release-artifact/
           if-no-files-found: error
           retention-days: 14
