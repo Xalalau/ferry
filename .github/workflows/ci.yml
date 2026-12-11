@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      FERRY_SOURCE_COMMIT: 9513213cc0b590347158577c565c759022db76ab
+      FERRY_SOURCE_COMMIT: d91c1c23d083c00337b069b0a02b194fbb00aa67
       FERRY_SOURCE_REF: refs/heads/work/ferry-main-integration
-      FERRY_ANDROID_TREE: 5264089ab224599da7d9fbc6b824258acf130520
+      FERRY_ANDROID_TREE: c3bed6c3343ecf8ef92a829c8b06b0746a739137
       FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: 9513213cc0b590347158577c565c759022db76ab
+          ref: d91c1c23d083c00337b069b0a02b194fbb00aa67
           persist-credentials: false
       - name: Verify source checkout
         env:
@@ -116,7 +116,7 @@ jobs:
                   totals["suites"]+=1
                   for key in ["tests","failures","errors","skipped"]:
                       totals[key]+=int(suite.attrib.get(key,0))
-          assert totals["tests"]>0 and totals["failures"]==0 and totals["errors"]==0,totals
+          assert totals["tests"]>0 and totals["failures"]==0 and totals["errors"]==0 and totals["skipped"]==0,totals
           lint_tree=ET.parse(repo/"android/app/build/reports/lint-results-release.xml").getroot()
           severity={}
           for issue in lint_tree.findall("issue"):
@@ -198,7 +198,7 @@ jobs:
               "signing_identity_persistence":"GitHub encrypted repository secrets dedicated to this review test",
               "upgrade_compatible_with_previous_debug_apks":False,
               "same_test_certificate_as_previous_release":True,
-              "previous_release_source_commit":"5ee1f172a90418766e8f7355f939e0b85928c9e0",
+              "previous_release_source_commit":"9513213cc0b590347158577c565c759022db76ab",
               "test_results":totals,
               "lint_results":severity,
               "java_runtime":checked(["java","-version"]).strip()
@@ -210,7 +210,7 @@ jobs:
               "Final-main delivery requires a separate confirmation that main points to this exact commit.\n"
               "Build variant: release. Debuggable: false. Minimum Android API: 26 (Android 8.0).\n"
               "This artifact contains the APK and public build evidence only.\n"
-              "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier 5ee1f172 Release APK and cannot update the earlier Debug APKs in place.\n"
+              "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier 9513213 Release APK and cannot update the earlier Debug APKs in place.\n"
               "The checkout commit, existing Debug unit tests, Release lint/build, APK signature/certificate, non-debuggable flag, alignment and digest were verified during the job.\n"
           )
           allowed={apk_name,"test-summary.json","lint-summary.json","signature-verification.txt","alignment-verification.txt","apk-badging.txt","provenance.json","README.md","certificate-fingerprint.txt","source-inputs.json"}
@@ -242,7 +242,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ferry-themed-review-release-9513213
+          name: ferry-themed-review-release-finalcandidate-d91c1c2
           path: ${{ runner.temp }}/ferry-review-release-artifact/
           if-no-files-found: error
           retention-days: 14
