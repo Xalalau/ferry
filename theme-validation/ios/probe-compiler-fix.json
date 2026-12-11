@@ -1,0 +1,37 @@
+{
+  "failed_run": "https://github.com/Xalalau/ferry/actions/runs/48696285976",
+  "failed_workflow_sha": "7e0af472a8f7d7341506405223dad97c16aeea9a",
+  "old_probe_sha256": "119b26fccc7c99149d5f619ed3e8f169443a4cec687cc5656470bf32cd461142",
+  "new_probe_sha256": "c074e6c678a5ad1aab30831195d3fec1364fc2269e4769a47b68cbc834365554",
+  "diagnostics": [
+    {
+      "line": 27,
+      "message": "cannot convert read-only colorSchemeContrast KeyPath to WritableKeyPath"
+    },
+    {
+      "line": 27,
+      "message": "cannot infer contextual base for .standard (consequent to the invalid environment setter)"
+    },
+    {
+      "line": 78,
+      "message": "reference to parents in escaping closure requires explicit self"
+    },
+    {
+      "line": 85,
+      "message": "reference to parents in escaping closure requires explicit self"
+    }
+  ],
+  "change": "Remove only the invalid read-only environment write; keep the existing normal UITraitCollection, and spell self.parents in both escaping closures.",
+  "preserved": {
+    "normal_contrast_pairs": 216,
+    "minimum_ratio": 4.5,
+    "color_tests_including_probe": 3,
+    "ui_journeys": 3,
+    "sampling_coordinates": true,
+    "product_source": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
+    "fixture": "unchanged",
+    "lifecycle_driver_sha256": "eea607688667de158db84c8aba4779d9e0e8a107095842e9331b5c285dea3571"
+  },
+  "classification": "External probe compiler errors. No timeout and no product regression diagnosed. No tests/captures ran in that attempt.",
+  "diff": "--- ThemeTagRendering.pre-compiler-fix.swift\n+++ ThemeTagRendering.swift\n@@ -24,7 +24,7 @@\n             var rendered: UIImage?\n             traits.performAsCurrent {\n                 let renderer = ImageRenderer(content: table.environment(\\.colorScheme, scheme)\n-                    .environment(\\.colorSchemeContrast, .standard).dynamicTypeSize(.large))\n+                    .dynamicTypeSize(.large))\n                 renderer.scale = 1\n                 renderer.isOpaque = true\n                 rendered = renderer.uiImage\n@@ -75,14 +75,14 @@\n         VStack(spacing: 0) {\n             ForEach(TagColor.allCases) { color in\n                 HStack(spacing: 0) {\n-                    ForEach(parents.indices, id: \\.self) { index in\n+                    ForEach(self.parents.indices, id: \\.self) { index in\n                         HStack(spacing: 0) {\n                             TagPills(tags: [TagInfo(id: \"fixture\", name: \"Tag\", color: color, timelineID: nil)])\n                                 .frame(width: 128, height: 32, alignment: .leading)\n                             Rectangle().fill(.primary).frame(width: 16, height: 16)\n                         }\n                         .frame(width: 160, height: 32, alignment: .leading)\n-                        .background(parents[index].1)\n+                        .background(self.parents[index].1)\n                     }\n                 }\n             }\n"
+}

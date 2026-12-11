@@ -24,7 +24,7 @@ final class ThemeTagRendering: XCTestCase {
             var rendered: UIImage?
             traits.performAsCurrent {
                 let renderer = ImageRenderer(content: table.environment(\.colorScheme, scheme)
-                    .environment(\.colorSchemeContrast, .standard).dynamicTypeSize(.large))
+                    .dynamicTypeSize(.large))
                 renderer.scale = 1
                 renderer.isOpaque = true
                 rendered = renderer.uiImage
@@ -75,14 +75,14 @@ final class ThemeTagRendering: XCTestCase {
         VStack(spacing: 0) {
             ForEach(TagColor.allCases) { color in
                 HStack(spacing: 0) {
-                    ForEach(parents.indices, id: \.self) { index in
+                    ForEach(self.parents.indices, id: \.self) { index in
                         HStack(spacing: 0) {
                             TagPills(tags: [TagInfo(id: "fixture", name: "Tag", color: color, timelineID: nil)])
                                 .frame(width: 128, height: 32, alignment: .leading)
                             Rectangle().fill(.primary).frame(width: 16, height: 16)
                         }
                         .frame(width: 160, height: 32, alignment: .leading)
-                        .background(parents[index].1)
+                        .background(self.parents[index].1)
                     }
                 }
             }
