@@ -27,13 +27,13 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 21065,
-      "sha256": "4102201d2bb35eba2fef29d489c92c33023cd131854a3c426330e3d1a7bb69e0"
+      "bytes": 21248,
+      "sha256": "c6f42f40268783b7bfbd6099bc4e7958da4bb013094e7ded0953035524ee8f5c"
     },
     {
       "path": "README.zh-Hans.md",
-      "bytes": 20388,
-      "sha256": "7a7e0f2e37669ccdd8fca15beb266ffec36bc2e4e5a098a89518f4080741ed62"
+      "bytes": 20578,
+      "sha256": "1c4760dce1f52c7d6a4236f1063943bd40aa4a2bde4ca03e641306aecc032e23"
     },
     {
       "path": "android/after/android-attachment-actions.png",
