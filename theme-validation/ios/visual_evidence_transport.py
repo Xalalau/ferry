@@ -26,8 +26,8 @@ from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-SOURCE = "d91c1c23d083c00337b069b0a02b194fbb00aa67"
-VISUAL = "4a0c2a12a9810a263dcb8234e38cb9d513792b2d"
+SOURCE = "b08d98968705ebae18c9348efaa1caf7b98b046a"
+VISUAL = "767da715e116985e869858b138349c293c4ca4c1"
 BASELINE = "3f270fbc5bf554e11168b834762f21c0c4811419"
 SOURCES = {"candidate": SOURCE, "visual": VISUAL, "before": BASELINE}
 ORIGINAL = {
@@ -58,8 +58,10 @@ TAG_PNG_NAMES = ("tag-pill-native-light", "tag-pill-native-dark")
 PNG_NAMES = APP_PNG_NAMES + TAG_PNG_NAMES
 FRAME_NAMES = tuple(f"after-{mode}-{surface}-action-frame"
                     for mode in ("light", "dark") for surface in ("timeline", "connection"))
+COMPOSER_NAMES = tuple(f"after-{mode}-{surface}-composer-appearance"
+                       for mode in ("light", "dark") for surface in ("timeline", "composer-focused", "queue"))
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
-               **{name: ".json" for name in FRAME_NAMES},
+               **{name: ".json" for name in FRAME_NAMES + COMPOSER_NAMES},
                "tag-pill-native-contrast": ".json"}
 GATES = {"candidate-colors": 3, "visual-ui-light-dark": 1, "visual-ui-system": 1, "visual-ui-contrast": 1}
 ROOT_JSON = ("source-manifests.json", "source-integrity.json",
@@ -166,6 +168,35 @@ def passed_gate(summary: bytes, receipt: bytes, expected: int) -> bool:
     return (all(actual.get(key) == value for key, value in wanted.items())
             and count.get("passed") is True and count.get("expected") == expected
             and count.get("xcode_exit") == 0 and count.get("observed") == wanted)
+
+
+def passed_composer(receipt: bytes, png: bytes, name: str) -> bool:
+    value = strict_json(receipt)
+    shot = name.removesuffix("-composer-appearance")
+    mode = "light" if "-light-" in name else "dark"
+    size = png_size(png)
+    wanted = {"dark_editor_upper_exclusive": 0.5, "light_editor_lower_exclusive": 0.6,
+              "dark_send_lower_exclusive": 0.55, "light_send_upper_exclusive": 0.5}
+    background = value.get("editor_background_median_brightness")
+    action = value.get("send_fill_median_brightness")
+    if not all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1 for v in (background, action)):
+        return False
+    for key in ("editor_sample_pixels", "send_sample_pixels"):
+        rect = value.get(key)
+        if (not isinstance(rect, list) or len(rect) != 4
+                or not all(type(v) in (int, float) and math.isfinite(v) for v in rect)):
+            return False
+        x, y, width, height = rect
+        if not (x >= 0 and y >= 0 and width > 0 and height > 0
+                and x + width <= size[0] and y + height <= size[1]):
+            return False
+    matches = (background < 0.5 and action > 0.55) if mode == "dark" else (background > 0.6 and action < 0.5)
+    keyboard = "-composer-focused" in name
+    return (matches and value.get("kind") == "native-composer-appearance"
+            and value.get("appearance") == mode and value.get("screenshot_name") == shot
+            and value.get("screenshot_pixels") == size and value.get("thresholds") == wanted
+            and value.get("keyboard_present") is keyboard and value.get("expected_keyboard") is keyboard
+            and value.get("passed") is True)
 
 
 def dns(args: argparse.Namespace) -> int:
@@ -380,6 +411,13 @@ def bundle(args: argparse.Namespace) -> int:
                     "Action frame does not correspond to its selected PNG.")
         except (KeyError, TypeError, ValueError):
             problems.append("frame-png-pair-incomplete:" + name)
+    for name in COMPOSER_NAMES:
+        try:
+            require(passed_composer(payloads["attachments/" + name + ".json"],
+                                   payloads["attachments/" + name.removesuffix("-composer-appearance") + ".png"], name),
+                    "The composer appearance receipt did not pass or match its PNG.")
+        except (KeyError, TypeError, ValueError):
+            problems.append("composer-appearance-not-passed:" + name)
     payloads["selected-attachments.json"] = jbytes({
         "attachments": retained, "scope": "Fixed refined-theme PNG/JSON allowlist; repeated settings visits retain the first principal-journey capture.",
         "raw_selected_attachments_sha256": listed.get("selected-attachments.json"),
@@ -396,6 +434,7 @@ def bundle(args: argparse.Namespace) -> int:
         "app_pngs": sum("attachments/" + name + ".png" in payloads for name in APP_PNG_NAMES),
         "tag_atlases": sum("attachments/" + name + ".png" in payloads for name in TAG_PNG_NAMES),
         "action_frames": sum("attachments/" + name + ".json" in payloads for name in FRAME_NAMES),
+        "composer_receipts": sum("attachments/" + name + ".json" in payloads for name in COMPOSER_NAMES),
         "probe_receipts": int("attachments/tag-pill-native-contrast.json" in payloads),
     }
     complete = not problems
@@ -507,6 +546,10 @@ def verify_archive(data: bytes, receipt: dict) -> None:
         for gate in GATES:
             require(passed_gate(payloads[gate + ".summary.json"], payloads[gate + ".test-count.json"], GATES[gate]),
                     "A complete receipt has a failing capture/probe gate.")
+        for name in COMPOSER_NAMES:
+            require(passed_composer(payloads["attachments/" + name + ".json"],
+                                   payloads["attachments/" + name.removesuffix("-composer-appearance") + ".png"], name),
+                    "A complete receipt has a failing native composer appearance gate.")
 
 
 def line(kind: str, value: dict) -> str:

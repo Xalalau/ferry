@@ -20,7 +20,7 @@ final class ThemeFinalScreenshots: XCTestCase {
         try assertCanvas(dark: true, in: app)
         try captureSurfaces("dark", in: app)
         try queueFixture(app)
-        capture("dark-queue", in: app)
+        try captureAction("dark-queue", appearance: "dark", identifier: "send-message", checkComposer: true, in: app)
         try assertDraft(in: app)
         try sendFixture(app)
         capture("dark-file-card", in: app)
@@ -41,12 +41,12 @@ final class ThemeFinalScreenshots: XCTestCase {
         // Keep the comparison fixture unchanged until the principal surfaces have been captured.
         // The normal Files picker then queues one tiny synthetic TXT. Only Send publishes it.
         try queueFixture(app)
-        capture("dark-queue", in: app)
+        try captureAction("dark-queue", appearance: "dark", identifier: "send-message", checkComposer: true, in: app)
         try assertDraft(in: app)
         try setTheme("Light", in: app)
         try require(queue(in: app))
         try assertDraft(in: app)
-        capture("light-queue", in: app)
+        try captureAction("light-queue", appearance: "light", identifier: "send-message", checkComposer: true, in: app)
         try sendFixture(app)
         capture("light-file-card", in: app)
         try setTheme("Dark", in: app)
@@ -117,7 +117,7 @@ final class ThemeFinalScreenshots: XCTestCase {
             try setTheme(choice, in: app)
             try assertCanvas(dark: dark, in: app)
             try assertDraft(in: app)
-            try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", in: app)
+            try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", checkComposer: true, in: app)
 
             let posted = message(sent, in: app)
             try reveal(posted, in: app)
@@ -192,13 +192,13 @@ final class ThemeFinalScreenshots: XCTestCase {
     }
 
     private func captureSurfaces(_ mode: String, in app: XCUIApplication) throws {
-        try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", in: app)
+        try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", checkComposer: true, in: app)
         let input = app.textViews["message-input"]
         try requireHittable(input)
         input.tap()
         try require(app.keyboards.firstMatch)
         try assertDraft(in: app)
-        capture(mode + "-composer-focused", in: app)
+        try captureAction(mode + "-composer-focused", appearance: mode, identifier: "send-message", checkComposer: true, in: app)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.40)).tap()
         try requireGone(app.keyboards.firstMatch)
         app.buttons["more-options"].tap()
@@ -410,9 +410,15 @@ final class ThemeFinalScreenshots: XCTestCase {
     }
     /// Preserve button geometry with the same scene PNG, so native fill/glyph pixels can be
     /// measured after export. Liquid Glass may compose the asset; no exact-RGB assertion is made here.
-    private func captureAction(_ name: String, appearance: String, identifier: String, in app: XCUIApplication) throws {
+    private func captureAction(_ name: String, appearance: String, identifier: String, checkComposer: Bool = false,
+                               in app: XCUIApplication) throws {
         let action = app.buttons[identifier]
         try requireHittable(action)
+        let editor = app.textViews["message-input"]
+        if checkComposer { try require(editor) }
+        let editorFrame = checkComposer ? editor.frame : nil
+        let editorEnabled = checkComposer && editor.isEnabled
+        let keyboardPresent = checkComposer && app.keyboards.firstMatch.exists
         let frame = action.frame
         let appFrame = app.frame
         let screenshot = app.screenshot()
@@ -437,6 +443,89 @@ final class ThemeFinalScreenshots: XCTestCase {
         receipt.name = variant + "-" + name + "-action-frame"
         receipt.lifetime = .keepAlways
         add(receipt)
+        // Preserve this exact PNG and its geometry before any pixel assertion can stop the journey.
+        if let editorFrame {
+            try assertComposerAppearance(name, appearance: appearance, image: image, appFrame: appFrame,
+                                         editorFrame: editorFrame, sendFrame: frame,
+                                         editorEnabled: editorEnabled, keyboardPresent: keyboardPresent)
+        }
+    }
+
+    /// A transparent editor and native glass may resolve a different local appearance from the canvas.
+    /// Sample blank editor inset and the central Send fill; medians exclude the caret/glyphs and broad
+    /// ranges allow translucent material variation. These are appearance guards, not contrast ratios.
+    private func assertComposerAppearance(_ name: String, appearance: String, image: CGImage, appFrame: CGRect,
+                                          editorFrame: CGRect, sendFrame: CGRect,
+                                          editorEnabled: Bool, keyboardPresent: Bool) throws {
+        guard appFrame.width > 0, appFrame.height > 0, editorFrame.width >= 24, editorFrame.height >= 16,
+              sendFrame.width >= 24, sendFrame.height >= 24 else {
+            XCTFail("Composer geometry is missing or too small to sample.")
+            throw NSError(domain: "FerryThemeValidation", code: 4)
+        }
+        // MessageInput retains a 10 pt vertical text inset; this patch is inside its empty bottom inset.
+        let editorPatch = CGRect(x: editorFrame.maxX - 12, y: editorFrame.maxY - 7, width: 6, height: 3)
+        let sendPatch = sendFrame.insetBy(dx: sendFrame.width * 0.2, dy: sendFrame.height * 0.2)
+        let editorSample = try medianBrightness(image, in: editorPatch, appFrame: appFrame)
+        let sendSample = try medianBrightness(image, in: sendPatch, appFrame: appFrame)
+        let dark = appearance == "dark"
+        let expectedKeyboard = name.contains("-composer-focused")
+        let editorMatches = dark ? editorSample.brightness < 0.5 : editorSample.brightness > 0.6
+        let sendMatches = dark ? sendSample.brightness > 0.55 : sendSample.brightness < 0.5
+        let passed = editorMatches && sendMatches && keyboardPresent == expectedKeyboard
+        func rect(_ value: CGRect) -> [Double] {
+            [Double(value.minX), Double(value.minY), Double(value.width), Double(value.height)]
+        }
+        let record: [String: Any] = [
+            "kind": "native-composer-appearance", "screenshot_name": variant + "-" + name,
+            "appearance": appearance, "passed": passed,
+            "metric": "Median per-pixel arithmetic RGB mean in Device RGB; appearance only, not a contrast ratio.",
+            "editor_frame_points": rect(editorFrame), "send_frame_points": rect(sendFrame),
+            "app_frame_points": rect(appFrame), "screenshot_pixels": [image.width, image.height],
+            "editor_sample_pixels": rect(editorSample.pixels), "send_sample_pixels": rect(sendSample.pixels),
+            "editor_background_median_brightness": editorSample.brightness,
+            "send_fill_median_brightness": sendSample.brightness,
+            "editor_enabled": editorEnabled, "keyboard_present": keyboardPresent,
+            "expected_keyboard": expectedKeyboard,
+            "thresholds": ["dark_editor_upper_exclusive": 0.5, "light_editor_lower_exclusive": 0.6,
+                           "dark_send_lower_exclusive": 0.55, "light_send_upper_exclusive": 0.5],
+            "boundary": "Editor, Send frames and sampled pixels belong to the same preserved production screenshot. No exact glass RGB is required."
+        ]
+        let receipt = XCTAttachment(data: try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys]),
+                                    uniformTypeIdentifier: "public.json")
+        receipt.name = variant + "-" + name + "-composer-appearance"
+        receipt.lifetime = .keepAlways
+        add(receipt)
+        guard passed else {
+            XCTFail("Composer did not resolve to \(appearance): editor median \(editorSample.brightness), Send median \(sendSample.brightness), keyboard \(keyboardPresent).")
+            throw NSError(domain: "FerryThemeValidation", code: 5)
+        }
+    }
+
+    private func medianBrightness(_ image: CGImage, in points: CGRect, appFrame: CGRect) throws
+        -> (brightness: Double, pixels: CGRect) {
+        let scaleX = CGFloat(image.width) / appFrame.width
+        let scaleY = CGFloat(image.height) / appFrame.height
+        let pixels = CGRect(x: (points.minX - appFrame.minX) * scaleX,
+                            y: (points.minY - appFrame.minY) * scaleY,
+                            width: points.width * scaleX, height: points.height * scaleY).integral
+        let imageBounds = CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height))
+        guard imageBounds.contains(pixels), pixels.width > 0, pixels.height > 0 else {
+            XCTFail("Composer sample lies outside the preserved screenshot.")
+            throw NSError(domain: "FerryThemeValidation", code: 6)
+        }
+        let crop = try XCTUnwrap(image.cropping(to: pixels))
+        let width = Int(pixels.width), height = Int(pixels.height)
+        var rgba = [UInt8](repeating: 0, count: width * height * 4)
+        try rgba.withUnsafeMutableBytes { bytes in
+            let context = try XCTUnwrap(CGContext(data: bytes.baseAddress, width: width, height: height,
+                bitsPerComponent: 8, bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(crop, in: CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)))
+        }
+        let values = stride(from: 0, to: rgba.count, by: 4).map { index in
+            (Double(rgba[index]) + Double(rgba[index + 1]) + Double(rgba[index + 2])) / (3 * 255)
+        }.sorted()
+        return (values[values.count / 2], pixels)
     }
 
     private func assertCanvas(dark: Bool, in app: XCUIApplication) throws {
