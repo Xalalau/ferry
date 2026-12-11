@@ -52,7 +52,7 @@ jobs:
           go-version-file: candidate/go.mod
           cache-dependency-path: candidate/go.sum
       - name: Prepare one existing Simulator and source manifests
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
       - name: Build the integrated candidate and external probes
         timeout-minutes: 20

@@ -1,0 +1,42 @@
+{
+  "source_run": "https://github.com/Xalalau/ferry/actions/runs/48699559783",
+  "source_workflow_sha": "01e75ad3e3042ecf0b197e4e64ee89dc27679a57",
+  "classification": "Preparation deadline during the disposable Go server build, after the existing Simulator had finished booting. No Xcode build, tests or UI captures executed.",
+  "workflow_log_sha256": "2231f87f093ba13e0858586fe942a82bd843efd427c3ee9e9082de406adedde3",
+  "compact_manifest": {
+    "files": 16,
+    "bytes": 97150,
+    "mismatches": 0
+  },
+  "comparison": {
+    "go_version": "go1.26.3 darwin/amd64",
+    "cache_miss_runs": [
+      48696285976,
+      48699559783
+    ],
+    "prior_run": 48696285976,
+    "prior_prepare_seconds": 548,
+    "prior_internal_boot_seconds": 223,
+    "current_prepare_seconds": 915,
+    "current_internal_boot_seconds": 316,
+    "last_observed_dependency_download_utc": "2026-12-11T02:51:41.7713190Z",
+    "deadline_utc": "2026-12-11T02:54:07.1887370Z",
+    "note": "Internal simctl elapsed time and log receipt timestamps are recorded separately; no CPU/network root cause is asserted."
+  },
+  "old_workflow_sha256": "ecb59bbee8b071db69cc8ea236bb0faae9f8813e23d2d8e7fab355996ad8d87d",
+  "new_workflow_sha256": "5ad35716359d6e3b0848cf74268cb11bb8f443bc14a48980056c62d4e6904fe4",
+  "only_workflow_change": {
+    "step": "Prepare one existing Simulator and source manifests",
+    "timeout_minutes_before": 15,
+    "timeout_minutes_after": 20
+  },
+  "preserved": {
+    "job_timeout_minutes": 70,
+    "candidate_build_timeout_minutes": 20,
+    "colors_timeout_minutes": 8,
+    "ui_timeout_minutes": 18,
+    "candidate_sha": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
+    "probe_sha256": "c074e6c678a5ad1aab30831195d3fec1364fc2269e4769a47b68cbc834365554",
+    "source_flags_fixture_tests_and_journeys": "unchanged"
+  }
+}
