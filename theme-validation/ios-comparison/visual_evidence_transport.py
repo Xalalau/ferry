@@ -53,7 +53,9 @@ SCENES = (
 )
 APP_PNG_NAMES = tuple(f"{ROLE}-{mode}-{surface}" for mode in ("light", "dark") for surface in SCENES)
 TAG_PNG_NAMES = ("tag-pill-native-light", "tag-pill-native-dark") if ROLE == "after" else ()
-PNG_NAMES = APP_PNG_NAMES + TAG_PNG_NAMES
+DIAGNOSTIC_PNG_NAMES = ("after-files-picker-readiness",) if ROLE == "after" else ()
+DIAGNOSTIC_JSON_NAMES = ("after-files-picker-readiness-state",) if ROLE == "after" else ()
+PNG_NAMES = APP_PNG_NAMES + TAG_PNG_NAMES + DIAGNOSTIC_PNG_NAMES
 FRAME_NAMES = tuple(f"{ROLE}-{mode}-{surface}-action-frame"
                     for mode in ("light", "dark") for surface in ("timeline", "composer-focused", "queue", "connection"))
 COMPOSER_NAMES = tuple(f"{ROLE}-{mode}-{surface}-composer-appearance"
@@ -62,7 +64,7 @@ BRAND_NAMES = tuple(f"{ROLE}-{mode}-{surface}-brand"
                    for mode in ("light", "dark") for surface in ("header", "menu"))
 COVERAGE_NAME = f"{ROLE}-scene-coverage"
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
-               **{name: ".json" for name in FRAME_NAMES + COMPOSER_NAMES + BRAND_NAMES + (COVERAGE_NAME,)}}
+               **{name: ".json" for name in FRAME_NAMES + COMPOSER_NAMES + BRAND_NAMES + (COVERAGE_NAME,) + DIAGNOSTIC_JSON_NAMES}}
 if ROLE == "after":
     ATTACHMENTS["tag-pill-native-contrast"] = ".json"
 GATES = ({"candidate-colors": 3, "visual-ui-light-dark": 1, "visual-ui-system": 1, "visual-ui-contrast": 1}
@@ -466,6 +468,8 @@ def bundle(args: argparse.Namespace) -> int:
         "probe_receipts": int("attachments/tag-pill-native-contrast.json" in payloads),
         "brand_receipts": sum("attachments/" + name + ".json" in payloads for name in BRAND_NAMES),
         "scene_coverage_receipts": int("attachments/" + COVERAGE_NAME + ".json" in payloads),
+        "diagnostic_pngs": sum("attachments/" + name + ".png" in payloads for name in DIAGNOSTIC_PNG_NAMES),
+        "diagnostic_receipts": sum("attachments/" + name + ".json" in payloads for name in DIAGNOSTIC_JSON_NAMES),
     }
     complete = not problems
     identity = {"run_url": args.run_url, "source_sha": SOURCE,

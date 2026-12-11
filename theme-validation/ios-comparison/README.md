@@ -42,3 +42,9 @@ The two After tag atlases are ImageRenderer output from production TagPills insi
 The exporter keeps only a fixed PNG/JSON allowlist, original-source SHA-256 manifest, XCTest summaries/counts, action/appearance/branding receipts and coverage. It verifies PNG CRCs, payload hashes and the bounded ZIP before normal artifact upload and a chunked job-log recovery copy. No signing keys, tokens, raw logs or private configuration enter this artifact.
 
 Transport bounds: 24 MiB ZIP, 80 MiB expanded, 2048-byte encoded parts. Local verification selects FERRY_COMPARISON_ROLE=before or after. The bundle's complete flag means its explicit native gates and requested attachments passed; it does not replace visual review or physical-device testing.
+
+## Retained upstream attempt
+
+Run 48815528503 built upstream bb9542c and preserved 46 real app PNGs, four branding receipts and four composer appearance receipts. Its paired journey failed only later in the system Files picker because the old fallback required Browse after a single two-second absence of the file cell. The picker state was not retained, so its exact initial route remains unknown. Its overall failure is preserved; the 46 earlier captures may be verified and reused individually. Queue and sent file-card comparisons have no Before image from that run.
+
+The final After keeps the same twenty-second navigation limit, re-evaluates the actual file cell or visible Browse button, and records a picker PNG and accessibility-tree JSON before asserting that route. Those diagnostic attachments stay in the workflow artifact, outside the app comparison gallery, just like the two technical tag atlases. Selecting the real file, native queue/send behavior, six composer guards, four brand guards and all six acceptance methods remain required.

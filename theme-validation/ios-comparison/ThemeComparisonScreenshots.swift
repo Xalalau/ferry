@@ -258,11 +258,22 @@ final class ThemeComparisonScreenshots: XCTestCase {
         app.buttons["Files"].tap()
         let files = app.collectionViews["File View"].firstMatch
         let fixture = files.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@ OR label BEGINSWITH %@", "ios-theme-fixture", "ios-theme-fixture")).firstMatch
-        if !fixture.waitForExistence(timeout: 2) {
-            // Run 48702262280 AX shows Browse opens the FerryDrop folder with the fixture Cell.
-            // "On My iPhone" is that folder's BackButton, so no location/folder navigation is needed.
-            let browse = app.tabBars["DOC.browsingModeTabBar"].buttons["Browse"]
-            try requireHittable(browse, timeout: 20)
+        // A direct folder can finish loading after the initial document-picker presentation.
+        // Keep re-evaluating the real file cell and visible navigation control within the same
+        // 20-second limit; do not commit to Browse after a single early absence of the file.
+        let browse = app.buttons["Browse"].firstMatch
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            fixture.exists || (browse.exists && browse.isHittable)
+        }, object: app)
+        let readiness = XCTWaiter.wait(for: [ready], timeout: 20)
+        try capturePickerDiagnostics(in: app, fixture: fixture, browse: browse,
+                                     waitCompleted: readiness == .completed)
+        guard fixture.exists || (browse.exists && browse.isHittable) else {
+            XCTFail("Neither the fixture cell nor a visible Browse control appeared in Files.")
+            throw NSError(domain: "FerryThemeValidation", code: 8)
+        }
+        if !fixture.exists {
+            try requireHittable(browse)
             browse.tap()
         }
         try require(files, timeout: 15)
@@ -272,6 +283,31 @@ final class ThemeComparisonScreenshots: XCTestCase {
         let open = app.buttons["Open"].firstMatch
         if open.waitForExistence(timeout: 5) { open.tap() }
         try require(queue(in: app), timeout: 15)
+    }
+
+    /// Diagnostic evidence is retained in the workflow artifact, outside the public app gallery.
+    /// It records the observed picker tree instead of assuming which initial Files route is open.
+    private func capturePickerDiagnostics(in app: XCUIApplication, fixture: XCUIElement,
+                                          browse: XCUIElement, waitCompleted: Bool) throws {
+        let screenshot = app.screenshot()
+        let picture = XCTAttachment(screenshot: screenshot)
+        picture.name = variant + "-files-picker-readiness"
+        picture.lifetime = .keepAlways
+        add(picture)
+        let record: [String: Any] = [
+            "kind": "native-files-picker-readiness", "role": variant,
+            "wait_limit_seconds": 20, "wait_completed": waitCompleted,
+            "fixture_exists": fixture.exists, "fixture_hittable": fixture.exists && fixture.isHittable,
+            "browse_exists": browse.exists, "browse_hittable": browse.exists && browse.isHittable,
+            "legacy_browse_tab_bar_exists": app.tabBars["DOC.browsingModeTabBar"].exists,
+            "accessibility_tree": app.debugDescription,
+            "boundary": "Actual native picker state on the synthetic Simulator. The earlier failed Browse route did not preserve its picker tree; this receipt does not infer that missing state."
+        ]
+        let receipt = XCTAttachment(data: try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys]),
+                                    uniformTypeIdentifier: "public.json")
+        receipt.name = variant + "-files-picker-readiness-state"
+        receipt.lifetime = .keepAlways
+        add(receipt)
     }
 
     private func queue(in app: XCUIApplication) -> XCUIElement {
