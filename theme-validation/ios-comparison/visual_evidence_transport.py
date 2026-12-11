@@ -31,10 +31,10 @@ if ROLE not in ("before", "after"):
     raise ValueError("FERRY_COMPARISON_ROLE must be before or after.")
 PINNED = {
     "before": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
-    "after": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+    "after": "b08003db61f3019f43df45032cdf825549a10b6e",
 }
 SOURCE = PINNED[ROLE]
-VISUAL = "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b"
+VISUAL = "9a40db44071f7637cbba4bba128ca1de607f0b1c"
 SOURCES = {ROLE: SOURCE}
 ORIGINAL = {
     "run_url": "https://github.com/Xalalau/ferry/actions/runs/48799334776",

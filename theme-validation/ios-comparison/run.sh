@@ -26,7 +26,7 @@ import hashlib,json,os,re,sys
 from pathlib import Path
 out=Path(sys.argv[1]); root=Path(sys.argv[2]); support=Path(sys.argv[3])
 role=os.environ['FERRY_COMPARISON_ROLE']; sha=os.environ['FERRY_COMPARISON_SOURCE_SHA']
-pins={'before':'bb9542c4a40dd1cc179cfa3e979c01d271252a7e','after':'53947e79762ab41d9c8f1205ba6e7c6485f88912'}
+pins={'before':'bb9542c4a40dd1cc179cfa3e979c01d271252a7e','after':'b08003db61f3019f43df45032cdf825549a10b6e'}
 if role not in pins or sha!=pins[role] or os.environ.get('ACTUAL_SOURCE_SHA')!=sha:
     raise SystemExit('Checkout receipt differs from the frozen comparison source.')
 files=[{'path':str(p.relative_to(root)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
@@ -36,7 +36,7 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
 (out/'source-manifests.json').write_text(json.dumps({
     'schema_version':1,'sources':[{'label':role,'commit':sha,
        'repository':'max1874/ferry' if role=='before' else 'Xalalau/ferry','ios_manifest':files}],
-    'harness':harness,'visual_pr_sha':'6d988b9e75cf679fe12eb19963c0ee1c1d498e7b',
+    'harness':harness,'visual_pr_sha':'9a40db44071f7637cbba4bba128ca1de607f0b1c',
     'scope':'Fresh paired native captures: real upstream Before and final integration After are built separately.',
     'boundary':'One serial iPhone Simulator, synthetic local fixture, no physical-device acceptance.'
 },indent=2)+'\n')

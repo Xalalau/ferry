@@ -7,9 +7,9 @@ This fork-only external harness captures the real application on one existing iP
 | Role | Repository | Actual source |
 | --- | --- | --- |
 | Before | max1874/ferry | bb9542c4a40dd1cc179cfa3e979c01d271252a7e |
-| After | Xalalau/ferry | 53947e79762ab41d9c8f1205ba6e7c6485f88912 |
+| After | Xalalau/ferry | b08003db61f3019f43df45032cdf825549a10b6e |
 
-The independent visual PR source is 6d988b9e75cf679fe12eb19963c0ee1c1d498e7b. Earlier refinement captures remain historical evidence; they are not the upstream Before.
+The independent visual PR source is 9a40db44071f7637cbba4bba128ca1de607f0b1c. Earlier refinement captures remain historical evidence; they are not the upstream Before.
 
 Dispatch the workflow on ci/ferry-upstream-comparison-ios with comparison_role=before, then comparison_role=after. The shared concurrency group prevents overlapping iOS builds or Simulators. Use /root/novidades.sh for every Git/GitHub operation; the runner itself uses actions/checkout with persistent credentials disabled.
 
