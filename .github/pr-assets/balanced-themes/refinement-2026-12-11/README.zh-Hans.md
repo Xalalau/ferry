@@ -1,5 +1,7 @@
 # 精细调整后的主题 — 2026 年 12 月 11 日
 
+> 此处为中间主题版本的历史比较。正确的 upstream 基线及当前评审请查看 [upstream 到最终实现的图集](../upstream-comparison-2026-12-11/README.zh-Hans.md)。
+
 > [English](README.md) | 简体中文
 
 本组证据比较首版平衡主题与 [PR #108](https://github.com/max1874/ferry/pull/108) 中的最终调整。所有图片都是使用合成数据生成的真实应用或生产组件截图。[上一组比较](../README.zh-Hans.md) 保留原始来源和结果。

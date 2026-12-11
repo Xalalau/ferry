@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-11T15:33:34.270212+00:00",
+  "comparison": "unmodified upstream versus final visual implementation",
+  "baseline": {
+    "repository": "max1874/ferry",
+    "ref": "main",
+    "sourceSha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e"
+  },
+  "visual": {
+    "repository": "Xalalau/ferry",
+    "ref": "feat/balanced-themes",
+    "sourceSha": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b"
+  },
+  "candidate": {
+    "repository": "Xalalau/ferry",
+    "ref": "work/ferry-main-integration",
+    "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912"
+  },
+  "priorMain": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+  "ancestry": [
+    {
+      "ancestor": "b08d98968705ebae18c9348efaa1caf7b98b046a",
+      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "passed": true
+    },
+    {
+      "ancestor": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
+      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "passed": true
+    },
+    {
+      "ancestor": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+      "descendant": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
+      "passed": true
+    },
+    {
+      "ancestor": "c8f52f90ed83ded8eb555d27de25ca4aefe44e75",
+      "descendant": "6d988b9e75cf679fe12eb19963c0ee1c1d498e7b",
+      "passed": true
+    },
+    {
+      "ancestor": "a7401a66b7e8192b843a83a40c2868801b95e0fb",
+      "descendant": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "passed": true
+    }
+  ],
+  "platformTrees": {
+    "web": {
+      "before": "0e938f495f39dc4d40a38db588a96d4d74934407",
+      "visual": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db",
+      "after": "62ba3251a2b58ac87c4c1547fca3569fcae9f9db"
+    },
+    "android": {
+      "before": "bd46f55a2bb7745adc4bfbcff5afa10090b16298",
+      "visual": "e767fbefded7b09903b55e0c277fddd5665791cc",
+      "after": "e767fbefded7b09903b55e0c277fddd5665791cc"
+    },
+    "ios": {
+      "before": "5ce35588546aeef8e6b5e553d1a4f14354ef08a8",
+      "visual": "1acdb50f1c407ec9df19c306b957230cdb23daf9",
+      "after": "1acdb50f1c407ec9df19c306b957230cdb23daf9"
+    }
+  },
+  "visualCandidateDifferences": [
+    "compose.xala.yaml"
+  ],
+  "forkOnlyCompose": {
+    "blob": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c",
+    "unchangedFromPriorMain": true,
+    "absentFromVisualTreeAndHistory": true,
+    "absentFromUpstream": true
+  },
+  "reusedValidation": {
+    "web": {
+      "executedSource": "4a0c2a12a9810a263dcb8234e38cb9d513792b2d",
+      "sameCompleteInputs": [
+        "cmd",
+        "internal",
+        "scripts",
+        "go.mod",
+        "go.sum"
+      ],
+      "sourceEquivalent": true,
+      "cases": 53
+    },
+    "go": {
+      "executedSource": "d91c1c23d083c00337b069b0a02b194fbb00aa67",
+      "sameCompleteInputs": [
+        "cmd",
+        "internal",
+        "go.mod",
+        "go.sum"
+      ],
+      "sourceEquivalent": true
+    }
+  },
+  "newWebCaptures": {
+    "before": {
+      "sourceSha": "bb9542c4a40dd1cc179cfa3e979c01d271252a7e",
+      "count": 80,
+      "harnessSha256": "4440c11aa2c25f8447a2a44d9e31aa25fd94898cb51844c72f4e86a61dc423b8",
+      "receiptSha256": "a8e15cb5a8eed1724d5984beda69738037e1fab699f9381972325fa2b9e25e16"
+    },
+    "after": {
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "count": 80,
+      "harnessSha256": "4440c11aa2c25f8447a2a44d9e31aa25fd94898cb51844c72f4e86a61dc423b8",
+      "receiptSha256": "b08c33b919c784588e10a2836a37545004ca4636c141af5f023e80d66791afc9"
+    }
+  },
+  "documentation": {
+    "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+    "files": [
+      "AGENTS.md",
+      "AGENTS.zh-Hans.md",
+      "README.md",
+      "README.zh-Hans.md",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.zh-Hans.md",
+      "docs/design-system.md",
+      "docs/design-system.zh-Hans.md"
+    ],
+    "relativeLinksChecked": 158,
+    "brokenLinks": []
+  },
+  "mainPromotion": "pending"
+}

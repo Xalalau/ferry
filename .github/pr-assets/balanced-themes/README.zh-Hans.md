@@ -2,7 +2,7 @@
 
 > [English](README.md) | 简体中文
 
-此处保留首版实现的原始记录。最终中性表面、选中状态、低调边框与输入区调整请参见 [12 月 11 日的改进](refinement-2026-12-11/README.zh-Hans.md)。下方历史来源与结果保持不变。
+当前评审请查看[upstream 到最终实现的比较](upstream-comparison-2026-12-11/README.zh-Hans.md)。该图集的 Before 来自实际 upstream；下方记录保留为历史。
 
 这些图片来自真实应用和合成评审数据。图片分支与实现分支相互独立，不包含私人参考图片、凭据或真实用户内容。
 

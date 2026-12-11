@@ -1,5 +1,7 @@
 # Refined themes — 11 December 2026
 
+> Historical intermediate-theme comparison. For the corrected upstream baseline and current review, use the [upstream-to-final gallery](../upstream-comparison-2026-12-11/README.md).
+
 > English | [简体中文](README.zh-Hans.md)
 
 This set compares the first balanced-theme implementation with its final refinement in [PR #108](https://github.com/max1874/ferry/pull/108). All images are original application or production-component captures using synthetic data. The [earlier comparison](../README.md) remains available with its original sources and outcomes.

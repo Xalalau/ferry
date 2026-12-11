@@ -1,0 +1,1316 @@
+{
+  "method": "Chromium; real local Go server; unmodified production assets; synthetic content",
+  "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+  "phase": "after",
+  "harnessSha256": "4440c11aa2c25f8447a2a44d9e31aa25fd94898cb51844c72f4e86a61dc423b8",
+  "captures": [
+    {
+      "path": "light-01-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "01-timeline",
+      "label": "Desktop timeline",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "13c9997609bacb2831f1b4b9580cd6c991706a1e3039e72c0bf73ee6911ef96d"
+    },
+    {
+      "path": "light-02-composer-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "02-composer-focus",
+      "label": "Focused composer",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "b7e361a832dd01bc38a1267a45ef8654113961a110abbbf851c4ca6884eb335d"
+    },
+    {
+      "path": "light-03-expiry-selection.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "03-expiry-selection",
+      "label": "Expiry menu and selected option",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "e861fb57751e34a9e5fbfe631ca69a528b3a02cfdf1bef954f6841a30a0348a8"
+    },
+    {
+      "path": "light-04-action-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "04-action-menu",
+      "label": "Timeline actions menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "739ce9d0906e9c555b67f408464d57d0c902ef38a15226272713fc4ce53609eb"
+    },
+    {
+      "path": "light-05-message-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "05-message-menu",
+      "label": "Message context menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "07392ddb1606f3606b7b29f9d1c1a35ad9795074c928a9fa8463a19272e7ed76"
+    },
+    {
+      "path": "light-06-message-editor.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "06-message-editor",
+      "label": "Posted-text editor",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "a9a130c029f84ff4710854b127b956d35298b3e8c0cae625398cb36a2b16d257"
+    },
+    {
+      "path": "light-07-queue.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "07-queue",
+      "label": "Two queued files",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "e704ad84fd105ccbe965188cf500c085da2e0168b8806c96006f0d0232ac915a"
+    },
+    {
+      "path": "light-08-selection.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "08-selection",
+      "label": "Selected message",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "4c83dfa341d3a11665f33b0ae67e2e40631992305c847f5290c126b7bab47ec7"
+    },
+    {
+      "path": "light-09-selection-actions.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "09-selection-actions",
+      "label": "Selected message actions",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "a92fb065382f456b6f3cef95270f6a5dabd43e184d269b89ad401e122e97fb17"
+    },
+    {
+      "path": "light-10-delete-confirmation.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "10-delete-confirmation",
+      "label": "Delete confirmation",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "80e5508c44031e0326c229968a9f1e98460fefcd1b6d9eaedfadd5ac2c770337"
+    },
+    {
+      "path": "light-11-filter-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "11-filter-menu",
+      "label": "Content filter menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "d0722f8d4f294ac48ebff069a0ece3105dff411dc61ac887f5b3ade333c93567"
+    },
+    {
+      "path": "light-12-timeline-management.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "12-timeline-management",
+      "label": "Manage timelines",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "3257b1342091977be39ec4339303a60ddb57589bea682a2ac0fd9744ad23f5f5"
+    },
+    {
+      "path": "light-13-new-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "13-new-timeline",
+      "label": "Create timeline dialog",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "8fccd3a8f718f602f792b2ea1e0274edf09daaf0cac3a3c93bcb9a3d23914a1a"
+    },
+    {
+      "path": "light-14-search.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "14-search",
+      "label": "Search results",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "f9abf0f17f4c69fb1f4886b4f36ef357229d90d8c9714822e335a724444f4dd0"
+    },
+    {
+      "path": "light-15-favorites.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "15-favorites",
+      "label": "Shared favorites",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "290820cfd34a0694ffeca23c65fcded2e166e733c0de5ff73af760f7583ac55c"
+    },
+    {
+      "path": "light-16-tags.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "16-tags",
+      "label": "Tag management",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "37f6cdba449897e03376c952088a99b2237bba2d2f65acd19d85b7f1c2316642"
+    },
+    {
+      "path": "light-17-tag-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "17-tag-dialog",
+      "label": "Tag name and color dialog",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "45955f09ca1820af9d458f7d88834d7a08212e0167e95b7579f1a9ec4662a63f"
+    },
+    {
+      "path": "light-18-devices.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "18-devices",
+      "label": "Devices and connection instructions",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "05e0fcdc47cffc296bb7885ec7f4186ae0537611423f71787549337ab0752da3"
+    },
+    {
+      "path": "light-19-export.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "19-export",
+      "label": "Export choices",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "c5fb7d2bf5418f523a44196c0acf63087525c5f06793d2539fcc20835d79b16a"
+    },
+    {
+      "path": "light-20-settings-profile.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "20-settings-profile",
+      "label": "Settings and profile",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "738c2d5750f09d0986dccd3d0f5bc59bbd0cadd6f053d07b6c68b3c4a07176c2"
+    },
+    {
+      "path": "light-21-settings-appearance.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "21-settings-appearance",
+      "label": "Appearance and preview",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "445f13cf584bfdb056c5093f946faec685087aec6e936ddaa3eabcef929fccbb"
+    },
+    {
+      "path": "light-22-field-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "22-field-focus",
+      "label": "Focused appearance control",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "445f13cf584bfdb056c5093f946faec685087aec6e936ddaa3eabcef929fccbb"
+    },
+    {
+      "path": "light-23-settings-content.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "23-settings-content",
+      "label": "Timeline content settings",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "c2b04f6561ca96eafa91b6eb836193c54c4b139ec2b0c4a59cc860b6950bbb99"
+    },
+    {
+      "path": "light-24-settings-limits.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "24-settings-limits",
+      "label": "File and image limits",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "0e2c588f70f460ea12e690de32517e27b58f637e4c01293b7690d542d85e0980"
+    },
+    {
+      "path": "light-25-settings-features.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "25-settings-features",
+      "label": "Feature preferences",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "589e57fb308af1d4d4c1a5c7cce47473c9f8184d0475390e075cc3972a48aca0"
+    },
+    {
+      "path": "light-26-settings-writing.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "26-settings-writing",
+      "label": "Writing and notification preferences",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "4767b30116145777a8c5231618d9665d635094d3997d504e0e28e72d0b1307cb"
+    },
+    {
+      "path": "light-27-settings-access.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "27-settings-access",
+      "label": "Access settings",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "7ba951f3972fd3e8cda95e8dbac04724d62cfe17412b5d8ae474f38a8ed73f5d"
+    },
+    {
+      "path": "light-28-settings-integrations.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "28-settings-integrations",
+      "label": "Integration settings",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "09f05463518a43a1b56fed0e32afb8895b1226e599245cfcd7256a5a91cb2974"
+    },
+    {
+      "path": "light-29-token-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "29-token-dialog",
+      "label": "API token management dialog",
+      "theme": "light",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "4da712cc5ef5f5faed50955464a3dac07f71abc38162b4290acee757495467a6"
+    },
+    {
+      "path": "light-30-mobile-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "30-mobile-timeline",
+      "label": "Mobile timeline",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "4372756238261037220c09f9c545b0745ce65315711a4b4936d321b2a312e2f0"
+    },
+    {
+      "path": "light-31-mobile-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "31-mobile-menu",
+      "label": "Mobile navigation open",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "4ee8e1c290d903a47896db2217f80071d7b28cf0db2694e89c75cb1e26614863"
+    },
+    {
+      "path": "light-32-mobile-composer-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "32-mobile-composer-focus",
+      "label": "Mobile focused composer",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "010cf1bb0e1ad6dcdc93421a58b626bffe4c2860ab032ee80c330c1a078878e4"
+    },
+    {
+      "path": "light-33-mobile-queue.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "33-mobile-queue",
+      "label": "Mobile queued files",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "9f991683a899aa20c1ce8b978544839dc0444c98117e27f516a82bca2d2cb93c"
+    },
+    {
+      "path": "light-34-mobile-action-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "34-mobile-action-menu",
+      "label": "Mobile timeline actions",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "b972550eab1ef580a44856efea46d323e338e90906df6ab09e270ae7ab36b913"
+    },
+    {
+      "path": "light-35-mobile-filter-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "35-mobile-filter-menu",
+      "label": "Mobile content filter",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "9ce775a0daf21a57eedc0780d0266f7f2268194235a2a81101bf027a98cebfb9"
+    },
+    {
+      "path": "light-36-mobile-settings.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "36-mobile-settings",
+      "label": "Mobile settings",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "58bff07939c1f347b499b2f6a1e26733c46a4578dab9f3604b56424f7782ab15"
+    },
+    {
+      "path": "light-37-mobile-settings-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "37-mobile-settings-menu",
+      "label": "Mobile selected Settings navigation",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "f871b9d7e23769e2bf1a35b5f19c267f0aa87ee7e328435c7cd4cc9c06826124"
+    },
+    {
+      "path": "light-38-mobile-tag-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "38-mobile-tag-dialog",
+      "label": "Mobile tag dialog",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "0ac97523f47eaf1c6c8be2a6d85e6b3b58d65f15e9cfdcf4ac84117774a195c7"
+    },
+    {
+      "path": "light-39-narrow-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "39-narrow-timeline",
+      "label": "320 px timeline",
+      "theme": "light",
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "width": 320,
+      "height": 760,
+      "sha256": "0c3d73e5de037577f44db93733e36d6a8814e6f440907dd7c33ee9ed81ad6b01"
+    },
+    {
+      "path": "light-40-narrow-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "40-narrow-menu",
+      "label": "320 px navigation open",
+      "theme": "light",
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "width": 320,
+      "height": 760,
+      "sha256": "fcb0de6e43fec739b45cb77e90f3003bc3eefc711342ee3c0bd4419c104cb5ce"
+    },
+    {
+      "path": "dark-01-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "01-timeline",
+      "label": "Desktop timeline",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "83b087fa2297361dd1f52a235a6977b0f46cbe255f467a76e61190c0ebaf5886"
+    },
+    {
+      "path": "dark-02-composer-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "02-composer-focus",
+      "label": "Focused composer",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "f6b075a1adeed1c6da06c7fa34e01dd2ee63f2a030b52574a12e7d778e7faab3"
+    },
+    {
+      "path": "dark-03-expiry-selection.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "03-expiry-selection",
+      "label": "Expiry menu and selected option",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "c611cb8b58b68c2796be1f01786113e64ed20fefcb4751d0e180bf30fed9e931"
+    },
+    {
+      "path": "dark-04-action-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "04-action-menu",
+      "label": "Timeline actions menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "3a8938224615179d38b44f1cfa95747ae324f6ea207f04c26dc25b50a5ea7c23"
+    },
+    {
+      "path": "dark-05-message-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "05-message-menu",
+      "label": "Message context menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "60f24d1b4a4877e8066ef7a4ca0ceaa994a99c2a7320c3c33d8ca6e234d4d863"
+    },
+    {
+      "path": "dark-06-message-editor.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "06-message-editor",
+      "label": "Posted-text editor",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "720cb287fe7e4af9fe991894c0dfb8f0a37e4dc296629d4d7a12cfae215544c8"
+    },
+    {
+      "path": "dark-07-queue.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "07-queue",
+      "label": "Two queued files",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "e731114edb3a8564966837439ded47ff83b3f1f382fa35940b830cfb38414f46"
+    },
+    {
+      "path": "dark-08-selection.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "08-selection",
+      "label": "Selected message",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "93627fb739d5639132e1f56093e6c49f51d6d8bdc7105c918cb5aa9a29f34ff5"
+    },
+    {
+      "path": "dark-09-selection-actions.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "09-selection-actions",
+      "label": "Selected message actions",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "72ffaa0e289aae904f242dc268d151270923ecdd72144018167132df249cca4f"
+    },
+    {
+      "path": "dark-10-delete-confirmation.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "10-delete-confirmation",
+      "label": "Delete confirmation",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "ad3cd32771dc8ad074cf0930d8189a0c8f56d0eed2af4caa3bf0b4286ef98845"
+    },
+    {
+      "path": "dark-11-filter-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "11-filter-menu",
+      "label": "Content filter menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "a3fd69132501ff706ea191ad8cbcd7d00d7bc13ce208403a202d619597755f03"
+    },
+    {
+      "path": "dark-12-timeline-management.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "12-timeline-management",
+      "label": "Manage timelines",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "3bdaaa2a0de5967e20de08cf7575f70888f228b5ecc5e4ed103ac77d54a12b9e"
+    },
+    {
+      "path": "dark-13-new-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "13-new-timeline",
+      "label": "Create timeline dialog",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "e152a63b2ebed9b2a2800642edf7a02c6b708e15283b514f1159b9370a2f579c"
+    },
+    {
+      "path": "dark-14-search.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "14-search",
+      "label": "Search results",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "3bf7c17a22a5f4d8de4978f1eae7d2a781f52952174461a455916a15e207d9a4"
+    },
+    {
+      "path": "dark-15-favorites.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "15-favorites",
+      "label": "Shared favorites",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "e166c679cf3227d36d56d36866188c4d567bf6e5908b32d01716caa2e9271060"
+    },
+    {
+      "path": "dark-16-tags.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "16-tags",
+      "label": "Tag management",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "0f9672d7cbdd90da5f494201b52270da8452278d37895c53004cd6700d8fe882"
+    },
+    {
+      "path": "dark-17-tag-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "17-tag-dialog",
+      "label": "Tag name and color dialog",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "8b8061900d65f173123e89b7c307ea5db00e20e0bf0616f911952f366571914d"
+    },
+    {
+      "path": "dark-18-devices.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "18-devices",
+      "label": "Devices and connection instructions",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "74e22043f24b419d5e486f503391464a54d268e5c4bb24aca8c5c461254d020c"
+    },
+    {
+      "path": "dark-19-export.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "19-export",
+      "label": "Export choices",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "70f268fed33d0c16bbd67b1c4b06c090c07eacd411dc6cc68a14d8d20189b801"
+    },
+    {
+      "path": "dark-20-settings-profile.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "20-settings-profile",
+      "label": "Settings and profile",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "6f4e4dfda3b95257b4d1b6b701b2abae01fff8613c8c58023f4861c883e4fa77"
+    },
+    {
+      "path": "dark-21-settings-appearance.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "21-settings-appearance",
+      "label": "Appearance and preview",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "5eb40cf29ad036b5573b9fa4dff8ed14f5a1680388bc1f67909bdf0ca8d8aedb"
+    },
+    {
+      "path": "dark-22-field-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "22-field-focus",
+      "label": "Focused appearance control",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "5eb40cf29ad036b5573b9fa4dff8ed14f5a1680388bc1f67909bdf0ca8d8aedb"
+    },
+    {
+      "path": "dark-23-settings-content.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "23-settings-content",
+      "label": "Timeline content settings",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "9fc09cb4535a25bee9b95e85d531acf12b38cbe033d5314a6a9f6ddab5d94678"
+    },
+    {
+      "path": "dark-24-settings-limits.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "24-settings-limits",
+      "label": "File and image limits",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "d3f1d53ce74447b66bb8cb40d85255f1a89225f5154710156d951cab37829c15"
+    },
+    {
+      "path": "dark-25-settings-features.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "25-settings-features",
+      "label": "Feature preferences",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "39eb891273c985ca30130ad4e8b64e07ab74850940e3017c851925d6d989f72c"
+    },
+    {
+      "path": "dark-26-settings-writing.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "26-settings-writing",
+      "label": "Writing and notification preferences",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "7e3e081f124e90299a5e3be6bf5d25a8e281d27c4cd6d2093338f1773003ce08"
+    },
+    {
+      "path": "dark-27-settings-access.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "27-settings-access",
+      "label": "Access settings",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "4c05391dc69bc4e88130244700aea4bca19971d0cc4867818f6382a7d4fa089a"
+    },
+    {
+      "path": "dark-28-settings-integrations.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "28-settings-integrations",
+      "label": "Integration settings",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "db9755d57d2c50fa5af1b9ef978e9e34b50494456413e5a0307e7b5fb9f8ff79"
+    },
+    {
+      "path": "dark-29-token-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "29-token-dialog",
+      "label": "API token management dialog",
+      "theme": "dark",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "width": 1280,
+      "height": 840,
+      "sha256": "26f0f5afcd712cdaf92a899676f1eba783200852f1f7524df81c3fceb9162cc7"
+    },
+    {
+      "path": "dark-30-mobile-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "30-mobile-timeline",
+      "label": "Mobile timeline",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "761040cd901c0a0d7fcca9b2418d9b9860f093e500ae32eac3f10668ae1ee7e0"
+    },
+    {
+      "path": "dark-31-mobile-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "31-mobile-menu",
+      "label": "Mobile navigation open",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "cedbcaec19952646e04b3dd03777d54352de50aeb169f5b3bf1cb5fece90c258"
+    },
+    {
+      "path": "dark-32-mobile-composer-focus.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "32-mobile-composer-focus",
+      "label": "Mobile focused composer",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "a93ca1a86ccdcea3290bc8a405eb6195eed9fc3feadf406eda397c655c098a83"
+    },
+    {
+      "path": "dark-33-mobile-queue.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "33-mobile-queue",
+      "label": "Mobile queued files",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "d1b266cd46019d261090296985037a91fd88e3158489cdc381a88a3b64d47961"
+    },
+    {
+      "path": "dark-34-mobile-action-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "34-mobile-action-menu",
+      "label": "Mobile timeline actions",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "eea1c3cc18e07f0f474e6af7b03d8f76417837965c5467dec98abaaeaa57debd"
+    },
+    {
+      "path": "dark-35-mobile-filter-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "35-mobile-filter-menu",
+      "label": "Mobile content filter",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "91788b0c7b3f854649c299827f6cd167a4dadb097b2c55c8793ef5ec45a223a5"
+    },
+    {
+      "path": "dark-36-mobile-settings.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "36-mobile-settings",
+      "label": "Mobile settings",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "23d87213b544fd7c696c0d03cb0241ca4e459afdc51f9429fb968eca5b83e448"
+    },
+    {
+      "path": "dark-37-mobile-settings-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "37-mobile-settings-menu",
+      "label": "Mobile selected Settings navigation",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "7617a4db1b46df9dce578555ae9d065d3777107be89fdba491affc612f58898b"
+    },
+    {
+      "path": "dark-38-mobile-tag-dialog.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "38-mobile-tag-dialog",
+      "label": "Mobile tag dialog",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "height": 844,
+      "sha256": "3ec7a21586f75b07336b186a1418112bc0ee03712552794c29eb3fd414f3c775"
+    },
+    {
+      "path": "dark-39-narrow-timeline.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "39-narrow-timeline",
+      "label": "320 px timeline",
+      "theme": "dark",
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "width": 320,
+      "height": 760,
+      "sha256": "54267adf03dbcbbf7c74a1bbac660bd196dc61688ea7c9a8a0e782a48416e488"
+    },
+    {
+      "path": "dark-40-narrow-menu.png",
+      "phase": "after",
+      "sourceSha": "53947e79762ab41d9c8f1205ba6e7c6485f88912",
+      "platform": "web",
+      "scene": "40-narrow-menu",
+      "label": "320 px navigation open",
+      "theme": "dark",
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "width": 320,
+      "height": 760,
+      "sha256": "6c5e9f91c3fb030d8b1382140252998dab70da3275a879ec0f040a4472688b8c"
+    }
+  ],
+  "checks": [
+    {
+      "theme": "light",
+      "composer": {
+        "draft": "Keep this draft while changing theme.",
+        "same": true,
+        "focused": true,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "sameEditor": true,
+      "drawerBrandVisibleOnlyWhenExpanded": true
+    },
+    {
+      "theme": "dark",
+      "composer": {
+        "draft": "Keep this draft while changing theme.",
+        "same": true,
+        "focused": true,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "sameEditor": true,
+      "drawerBrandVisibleOnlyWhenExpanded": true
+    }
+  ],
+  "pageErrors": [],
+  "physicalDeviceAcceptance": false
+}

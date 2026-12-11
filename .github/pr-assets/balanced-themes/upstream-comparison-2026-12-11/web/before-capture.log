@@ -1,0 +1,89 @@
+captured light-01-timeline.png
+captured light-02-composer-focus.png
+captured light-03-expiry-selection.png
+captured light-04-action-menu.png
+captured light-05-message-menu.png
+captured light-06-message-editor.png
+captured light-07-queue.png
+captured light-08-selection.png
+captured light-09-selection-actions.png
+captured light-10-delete-confirmation.png
+captured light-11-filter-menu.png
+captured light-12-timeline-management.png
+captured light-13-new-timeline.png
+captured light-14-search.png
+captured light-15-favorites.png
+captured light-16-tags.png
+captured light-17-tag-dialog.png
+captured light-18-devices.png
+captured light-19-export.png
+captured light-20-settings-profile.png
+captured light-21-settings-appearance.png
+captured light-22-field-focus.png
+captured light-23-settings-content.png
+captured light-24-settings-limits.png
+captured light-25-settings-features.png
+captured light-26-settings-writing.png
+captured light-27-settings-access.png
+captured light-28-settings-integrations.png
+captured light-29-token-dialog.png
+captured light-30-mobile-timeline.png
+captured light-31-mobile-menu.png
+captured light-32-mobile-composer-focus.png
+captured light-33-mobile-queue.png
+captured light-34-mobile-action-menu.png
+captured light-35-mobile-filter-menu.png
+captured light-36-mobile-settings.png
+captured light-37-mobile-settings-menu.png
+captured light-38-mobile-tag-dialog.png
+captured light-39-narrow-timeline.png
+captured light-40-narrow-menu.png
+captured dark-01-timeline.png
+captured dark-02-composer-focus.png
+captured dark-03-expiry-selection.png
+captured dark-04-action-menu.png
+captured dark-05-message-menu.png
+captured dark-06-message-editor.png
+captured dark-07-queue.png
+captured dark-08-selection.png
+captured dark-09-selection-actions.png
+captured dark-10-delete-confirmation.png
+captured dark-11-filter-menu.png
+captured dark-12-timeline-management.png
+captured dark-13-new-timeline.png
+captured dark-14-search.png
+captured dark-15-favorites.png
+captured dark-16-tags.png
+captured dark-17-tag-dialog.png
+captured dark-18-devices.png
+captured dark-19-export.png
+captured dark-20-settings-profile.png
+captured dark-21-settings-appearance.png
+captured dark-22-field-focus.png
+captured dark-23-settings-content.png
+captured dark-24-settings-limits.png
+captured dark-25-settings-features.png
+captured dark-26-settings-writing.png
+captured dark-27-settings-access.png
+captured dark-28-settings-integrations.png
+captured dark-29-token-dialog.png
+captured dark-30-mobile-timeline.png
+captured dark-31-mobile-menu.png
+captured dark-32-mobile-composer-focus.png
+captured dark-33-mobile-queue.png
+captured dark-34-mobile-action-menu.png
+captured dark-35-mobile-filter-menu.png
+captured dark-36-mobile-settings.png
+captured dark-37-mobile-settings-menu.png
+captured dark-38-mobile-tag-dialog.png
+captured dark-39-narrow-timeline.png
+captured dark-40-narrow-menu.png
+✔ upstream to final: extensive Light and Dark browser gallery (24451.684825ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25298.567186
