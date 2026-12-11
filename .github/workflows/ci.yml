@@ -1,10 +1,10 @@
-name: Android balanced themes review
+name: Android refined themes review
 
 on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Exact published balanced-themes product commit
+        description: Exact published refined-themes product commit
         required: true
         type: string
 
@@ -12,12 +12,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ferry-android-theme-review-${{ github.ref }}
+  group: ferry-android-theme-refinement-${{ github.ref }}
   cancel-in-progress: false
 
 env:
   HEAD_SHA: ${{ inputs.source_sha }}
-  BASE_SHA: 3f270fbc5bf554e11168b834762f21c0c4811419
+  BASE_SHA: c4a193fa12b537eca39c31f0ed99df0f9fc33cf5
   TZ: UTC
 
 jobs:
@@ -32,11 +32,11 @@ jobs:
           ref: ${{ inputs.source_sha }}
           path: head
           persist-credentials: false
-      - name: Check out the exact upstream baseline
+      - name: Check out the previous visual implementation
         id: base
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: 3f270fbc5bf554e11168b834762f21c0c4811419
+          ref: c4a193fa12b537eca39c31f0ed99df0f9fc33cf5
           path: base
           persist-credentials: false
       - name: Verify sources and seed the comparison-only baseline fixture
@@ -52,11 +52,11 @@ jobs:
           import shutil
           from pathlib import Path
 
-          BASE = "3f270fbc5bf554e11168b834762f21c0c4811419"
+          BASE = "c4a193fa12b537eca39c31f0ed99df0f9fc33cf5"
           HEAD = os.environ["HEAD_SHA"]
           assert re.fullmatch(r"[0-9a-f]{40}", HEAD), "An exact published commit is required"
           assert os.environ["ACTUAL_HEAD"] == HEAD, "Head checkout does not match the requested source"
-          assert os.environ["ACTUAL_BASE"] == BASE, "Baseline checkout does not match upstream base"
+          assert os.environ["ACTUAL_BASE"] == BASE, "Baseline checkout does not match the previous visual implementation"
           evidence = Path(os.environ["RUNNER_TEMP"]) / "ferry-android-theme-evidence"
           evidence.mkdir(parents=True, exist_ok=True)
 
@@ -74,33 +74,9 @@ jobs:
           package = Path("android/app/src/test/java/com/max1874/ferry")
           fixture = head / package / "ThemeReviewUiTest.kt"
           base_fixture = base / package / fixture.name
-          assert not base_fixture.exists(), "Baseline must not already contain the comparison fixture"
+          # This baseline already owns FerryTheme; overlay the same capture fixture only.
+          # Production definitions and components remain byte-for-byte untouched.
           shutil.copy2(fixture, base_fixture)
-          adapter = base / package / "BaselineThemeAdapter.kt"
-          assert not adapter.exists()
-          adapter.write_text('''package com.max1874.ferry
-
-          import androidx.compose.foundation.isSystemInDarkTheme
-          import androidx.compose.material3.ColorScheme
-          import androidx.compose.material3.MaterialTheme
-          import androidx.compose.runtime.Composable
-          import androidx.compose.runtime.remember
-
-          /**
-           * Comparison-only test adapter: reads the baseline's real compiled production palette.
-           * The baseline's main sources and its existing components are not changed.
-           */
-          @Composable
-          internal fun FerryTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-              val scheme = remember(darkTheme) {
-                  val field = Class.forName("com.max1874.ferry.FerryAppKt")
-                      .getDeclaredField(if (darkTheme) "darkScheme" else "lightScheme")
-                  field.isAccessible = true
-                  field.get(null) as ColorScheme
-              }
-              MaterialTheme(colorScheme = scheme, content = content)
-          }
-          ''')
           assert product_files(base) == before, "Comparison overlay changed baseline product sources"
           provenance = {
               "source_commit": HEAD,
@@ -108,10 +84,9 @@ jobs:
               "method": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
               "physical_device_acceptance": False,
               "viewport": "360 x 1000 dp at mdpi; synthetic content",
-              "baseline_overlay": "One identical UI test fixture and a test-only adapter reading the baseline's compiled production ColorSchemes by reflection",
+              "baseline_overlay": "Only the current synthetic capture fixture; the baseline uses its own production FerryTheme and components",
               "fixture_sha256": sha(fixture),
               "baseline_fixture_sha256": sha(base_fixture),
-              "baseline_adapter_sha256": sha(adapter),
               "baseline_product_before": before,
               "head_product": product_files(head),
               "head_test_overlay": None,
@@ -187,7 +162,7 @@ jobs:
                   totals["suites"] += 1
                   for key in ("tests", "failures", "errors", "skipped"):
                       totals[key] += int(suite.get(key, 0))
-              if not totals["tests"] or totals["failures"] or totals["errors"]:
+              if not totals["tests"] or totals["failures"] or totals["errors"] or totals["skipped"]:
                   errors.append(f"{label}: missing or failed unit test results")
               return totals
 
@@ -209,7 +184,7 @@ jobs:
           head_tests = copy_tests("head")
           base_images = copy_images("base")
           head_images = copy_images("head")
-          scenes = ("messages-queue", "navigation", "navigation-menu", "settings-preview", "message-menu", "delete-dialog", "token-dialog", "token-scope-menu", "export-options")
+          scenes = ("messages-queue", "navigation", "navigation-menu", "settings-preview", "message-menu", "delete-dialog", "token-dialog", "token-scope-menu", "export-options", "settings-choice-menu")
           expected = {f"android-theme-{scene}-{mode}.png" for scene in scenes for mode in ("light", "dark")}
           pairs = []
           for name in sorted(expected):
@@ -262,7 +237,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ferry-android-balanced-themes-${{ inputs.source_sha }}
+          name: ferry-android-refined-themes-${{ inputs.source_sha }}
           path: ${{ runner.temp }}/ferry-android-theme-evidence/
           if-no-files-found: error
           retention-days: 14
