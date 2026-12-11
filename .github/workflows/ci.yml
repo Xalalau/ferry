@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      FERRY_SOURCE_COMMIT: b08d98968705ebae18c9348efaa1caf7b98b046a
+      FERRY_SOURCE_COMMIT: 53947e79762ab41d9c8f1205ba6e7c6485f88912
       FERRY_SOURCE_REF: refs/heads/work/ferry-main-integration
-      FERRY_ANDROID_TREE: abad14069062b78722f333de59ba17821ea4d0ea
+      FERRY_ANDROID_TREE: e767fbefded7b09903b55e0c277fddd5665791cc
       FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: b08d98968705ebae18c9348efaa1caf7b98b046a
+          ref: 53947e79762ab41d9c8f1205ba6e7c6485f88912
           persist-credentials: false
       - name: Verify source checkout
         env:
@@ -198,7 +198,7 @@ jobs:
               "signing_identity_persistence":"GitHub encrypted repository secrets dedicated to this review test",
               "upgrade_compatible_with_previous_debug_apks":False,
               "same_test_certificate_as_previous_release":True,
-              "previous_release_source_commit":"9513213cc0b590347158577c565c759022db76ab",
+              "previous_release_source_commit":"b08d98968705ebae18c9348efaa1caf7b98b046a",
               "test_results":totals,
               "lint_results":severity,
               "java_runtime":checked(["java","-version"]).strip()
@@ -210,7 +210,7 @@ jobs:
               "Final-main delivery requires a separate confirmation that main points to this exact commit.\n"
               "Build variant: release. Debuggable: false. Minimum Android API: 26 (Android 8.0).\n"
               "This artifact contains the APK and public build evidence only.\n"
-              "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier 9513213 Release APK and cannot update the earlier Debug APKs in place.\n"
+              "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier b08d989 Release APK and cannot update the earlier Debug APKs in place.\n"
               "The checkout commit, existing Debug unit tests, Release lint/build, APK signature/certificate, non-debuggable flag, alignment and digest were verified during the job.\n"
           )
           allowed={apk_name,"test-summary.json","lint-summary.json","signature-verification.txt","alignment-verification.txt","apk-badging.txt","provenance.json","README.md","certificate-fingerprint.txt","source-inputs.json"}
@@ -242,7 +242,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ferry-themed-review-release-finalcandidate-b08d989
+          name: ferry-themed-review-release-finalcandidate-53947e7
           path: ${{ runner.temp }}/ferry-review-release-artifact/
           if-no-files-found: error
           retention-days: 14
