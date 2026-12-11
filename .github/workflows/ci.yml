@@ -102,7 +102,10 @@ jobs:
               "base_commit": BASE,
               "method": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics; production Compose components",
               "physical_device_acceptance": False,
-              "viewport": "360 x 1000 dp at mdpi; synthetic content",
+              "viewport": "360 x 1000 dp at mdpi; six platform-width dialog scenes use 320 x 1000 dp identically in Before/After; synthetic content",
+              "dialog_viewport_workaround": {"issue": "https://github.com/robolectric/robolectric/issues/8460",
+                  "width_dp": 320, "height_dp": 1000, "production_modified": False,
+                  "scenes": ["tags", "tag-editor", "edit-dialog", "edit-conflict", "timeline-add-dialog", "timeline-remove-dialog"]},
               "baseline_repository": "max1874/ferry",
               "baseline_role": "exact upstream Before",
               "head_repository": "Xalalau/ferry",
@@ -195,6 +198,11 @@ jobs:
                   errors.append(f"{label}: missing or failed unit test results")
               return totals
 
+          scenes = ('composer-attachments-menu', 'composer-expiry-menu', 'composer-focused', 'composer-resting', 'delete-dialog', 'device-revoke-dialog', 'devices', 'edit-conflict', 'edit-dialog', 'export-options', 'message-menu', 'messages-queue', 'navigation', 'navigation-menu', 'search-results', 'search-tags-menu', 'search-types-menu', 'selection', 'selection-actions-menu', 'settings-access', 'settings-appearance', 'settings-choice-menu', 'settings-preview', 'settings-profile', 'settings-timeline', 'tag-editor', 'tags', 'timeline', 'timeline-add-dialog', 'timeline-drawer', 'timeline-empty', 'timeline-more-menu', 'timeline-remove-dialog', 'token-dialog', 'token-scope-menu')
+          expected = {f"android-theme-{scene}-{mode}.png" for scene in scenes for mode in ("light", "dark")}
+          compact_dialog_scenes = ("tags", "tag-editor", "edit-dialog", "edit-conflict", "timeline-add-dialog", "timeline-remove-dialog")
+          compact_images = {f"android-theme-{scene}-{mode}.png" for scene in compact_dialog_scenes for mode in ("light", "dark")}
+
           def copy_images(label):
               source = Path("/tmp/ferry-theme-review-" + label)
               target = evidence / label
@@ -206,15 +214,20 @@ jobs:
                   width, height = struct.unpack(">II", data[16:24])
                   assert width > 0 and height > 0
                   shutil.copy2(image, target / image.name)
-                  images[image.name] = {"sha256": sha(image), "bytes": len(data), "width": width, "height": height}
+                  images[image.name] = {"sha256": sha(image), "bytes": len(data), "width": width, "height": height,
+                      "capture_viewport_dp": {"width": 320 if image.name in compact_images else 360, "height": 1000, "density": "mdpi"} if image.name in expected else None,
+                      "source_commit": os.environ["BASE_SHA"] if label == "base" else os.environ["HEAD_SHA"]}
+              hashes = collections.defaultdict(list)
+              for name, info in images.items():
+                  if name in expected: hashes[info["sha256"]].append(name)
+              for duplicates in hashes.values():
+                  if len(duplicates) > 1: errors.append(f"Duplicate comparison scene pixels in {label}: {duplicates}")
               return images
 
           base_tests = copy_tests("base")
           head_tests = copy_tests("head")
           base_images = copy_images("base")
           head_images = copy_images("head")
-          scenes = ('composer-attachments-menu', 'composer-expiry-menu', 'composer-focused', 'composer-resting', 'delete-dialog', 'device-revoke-dialog', 'devices', 'edit-conflict', 'edit-dialog', 'export-options', 'message-menu', 'messages-queue', 'navigation', 'navigation-menu', 'search-results', 'search-tags-menu', 'search-types-menu', 'selection', 'selection-actions-menu', 'settings-access', 'settings-appearance', 'settings-choice-menu', 'settings-preview', 'settings-profile', 'settings-timeline', 'tag-editor', 'tags', 'timeline', 'timeline-add-dialog', 'timeline-drawer', 'timeline-empty', 'timeline-more-menu', 'timeline-remove-dialog', 'token-dialog', 'token-scope-menu')
-          expected = {f"android-theme-{scene}-{mode}.png" for scene in scenes for mode in ("light", "dark")}
           if set(base_images) != expected:
               errors.append("Baseline capture set differs from the 35-scene/two-theme contract")
           pairs = []

@@ -24,6 +24,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDialog
@@ -164,18 +168,30 @@ class ThemeReviewUiTest {
             features = ServerFeatures(senderNames = true, senderPhotos = true))
         show { SettingsScreen(state, model, onPickPhoto = {}) }
         bothThemes { mode ->
-            compose.onNodeWithText("Local profile").performScrollTo().assertIsDisplayed()
-            compose.onNode(isDialog()).saveUiScreenshot("android-theme-settings-profile-$mode.png")
-            compose.onNodeWithText("Appearance", substring = false).performScrollTo().assertIsDisplayed()
-            compose.onNode(isDialog()).saveUiScreenshot("android-theme-settings-appearance-$mode.png")
-            compose.onNodeWithText("I’ll bring the map.").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText("Appearance preview").assertIsDisplayed()
-            compose.onNode(isDialog()).saveUiScreenshot("android-theme-settings-preview-$mode.png")
-            compose.onNodeWithText("Timeline content").performScrollTo().assertIsDisplayed()
-            compose.onNode(isDialog()).saveUiScreenshot("android-theme-settings-timeline-$mode.png")
-            compose.onNodeWithText("Shared access password").performScrollTo().assertIsDisplayed()
-            compose.onNode(isDialog()).saveUiScreenshot("android-theme-settings-access-$mode.png")
+            captureSettingsSection("Local profile", "settings-profile", mode, resetToTop = true)
+            captureSettingsSection("Appearance", "settings-appearance", mode)
+            captureSettingsSection("Appearance preview", "settings-preview", mode)
+            compose.onNodeWithText("I’ll bring the map.").assertIsDisplayed()
+            captureSettingsSection("Timeline content", "settings-timeline", mode)
+            captureSettingsSection("Shared access password", "settings-access", mode)
         }
+    }
+
+    private fun captureSettingsSection(label: String, scene: String, mode: String, resetToTop: Boolean = false) {
+        // performScrollTo only makes a label visible; two adjacent sections can remain in the same
+        // viewport. Align the requested section using the production scroll container's semantics.
+        val scroll = compose.onNode(hasScrollAction() and hasAnyDescendant(hasText("Local profile")))
+        val target = compose.onNodeWithText(label, substring = false)
+        if (resetToTop) {
+            val position = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+            scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -position) }
+        } else {
+            target.performScrollTo()
+            val delta = target.fetchSemanticsNode().boundsInRoot.top - scroll.fetchSemanticsNode().boundsInRoot.top
+            scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, delta) }
+        }
+        target.assertIsDisplayed()
+        compose.onNode(isDialog()).saveUiScreenshot("android-theme-$scene-$mode.png")
     }
 
     @Test fun settingsChoicesAndDisabledControlsUseProductionMenus() {
@@ -298,6 +314,9 @@ class ThemeReviewUiTest {
         }
     }
 
+    // Robolectric #8460: platform-width Dialog + TextField can oscillate above the default 320dp.
+    // Keep the production dialog untouched; both comparison revisions use the same viewport.
+    @Config(qualifiers = "w320dp-h1000dp-mdpi")
     @Test fun messageEditingAndConflictKeepDraftAndRecoveryActionsVisible() {
         val latest = mutableStateOf(outgoing)
         val draft = "I’ll bring a second map and the picnic."
@@ -314,6 +333,9 @@ class ThemeReviewUiTest {
         }
     }
 
+    // Robolectric #8460: platform-width Dialog + TextField can oscillate above the default 320dp.
+    // Keep the production dialog untouched; both comparison revisions use the same viewport.
+    @Config(qualifiers = "w320dp-h1000dp-mdpi")
     @Test fun timelineAddAndDestructiveConfirmationUseProductionForms() {
         val timeline = TimelineInfo("3".repeat(32), "Travel plans")
         val editor = mutableStateOf(TimelineEditor(TimelineEdit.Add))
@@ -333,6 +355,9 @@ class ThemeReviewUiTest {
         }
     }
 
+    // Robolectric #8460: platform-width Dialog + TextField can oscillate above the default 320dp.
+    // Keep the production dialog untouched; both comparison revisions use the same viewport.
+    @Config(qualifiers = "w320dp-h1000dp-mdpi")
     @Test fun tagsAndTheColorEditorUseProductionScreens() {
         val panel = mutableStateOf(TagsPanel())
         show { TagsScreen(base.copy(tagsPanel = panel.value), model) }
