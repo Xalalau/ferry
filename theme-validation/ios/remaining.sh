@@ -45,7 +45,11 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for
     'baseline_dark_journey_result':'failed; only the original eight named captures are reused',
     'prior_candidate_partial_run':'https://github.com/Xalalau/ferry/actions/runs/48702262280',
     'prior_candidate_partial_result':'a740 build and three color/probe tests passed; broad UI journey failed in Files after Light/Dark captures; native tint did not use the intended asset.',
-    'scope':'Only the new integrated candidate is compiled/tested. Its changed tint binding justifies recapturing the affected Light/Dark matrix and rerunning the same three color/probe tests. Prior builds/baselines remain separate evidence.',
+    'executed_functional_run':'https://github.com/Xalalau/ferry/actions/runs/48710579911',
+    'executed_functional_workflow':'e6a813f13d02d1d7063e94833941b4893a080aaa',
+    'executed_functional_result':'Candidate build, two FerryThemeTests, one tag probe and three original UI journeys passed in the preserved job log. The overall job failed because both artifact uploads could not resolve DNS; its PNG/JSON artifacts are unavailable.',
+    'executed_functional_log_sha256':'dd35c7c01405e600ca01fe2e4d1b033fcbaa5be3394de64001a7d66717349bcf',
+    'scope':'Visual evidence recovery only on the identical candidate. A fresh runner requires build-for-testing. Two focused capture methods recover ten app screenshots and four action frames; the unchanged tag probe is repeated only to recover its missing JSON and two atlases. No original functional journey or FerryThemeTests is repeated, and no unique-test counts are added.',
     'boundary':'serial Simulator/XCTest; no physical-device acceptance'},indent=2)+'\n')
 PY
   sw_vers > "$output/runner.txt"
@@ -102,14 +106,13 @@ run_xcode() {
   local bundle="$output/$label.xcresult"
   if test -d "$bundle"; then
     xcrun xcresulttool get test-results summary --path "$bundle" > "$output/$label.summary.json" 2> "$output/$label.summary-error.txt" || true
-    if [[ "$label" == *ui-* || "$label" = candidate-colors ]]; then
+    if [[ "$label" == *ui-* || "$label" = candidate-probe ]]; then
       mkdir -p "$output/$label-screenshots"
       xcrun xcresulttool export attachments --path "$bundle" --output-path "$output/$label-screenshots" > "$output/$label.export.log" 2>&1
     fi
   fi
-  if [[ "$label" == *ui-* || "$label" = candidate-colors ]]; then
+  if [[ "$label" == *ui-* || "$label" = candidate-probe ]]; then
     local expected=1
-    if test "$label" = candidate-colors; then expected=3; fi
     set +e
     python3 - "$output" "$label" "$expected" "$result" <<'PY'
 from pathlib import Path
@@ -181,7 +184,7 @@ if test "$stage" = finalize; then
   fi
   # A hard step deadline can stop run_xcode before it exports existing attachments.
   # Recover readable results here; this performs no Simulator/build/test action.
-  for bundle in "$output"/*ui-*.xcresult "$output"/candidate-colors.xcresult; do
+  for bundle in "$output"/*ui-*.xcresult "$output"/candidate-probe.xcresult; do
     test -d "$bundle" || continue
     label=$(basename "$bundle" .xcresult)
     if ! test -s "$output/$label.summary.json"; then
@@ -222,7 +225,7 @@ for source in sorted(root.glob('*-screenshots')):
                 shutil.copy2(file,target/file.name)
                 retained.append(dict(entry,path=str((target/file.name).relative_to(review)),sha256=digest(file)))
 (review/'selected-attachments.json').write_text(json.dumps({'attachments':retained,
-    'full_results_artifact':'ferry-ios-theme-xcresults','note':'Full xcresults retain all original attachments. Review avoids duplicate videos and serialized UI snapshots.'},indent=2)+'\n')
+    'full_results_artifact':None,'note':'Raw xcresults remain runner-local. Only the allowlisted synthetic PNG/JSON recovery bundle is transported, with whole-archive and per-file verification.'},indent=2)+'\n')
 (review/'full-xcresult-SHA256SUMS').write_text(native_hashes)
 files=[p for p in sorted(review.rglob('*')) if p.is_file() and p.name!='SHA256SUMS']
 (review/'SHA256SUMS').write_text(''.join(digest(p)+'  '+str(p.relative_to(review))+'\n' for p in files))
@@ -239,25 +242,22 @@ case "$stage" in
     run_xcode candidate-build build-for-testing -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
       -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-build.xcresult" FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
-  candidate-colors)
-    run_xcode candidate-colors test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-colors.xcresult" \
-      -only-testing:FerryTests/FerryThemeTests -only-testing:FerryTests/ThemeTagRendering FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+  candidate-probe)
+    run_xcode candidate-probe test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/candidate-probe.xcresult" \
+      -only-testing:FerryTests/ThemeTagRendering FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   candidate-ui)
     start_fixture after "$candidate_derived"
     xcrun simctl ui "$device" appearance light
-    run_xcode after-ui-light-dark test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/after-ui-light-dark.xcresult" \
-      -only-testing:FerryUITests/ThemeFinalScreenshots/testCandidateLightAndManualDark FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+    run_xcode visual-ui-light-dark test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/visual-ui-light-dark.xcresult" \
+      -only-testing:FerryUITests/ThemeFinalScreenshots/testRecoverPrincipalVisualEvidence FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     xcrun simctl ui "$device" appearance dark
-    run_xcode after-ui-system test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/after-ui-system.xcresult" \
-      -only-testing:FerryUITests/ThemeFinalScreenshots/testSystemDarkAndManualLight FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     xcrun simctl ui "$device" increase_contrast enabled
-    run_xcode after-ui-contrast test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/after-ui-contrast.xcresult" \
-      -only-testing:FerryUITests/ThemeFinalScreenshots/testIncreasedContrastDark FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+    run_xcode visual-ui-contrast test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/visual-ui-contrast.xcresult" \
+      -only-testing:FerryUITests/ThemeFinalScreenshots/testRecoverIncreasedContrastVisualEvidence FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   *) printf 'Unknown stage: %s\n' "$stage" >&2; exit 2 ;;
 esac

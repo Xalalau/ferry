@@ -1,4 +1,4 @@
-name: Ferry iOS remaining candidate theme validation
+name: Ferry iOS visual evidence recovery
 on:
   workflow_dispatch:
     inputs:
@@ -51,36 +51,61 @@ jobs:
         with:
           go-version-file: candidate/go.mod
           cache-dependency-path: candidate/go.sum
+      - name: Record bounded artifact DNS preflight
+        timeout-minutes: 1
+        run: python3 validation-source/theme-validation/ios/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
       - name: Prepare one existing Simulator and source manifests
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh prepare "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Build the integrated candidate and external probes
+      - name: Build identical candidate for focused visual recovery
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-build "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Check adaptive colors and rendered tag contrast
+      - name: Recover the existing tag probe data and atlases
         timeout-minutes: 8
-        run: bash validation-source/theme-validation/ios/remaining.sh candidate-colors "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Capture candidate Light Dark System and Increase Contrast
-        timeout-minutes: 30
+        run: bash validation-source/theme-validation/ios/remaining.sh candidate-probe "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
+      - name: Recover principal Light Dark and Increase Contrast screenshots
+        timeout-minutes: 15
         run: bash validation-source/theme-validation/ios/remaining.sh candidate-ui "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - name: Restore owned Simulator settings and package evidence
+      - name: Restore owned Simulator settings and export local evidence
         if: always()
         timeout-minutes: 5
         run: bash validation-source/theme-validation/ios/remaining.sh finalize "$GITHUB_WORKSPACE/candidate" "$GITHUB_WORKSPACE/visual" "$GITHUB_WORKSPACE/before"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Record final bounded artifact DNS diagnostic
         if: always()
+        timeout-minutes: 1
+        run: python3 validation-source/theme-validation/ios/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-final.json"
+      - name: Verify and bundle only synthetic PNG and JSON evidence
+        if: always()
+        timeout-minutes: 2
+        run: |
+          python3 validation-source/theme-validation/ios/visual_evidence_transport.py bundle \
+            --review "$RUNNER_TEMP/ferry-ios-theme-review" \
+            --output-dir "$RUNNER_TEMP/ferry-ios-visual-recovery" \
+            --archive "$RUNNER_TEMP/ferry-ios-visual-recovery.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-visual-recovery-transport.json" \
+            --dns-initial "$RUNNER_TEMP/ios-dns-initial.json" \
+            --dns-final "$RUNNER_TEMP/ios-dns-final.json" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --source-sha "$FERRY_THEME_CANDIDATE_SHA" --workflow-sha "$GITHUB_SHA"
+      - name: Preserve mandatory verified recovery copy in this job log
+        if: always()
+        timeout-minutes: 2
+        run: |
+          python3 validation-source/theme-validation/ios/visual_evidence_transport.py emit \
+            --archive "$RUNNER_TEMP/ferry-ios-visual-recovery.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-visual-recovery-transport.json"
+      - name: Upload the compact visual evidence through the normal artifact service
+        id: native_upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        continue-on-error: true
         with:
-          name: ferry-ios-theme-review
-          path: ${{ runner.temp }}/ferry-ios-theme-review/
+          name: ferry-ios-visual-recovery
+          path: ${{ runner.temp }}/ferry-ios-visual-recovery/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Record normal artifact transport outcome
         if: always()
-        with:
-          name: ferry-ios-theme-xcresults
-          path: |
-            ${{ runner.temp }}/ferry-ios-theme-evidence/*.xcresult/
-            ${{ runner.temp }}/ferry-ios-theme-evidence/source-manifests.json
-            ${{ runner.temp }}/ferry-ios-theme-evidence/XCRESULT_SHA256SUMS
-          if-no-files-found: warn
-          retention-days: 14
+        env:
+          NATIVE_UPLOAD_OUTCOME: ${{ steps.native_upload.outcome }}
+        run: printf 'Primary artifact upload outcome=%s. Mandatory log copy requires independent bytes/SHA/CRC verification before acceptance.\n' "$NATIVE_UPLOAD_OUTCOME"

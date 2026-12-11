@@ -107,6 +107,58 @@ final class ThemeFinalScreenshots: XCTestCase {
         app.terminate()
     }
 
+    /// Recover only the visual evidence lost to artifact DNS in run 48710579911.
+    /// The three original functional journeys already passed there and remain unselected.
+    func testRecoverPrincipalVisualEvidence() throws {
+        let app = launch()
+        try connect(app, onboarding: "recovery-onboarding", captureInputError: false)
+        for (choice, dark) in [("Light", false), ("Dark", true)] {
+            let mode = choice.lowercased()
+            try setTheme(choice, in: app)
+            try assertCanvas(dark: dark, in: app)
+            try assertDraft(in: app)
+            try captureAction(mode + "-timeline", appearance: mode, identifier: "send-message", in: app)
+
+            let posted = message(sent, in: app)
+            try reveal(posted, in: app)
+            posted.press(forDuration: 1)
+            try require(app.buttons["edit-message"])
+            app.buttons["edit-message"].tap()
+            let editor = app.textViews["edit-message-text"]
+            try require(editor)
+            replace(editor, with: sent + " (unsaved)")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.40)).tap()
+            capture(mode + "-editor", in: app)
+            app.navigationBars["Edit text"].buttons["Cancel"].tap()
+            try requireGone(app.navigationBars["Edit text"])
+            try requireGone(editor)
+            try timelineReady(app)
+            try requireHittable(app.textViews["message-input"])
+
+            try chooseMenu("Change server", in: app)
+            let address = app.textFields["change-server-address"]
+            try require(address)
+            try captureAction(mode + "-connection", appearance: mode, identifier: "connect-device", in: app)
+            app.buttons["cancel-change-server"].tap()
+            try requireGone(address)
+            try timelineReady(app)
+        }
+        app.terminate()
+    }
+
+    /// The host enables Dark and Increase Contrast; the prior method retains manual Dark.
+    /// This captures the representative Form only, without repeating the passed functional journey.
+    func testRecoverIncreasedContrastVisualEvidence() throws {
+        let app = launch()
+        try require(app.buttons["open-menu"], timeout: 20)
+        try assertCanvas(dark: true, in: app)
+        try assertDraft(in: app)
+        try openSettings(app)
+        try reveal(themePicker(app), in: app)
+        capture("increased-contrast-dark-settings", in: app)
+        app.terminate()
+    }
+
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
