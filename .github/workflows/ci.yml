@@ -152,7 +152,7 @@ jobs:
           package=re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'",badging,re.M)
           assert package,"No package metadata in APK badging"
           assert package.groups()==(metadata["applicationId"],str(entry["versionCode"]),entry["versionName"]),"APK package/version mismatch"
-          assert re.search(r"^sdkVersion:'26'\s*$",badging,re.M),"Unexpected minimum SDK"
+          assert re.search(r"^minSdkVersion:'26'\s*$",badging,re.M),"Unexpected minimum SDK"
           assert re.search(r"^targetSdkVersion:'35'\s*$",badging,re.M),"Unexpected target SDK"
           inputs=json.loads((Path(os.environ["RUNNER_TEMP"])/"ferry-release-build-inputs.json").read_text())
           after={name:hashlib.sha256((repo/name).read_bytes()).hexdigest() for name in inputs}
