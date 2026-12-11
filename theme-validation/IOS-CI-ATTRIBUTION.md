@@ -1,5 +1,7 @@
 # iOS CI contribution attribution
 
+> English | [简体中文](IOS-CI-ATTRIBUTION.zh-Hans.md)
+
 This additive record supplies the omitted AI attribution for the six iOS CI commits below. Their recorded author and committer are `xalalau <xalalau@outlook.com>`. ChatGPT contributed the CI helper implementation and validation work in those commits.
 
 | Immutable commit | Change |

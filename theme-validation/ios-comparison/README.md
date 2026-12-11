@@ -1,5 +1,7 @@
 # Paired iOS upstream comparison
 
+> English | [简体中文](README.zh-Hans.md)
+
 This fork-only external harness captures the real application on one existing iPhone 17 Pro Simulator (iOS 26.5, Xcode 26.6). It adds XCTest source files after hashing all original iOS files. It never changes a production source file, asset, palette or accessibility identifier.
 
 ## Frozen sources
@@ -15,7 +17,7 @@ Dispatch the workflow on ci/ferry-upstream-comparison-ios with comparison_role=b
 
 ## Scenes
 
-Each source captures the same 25 actual scenes in Light and Dark, for 50 app PNGs:
+The harness requests the same 25 actual scenes in Light and Dark from each source, targeting 50 app PNGs for complete coverage. Actual counts and any missing scenes remain explicit in each run receipt:
 
 - timeline; focused composer; queued file; sent file card
 - main navigation top and lower section; native overflow menu; selected message; message context menu; type filter menu
