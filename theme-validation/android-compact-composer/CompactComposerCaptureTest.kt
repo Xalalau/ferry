@@ -150,7 +150,16 @@ class CompactComposerCaptureTest {
 
     private fun assertNarrowResting() {
         if (baseline) assertStacked() else assertInline(writing = false)
-        compose.runOnIdle { assertEquals(if (baseline) 5 else 1, editor().maxLines) }
+        compose.runOnIdle {
+            val e = editor()
+            if (baseline) assertEquals(5, e.maxLines)
+            else {
+                val font = e.paint.fontMetricsInt
+                val textHeight = e.height - e.compoundPaddingTop - e.compoundPaddingBottom
+                assertTrue("The rendered compact hint and draft must occupy at most one native text row",
+                    textHeight <= font.bottom - font.top)
+            }
+        }
     }
 
     private fun assertStacked() {
@@ -189,6 +198,9 @@ class CompactComposerCaptureTest {
             JSONObject().put("scene", scene).put("theme", theme).put("composer_width_dp", width.value.value)
                 .put("editor", rect(editorBounds())).put("buttons", buttons).put("focused", e.hasFocus())
                 .put("text", e.text.toString()).put("min_lines", e.minLines).put("max_lines", e.maxLines)
+                .put("max_height_px", e.maxHeight).put("native_line_height_px", e.lineHeight)
+                .put("font_top_px", e.paint.fontMetricsInt.top).put("font_bottom_px", e.paint.fontMetricsInt.bottom)
+                .put("padding_top_px", e.compoundPaddingTop).put("padding_bottom_px", e.compoundPaddingBottom)
                 .put("selection_start", e.selectionStart).put("selection_end", e.selectionEnd)
                 .put("font_size_px", e.textSize).put("font_scale", e.resources.configuration.fontScale)
                 .put("png_sha256", MessageDigest.getInstance("SHA-256").digest(png.readBytes()).joinToString("") { "%02x".format(it) })
