@@ -9,7 +9,7 @@ This fork-only helper builds the pinned production app and adds an external XCTe
 - Before: unchanged `max1874/ferry` commit `ce377d0795f7665b83c8f5d5a668a06484d04855`.
 - After: `Xalalau/ferry` commit `1304fa436644e20849ca13c8530a6db5f860456f`.
 - Runner: `macos-26-intel`, Xcode 26.6, one existing iPhone 17 Pro Simulator on iOS 26.5, Dynamic Type Large, standard contrast, English locale.
-- One native build/test invocation and one Simulator at a time. The shared workflow concurrency group is `ferry-ios-theme-validation`. No clean build command or DerivedData directory ending in `.noindex` is used.
+- Each hosted machine runs one native build/test invocation and one Simulator at a time. The workflow concurrency group is `ferry-ios-theme-validation-${{ inputs.comparison_role }}`, with cancellation disabled. Before and After can run on separate GitHub-hosted machines; tests, appearances and native commands remain serial within each machine. No clean build command or DerivedData directory ending in `.noindex` is used.
 
 `pins.json` and the workflow pin the same exact commits. `run.sh` records every original iOS source hash before adding `CompactComposerScreenshots.swift`, then checks the hashes after execution. The app talks to its own Go server on loopback using disposable synthetic messages. The helper native-typechecks before it boots the Simulator or builds the server.
 
@@ -31,7 +31,7 @@ The complete 216-method After unit suite, including compact layout boundary regr
 
 ## Running and recovering
 
-Dispatch `.github/workflows/ci.yml` on this helper branch with `comparison_role=before` or `after` and `appearance=both`, `light` or `dark`, using the configured `novidades.sh raposa workflow run` wrapper. Dispatches serialize through the shared concurrency group. The workflow exports an allowlisted PNG/JSON artifact and a bounded verified recovery stream in its own job log. Do not print or return the recovery payload through MCP.
+Dispatch `.github/workflows/ci.yml` on this helper branch with `comparison_role=before` or `after` and `appearance=both`, `light` or `dark`, using the configured `novidades.sh raposa workflow run` wrapper. Dispatches serialize within each comparison role. Distinct roles may use independent hosted machines; they never add a second Simulator or concurrent xcodebuild to one machine. The workflow exports an allowlisted PNG/JSON artifact and a bounded verified recovery stream in its own job log. Do not print or return the recovery payload through MCP.
 
 `visual_evidence_transport.py` checks the source pins, original-source integrity, test summaries/counts, PNG dimensions/CRC, per-file hashes, measured frame receipts and the whole recovery ZIP. Each exported attachment retains its exact XCTest origin and bytes. Never present an incomplete bundle as passing evidence. Keep the run URL, workflow commit, source commit and `file-manifest.json` with published evidence.
 
@@ -48,3 +48,5 @@ Run `48986049794` passed all 216 unit methods, both native UI journeys and sourc
 Run `48989772024` built unchanged upstream and passed all seven Light scenes, including complete, correctly oriented landscape captures. Dark stopped at the native connection screen with the exact error “The request timed out.” before any composer assertion. Its passing Light gate and original PNGs are retained with per-theme provenance, while the overall run stays recorded as failed. Rerun only the missing Before Dark theme, then capture both After themes.
 
 The helper now waits for the actual native connection result and permits at most one additional ordinary Connect tap only for that exact timeout message. It records `connection_timeout_retries` in scene coverage and teardown diagnostics; any other connection error fails, and no composer assertion or capture is retried. Both source pins, native selectors, geometry checks and the full-screen screenshot method stay the same. The machine-readable capture receipt records selected appearances and references the separately reused 216-method unit run rather than claiming those methods executed again.
+
+Run `48996129684` was canceled while still pending, before any native job started. Its replacement uses an independent hosted After machine alongside Before Dark. This changes only workflow scheduling; the capture code, source pins and machine-wide serial limits are unchanged.

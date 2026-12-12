@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ferry-ios-theme-validation
+  group: ferry-ios-theme-validation-${{ inputs.comparison_role }}
   cancel-in-progress: false
 
 jobs:

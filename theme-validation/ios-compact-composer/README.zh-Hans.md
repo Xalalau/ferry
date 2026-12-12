@@ -9,7 +9,7 @@
 - Before：未修改的 `max1874/ferry` 提交 `ce377d0795f7665b83c8f5d5a668a06484d04855`。
 - After：`Xalalau/ferry` 提交 `1304fa436644e20849ca13c8530a6db5f860456f`。
 - 环境：`macos-26-intel`、Xcode 26.6、已有的 iPhone 17 Pro / iOS 26.5 模拟器、Large 动态字体、标准对比度及英语区域。
-- 每次只运行一个原生构建或测试及一个模拟器。工作流共用 `ferry-ios-theme-validation` 并发组，不执行 clean，不使用以 `.noindex` 结尾的 DerivedData 目录。
+- 每台托管机器每次只运行一个原生构建或测试及一个模拟器。工作流使用 `ferry-ios-theme-validation-${{ inputs.comparison_role }}` 并发组，禁止取消进行中的任务。Before 和 After 可在不同的 GitHub 托管机器上并行执行，但每台机器内部的测试、主题和原生命令仍串行。不执行 clean，不使用以 `.noindex` 结尾的 DerivedData 目录。
 
 `pins.json` 与工作流固定相同的提交。`run.sh` 在添加 `CompactComposerScreenshots.swift` 前记录原有 iOS 文件的哈希，执行后再次检查。应用连接自己的回环 Go 服务，使用一次性合成消息。工具在启动模拟器及构建服务前进行原生 Swift 类型检查。
 
@@ -31,7 +31,7 @@ Before 在窄屏保持上下两排。After 未聚焦时为单排控件，聚焦�
 
 ## 执行与恢复
 
-通过配置好的 `novidades.sh raposa workflow run`，在本工具分支触发 `.github/workflows/ci.yml`，指定 `comparison_role=before` 或 `after`，以及 `appearance=both`、`light` 或 `dark`。共享并发组保证串行执行。工作流导出白名单 PNG/JSON artifact，并在作业日志中保存有大小限制、可独立验证的恢复流。不要经 MCP 打印或返回恢复流内容。
+通过配置好的 `novidades.sh raposa workflow run`，在本工具分支触发 `.github/workflows/ci.yml`，指定 `comparison_role=before` 或 `after`，以及 `appearance=both`、`light` 或 `dark`。同一对比角色通过并发组串行执行。不同角色可使用独立托管机器；不会在同一台机器增加第二个模拟器或并发 xcodebuild。工作流导出白名单 PNG/JSON artifact，并在作业日志中保存有大小限制、可独立验证的恢复流。不要经 MCP 打印或返回恢复流内容。
 
 `visual_evidence_transport.py` 检查源码固定值、原文件完整性、测试汇总与数量、PNG 尺寸及 CRC、逐文件哈希、实际布局记录，以及整个恢复 ZIP。每个附件保留准确的 XCTest 来源与原始字节。不得将不完整证据标为通过。发布时保留执行 URL、工具提交、源码提交及 `file-manifest.json`。
 
@@ -48,3 +48,5 @@ Before 在窄屏保持上下两排。After 未聚焦时为单排控件，聚焦�
 执行 `48989772024` 构建了未修改的上游源码，并通过浅色的全部七个场景，包括完整且方向正确的横屏截图。深色在原生连接页显示精确错误“The request timed out.”，尚未进入任何输入栏断言。保留通过的浅色检查及原始 PNG，并按主题记录来源；该执行整体仍记为失败。仅重试缺失的 Before 深色，再捕获两个 After 主题。
 
 工具现等待实际原生连接结果，仅在上述精确超时信息出现时，允许额外执行一次普通 Connect 点击。场景覆盖和清理诊断均记录 `connection_timeout_retries`；其他连接错误直接失败，任何输入栏断言和截图都不重试。两个源码固定值、原生选择器、布局检查和全屏截图方法保持一致。机器可读截图记录列出所选主题，并引用另行复用的 216 项单元测试，不声称本次重新执行了这些测试。
+
+执行 `48996129684` 在仍处于 pending、尚未启动原生作业时被取消。替代的 After 执行使用独立托管机器，与 Before 深色同时进行。仅改变工作流调度；截图代码、固定源码及每台机器内部的串行限制不变。
