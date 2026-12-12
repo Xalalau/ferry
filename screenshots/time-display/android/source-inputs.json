@@ -1,0 +1,14 @@
+{
+  "before_repository": "max1874/ferry",
+  "before_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "after_repository": "Xalalau/ferry",
+  "after_commit": "00aa18020d9f8544052a0e21ab2d35f392b81cd0",
+  "workflow_commit": "b08208bd696036289b7a29c0d586c1f5f3e9baed",
+  "run_id": "49039516821",
+  "fixture_sha256": "50247defb63293801892a7b5a725246d14628a117e8726456c39d5168e7cf4f1",
+  "fixture": "TimeZoneComparisonCaptureTest.kt",
+  "renderer": "Robolectric SDK 36 Native Graphics, 360 x 900 dp, UTC host zone",
+  "comparison": "Same external fixture and server JSON, rendered independently from upstream and candidate.",
+  "demonstrations": "Candidate-only screenshots show UTC versus device override; these are not upstream Before images.",
+  "limitations": "Synthetic content and transport; real production Android UI. Not physical-device or LAN end-to-end acceptance."
+}

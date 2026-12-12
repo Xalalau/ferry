@@ -1,0 +1,135 @@
+{
+  "base": {
+    "outcome": "success",
+    "tests": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "comparison_images": [
+      {
+        "path": "before-upstream/android-timezone-comparison-settings-light.png",
+        "sha256": "1f2a5461108f52f8abe27d334469c8c4787ec8bceb4373dc6015a8ca1d169a13",
+        "bytes": 57482
+      },
+      {
+        "path": "before-upstream/android-timezone-comparison-settings-dark.png",
+        "sha256": "cac1b7b6768ddc3054e56c87f6566d45f5665b1d0e34e4f79e3bebbadb70e6aa",
+        "bytes": 57167
+      },
+      {
+        "path": "before-upstream/android-timezone-comparison-timeline-light.png",
+        "sha256": "f76f47ad339614da0e4f71f90be6f97c3e6d61ca9ca5014ace0221c98b10a331",
+        "bytes": 16564
+      },
+      {
+        "path": "before-upstream/android-timezone-comparison-timeline-dark.png",
+        "sha256": "38a5bbf2b81fa9c4535cebeea59e5281a4509c5ecd4415547d0b12cd138610c8",
+        "bytes": 16776
+      }
+    ]
+  },
+  "head": {
+    "outcome": "success",
+    "tests": {
+      "tests": 406,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "comparison_images": [
+      {
+        "path": "after-comparison/android-timezone-comparison-settings-light.png",
+        "sha256": "27daaa1407bcf511806930f823a0d6a26c77392fb5f3152652d2901570c42104",
+        "bytes": 62200
+      },
+      {
+        "path": "after-comparison/android-timezone-comparison-settings-dark.png",
+        "sha256": "fed3d27bd04203327668b7ede815cb03969a25a164d166c87fe7c17bfacdc79f",
+        "bytes": 61812
+      },
+      {
+        "path": "after-comparison/android-timezone-comparison-timeline-light.png",
+        "sha256": "f76f47ad339614da0e4f71f90be6f97c3e6d61ca9ca5014ace0221c98b10a331",
+        "bytes": 16564
+      },
+      {
+        "path": "after-comparison/android-timezone-comparison-timeline-dark.png",
+        "sha256": "38a5bbf2b81fa9c4535cebeea59e5281a4509c5ecd4415547d0b12cd138610c8",
+        "bytes": 16776
+      }
+    ]
+  },
+  "demonstrations": [
+    {
+      "path": "after-demonstrations/android-timezone-server-light.png",
+      "sha256": "6bb89b6475ef32d8341f849f12f470990c6e4f8a4a4d0e4d35a93a090ff4ec7f",
+      "bytes": 61802
+    },
+    {
+      "path": "after-demonstrations/android-timezone-server-dark.png",
+      "sha256": "bcbfa487111a1e1d7e9c271dec449c4fa6f1220f16afadee1da4cd0b5be1f1f4",
+      "bytes": 61420
+    },
+    {
+      "path": "after-demonstrations/android-timezone-device-light.png",
+      "sha256": "5ac2ccf68db7fd0efe13b91df337deac59c9ab4d095a17db1c8e63ca86afad80",
+      "bytes": 61709
+    },
+    {
+      "path": "after-demonstrations/android-timezone-device-dark.png",
+      "sha256": "b6d4a15ac2cebd757674bd78ff39aad90bb12acc75d8e41a94041ba06879dc6d",
+      "bytes": 61293
+    },
+    {
+      "path": "after-demonstrations/android-timezone-picker-light.png",
+      "sha256": "7fdee0bfe870c44ce8f7639e35c872c9c42a73ee3cc06fd2746add170c0335d9",
+      "bytes": 12164
+    },
+    {
+      "path": "after-demonstrations/android-timezone-picker-dark.png",
+      "sha256": "35c874efb45dbcce959016b7fb0d6717476ec90ef82d88cd8f713db1187d8f65",
+      "bytes": 12322
+    },
+    {
+      "path": "after-demonstrations/android-timezone-timeline-utc-light.png",
+      "sha256": "1f5fa4e0cddde1a8de944dd2aeeb7b92e8fe1a3af34ed3d29ef12f85de57f00d",
+      "bytes": 15397
+    },
+    {
+      "path": "after-demonstrations/android-timezone-timeline-utc-dark.png",
+      "sha256": "ab263d169586843dac45c2d1529f9c7a9cc009fbe3af2f63cdbdaf0da9199969",
+      "bytes": 15600
+    },
+    {
+      "path": "after-demonstrations/android-timezone-timeline-new-york-light.png",
+      "sha256": "50bb7cc6002be2890e8c28cd34b456c77bdba5b47c57eb525a144270f9efeb3d",
+      "bytes": 15710
+    },
+    {
+      "path": "after-demonstrations/android-timezone-timeline-new-york-dark.png",
+      "sha256": "9d5f42a3720eeed41b974aa51fc1c973bbff5ce88d044269d9b393dbd34f2342",
+      "bytes": 15924
+    }
+  ],
+  "comparison_pairs": [
+    {
+      "before": "before-upstream/android-timezone-comparison-settings-light.png",
+      "after": "after-comparison/android-timezone-comparison-settings-light.png"
+    },
+    {
+      "before": "before-upstream/android-timezone-comparison-settings-dark.png",
+      "after": "after-comparison/android-timezone-comparison-settings-dark.png"
+    },
+    {
+      "before": "before-upstream/android-timezone-comparison-timeline-light.png",
+      "after": "after-comparison/android-timezone-comparison-timeline-light.png"
+    },
+    {
+      "before": "before-upstream/android-timezone-comparison-timeline-dark.png",
+      "after": "after-comparison/android-timezone-comparison-timeline-dark.png"
+    }
+  ],
+  "complete": true
+}

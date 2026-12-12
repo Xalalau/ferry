@@ -1,0 +1,2290 @@
+{
+  "schema": 1,
+  "baseline": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "sources": {
+    "before": {
+      "revision": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "captureScriptSha256": "0f62762485a08432e3211f10125a66d4d888daf15e3e1cce01505a555494188c",
+      "binarySha256": "c6fc9998080026315c1037fad471478dfe985ba3741c215b5021edfa456b091a",
+      "webAssetsSha256": "a53dc19539364146dc82179e8c85eb8dc7282e73b2a1a6eed548f6473fa093a0",
+      "assets": [
+        {
+          "path": "internal/webui/assets/access-settings.js",
+          "bytes": 6666,
+          "sha256": "0a8e19d3564cbbd17db8c851d63c9d0c827956a307952d6545d6cf0b2582ef72"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.css",
+          "bytes": 2914,
+          "sha256": "7b12f2f7649a65008dbe26f7f99f3cdf82a936c07f435ff419dd754544bbdce1"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.js",
+          "bytes": 12168,
+          "sha256": "2e62b9dc551c682031a26b6ef1f088a5fce24d8afc6fcb94424ef62bd420bd32"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.css",
+          "bytes": 2563,
+          "sha256": "cba5c140b6c750bfb96269b64502ccf4190a21b59ee9660182d40a7ddd5da086"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.js",
+          "bytes": 9687,
+          "sha256": "2f87b985bf811a8b3b6e23e199409f2d2b7fae0ec1ae365aee4071d90f69a728"
+        },
+        {
+          "path": "internal/webui/assets/app.css",
+          "bytes": 79699,
+          "sha256": "85c00f59464af60ea0dc762efcfe27dcf3c1f4a83267213b137979625c5a08c6"
+        },
+        {
+          "path": "internal/webui/assets/app.js",
+          "bytes": 193590,
+          "sha256": "5b28ae39630a994ad8daa6a64d03f8a6437217e3a633ed0f3113e8abcf0f8428"
+        },
+        {
+          "path": "internal/webui/assets/auto-cleanup.js",
+          "bytes": 9271,
+          "sha256": "7ea32ce587192d274b991beaeb53a00c0a784e1cea9f057fcde4ca22d3aa7f68"
+        },
+        {
+          "path": "internal/webui/assets/chat-menu.js",
+          "bytes": 3983,
+          "sha256": "a6bb51a49a41f98797ad805e08a41608155ef469c0dadf7c7e3f8ac11a22b03c"
+        },
+        {
+          "path": "internal/webui/assets/composer-draft.js",
+          "bytes": 5113,
+          "sha256": "145214c4b046bc0c21e2b65d20e394fdeb7253b8407bbaed313843168ae36999"
+        },
+        {
+          "path": "internal/webui/assets/composer-layout.js",
+          "bytes": 3304,
+          "sha256": "03b529ba7162c99662c70c1a7497ad633ead2adf2fcb1e99cf45a7955ed79bfb"
+        },
+        {
+          "path": "internal/webui/assets/confirmation.js",
+          "bytes": 2064,
+          "sha256": "d1b10cdf0199f98604ec54981bbec19d7059c41fa71a9e3e3eaf2188bdcb37cd"
+        },
+        {
+          "path": "internal/webui/assets/current-edits.js",
+          "bytes": 2710,
+          "sha256": "139ac6cfed39d9745c0b2561dbbf697764e29cab737a99a30c37c0d593b98d2e"
+        },
+        {
+          "path": "internal/webui/assets/device-presence.js",
+          "bytes": 1680,
+          "sha256": "9e86978979354abe36385d5b9a030aabec8c8aeb2843e42aa184e2e0594a1d51"
+        },
+        {
+          "path": "internal/webui/assets/expiry.css",
+          "bytes": 3602,
+          "sha256": "9e8ccbb50096978c6ad54afd7751c9bab025f2be6ee18788df7c46c3e90ac1ee"
+        },
+        {
+          "path": "internal/webui/assets/expiry.js",
+          "bytes": 13228,
+          "sha256": "4d83fc926d0c25a60685743d89d0ca5658b6f091971cbbeff50dbb6442def073"
+        },
+        {
+          "path": "internal/webui/assets/export.js",
+          "bytes": 39827,
+          "sha256": "47e84af8e55407e4032c093c8ad531728e45c9518eeb24d5bc9eee35cbe47e0a"
+        },
+        {
+          "path": "internal/webui/assets/favorites.js",
+          "bytes": 16256,
+          "sha256": "e0fe5322299571229f49e093e229016455b481b8ce1b909f8ca4d7f2a7c4ce32"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-256.png",
+          "bytes": 66268,
+          "sha256": "4499c67e007bdc43c49e2270b4ac08e3108a415abe5510c49ffafdf64f0df124"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-64.png",
+          "bytes": 4167,
+          "sha256": "955ccc1cd11bbdad9f4cae8925fb5e6205ced0d67b1c0d126dfe3597c745260d"
+        },
+        {
+          "path": "internal/webui/assets/file-batches.js",
+          "bytes": 9281,
+          "sha256": "22a48245ff44257bf47b83768e2749f156c0f3ac43757a70f9aab08976fde92f"
+        },
+        {
+          "path": "internal/webui/assets/file-limit-settings.js",
+          "bytes": 8252,
+          "sha256": "f37d47db24e257b572f6b75472692db396ad350e1325eb32f547fd42344f4f3b"
+        },
+        {
+          "path": "internal/webui/assets/file-limit.js",
+          "bytes": 233,
+          "sha256": "2e422a82c98e96482ec8516964019695d117fa7f8814adbea23d1913724cd52d"
+        },
+        {
+          "path": "internal/webui/assets/group-actions.js",
+          "bytes": 10230,
+          "sha256": "8dedcc25de76136d5abe336ba08daec25ea2090de47fe35a2b7752d9949dbe79"
+        },
+        {
+          "path": "internal/webui/assets/image-cache.js",
+          "bytes": 14769,
+          "sha256": "c111b9b809e6b63c6b3908f58539b6e31d9bf4b8644db3e4c8ccade5f3291427"
+        },
+        {
+          "path": "internal/webui/assets/image-gallery.js",
+          "bytes": 8275,
+          "sha256": "56555e6ce8fb426d08d69315cf7805a6f60d0dd547b88735b342c9897d351b32"
+        },
+        {
+          "path": "internal/webui/assets/image-limit-settings.js",
+          "bytes": 5730,
+          "sha256": "d210eda032d2afeb326348007e7fe0d3e68699d46fb50923e7701b9541d1c0d3"
+        },
+        {
+          "path": "internal/webui/assets/image-limit.js",
+          "bytes": 3202,
+          "sha256": "b712c496647fdfe405f76728f92c6f37dce2f385be5ee3c2b7ad12b915c0da69"
+        },
+        {
+          "path": "internal/webui/assets/image-zoom.js",
+          "bytes": 5430,
+          "sha256": "a0c20387a7e54a7614543ac28e727ceb36a2461d8dde37a8d273a1b9e278317d"
+        },
+        {
+          "path": "internal/webui/assets/index.html",
+          "bytes": 80673,
+          "sha256": "84d85574f1607f4da41be35cf0426e0d81263f2ceebfc8c834ba46e877fdb013"
+        },
+        {
+          "path": "internal/webui/assets/integrations.js",
+          "bytes": 20033,
+          "sha256": "2511db3903253f0fa35edd3e1872fa58d4d9044af1ecdffdee382c08cd6ea909"
+        },
+        {
+          "path": "internal/webui/assets/link-preview-settings.js",
+          "bytes": 3669,
+          "sha256": "7c0e11fcd6dcc6613b5144eb79f22d98d07dd0ddfdbc1059b86a8b00f7c860cf"
+        },
+        {
+          "path": "internal/webui/assets/link-preview.js",
+          "bytes": 7640,
+          "sha256": "5d416273d2b5d947c02ad38993fa6fec93d72b084f2dec6ba8fb5a1c652a402a"
+        },
+        {
+          "path": "internal/webui/assets/local-ai.js",
+          "bytes": 7514,
+          "sha256": "31ae9fde892552a3be9c532a1570d535db367513b3c32f445e49439c815dc349"
+        },
+        {
+          "path": "internal/webui/assets/local-gate.js",
+          "bytes": 6175,
+          "sha256": "ca5964b82fb1eda334a17183f58241286ae9cd9f801312884dfaa28b03732514"
+        },
+        {
+          "path": "internal/webui/assets/local-lock.js",
+          "bytes": 4984,
+          "sha256": "d3af71de22f07bc10fb92f4deeaab22540fe49ecec4ce8b01ab032b936debe11"
+        },
+        {
+          "path": "internal/webui/assets/lock-worker.js",
+          "bytes": 4179,
+          "sha256": "0aec29964f30b318b48a868ab3072655fbc2d60e92f73257b9b1e03e4610ee7a"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.LICENSE.txt",
+          "bytes": 2942,
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.NOTICE.txt",
+          "bytes": 513,
+          "sha256": "42fd8f8760fde355f72773b4833b6c6a092b7ef5c9c7aa8b1586bdd6cf783eb4"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.umd.js",
+          "bytes": 57464,
+          "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+        },
+        {
+          "path": "internal/webui/assets/media-preview.js",
+          "bytes": 15207,
+          "sha256": "e8c6005d3e16e20a1d15f753bce1e6596c7161954c70a3be6460b18b76b7c435"
+        },
+        {
+          "path": "internal/webui/assets/message-context.js",
+          "bytes": 7120,
+          "sha256": "c0108a7d3104e986de91b365264ad17a87bd25b94d27ef39ad91f831b3c32ec4"
+        },
+        {
+          "path": "internal/webui/assets/message-edit-history.js",
+          "bytes": 4913,
+          "sha256": "3cf6c3a2afbd3a79793094c92c134e3bae77881d9d001b1d30adce6810960100"
+        },
+        {
+          "path": "internal/webui/assets/message-forward.js",
+          "bytes": 14274,
+          "sha256": "0e74eed63e7e5d8d02a8eaada439b62746d855dd420e9fd3be0f863132383c4b"
+        },
+        {
+          "path": "internal/webui/assets/message-results.js",
+          "bytes": 3270,
+          "sha256": "2137b527529bcf6dbad359a0d1d7488493c7cfac739485fdd1190f7e110f1d83"
+        },
+        {
+          "path": "internal/webui/assets/notifications.js",
+          "bytes": 19002,
+          "sha256": "dd29a6d0d7f9b7dc3977650ed5f186c5b19ffaf4aa583a2243b0757ce4c3fa6c"
+        },
+        {
+          "path": "internal/webui/assets/photo-crop.js",
+          "bytes": 7629,
+          "sha256": "76232d078c95be619cab4e35a3beef7f661f79c2887f92003672fedf9396628a"
+        },
+        {
+          "path": "internal/webui/assets/preferences.js",
+          "bytes": 3628,
+          "sha256": "49e1800096ec891c5b4bd72c4809b1ebf1e9a8ef874ecdf21aafb13c0de39202"
+        },
+        {
+          "path": "internal/webui/assets/preview-bytes.js",
+          "bytes": 836,
+          "sha256": "0c906593532cfe6708ffcd5052581c2dee30ad0d6e489e81dec4f76d6ae89918"
+        },
+        {
+          "path": "internal/webui/assets/profile-settings.js",
+          "bytes": 15849,
+          "sha256": "ee18f28d46a4f2697690a4b8b9cec55c266c1a41488da6097910a434a0f09f9e"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-LICENSE.txt",
+          "bytes": 1373,
+          "sha256": "1a2e6a0fbddc07e5c6f22cab24d013b1acd08563b95976134f66761177f4e0a3"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-v1.8.0-es6.js",
+          "bytes": 45336,
+          "sha256": "6a1116192ed1dd67fa1bf31e77f5817103d71c23bbac24c382e698b7668bdd01"
+        },
+        {
+          "path": "internal/webui/assets/raster-header.js",
+          "bytes": 851,
+          "sha256": "139b1dcfa34747d9b1d0e9787e004efbc7e7e2dd6e9fc6ba2f731a94d3daf101"
+        },
+        {
+          "path": "internal/webui/assets/reply-quote.js",
+          "bytes": 6825,
+          "sha256": "5ab1aaf38189a698cb247c7c8ca7408234f1b883ed0efcb82e5b09666f33f14c"
+        },
+        {
+          "path": "internal/webui/assets/result-pages.js",
+          "bytes": 4245,
+          "sha256": "2dd44730181bb9ee16fa336495f108481173cb7999cdc458bfe8ea796ad8d0e6"
+        },
+        {
+          "path": "internal/webui/assets/search.js",
+          "bytes": 6181,
+          "sha256": "b715e39892c94e167ed7703b8ca4e5650488b48814749d3041d3d84bfe715a57"
+        },
+        {
+          "path": "internal/webui/assets/selection-actions.js",
+          "bytes": 12094,
+          "sha256": "cfb9e5b1ebe9317df2557608936e745e24041a192cbcc6c472490d5994e41ba2"
+        },
+        {
+          "path": "internal/webui/assets/sender-runs.js",
+          "bytes": 8201,
+          "sha256": "b6927fdcce3714f61ee1b2659006b7c7ea3ccdde423d92710058ffdbf254f60e"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.css",
+          "bytes": 3963,
+          "sha256": "8bde15bfe08cb5f055a013e2de07134fb81688dfb46c32e6fbfa75dc1780fd0a"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.js",
+          "bytes": 7137,
+          "sha256": "6d59b87c0851dd69debe69d43827ed7ed72e062929c4e1c8fc47701bc39a8ce7"
+        },
+        {
+          "path": "internal/webui/assets/settings-layout.css",
+          "bytes": 8599,
+          "sha256": "95ccc478ac1d8aa5b91d9d5d4277d1ccfd33587753e46ad18a765377222f71e5"
+        },
+        {
+          "path": "internal/webui/assets/settings.css",
+          "bytes": 6843,
+          "sha256": "6f7bd14540e8bc43382511fb941ea20e7391403f2804b6648d788e1fa603487c"
+        },
+        {
+          "path": "internal/webui/assets/site-preview.js",
+          "bytes": 10826,
+          "sha256": "3b3c8f77d51a01c80167e6c651c5988a31f16f262339ddd64c2ce455aba55eb2"
+        },
+        {
+          "path": "internal/webui/assets/tabler-icons-LICENSE.txt",
+          "bytes": 1126,
+          "sha256": "b0a7ebe0f4219b288912315732ee8073598a1f141cf9bc3035a6ff60625f1f28"
+        },
+        {
+          "path": "internal/webui/assets/tags.js",
+          "bytes": 42353,
+          "sha256": "05559a0285654cd715ec44388bd40f3f5faea84d1df802cc4dbdb5c6aad51ee4"
+        },
+        {
+          "path": "internal/webui/assets/theme-boot.js",
+          "bytes": 919,
+          "sha256": "5ea9b772d578abe5474f66c5c08dd80ec031976c79290f1e50e1b1da4515a924"
+        },
+        {
+          "path": "internal/webui/assets/theme.css",
+          "bytes": 2309,
+          "sha256": "a551f83a5c26c671c6b322379916c8b37a59f04dc3d9b6e4db9ba9820ab79f7f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.css",
+          "bytes": 1077,
+          "sha256": "75483fc6359efeeb9e685e67deabaf8d4a13c14c698c88121c36a2ccea4da1e8"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.js",
+          "bytes": 2514,
+          "sha256": "094bcf52418d6b82894b96bb28dca6e969306a45f0b05a9c4fa58d8a17215552"
+        },
+        {
+          "path": "internal/webui/assets/timeline-filter.js",
+          "bytes": 9900,
+          "sha256": "47f8d40610b71a3f0e87d2625dec5aef31dec1bfe48440075bb6ba00b42cb15f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-interactions.js",
+          "bytes": 23838,
+          "sha256": "679bafa69de5ae40d89410953014d5becc31abfa5ee639cd8d89db8ed1efd9b2"
+        },
+        {
+          "path": "internal/webui/assets/timeline-pager.js",
+          "bytes": 7721,
+          "sha256": "c4c62fe8cd1be5ec49f7d7a47b5bdf78a393f20822386fe01e21a6d69dc5bebc"
+        },
+        {
+          "path": "internal/webui/assets/timeline-virtualizer.js",
+          "bytes": 9582,
+          "sha256": "a2c1f098a7edd03680919e2b3b70bb78924c4e45a8db5cb1c54df0eec69bcf0e"
+        },
+        {
+          "path": "internal/webui/assets/timelines.js",
+          "bytes": 26498,
+          "sha256": "4161849893a78a7520c2675e723dabd1adf6d61773ea36a81004f87ea905d524"
+        },
+        {
+          "path": "internal/webui/assets/transfer.js",
+          "bytes": 2979,
+          "sha256": "ef40426bd5d94e84dea847018d66f98c4d64939c39ebde1b8413560a5f6303bf"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.css",
+          "bytes": 2358,
+          "sha256": "349b01e960715964b4e98a0ec15d9faf013e1219e25b39ce4391e7675b3005c7"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.js",
+          "bytes": 7635,
+          "sha256": "5a1f4283776b18b36ae41394187b3af2ffd1e5de35e879b06fdc9dd150cc2c2e"
+        },
+        {
+          "path": "internal/webui/assets/voice-recorder.js",
+          "bytes": 6017,
+          "sha256": "9d9df6333fb29b69080fc86c83ed41f30c3ee0a96ddf013a5eb0fdce5c129e9d"
+        }
+      ]
+    },
+    "after": {
+      "revision": "13568ed44ba4e9b229fbd9ad5fda0215a99041b6",
+      "captureScriptSha256": "0f62762485a08432e3211f10125a66d4d888daf15e3e1cce01505a555494188c",
+      "binarySha256": "1d65c585bdf327e2f8718e1cd307b6ee514e72ac189f86fb29656c6546d63fb7",
+      "webAssetsSha256": "4c65e506e9f88f6f05fa9b13cba559cb315c6b44022860004a509798fb969cfb",
+      "assets": [
+        {
+          "path": "internal/webui/assets/access-settings.js",
+          "bytes": 6666,
+          "sha256": "0a8e19d3564cbbd17db8c851d63c9d0c827956a307952d6545d6cf0b2582ef72"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.css",
+          "bytes": 2914,
+          "sha256": "7b12f2f7649a65008dbe26f7f99f3cdf82a936c07f435ff419dd754544bbdce1"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.js",
+          "bytes": 12168,
+          "sha256": "2e62b9dc551c682031a26b6ef1f088a5fce24d8afc6fcb94424ef62bd420bd32"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.css",
+          "bytes": 2563,
+          "sha256": "cba5c140b6c750bfb96269b64502ccf4190a21b59ee9660182d40a7ddd5da086"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.js",
+          "bytes": 9687,
+          "sha256": "2f87b985bf811a8b3b6e23e199409f2d2b7fae0ec1ae365aee4071d90f69a728"
+        },
+        {
+          "path": "internal/webui/assets/app.css",
+          "bytes": 79699,
+          "sha256": "85c00f59464af60ea0dc762efcfe27dcf3c1f4a83267213b137979625c5a08c6"
+        },
+        {
+          "path": "internal/webui/assets/app.js",
+          "bytes": 195332,
+          "sha256": "69be04f206330067272f3849ef08bc91e9991615834ae81d6d3a60e372d9d458"
+        },
+        {
+          "path": "internal/webui/assets/auto-cleanup.js",
+          "bytes": 9271,
+          "sha256": "7ea32ce587192d274b991beaeb53a00c0a784e1cea9f057fcde4ca22d3aa7f68"
+        },
+        {
+          "path": "internal/webui/assets/chat-menu.js",
+          "bytes": 3983,
+          "sha256": "a6bb51a49a41f98797ad805e08a41608155ef469c0dadf7c7e3f8ac11a22b03c"
+        },
+        {
+          "path": "internal/webui/assets/composer-draft.js",
+          "bytes": 5113,
+          "sha256": "145214c4b046bc0c21e2b65d20e394fdeb7253b8407bbaed313843168ae36999"
+        },
+        {
+          "path": "internal/webui/assets/composer-layout.js",
+          "bytes": 3304,
+          "sha256": "03b529ba7162c99662c70c1a7497ad633ead2adf2fcb1e99cf45a7955ed79bfb"
+        },
+        {
+          "path": "internal/webui/assets/confirmation.js",
+          "bytes": 2064,
+          "sha256": "d1b10cdf0199f98604ec54981bbec19d7059c41fa71a9e3e3eaf2188bdcb37cd"
+        },
+        {
+          "path": "internal/webui/assets/current-edits.js",
+          "bytes": 2710,
+          "sha256": "139ac6cfed39d9745c0b2561dbbf697764e29cab737a99a30c37c0d593b98d2e"
+        },
+        {
+          "path": "internal/webui/assets/device-presence.js",
+          "bytes": 1680,
+          "sha256": "9e86978979354abe36385d5b9a030aabec8c8aeb2843e42aa184e2e0594a1d51"
+        },
+        {
+          "path": "internal/webui/assets/expiry.css",
+          "bytes": 3602,
+          "sha256": "9e8ccbb50096978c6ad54afd7751c9bab025f2be6ee18788df7c46c3e90ac1ee"
+        },
+        {
+          "path": "internal/webui/assets/expiry.js",
+          "bytes": 13248,
+          "sha256": "0c673595f006bf71a1b48da9188cb065b8576ca604f4177ebf9891af2c6c6a06"
+        },
+        {
+          "path": "internal/webui/assets/export.js",
+          "bytes": 39827,
+          "sha256": "47e84af8e55407e4032c093c8ad531728e45c9518eeb24d5bc9eee35cbe47e0a"
+        },
+        {
+          "path": "internal/webui/assets/favorites.js",
+          "bytes": 16256,
+          "sha256": "e0fe5322299571229f49e093e229016455b481b8ce1b909f8ca4d7f2a7c4ce32"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-256.png",
+          "bytes": 66268,
+          "sha256": "4499c67e007bdc43c49e2270b4ac08e3108a415abe5510c49ffafdf64f0df124"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-64.png",
+          "bytes": 4167,
+          "sha256": "955ccc1cd11bbdad9f4cae8925fb5e6205ced0d67b1c0d126dfe3597c745260d"
+        },
+        {
+          "path": "internal/webui/assets/file-batches.js",
+          "bytes": 9281,
+          "sha256": "22a48245ff44257bf47b83768e2749f156c0f3ac43757a70f9aab08976fde92f"
+        },
+        {
+          "path": "internal/webui/assets/file-limit-settings.js",
+          "bytes": 8252,
+          "sha256": "f37d47db24e257b572f6b75472692db396ad350e1325eb32f547fd42344f4f3b"
+        },
+        {
+          "path": "internal/webui/assets/file-limit.js",
+          "bytes": 233,
+          "sha256": "2e422a82c98e96482ec8516964019695d117fa7f8814adbea23d1913724cd52d"
+        },
+        {
+          "path": "internal/webui/assets/group-actions.js",
+          "bytes": 10230,
+          "sha256": "8dedcc25de76136d5abe336ba08daec25ea2090de47fe35a2b7752d9949dbe79"
+        },
+        {
+          "path": "internal/webui/assets/image-cache.js",
+          "bytes": 14769,
+          "sha256": "c111b9b809e6b63c6b3908f58539b6e31d9bf4b8644db3e4c8ccade5f3291427"
+        },
+        {
+          "path": "internal/webui/assets/image-gallery.js",
+          "bytes": 8275,
+          "sha256": "56555e6ce8fb426d08d69315cf7805a6f60d0dd547b88735b342c9897d351b32"
+        },
+        {
+          "path": "internal/webui/assets/image-limit-settings.js",
+          "bytes": 5730,
+          "sha256": "d210eda032d2afeb326348007e7fe0d3e68699d46fb50923e7701b9541d1c0d3"
+        },
+        {
+          "path": "internal/webui/assets/image-limit.js",
+          "bytes": 3202,
+          "sha256": "b712c496647fdfe405f76728f92c6f37dce2f385be5ee3c2b7ad12b915c0da69"
+        },
+        {
+          "path": "internal/webui/assets/image-zoom.js",
+          "bytes": 5430,
+          "sha256": "a0c20387a7e54a7614543ac28e727ceb36a2461d8dde37a8d273a1b9e278317d"
+        },
+        {
+          "path": "internal/webui/assets/index.html",
+          "bytes": 82779,
+          "sha256": "753529342449e87c785a4cccc7ec460473d76895487acc83de80245978a42cfe"
+        },
+        {
+          "path": "internal/webui/assets/integrations.js",
+          "bytes": 20105,
+          "sha256": "499a6c94911b47dab48e9fc10c09c30c4f4b2df64c31b92d22c5c5464beb32cc"
+        },
+        {
+          "path": "internal/webui/assets/link-preview-settings.js",
+          "bytes": 3669,
+          "sha256": "7c0e11fcd6dcc6613b5144eb79f22d98d07dd0ddfdbc1059b86a8b00f7c860cf"
+        },
+        {
+          "path": "internal/webui/assets/link-preview.js",
+          "bytes": 7640,
+          "sha256": "5d416273d2b5d947c02ad38993fa6fec93d72b084f2dec6ba8fb5a1c652a402a"
+        },
+        {
+          "path": "internal/webui/assets/local-ai.js",
+          "bytes": 7514,
+          "sha256": "31ae9fde892552a3be9c532a1570d535db367513b3c32f445e49439c815dc349"
+        },
+        {
+          "path": "internal/webui/assets/local-gate.js",
+          "bytes": 6175,
+          "sha256": "ca5964b82fb1eda334a17183f58241286ae9cd9f801312884dfaa28b03732514"
+        },
+        {
+          "path": "internal/webui/assets/local-lock.js",
+          "bytes": 4984,
+          "sha256": "d3af71de22f07bc10fb92f4deeaab22540fe49ecec4ce8b01ab032b936debe11"
+        },
+        {
+          "path": "internal/webui/assets/lock-worker.js",
+          "bytes": 4179,
+          "sha256": "0aec29964f30b318b48a868ab3072655fbc2d60e92f73257b9b1e03e4610ee7a"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.LICENSE.txt",
+          "bytes": 2942,
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.NOTICE.txt",
+          "bytes": 513,
+          "sha256": "42fd8f8760fde355f72773b4833b6c6a092b7ef5c9c7aa8b1586bdd6cf783eb4"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.umd.js",
+          "bytes": 57464,
+          "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+        },
+        {
+          "path": "internal/webui/assets/media-preview.js",
+          "bytes": 15207,
+          "sha256": "e8c6005d3e16e20a1d15f753bce1e6596c7161954c70a3be6460b18b76b7c435"
+        },
+        {
+          "path": "internal/webui/assets/message-context.js",
+          "bytes": 7120,
+          "sha256": "c0108a7d3104e986de91b365264ad17a87bd25b94d27ef39ad91f831b3c32ec4"
+        },
+        {
+          "path": "internal/webui/assets/message-edit-history.js",
+          "bytes": 5033,
+          "sha256": "3df55f7f158edac174cf5f1b56de3b42c0fc92622b0e2dbd900ffa3c9a292141"
+        },
+        {
+          "path": "internal/webui/assets/message-forward.js",
+          "bytes": 14274,
+          "sha256": "0e74eed63e7e5d8d02a8eaada439b62746d855dd420e9fd3be0f863132383c4b"
+        },
+        {
+          "path": "internal/webui/assets/message-results.js",
+          "bytes": 3270,
+          "sha256": "2137b527529bcf6dbad359a0d1d7488493c7cfac739485fdd1190f7e110f1d83"
+        },
+        {
+          "path": "internal/webui/assets/notifications.js",
+          "bytes": 19002,
+          "sha256": "dd29a6d0d7f9b7dc3977650ed5f186c5b19ffaf4aa583a2243b0757ce4c3fa6c"
+        },
+        {
+          "path": "internal/webui/assets/photo-crop.js",
+          "bytes": 7629,
+          "sha256": "76232d078c95be619cab4e35a3beef7f661f79c2887f92003672fedf9396628a"
+        },
+        {
+          "path": "internal/webui/assets/preferences.js",
+          "bytes": 4352,
+          "sha256": "48bb0c185439d2b25e656a66cfde2d3ee9d74048759b4f2500fba2f93149c416"
+        },
+        {
+          "path": "internal/webui/assets/preview-bytes.js",
+          "bytes": 836,
+          "sha256": "0c906593532cfe6708ffcd5052581c2dee30ad0d6e489e81dec4f76d6ae89918"
+        },
+        {
+          "path": "internal/webui/assets/profile-settings.js",
+          "bytes": 15849,
+          "sha256": "ee18f28d46a4f2697690a4b8b9cec55c266c1a41488da6097910a434a0f09f9e"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-LICENSE.txt",
+          "bytes": 1373,
+          "sha256": "1a2e6a0fbddc07e5c6f22cab24d013b1acd08563b95976134f66761177f4e0a3"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-v1.8.0-es6.js",
+          "bytes": 45336,
+          "sha256": "6a1116192ed1dd67fa1bf31e77f5817103d71c23bbac24c382e698b7668bdd01"
+        },
+        {
+          "path": "internal/webui/assets/raster-header.js",
+          "bytes": 851,
+          "sha256": "139b1dcfa34747d9b1d0e9787e004efbc7e7e2dd6e9fc6ba2f731a94d3daf101"
+        },
+        {
+          "path": "internal/webui/assets/reply-quote.js",
+          "bytes": 6825,
+          "sha256": "5ab1aaf38189a698cb247c7c8ca7408234f1b883ed0efcb82e5b09666f33f14c"
+        },
+        {
+          "path": "internal/webui/assets/result-pages.js",
+          "bytes": 4245,
+          "sha256": "2dd44730181bb9ee16fa336495f108481173cb7999cdc458bfe8ea796ad8d0e6"
+        },
+        {
+          "path": "internal/webui/assets/search.js",
+          "bytes": 6181,
+          "sha256": "b715e39892c94e167ed7703b8ca4e5650488b48814749d3041d3d84bfe715a57"
+        },
+        {
+          "path": "internal/webui/assets/selection-actions.js",
+          "bytes": 12094,
+          "sha256": "cfb9e5b1ebe9317df2557608936e745e24041a192cbcc6c472490d5994e41ba2"
+        },
+        {
+          "path": "internal/webui/assets/sender-runs.js",
+          "bytes": 8201,
+          "sha256": "b6927fdcce3714f61ee1b2659006b7c7ea3ccdde423d92710058ffdbf254f60e"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.css",
+          "bytes": 3963,
+          "sha256": "8bde15bfe08cb5f055a013e2de07134fb81688dfb46c32e6fbfa75dc1780fd0a"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.js",
+          "bytes": 7137,
+          "sha256": "6d59b87c0851dd69debe69d43827ed7ed72e062929c4e1c8fc47701bc39a8ce7"
+        },
+        {
+          "path": "internal/webui/assets/settings-layout.css",
+          "bytes": 8599,
+          "sha256": "95ccc478ac1d8aa5b91d9d5d4277d1ccfd33587753e46ad18a765377222f71e5"
+        },
+        {
+          "path": "internal/webui/assets/settings.css",
+          "bytes": 6843,
+          "sha256": "6f7bd14540e8bc43382511fb941ea20e7391403f2804b6648d788e1fa603487c"
+        },
+        {
+          "path": "internal/webui/assets/site-preview.js",
+          "bytes": 10826,
+          "sha256": "3b3c8f77d51a01c80167e6c651c5988a31f16f262339ddd64c2ce455aba55eb2"
+        },
+        {
+          "path": "internal/webui/assets/tabler-icons-LICENSE.txt",
+          "bytes": 1126,
+          "sha256": "b0a7ebe0f4219b288912315732ee8073598a1f141cf9bc3035a6ff60625f1f28"
+        },
+        {
+          "path": "internal/webui/assets/tags.js",
+          "bytes": 42353,
+          "sha256": "05559a0285654cd715ec44388bd40f3f5faea84d1df802cc4dbdb5c6aad51ee4"
+        },
+        {
+          "path": "internal/webui/assets/theme-boot.js",
+          "bytes": 919,
+          "sha256": "5ea9b772d578abe5474f66c5c08dd80ec031976c79290f1e50e1b1da4515a924"
+        },
+        {
+          "path": "internal/webui/assets/theme.css",
+          "bytes": 2309,
+          "sha256": "a551f83a5c26c671c6b322379916c8b37a59f04dc3d9b6e4db9ba9820ab79f7f"
+        },
+        {
+          "path": "internal/webui/assets/time-zone-settings.js",
+          "bytes": 4069,
+          "sha256": "7edd45b5790462be12b9e33603ba4cd721a07a743ae0c8cf22ecf6dbf0c9894a"
+        },
+        {
+          "path": "internal/webui/assets/time-zone.js",
+          "bytes": 8534,
+          "sha256": "5bfade7a8ed73f3bcca73f9e057264a58fd503209eb41cef9176cd49e3d2c15e"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.css",
+          "bytes": 1077,
+          "sha256": "75483fc6359efeeb9e685e67deabaf8d4a13c14c698c88121c36a2ccea4da1e8"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.js",
+          "bytes": 2514,
+          "sha256": "094bcf52418d6b82894b96bb28dca6e969306a45f0b05a9c4fa58d8a17215552"
+        },
+        {
+          "path": "internal/webui/assets/timeline-filter.js",
+          "bytes": 9900,
+          "sha256": "47f8d40610b71a3f0e87d2625dec5aef31dec1bfe48440075bb6ba00b42cb15f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-interactions.js",
+          "bytes": 23838,
+          "sha256": "679bafa69de5ae40d89410953014d5becc31abfa5ee639cd8d89db8ed1efd9b2"
+        },
+        {
+          "path": "internal/webui/assets/timeline-pager.js",
+          "bytes": 7721,
+          "sha256": "c4c62fe8cd1be5ec49f7d7a47b5bdf78a393f20822386fe01e21a6d69dc5bebc"
+        },
+        {
+          "path": "internal/webui/assets/timeline-virtualizer.js",
+          "bytes": 9582,
+          "sha256": "a2c1f098a7edd03680919e2b3b70bb78924c4e45a8db5cb1c54df0eec69bcf0e"
+        },
+        {
+          "path": "internal/webui/assets/timelines.js",
+          "bytes": 26498,
+          "sha256": "4161849893a78a7520c2675e723dabd1adf6d61773ea36a81004f87ea905d524"
+        },
+        {
+          "path": "internal/webui/assets/transfer.js",
+          "bytes": 2979,
+          "sha256": "ef40426bd5d94e84dea847018d66f98c4d64939c39ebde1b8413560a5f6303bf"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.css",
+          "bytes": 2358,
+          "sha256": "349b01e960715964b4e98a0ec15d9faf013e1219e25b39ce4391e7675b3005c7"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.js",
+          "bytes": 7635,
+          "sha256": "5a1f4283776b18b36ae41394187b3af2ffd1e5de35e879b06fdc9dd150cc2c2e"
+        },
+        {
+          "path": "internal/webui/assets/voice-recorder.js",
+          "bytes": 6017,
+          "sha256": "9d9df6333fb29b69080fc86c83ed41f30c3ee0a96ddf013a5eb0fdce5c129e9d"
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "file": "before/desktop-light-settings-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 100811,
+      "sha256": "b505ffb98045767721bbfbce9d39d5b1ff693954457ef2bff00ae84f23a8ef98",
+      "visibleTimes": []
+    },
+    {
+      "file": "before/desktop-light-timeline-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 65403,
+      "sha256": "6db5739b94c5b8d37c05fead68894909769bae626d35f0376524eeaea4a4047e",
+      "visibleTimes": [
+        "21:30",
+        "03:59",
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/desktop-light-favorites-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 75117,
+      "sha256": "a6d9c20f686def8bd58675875670f8b250aba1d75bdfbd4d676ad2852969400c",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-light-search-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 82728,
+      "sha256": "caf93c7c36b5a476ab52fff0a1625fd42b3ab5dbb8e3f7360744ec7d7f3c3345",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-light-tags-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 67816,
+      "sha256": "2346aee147c773a69a65afe263db1e2ffdfb39526705b8bd42b50424b42a7a9f",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-light-types-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 46797,
+      "sha256": "5b7d9b0270794f18c88d6fe9e902d3613e786be2acb0ef6d2b5eba7203e16487",
+      "visibleTimes": [
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/desktop-dark-settings-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 101490,
+      "sha256": "2e9271d711a94f26184fd3b3cbf8a2e583f6e1a3c02d2f4d6ff85ddb95e4a81d",
+      "visibleTimes": []
+    },
+    {
+      "file": "before/desktop-dark-timeline-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 66606,
+      "sha256": "db112e7a9ee6db2d19380faffc19ed644b1a9e26af5a15408e696946a8cd7f97",
+      "visibleTimes": [
+        "21:30",
+        "03:59",
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/desktop-dark-favorites-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 75889,
+      "sha256": "39bf137ea390b50b5f7acef0287f1f1121402bf83372ebc06d1a1c2a7c884973",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-dark-search-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 83410,
+      "sha256": "8f638fdf5bf2379263cbf912c156cea8c7b6380dc29a94aa429778d423adcf36",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-dark-tags-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 68701,
+      "sha256": "fed070aa8882b26054b7c00ced94f14d40952c61485d810658d9bebd39d4d46f",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/desktop-dark-types-comparison.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 47444,
+      "sha256": "ab3358093124db458e2ffd9158d01681f530145eed34c553631f206a6e76057b",
+      "visibleTimes": [
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/mobile-light-settings-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 48130,
+      "sha256": "0e2b503b532a0bf8e0f2944103b5a6d156a50151c80b354e3d85797613f06864",
+      "visibleTimes": []
+    },
+    {
+      "file": "before/mobile-light-timeline-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 50474,
+      "sha256": "98adc74eb4245f38f2c22d153afab2e0d043ffd4f6cc65589018843b2420b070",
+      "visibleTimes": [
+        "21:30",
+        "03:59",
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/mobile-light-favorites-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58916,
+      "sha256": "0ae4ff8df6a9c3a3fb27167033603d7d46c4f399764f67cdc07b7b928eb5382d",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-light-search-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 55681,
+      "sha256": "d3eefa5e6979820ffd0b7b8a9388098a65546d59c47f4c70683bcd2e16273d15",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-light-tags-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52917,
+      "sha256": "9a85859fe20011a217799a741c6ff2b7bce4b897bd3101961e1b684d234335e0",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-light-types-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 31369,
+      "sha256": "7593af4ec55cc731a3bc51566b424f3025e1fe52fa4e9c5eebe7134def8d442a",
+      "visibleTimes": [
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/mobile-dark-settings-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 49121,
+      "sha256": "53f49de54439113de279459e8c5cdeee5e0efaf7f00612c487d63a8d7578d7e1",
+      "visibleTimes": []
+    },
+    {
+      "file": "before/mobile-dark-timeline-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52319,
+      "sha256": "1573fa52fe0cf0ef555121d9a504e176d7f2644d1b451d4cc85fe3b4ddd3a87a",
+      "visibleTimes": [
+        "21:30",
+        "03:59",
+        "04:00"
+      ]
+    },
+    {
+      "file": "before/mobile-dark-favorites-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 59746,
+      "sha256": "bdaa066efa4a44b940be63ff94f33ee4b7b921468e783170afacc579019dbad3",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-dark-search-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 56762,
+      "sha256": "ef988b926e550d9ec881734cca62481b5ad097c5384457f19a7b4ba288b888ed",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-dark-tags-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 54048,
+      "sha256": "1565d4538d6c27d32646ce03de656230ce308ee88c2e3ec37f7db20e7854954c",
+      "visibleTimes": [
+        "04:00",
+        "03:59",
+        "21:30"
+      ]
+    },
+    {
+      "file": "before/mobile-dark-types-comparison.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 32012,
+      "sha256": "3e0e18ce18c081b86d550368bbc71bff3191fbd8a1e74b025d3d057b679f6f6f",
+      "visibleTimes": [
+        "04:00"
+      ]
+    },
+    {
+      "file": "after/desktop-light-settings-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 91888,
+      "sha256": "a5f8da9579af87920fd83d3c17d713541ae69e1f9facba4d2310ab9dacfbb7de",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-light-timeline-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 65400,
+      "sha256": "d8a4004599fbce729c5c396fda989b2811ce94bb81edc28ff7ac4918297e8a39",
+      "visibleTimes": [
+        "00:30",
+        "06:59",
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/desktop-light-favorites-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 75113,
+      "sha256": "09e313239372544515996ed0374d694a773a89733f92e1a0ed779c8921786b3d",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-light-search-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 82723,
+      "sha256": "18e5e71b0ed55e5134fccdc556891a7d8d36d47fdebb70d54ffd6b7a7e37f1d1",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-light-tags-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 67826,
+      "sha256": "58bad442743d26c2745ab6896c5799487b5ae81a54757b6e2cac46dd7f7b6c5a",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-light-types-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 46816,
+      "sha256": "a7a4b3c4281f5af1f42082e0850731a6a5a3fbd131451824a62e9b5f8d285484",
+      "visibleTimes": [
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/desktop-light-settings-server-default.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "settings",
+      "state": "server-default",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 109621,
+      "sha256": "f30320abb11d29d0f58b76b0f356a4f58974dc21f553a48cfdf423a5cbff2fb9",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-light-settings-device-override.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 110623,
+      "sha256": "614fe9d6133059bfc48011d3771ce1af2bf8a30187ab88d27a0c376af3cdf022",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-light-timeline-new-york-midnight-dst.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "timeline",
+      "state": "new-york-midnight-dst",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 65401,
+      "sha256": "742560698985c8341af7e4eb8a84e824d31bb8529bd11bccd9e5695fbbe03555",
+      "visibleTimes": [
+        "19:30",
+        "01:59",
+        "03:00"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-settings-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 92582,
+      "sha256": "f3ac54519d07195569d14270dc2805d8efe8062b5256b86ca546f9fb13c57e39",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-dark-timeline-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 66652,
+      "sha256": "ffaacf3d26704b37b282ec27c39cdeb7d92abddd01b56028b9d34f74317663c1",
+      "visibleTimes": [
+        "00:30",
+        "06:59",
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-favorites-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 75903,
+      "sha256": "83377818db976b0ecc18635c87ff4f649c9aa1ef26b86582b5574a7a23952cb5",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-search-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 83423,
+      "sha256": "8cfbd3b785775693988e75cc99438c815bab1bc95d3cd0f5178c7359e40406c1",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-tags-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 68719,
+      "sha256": "e59654f3a8bf47d54cfad33ffbd5f2d61a8322bcd6ce8d64f71aa039907b4c3e",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-types-comparison.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 47416,
+      "sha256": "e6a4b5e443fa53241837fe103921956a21e1b08623da75812867aab3ac9defb2",
+      "visibleTimes": [
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/desktop-dark-settings-server-default.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "settings",
+      "state": "server-default",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 110631,
+      "sha256": "6ae3ed3e1da251fb18356ac4dcbc0ac20cf1ba55bf527dd5a1892b850981bef3",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-dark-settings-device-override.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 111682,
+      "sha256": "129d2ae62c2831bab477f1227c2e77e8b7676e5c267ff5fd627070b546ab6769",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/desktop-dark-timeline-new-york-midnight-dst.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "new-york-midnight-dst",
+      "paired": false,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 66652,
+      "sha256": "45d8efef98570adaeab3d40b72a4a7d78f9288bee754aa369982c89c443e4880",
+      "visibleTimes": [
+        "19:30",
+        "01:59",
+        "03:00"
+      ]
+    },
+    {
+      "file": "after/mobile-light-settings-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 51483,
+      "sha256": "c6b910d6575c57dc503f5b6159ae5cc2a63e91082341a2347d81ca92305a28d0",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-light-timeline-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 50421,
+      "sha256": "33b6ae03a5173b8c29d70552343cd29dc6ad4adc8de816962a72b83c2fb88a9e",
+      "visibleTimes": [
+        "00:30",
+        "06:59",
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/mobile-light-favorites-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 58852,
+      "sha256": "860dbd08cc14b45661f8ebbdc13ba0aee33e05cda140208910d9279febaf9e07",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-light-search-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 55694,
+      "sha256": "a9fa53cce62b7904f58e6e5524585cea8a8a67a16f65f413b79988f5b58e8390",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-light-tags-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52864,
+      "sha256": "4db898ebb9e59f9cf56e076999c04ba699f53ea45186f8be2623110d07480919",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-light-types-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 31362,
+      "sha256": "4d9d4b48a9a1303c531fc1ed4c1d4182d196eb69a06e0560d768c67fc1ba9e2a",
+      "visibleTimes": [
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/mobile-light-settings-server-default.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "settings",
+      "state": "server-default",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 55732,
+      "sha256": "ae2d65fb22d84a56bb6798fcd930848574ae99af972612365b87c143425dd3d7",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-light-settings-device-override.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 56511,
+      "sha256": "dc28ff6b2c7473e8504a231345fdccd2996f4b89df5a5b7c766fea02e35f80f2",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/small-light-settings-device-override.png",
+      "variant": "after",
+      "profile": "small",
+      "theme": "light",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "png": {
+        "width": 320,
+        "height": 760
+      },
+      "bytes": 47907,
+      "sha256": "82ca0e951fd7ec55b6786eed3cb1901ca0e27b61041fb8784cddbd5e6ea8114a",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-light-timeline-new-york-midnight-dst.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "timeline",
+      "state": "new-york-midnight-dst",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 50466,
+      "sha256": "ea2f765fd5e3609e7fbf732775c52e76dbc5f3fd377210d04c32d3f1480de0ab",
+      "visibleTimes": [
+        "19:30",
+        "01:59",
+        "03:00"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-settings-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "settings",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52299,
+      "sha256": "e7bd165dd26b30c031be692d27379161ebf18193e64965582cc000bbbd62b85f",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-dark-timeline-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52173,
+      "sha256": "e6ca2a9250602de32da8a76265687fa9ccdf877dbbdb27ae9d39e48a4e90629c",
+      "visibleTimes": [
+        "00:30",
+        "06:59",
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-favorites-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 59677,
+      "sha256": "4c1b1cc3cfbc96a3eb4185a0f982f63552d9d02979d7a3a9d958ae6906abb548",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-search-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 56758,
+      "sha256": "d003b819e43bf3800525614eed6053a4afc1298e28cff2b614e7fb8b32e5ae34",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-tags-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 53994,
+      "sha256": "4f402a72362fe1e9d47a38feab6862c78e2bcc8555a746c7845f8590d58d3af2",
+      "visibleTimes": [
+        "07:00",
+        "06:59",
+        "00:30"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-types-comparison.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "comparison",
+      "paired": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 32011,
+      "sha256": "4ddd34f723b801bd03be122f3d5ae7f8f62759850683c3c5ae1edf5353e338fa",
+      "visibleTimes": [
+        "07:00"
+      ]
+    },
+    {
+      "file": "after/mobile-dark-settings-server-default.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "settings",
+      "state": "server-default",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 57053,
+      "sha256": "7cdc7a551b0117fae8aa8095bb3861f23576794d9877c8710a179d524f6769d0",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-dark-settings-device-override.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 57674,
+      "sha256": "99f6a35b265a0a768e5f5c453142dced904a1aa5c89b4bfecdda0ed0ad753e69",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/small-dark-settings-device-override.png",
+      "variant": "after",
+      "profile": "small",
+      "theme": "dark",
+      "context": "settings",
+      "state": "device-override",
+      "paired": false,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "png": {
+        "width": 320,
+        "height": 760
+      },
+      "bytes": 48602,
+      "sha256": "681d76b03de6599010005bf249f2c1bbcb1b670aeed2f1b67874caf10b16d0f6",
+      "visibleTimes": []
+    },
+    {
+      "file": "after/mobile-dark-timeline-new-york-midnight-dst.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "timeline",
+      "state": "new-york-midnight-dst",
+      "paired": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 52228,
+      "sha256": "6e5d79b6d956a025747f69a9c2ee688a8809e7ffeed5734f99050b94623cca24",
+      "visibleTimes": [
+        "19:30",
+        "01:59",
+        "03:00"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "variant": "before",
+      "profile": "desktop",
+      "startedAt": "2026-12-12T23:26:41.871Z",
+      "closed": true,
+      "browserVersion": "158.0.8127.107",
+      "browserErrors": [],
+      "interceptedPreviewRequests": 0,
+      "finishedAt": "2026-12-12T23:26:58.548Z"
+    },
+    {
+      "variant": "before",
+      "profile": "mobile",
+      "startedAt": "2026-12-12T23:26:58.549Z",
+      "closed": true,
+      "browserVersion": "158.0.8127.107",
+      "browserErrors": [],
+      "interceptedPreviewRequests": 0,
+      "finishedAt": "2026-12-12T23:27:14.319Z"
+    },
+    {
+      "variant": "after",
+      "profile": "desktop",
+      "startedAt": "2026-12-12T23:27:14.439Z",
+      "closed": true,
+      "browserVersion": "158.0.8127.107",
+      "browserErrors": [],
+      "interceptedPreviewRequests": 0,
+      "finishedAt": "2026-12-12T23:27:48.546Z"
+    },
+    {
+      "variant": "after",
+      "profile": "mobile",
+      "startedAt": "2026-12-12T23:27:48.574Z",
+      "closed": true,
+      "browserVersion": "158.0.8127.107",
+      "browserErrors": [],
+      "interceptedPreviewRequests": 0,
+      "finishedAt": "2026-12-12T23:28:22.266Z"
+    }
+  ],
+  "complete": true,
+  "captureScriptSha256": "0f62762485a08432e3211f10125a66d4d888daf15e3e1cce01505a555494188c",
+  "fixture": {
+    "timeZone": "America/Sao_Paulo",
+    "locale": "en-GB",
+    "rows": [
+      [
+        "2026-01-01T00:30:00Z",
+        "Crossing plan: meet at the north pier."
+      ],
+      [
+        "2026-03-08T06:59:00Z",
+        "Crossing notes just before the daylight-saving change."
+      ],
+      [
+        "2026-03-08T07:00:00Z",
+        "Crossing schedule after the change: https://crossing.example.invalid/schedule"
+      ]
+    ],
+    "sha256": "16e5d39fbf858b81d45b3607c819d9cb70c26baa44c1ef912afe750aab378fcf"
+  },
+  "driver": {
+    "name": "patchright",
+    "version": "1.64.3",
+    "chromium": "/usr/bin/chromium"
+  },
+  "notes": [
+    "Direct browser captures of independent packaged Ferry servers. No page markup, CSS or image pixels are replaced.",
+    "Before is the pinned upstream, using its original OS display timezone. After follows the server default UTC unless an override is explicitly shown.",
+    "Both binaries use the same fixed UTC fixture. Tags and favorites are assigned through their real APIs.",
+    "Comparison states have matching upstream/after captures. New settings details and New York midnight/DST are after-only demonstrations.",
+    "Desktop and mobile browser viewports are Web evidence, not native Android/iOS evidence."
+  ],
+  "finishedAt": "2026-12-12T23:28:22.300Z"
+}
