@@ -38,7 +38,7 @@ class TimeZoneComparisonCaptureTest {
     private val isBase get() = System.getenv("FERRY_TIMEZONE_BASELINE") == "1"
     private val deviceJson = """{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","name":"Review phone","kind":"android","created_at":"2026-01-01T00:00:00Z"}"""
     private val content = FerryViewModelTest.MemoryContentStore()
-    private fun client() = FerryClient(content, openConnection = { url ->
+    private fun client() = FerryClient(content, dispatcher = kotlinx.coroutines.Dispatchers.Unconfined, openConnection = { url ->
         val body = when (url.path) {
             "/api/v1/access/join" -> """{"device":$deviceJson,"token":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"}"""
             "/api/v1/session" -> """{"device":$deviceJson,"time_zone":"UTC","max_file_bytes":1073741824,"link_previews":false}"""
@@ -64,6 +64,8 @@ class TimeZoneComparisonCaptureTest {
             SettingsScreen(model.state.collectAsState().value, model, onPickPhoto = {})
         } }
         compose.runOnIdle { model.updateServerAddress("http://ferry.example"); model.connect() }
+        compose.waitUntil(10_000) { model.state.value.phase != ConnectionPhase.CONNECTING }
+        compose.runOnIdle { assertEquals(model.state.value.statusMessage, ConnectionPhase.CONNECTED, model.state.value.phase) }
         compose.waitUntil(10_000) { model.state.value.sessionInfoLoaded }
         compose.runOnIdle { model.openSettings() }
         compose.waitUntil(10_000) { model.state.value.fileLimit.loaded && !model.state.value.linkPreviewPanel.busy }
@@ -82,6 +84,7 @@ class TimeZoneComparisonCaptureTest {
         val model = FerryViewModel(FerryViewModelTest.FakeService(), FerryViewModelTest.MemoryCredentials(),
             FerryViewModelTest.MemorySettings(), content, "Review phone")
         val state = FerryUiState(phase = ConnectionPhase.CONNECTED, sessionInfoLoaded = true, deviceName = "Review phone",
+            currentDevice = FerryDevice("a".repeat(32), "Review phone", DeviceKind.ANDROID, "2026-01-01T00:00:00Z"),
             messages = listOf(first, second), timelinePage = PagePosition(before = 0))
         compose.setContent { FerryTheme(darkTheme = dark) {
             Surface(Modifier.fillMaxSize().testTag("timezone-comparison-timeline"), color = MaterialTheme.colorScheme.background) {
