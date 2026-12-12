@@ -1,0 +1,16 @@
+{
+  "reviewed_at": "2026-12-12T15:22:26.635268+00:00",
+  "review_type": "independent read-only capture helper review",
+  "reviewer": "/root/composer_review",
+  "helper_commit": "e234df3dd0619f259179f93e99d5c342932154b8",
+  "result": "no double-orientation defect found",
+  "observations": [
+    "Native capture now uses XCUIScreen.main.screenshot()",
+    "Dimension checks start from raw CGImage pixel width/height, not UIImage.size",
+    "Axes swap exactly once for left/right and their mirrored orientations",
+    "Raw and displayed dimensions are recorded separately",
+    "Displayed aspect ratio is checked against the native application frame",
+    "No product source changed and no tests were repeated for this review"
+  ],
+  "limitation": "Actual final native captures remain subject to image verification and visual review"
+}

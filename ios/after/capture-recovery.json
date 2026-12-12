@@ -1,0 +1,50 @@
+{
+  "boundary": "Each selected appearance captures seven composer states on its pinned production source. The unchanged After source reuses its separately recorded complete unit run; this run is capture-only. Native Simulator screenshots and geometry do not certify physical-device or hardware-keyboard behavior.",
+  "candidate_build_passed": true,
+  "capture_only": true,
+  "complete": true,
+  "counts": {
+    "app_pngs": 14,
+    "diagnostic_pngs": 2,
+    "diagnostic_receipts": 2,
+    "scene_coverage_receipts": 2,
+    "scene_frames": 14,
+    "scope_receipts": 0
+  },
+  "feature_source_sha": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "gates": {
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "generator_sha256": "d2412dc55984a1eb655e79c2912c3df9f7094678442d578d052bec08990d8045",
+  "kind": "native-visual-capture-recovery",
+  "original_execution": {
+    "boundary": "Unchanged upstream; no prior visual task evidence is reused.",
+    "reference_source": "ce377d0795f7665b83c8f5d5a668a06484d04855"
+  },
+  "problems": [],
+  "reused_unit_validation": {
+    "methods": 216,
+    "run_url": "https://github.com/Xalalau/ferry/actions/runs/48986049794",
+    "source_sha": "1304fa436644e20849ca13c8530a6db5f860456f"
+  },
+  "role": "after",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+  "schema_version": 1,
+  "selected_appearances": [
+    "light",
+    "dark"
+  ],
+  "source_sha": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "sources": {
+    "after": "1304fa436644e20849ca13c8530a6db5f860456f"
+  },
+  "warnings": [],
+  "workflow_sha": "7b85f314f80c75dbf26bf6d9e4b00b2cf50323e0"
+}

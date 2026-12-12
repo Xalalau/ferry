@@ -1,0 +1,163 @@
+{
+  "conclusion": "success",
+  "headSha": "7b85f314f80c75dbf26bf6d9e4b00b2cf50323e0",
+  "jobs": [
+    {
+      "completedAt": "2026-12-12T16:45:18Z",
+      "conclusion": "success",
+      "databaseId": 150702997359,
+      "name": "ios",
+      "startedAt": "2026-12-12T16:17:01Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-12T16:17:06Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-12T16:17:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:17:11Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 2,
+          "startedAt": "2026-12-12T16:17:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:17:13Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 3,
+          "startedAt": "2026-12-12T16:17:11Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:18:14Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "number": 4,
+          "startedAt": "2026-12-12T16:17:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:18:15Z",
+          "conclusion": "success",
+          "name": "Record bounded artifact DNS preflight",
+          "number": 5,
+          "startedAt": "2026-12-12T16:18:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:25:55Z",
+          "conclusion": "success",
+          "name": "Prepare one existing Simulator and the exact source manifest",
+          "number": 6,
+          "startedAt": "2026-12-12T16:18:15Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:35:09Z",
+          "conclusion": "success",
+          "name": "Build the pinned production source and external capture helper",
+          "number": 7,
+          "startedAt": "2026-12-12T16:25:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:44:18Z",
+          "conclusion": "success",
+          "name": "Validate selected composer appearances and draft continuity",
+          "number": 8,
+          "startedAt": "2026-12-12T16:35:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:44:43Z",
+          "conclusion": "success",
+          "name": "Restore owned Simulator settings and export local evidence",
+          "number": 9,
+          "startedAt": "2026-12-12T16:44:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:44:44Z",
+          "conclusion": "success",
+          "name": "Record final bounded artifact DNS diagnostic",
+          "number": 10,
+          "startedAt": "2026-12-12T16:44:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:44:45Z",
+          "conclusion": "success",
+          "name": "Verify and bundle only synthetic PNG and JSON evidence",
+          "number": 11,
+          "startedAt": "2026-12-12T16:44:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:03Z",
+          "conclusion": "success",
+          "name": "Preserve verified recovery copy in this job log",
+          "number": 12,
+          "startedAt": "2026-12-12T16:44:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:07Z",
+          "conclusion": "success",
+          "name": "Upload compact paired comparison evidence",
+          "number": 13,
+          "startedAt": "2026-12-12T16:45:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:07Z",
+          "conclusion": "success",
+          "name": "Record normal artifact transport outcome",
+          "number": 14,
+          "startedAt": "2026-12-12T16:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:07Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+          "number": 26,
+          "startedAt": "2026-12-12T16:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:08Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 27,
+          "startedAt": "2026-12-12T16:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 28,
+          "startedAt": "2026-12-12T16:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T16:45:12Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 29,
+          "startedAt": "2026-12-12T16:45:09Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48996542284/job/150702997359"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/Xalalau/ferry/actions/runs/48996542284"
+}

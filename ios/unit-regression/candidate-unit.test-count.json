@@ -1,0 +1,13 @@
+{
+  "expected": 216,
+  "xcode_exit": 0,
+  "observed": {
+    "result": "Passed",
+    "totalTestCount": 216,
+    "passedTests": 216,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "expectedFailures": 0
+  },
+  "passed": true
+}

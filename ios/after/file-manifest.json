@@ -1,0 +1,225 @@
+{
+  "coverage": "Every payload file except this file-manifest.json itself.",
+  "files": [
+    {
+      "bytes": 9652,
+      "path": "attachments/after-dark-diagnostic-state.json",
+      "sha256": "af0926aa28538790350135e5e21ebd9f3c49db1e3c47761cfeea09a1d9689af9"
+    },
+    {
+      "bytes": 215628,
+      "path": "attachments/after-dark-diagnostic.png",
+      "sha256": "38bd94b20a82d1fc870176c3de7302bc8c2ce4ba146b9165fa5f9b687d007aa0"
+    },
+    {
+      "bytes": 862,
+      "path": "attachments/after-dark-narrow-draft-focused-frame.json",
+      "sha256": "24b202b0b450b356176d082898bd2dc02b3045d78e2b22f4c5f288e5d2cacfa8"
+    },
+    {
+      "bytes": 288625,
+      "path": "attachments/after-dark-narrow-draft-focused.png",
+      "sha256": "a0a69aaee915afb93e23c2f299a382d00aacaf08a284a274fe1d745c34fdc5ce"
+    },
+    {
+      "bytes": 875,
+      "path": "attachments/after-dark-narrow-draft-idle-frame.json",
+      "sha256": "09006985a6512f4db945ae91b4d3fa06a67b82e1b315027d18cf1ddccdf5cb6b"
+    },
+    {
+      "bytes": 170918,
+      "path": "attachments/after-dark-narrow-draft-idle.png",
+      "sha256": "c444c98953a36e3cfffd16cd141171e7d91f2b253fdd1351cd70caccf6f66d5a"
+    },
+    {
+      "bytes": 864,
+      "path": "attachments/after-dark-narrow-draft-refocused-frame.json",
+      "sha256": "7cabafdc9f8caeb2fffad2e0b8ec35eea95bc9cad1ded51755fb41d870ac3084"
+    },
+    {
+      "bytes": 287214,
+      "path": "attachments/after-dark-narrow-draft-refocused.png",
+      "sha256": "604f1752d657b11fd0f6a7f8442bb3d136f9d1f94604c547a74c69b73fc13d52"
+    },
+    {
+      "bytes": 862,
+      "path": "attachments/after-dark-narrow-empty-focused-frame.json",
+      "sha256": "def30e4459869bc4f849a0ccf2a7f7435f4914f40e0d770c2bb81e9b5fac3c8a"
+    },
+    {
+      "bytes": 271790,
+      "path": "attachments/after-dark-narrow-empty-focused.png",
+      "sha256": "f7007d9e9ceaed851a8521048674a81880028a14c3f44e5546beb23b1589daa0"
+    },
+    {
+      "bytes": 875,
+      "path": "attachments/after-dark-narrow-empty-idle-frame.json",
+      "sha256": "14d01ebed8ac1c378f7354764ed8dfd9ea20c69b9890ca467f6faf19eb0dab84"
+    },
+    {
+      "bytes": 171587,
+      "path": "attachments/after-dark-narrow-empty-idle.png",
+      "sha256": "01fc9ddd492fffeb9970391164ceba914d78ca20729b435976c2a55564851b14"
+    },
+    {
+      "bytes": 769,
+      "path": "attachments/after-dark-scene-coverage.json",
+      "sha256": "a43190ea62267e189c10a300024cf9f892e32a1c6838d6d03bc83ff2cd3290bd"
+    },
+    {
+      "bytes": 873,
+      "path": "attachments/after-dark-wide-draft-focused-frame.json",
+      "sha256": "e7370a086c5120362523bc5368f20c789a24758e78bca8a075e1e8b12d70b7da"
+    },
+    {
+      "bytes": 275275,
+      "path": "attachments/after-dark-wide-draft-focused.png",
+      "sha256": "937bb7009782d76b258895082973bc76b48269f011739f006a84ddc0d5d95b98"
+    },
+    {
+      "bytes": 873,
+      "path": "attachments/after-dark-wide-draft-idle-frame.json",
+      "sha256": "9cd15c661298bfaea667379b9a722680e4aab01e12ddc9031d12d34182d2d7bd"
+    },
+    {
+      "bytes": 215628,
+      "path": "attachments/after-dark-wide-draft-idle.png",
+      "sha256": "38bd94b20a82d1fc870176c3de7302bc8c2ce4ba146b9165fa5f9b687d007aa0"
+    },
+    {
+      "bytes": 9653,
+      "path": "attachments/after-light-diagnostic-state.json",
+      "sha256": "e4b09c1aed7a443f723582a9003cc932aaa992075a76d6e74b21ced060f47907"
+    },
+    {
+      "bytes": 255680,
+      "path": "attachments/after-light-diagnostic.png",
+      "sha256": "b7cd347d50957155f8cfb515e8bcce03675915242d8d7403a8b022b609b90761"
+    },
+    {
+      "bytes": 864,
+      "path": "attachments/after-light-narrow-draft-focused-frame.json",
+      "sha256": "b9e69245e4eaef413ea6048645a6f4e1d4d9361007da226121a3b93830b1375f"
+    },
+    {
+      "bytes": 308897,
+      "path": "attachments/after-light-narrow-draft-focused.png",
+      "sha256": "577cc1e301b8af5d4f853560a36b7b558b8cc2fe189089d7300733a4c7ad28af"
+    },
+    {
+      "bytes": 877,
+      "path": "attachments/after-light-narrow-draft-idle-frame.json",
+      "sha256": "ff352d5c6e521d53468e87e313a313ec2a5937164831b61f49a89da024f2a16f"
+    },
+    {
+      "bytes": 207500,
+      "path": "attachments/after-light-narrow-draft-idle.png",
+      "sha256": "fd092c67476ab3943e2ff6cc1c42a9ab721e2ea1c989ecb88d5e1139cdab27e0"
+    },
+    {
+      "bytes": 866,
+      "path": "attachments/after-light-narrow-draft-refocused-frame.json",
+      "sha256": "dded74bcef004f430c8b7b384ca98d424f351c212bacdc8b4bc716c333e82f0e"
+    },
+    {
+      "bytes": 310980,
+      "path": "attachments/after-light-narrow-draft-refocused.png",
+      "sha256": "b55f90956503f526ceedf6feb573550e052a6b3e58b6cdb8f0b3fccae01f3457"
+    },
+    {
+      "bytes": 864,
+      "path": "attachments/after-light-narrow-empty-focused-frame.json",
+      "sha256": "d626645379a3123501773c55c1f98dd96aaf1b124205368b35feca265c730e7a"
+    },
+    {
+      "bytes": 303005,
+      "path": "attachments/after-light-narrow-empty-focused.png",
+      "sha256": "1ffa3baa19c97064954fbf02873ee11a0177babaeb8ac5f52efbecfed2af1662"
+    },
+    {
+      "bytes": 877,
+      "path": "attachments/after-light-narrow-empty-idle-frame.json",
+      "sha256": "0a655e0f2a2ce777394f7ff302ab320260fc4c9be7a78973bfc52ddaddd7363e"
+    },
+    {
+      "bytes": 207492,
+      "path": "attachments/after-light-narrow-empty-idle.png",
+      "sha256": "318ede65d11eae340d0a3228a11457aefc99fe9bc47727d71aee2a0b4040db9a"
+    },
+    {
+      "bytes": 777,
+      "path": "attachments/after-light-scene-coverage.json",
+      "sha256": "c169ea4f071fe2133f26338c7e908629439df16384244bd924b5c50d3d754ef6"
+    },
+    {
+      "bytes": 875,
+      "path": "attachments/after-light-wide-draft-focused-frame.json",
+      "sha256": "d6eaeebd215a79f950919b38fddcc3bfa4184cee5296629c4aa447624a8ae74f"
+    },
+    {
+      "bytes": 310385,
+      "path": "attachments/after-light-wide-draft-focused.png",
+      "sha256": "01de64c67251c2b3eab5608295b4c83490854c384b8d06cae15fc2438dea2087"
+    },
+    {
+      "bytes": 875,
+      "path": "attachments/after-light-wide-draft-idle-frame.json",
+      "sha256": "11ae7fd434ef919087a020888540833cfb23e35a4e37e2e038dad9184532f2a7"
+    },
+    {
+      "bytes": 255680,
+      "path": "attachments/after-light-wide-draft-idle.png",
+      "sha256": "b7cd347d50957155f8cfb515e8bcce03675915242d8d7403a8b022b609b90761"
+    },
+    {
+      "bytes": 1732,
+      "path": "capture-recovery.json",
+      "sha256": "99f1cfa9fcfc8a8d3d497423e8aa30fb14f44c40d93905edd58b1e33ba3a1ec2"
+    },
+    {
+      "bytes": 170,
+      "path": "dns-final.json",
+      "sha256": "70e740230db47ed98fa45cb5d2ad8c14ec3d97a425e984c49f349894434762ea"
+    },
+    {
+      "bytes": 170,
+      "path": "dns-initial.json",
+      "sha256": "70e740230db47ed98fa45cb5d2ad8c14ec3d97a425e984c49f349894434762ea"
+    },
+    {
+      "bytes": 963,
+      "path": "results-ui-dark.summary.json",
+      "sha256": "d9caab0f671da19fa34fe560d0aeec1ba3b4911136fc40a961cef987da1ec4c8"
+    },
+    {
+      "bytes": 220,
+      "path": "results-ui-dark.test-count.json",
+      "sha256": "5761e1af07917a86ea93e28b2feccfcd247c429cb60111a6611488d388088d18"
+    },
+    {
+      "bytes": 963,
+      "path": "results-ui-light.summary.json",
+      "sha256": "5b2134bca77fd9fad661ef5343c530ee9d3d1013661226deb41f13cd5315f0c1"
+    },
+    {
+      "bytes": 220,
+      "path": "results-ui-light.test-count.json",
+      "sha256": "5761e1af07917a86ea93e28b2feccfcd247c429cb60111a6611488d388088d18"
+    },
+    {
+      "bytes": 18849,
+      "path": "selected-attachments.json",
+      "sha256": "2eb5bcc92590087e2142387c31a4fbedd2fbad56364b975e067ed42add79b7d0"
+    },
+    {
+      "bytes": 53,
+      "path": "source-integrity.json",
+      "sha256": "69f3fa782945be29edb694bd24996ff34a8448bafa47b1f25c0f335bf264c105"
+    },
+    {
+      "bytes": 23698,
+      "path": "source-manifests.json",
+      "sha256": "5b3cb7bc5779fd06dea5638ae063afd5c50c658cd6920d86228610d88f638d1f"
+    }
+  ]
+}

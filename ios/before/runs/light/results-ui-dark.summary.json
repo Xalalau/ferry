@@ -1,0 +1,49 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "6BB964B5-D0D5-4AEB-AFAE-2F834031F90B",
+        "deviceName" : "iPhone 17 Pro",
+        "modelName" : "iPhone 17 Pro",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Ferry · Built with macOS 26.7.3",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1797090836.376,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1797090493.792,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "failed - Missing element: \"open-menu\" Button",
+      "targetName" : "FerryUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "CompactComposerScreenshots/testDarkComposer()",
+      "testIdentifierURL" : "test://com.apple.xcode/Ferry/FerryUITests/CompactComposerScreenshots/testDarkComposer",
+      "testName" : "testDarkComposer()"
+    }
+  ],
+  "title" : "Test - Ferry",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

@@ -1,0 +1,43 @@
+{
+  "appearance" : "dark",
+  "attach" : {
+    "height" : 46,
+    "width" : 58,
+    "x" : 22,
+    "y" : 778
+  },
+  "displayed_screenshot_pixels" : [
+    1206,
+    2622
+  ],
+  "draft_preserved" : true,
+  "editor" : {
+    "height" : 42,
+    "width" : 358,
+    "x" : 22.000000000000039,
+    "y" : 722
+  },
+  "expected_inline" : false,
+  "expected_keyboard" : false,
+  "image_orientation" : 0,
+  "keyboard_present" : false,
+  "kind" : "compact-composer-frame",
+  "renderer" : "XCUIScreen.main.screenshot on production iPhone Simulator",
+  "role" : "before",
+  "screenshot_name" : "before-dark-narrow-empty-idle",
+  "screenshot_pixels" : [
+    1206,
+    2622
+  ],
+  "send" : {
+    "height" : 48,
+    "width" : 56.666666666666686,
+    "x" : 323.33333333333331,
+    "y" : 776
+  },
+  "viewport" : {
+    "height" : 874,
+    "kind" : "window_points",
+    "width" : 402
+  }
+}

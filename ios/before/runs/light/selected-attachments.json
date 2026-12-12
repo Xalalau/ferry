@@ -1,0 +1,215 @@
+{
+  "attachments": [
+    {
+      "bytes": 209634,
+      "exportedFileName": "before-light-narrow-empty-idle.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-empty-idle.png",
+      "retained_visit": 1,
+      "sha256": "09c8d72a3e0378739bb36540dcfb19061a3f4438422aad5e4770f58c76779174",
+      "source_path": "results-ui-light-screenshots/6EC7D163-D97D-4B5E-818C-96C023DDC2AB.png",
+      "suggestedHumanReadableName": "before-light-narrow-empty-idle_0_001B197B-D85B-4BAB-9900-6349DE33CB91.png"
+    },
+    {
+      "bytes": 303077,
+      "exportedFileName": "before-light-narrow-empty-focused.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-empty-focused.png",
+      "retained_visit": 1,
+      "sha256": "ed09046143b621cbc229442c3bbe6338f286338b3b89cb028bc2bf6cd7778142",
+      "source_path": "results-ui-light-screenshots/D2A49CB5-6B37-4566-94BA-3B8E8FFA9072.png",
+      "suggestedHumanReadableName": "before-light-narrow-empty-focused_0_8EB5FDF9-9EF3-4532-BF8E-D3B97B67324E.png"
+    },
+    {
+      "bytes": 308541,
+      "exportedFileName": "before-light-narrow-draft-focused.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-focused.png",
+      "retained_visit": 1,
+      "sha256": "d967119919b4b0255724e87f4e8c02f9159f26ca834b72991b4cd9dd8ea18f08",
+      "source_path": "results-ui-light-screenshots/B48961DC-F498-4EDA-A75E-380167E52CFE.png",
+      "suggestedHumanReadableName": "before-light-narrow-draft-focused_0_C2862B5D-FD15-45C9-8104-A4B9ACAF892F.png"
+    },
+    {
+      "bytes": 221288,
+      "exportedFileName": "before-light-narrow-draft-idle.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-idle.png",
+      "retained_visit": 1,
+      "sha256": "157f73407abe5249c9f351be880f8b9248209bafe6436b43ada68aa5491b2aec",
+      "source_path": "results-ui-light-screenshots/C9686336-0653-4D1C-BA58-CCC3992FB0E2.png",
+      "suggestedHumanReadableName": "before-light-narrow-draft-idle_0_53010F72-2166-4114-8D63-2B5DBF5D4250.png"
+    },
+    {
+      "bytes": 310811,
+      "exportedFileName": "before-light-narrow-draft-refocused.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-refocused.png",
+      "retained_visit": 1,
+      "sha256": "13abe293258fabdd642675f4c621f48da560dd010e8ca921896f563da104e9fe",
+      "source_path": "results-ui-light-screenshots/BB9916A4-09A5-4033-8AEE-14BBACDBB7C4.png",
+      "suggestedHumanReadableName": "before-light-narrow-draft-refocused_0_58F20955-BAE5-4557-A2E2-4973615EA8ED.png"
+    },
+    {
+      "bytes": 310325,
+      "exportedFileName": "before-light-wide-draft-focused.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-wide-draft-focused.png",
+      "retained_visit": 1,
+      "sha256": "ffc8bf2360cf15ae4634446bda4002b71d08e6d8ef601a2d9ac65054d2a0edda",
+      "source_path": "results-ui-light-screenshots/74FC479B-F9E9-4D89-B6BD-048A918B6383.png",
+      "suggestedHumanReadableName": "before-light-wide-draft-focused_0_B32ABB1A-4BE1-40B3-AD7C-41D3CF9FCC6E.png"
+    },
+    {
+      "bytes": 255903,
+      "exportedFileName": "before-light-wide-draft-idle.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-wide-draft-idle.png",
+      "retained_visit": 1,
+      "sha256": "41d49bc1e8c0d676a7bdd42f8f74572090b88301b03828df3d67f17a2b1d5442",
+      "source_path": "results-ui-light-screenshots/7D836C06-07E1-4C00-8AB5-F7F763F5E8D3.png",
+      "suggestedHumanReadableName": "before-light-wide-draft-idle_0_E10EAADE-F7A8-43AC-94C7-9F94549EE4CD.png"
+    },
+    {
+      "bytes": 255903,
+      "exportedFileName": "before-light-diagnostic.png",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-diagnostic.png",
+      "retained_visit": 1,
+      "sha256": "41d49bc1e8c0d676a7bdd42f8f74572090b88301b03828df3d67f17a2b1d5442",
+      "source_path": "results-ui-light-screenshots/AF5C6353-47D8-4CD1-95F7-6B405ABDD329.png",
+      "suggestedHumanReadableName": "before-light-diagnostic_0_5F44AE37-6076-4D4A-9644-4E4106640AA9.png"
+    },
+    {
+      "bytes": 154831,
+      "exportedFileName": "before-dark-diagnostic.png",
+      "gate": "results-ui-dark",
+      "matching_visits": 1,
+      "path": "attachments/before-dark-diagnostic.png",
+      "retained_visit": 1,
+      "sha256": "b0416a4300ffc6c14703550a6ac53103af890aef1829884f49788c18f25d0aae",
+      "source_path": "results-ui-dark-screenshots/0C45350A-6777-458F-8B0A-7E24FB6FA7AD.png",
+      "suggestedHumanReadableName": "before-dark-diagnostic_0_E9C73E49-4F6D-4F67-AA3D-6456401B96E4.png"
+    },
+    {
+      "bytes": 865,
+      "exportedFileName": "before-light-narrow-empty-idle-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-empty-idle-frame.json",
+      "retained_visit": 1,
+      "sha256": "7c2ade4622a43f9f7c1a613c3e47611671c89c4a8b46819311e8a1999347466d",
+      "source_path": "results-ui-light-screenshots/2938B963-4774-4983-9CC3-901E4DE4EAFD.json",
+      "suggestedHumanReadableName": "before-light-narrow-empty-idle-frame_0_56CF7D87-5942-4406-B055-199CCF39E23B.json"
+    },
+    {
+      "bytes": 866,
+      "exportedFileName": "before-light-narrow-empty-focused-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-empty-focused-frame.json",
+      "retained_visit": 1,
+      "sha256": "f3a7bfce3b75f3e40351786bb423d0db72869c21ab9d0c24137828f20109d2b4",
+      "source_path": "results-ui-light-screenshots/79E8A5A0-C28A-47FA-B479-7759E17E47ED.json",
+      "suggestedHumanReadableName": "before-light-narrow-empty-focused-frame_0_08C10384-C346-4FA5-8AC3-3FB0833A46F8.json"
+    },
+    {
+      "bytes": 866,
+      "exportedFileName": "before-light-narrow-draft-focused-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-focused-frame.json",
+      "retained_visit": 1,
+      "sha256": "3f21f719a9469f4ea5b64a25eaba99f794c3c0f2f17b3b33ed6647031e5fef1b",
+      "source_path": "results-ui-light-screenshots/3B456EA1-8CAD-40B7-9E0E-528E99F4DAD6.json",
+      "suggestedHumanReadableName": "before-light-narrow-draft-focused-frame_0_6E174E60-B1C8-4E54-8B96-330CE3778F06.json"
+    },
+    {
+      "bytes": 865,
+      "exportedFileName": "before-light-narrow-draft-idle-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-idle-frame.json",
+      "retained_visit": 1,
+      "sha256": "3e376cd88f82eeb74a696fff1e6bcb917f5df95a2b4db2eb4c454dcf9398ebd5",
+      "source_path": "results-ui-light-screenshots/7A01FD58-42CF-4E79-9AA1-D4E94E61F529.json",
+      "suggestedHumanReadableName": "before-light-narrow-draft-idle-frame_0_D1EEBEC4-31A6-481B-BD4A-F94C87C64440.json"
+    },
+    {
+      "bytes": 868,
+      "exportedFileName": "before-light-narrow-draft-refocused-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-narrow-draft-refocused-frame.json",
+      "retained_visit": 1,
+      "sha256": "4dd393f485b7e167bcd9fd7db0bbdf8cc918331087c99163b7962aa0bb2277a8",
+      "source_path": "results-ui-light-screenshots/86DBDD07-615E-4940-A08F-EF987BD72DEC.json",
+      "suggestedHumanReadableName": "before-light-narrow-draft-refocused-frame_0_342DC6E8-2CFD-4C71-968B-ABE381D58C8C.json"
+    },
+    {
+      "bytes": 877,
+      "exportedFileName": "before-light-wide-draft-focused-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-wide-draft-focused-frame.json",
+      "retained_visit": 1,
+      "sha256": "1f6d596620b7139a1c12b14a197d1e94863676b4e6808b9b6f0c200b883a4881",
+      "source_path": "results-ui-light-screenshots/66CFEADE-4DF8-43EF-9DA8-C42FD571ABFE.json",
+      "suggestedHumanReadableName": "before-light-wide-draft-focused-frame_0_D7D6B8C9-6A07-448F-A7A1-C8CD614E74FC.json"
+    },
+    {
+      "bytes": 877,
+      "exportedFileName": "before-light-wide-draft-idle-frame.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-wide-draft-idle-frame.json",
+      "retained_visit": 1,
+      "sha256": "650be652b050dc59f5dab2f2046d114c4600aed295148107a34d9ab91aa2fb79",
+      "source_path": "results-ui-light-screenshots/B04C274A-3AE2-4D71-A3F0-2785EACC2211.json",
+      "suggestedHumanReadableName": "before-light-wide-draft-idle-frame_0_958114E0-846A-4EDA-B256-E85520339D30.json"
+    },
+    {
+      "bytes": 742,
+      "exportedFileName": "before-light-scene-coverage.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-scene-coverage.json",
+      "retained_visit": 1,
+      "sha256": "8f84a2d3de981390249613e74134f031a2b9c0fe37e2360a5d09634eb853230b",
+      "source_path": "results-ui-light-screenshots/634AE7C3-AD5B-428C-8446-537EF940085C.json",
+      "suggestedHumanReadableName": "before-light-scene-coverage_0_5E4FE270-AAF6-43E5-A87C-124F046845AF.json"
+    },
+    {
+      "bytes": 9618,
+      "exportedFileName": "before-light-diagnostic-state.json",
+      "gate": "results-ui-light",
+      "matching_visits": 1,
+      "path": "attachments/before-light-diagnostic-state.json",
+      "retained_visit": 1,
+      "sha256": "69058eff8a4e5839fa20f79c9c94604064061f35f2a7905bd2555aef0095566e",
+      "source_path": "results-ui-light-screenshots/BA6B139C-F62B-4865-AF3F-9B5F7496C47F.json",
+      "suggestedHumanReadableName": "before-light-diagnostic-state_0_A9584206-BE8C-407F-BEBD-AF980428C108.json"
+    },
+    {
+      "bytes": 3907,
+      "exportedFileName": "before-dark-diagnostic-state.json",
+      "gate": "results-ui-dark",
+      "matching_visits": 1,
+      "path": "attachments/before-dark-diagnostic-state.json",
+      "retained_visit": 1,
+      "sha256": "0dae7fd6cdc130e6c766923f7d10691caa519a7619af00be78c33a039dced24f",
+      "source_path": "results-ui-dark-screenshots/8D16CE50-28CC-4A00-97AE-A3CB137031DF.json",
+      "suggestedHumanReadableName": "before-dark-diagnostic-state_0_1D9EEBE7-7CDD-450D-BE30-DD4B773A3D64.json"
+    }
+  ],
+  "raw_selected_attachments_sha256": "a8ad228ff6abd892cb4971ae18bfaf8542277c0afce5663159351b6f82418c20",
+  "scope": "Fixed native composer PNG/JSON allowlist; every screenshot retains its method, source and exact bytes."
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "reused-native-unit-validation",
+  "source_commit": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "ios_tree": "d1cc7719b65885b0e0a9e4af842aac420b0c4d2a",
+  "workflow_commit": "fe0b2abaeb051d2e099b4b83e6c9361d94842c0a",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48986049794",
+  "artifact_name": "ferry-ios-compact-composer-after",
+  "expected_methods": 216,
+  "gate": {
+    "expected_methods": 216,
+    "passed": true
+  },
+  "original_artifact_verified_files": 47,
+  "verified_product_files": 132,
+  "original_file_manifest_sha256": "0e4a8753b0456682f836fbfaeafc1178bf2dceacc4618adac5fa4ec9d91f6e91",
+  "files": [
+    {
+      "path": "candidate-unit.summary.json",
+      "sha256": "30022495491d27e9a5bf61fb25d6231d7ef881cfca201a8b9aa4ac576e280425",
+      "bytes": 1160
+    },
+    {
+      "path": "candidate-unit.test-count.json",
+      "sha256": "886eafa7bea4b07f8c7cfa13252d4125d7ce8600edfbcbcaa7e19b0467cface2",
+      "bytes": 226
+    },
+    {
+      "path": "source-manifests.json",
+      "sha256": "54779666d803c90e4f15a8699eda70fa970cbeabd4ba4cd82ea11296866dee98",
+      "bytes": 23698
+    },
+    {
+      "path": "source-integrity.json",
+      "sha256": "69f3fa782945be29edb694bd24996ff34a8448bafa47b1f25c0f335bf264c105",
+      "bytes": 53
+    },
+    {
+      "path": "capture-recovery.json",
+      "sha256": "9b7349752aedc292712d842be43f8530b7e33fcc183e3675616fe804ffae1184",
+      "bytes": 1560
+    },
+    {
+      "path": "file-manifest.json",
+      "sha256": "0e4a8753b0456682f836fbfaeafc1178bf2dceacc4618adac5fa4ec9d91f6e91",
+      "bytes": 8242
+    }
+  ],
+  "passed": true,
+  "scope": "Original unit results reused for the identical iOS source. This directory is an explicitly listed subset of the original artifact. Its landscape screenshots were visually rejected and are not included. New Before/After captures come from a separate matching capture-only helper."
+}

@@ -1,0 +1,221 @@
+{
+  "kind": "manual-native-compact-composer-visual-review",
+  "passed": true,
+  "reviewed_gallery_screenshots": 28,
+  "completed_at": "2026-12-12T16:50:53.029757+00:00",
+  "reviewer": "ChatGPT native iOS agent /root/composer_ios",
+  "method": "All 28 gallery views inspected using original PNGs or lossless internal detail crops. Full landscape idle originals were inspected, and After focused landscapes were inspected across both lossless halves. Original published PNG bytes and EXIF orientation are unchanged; internal crops are excluded.",
+  "sources": {
+    "before": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+    "after": "1304fa436644e20849ca13c8530a6db5f860456f"
+  },
+  "findings": [
+    "Before narrow idle retains its original stacked writing area.",
+    "After narrow idle shows the field between the original controls in one row.",
+    "After narrow draft idle paints exactly one line with no fragment from the next line.",
+    "Narrow focus and refocus restore the original writing area, preserving all three draft lines.",
+    "Both wide states keep the original inline multiline writing area.",
+    "Original borders, color palette, typography, button sizes and shape remain visually consistent with upstream.",
+    "Full-screen landscape evidence is complete and correctly oriented in both themes."
+  ],
+  "execution_scope": "Before Light reuses only the passing Light component of the globally failed run 48989772024. Before Dark and After use their successful final runs. No original failure is relabeled.",
+  "excluded": "Earlier malformed XCUIApplication landscape captures, diagnostics, raw duplicated images and internal inspection crops are not gallery entries.",
+  "screenshots": [
+    {
+      "role": "before",
+      "scene": "dark-narrow-draft-focused",
+      "sha256": "bb184584ba5ecae1b01b9f3f139934e64e1957f663a00e3da1179aa57afb1457",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-narrow-draft-focused",
+      "sha256": "a0a69aaee915afb93e23c2f299a382d00aacaf08a284a274fe1d745c34fdc5ce",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-narrow-draft-idle",
+      "sha256": "bcc16cbb19f462877a4700ca1fe40b6843573b52fc183ded9411d3fc2e7b89c7",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-narrow-draft-idle",
+      "sha256": "c444c98953a36e3cfffd16cd141171e7d91f2b253fdd1351cd70caccf6f66d5a",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-narrow-draft-refocused",
+      "sha256": "ee5e3914dd4bdb745e2e142c07c3f836a58c67daa5a1027ba6ffbf7254cb19e5",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-narrow-draft-refocused",
+      "sha256": "604f1752d657b11fd0f6a7f8442bb3d136f9d1f94604c547a74c69b73fc13d52",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-narrow-empty-focused",
+      "sha256": "4b79825647a1c3dbee281088245071ed37b83b4f03d2c645843a4db054f67054",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-narrow-empty-focused",
+      "sha256": "f7007d9e9ceaed851a8521048674a81880028a14c3f44e5546beb23b1589daa0",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-narrow-empty-idle",
+      "sha256": "e31b96529cf2f8eabd3db41dd1ceb7a3a01b2fe6f658ddad7c38837bca334fd3",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-narrow-empty-idle",
+      "sha256": "01fc9ddd492fffeb9970391164ceba914d78ca20729b435976c2a55564851b14",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-wide-draft-focused",
+      "sha256": "826d4aa77267097c309d0c98612090ac4ccff64673058f5cea094580be76d564",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-wide-draft-focused",
+      "sha256": "937bb7009782d76b258895082973bc76b48269f011739f006a84ddc0d5d95b98",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "dark-wide-draft-idle",
+      "sha256": "45c1488ea0b9991bcc7178585b2f66dddac86618dcdd355471213a867c456ca3",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "dark-wide-draft-idle",
+      "sha256": "38bd94b20a82d1fc870176c3de7302bc8c2ce4ba146b9165fa5f9b687d007aa0",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-narrow-draft-focused",
+      "sha256": "d967119919b4b0255724e87f4e8c02f9159f26ca834b72991b4cd9dd8ea18f08",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-narrow-draft-focused",
+      "sha256": "577cc1e301b8af5d4f853560a36b7b558b8cc2fe189089d7300733a4c7ad28af",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-narrow-draft-idle",
+      "sha256": "157f73407abe5249c9f351be880f8b9248209bafe6436b43ada68aa5491b2aec",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-narrow-draft-idle",
+      "sha256": "fd092c67476ab3943e2ff6cc1c42a9ab721e2ea1c989ecb88d5e1139cdab27e0",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-narrow-draft-refocused",
+      "sha256": "13abe293258fabdd642675f4c621f48da560dd010e8ca921896f563da104e9fe",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-narrow-draft-refocused",
+      "sha256": "b55f90956503f526ceedf6feb573550e052a6b3e58b6cdb8f0b3fccae01f3457",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-narrow-empty-focused",
+      "sha256": "ed09046143b621cbc229442c3bbe6338f286338b3b89cb028bc2bf6cd7778142",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-narrow-empty-focused",
+      "sha256": "1ffa3baa19c97064954fbf02873ee11a0177babaeb8ac5f52efbecfed2af1662",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-narrow-empty-idle",
+      "sha256": "09c8d72a3e0378739bb36540dcfb19061a3f4438422aad5e4770f58c76779174",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-narrow-empty-idle",
+      "sha256": "318ede65d11eae340d0a3228a11457aefc99fe9bc47727d71aee2a0b4040db9a",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-wide-draft-focused",
+      "sha256": "ffc8bf2360cf15ae4634446bda4002b71d08e6d8ef601a2d9ac65054d2a0edda",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-wide-draft-focused",
+      "sha256": "01de64c67251c2b3eab5608295b4c83490854c384b8d06cae15fc2438dea2087",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    },
+    {
+      "role": "before",
+      "scene": "light-wide-draft-idle",
+      "sha256": "41d49bc1e8c0d676a7bdd42f8f74572090b88301b03828df3d67f17a2b1d5442",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "passed": true
+    },
+    {
+      "role": "after",
+      "scene": "light-wide-draft-idle",
+      "sha256": "b7cd347d50957155f8cfb515e8bcce03675915242d8d7403a8b022b609b90761",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+      "passed": true
+    }
+  ]
+}

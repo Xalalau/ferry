@@ -1,0 +1,45 @@
+{
+  "boundary": "Before builds unchanged upstream and captures seven composer states in both appearances. After runs the complete unit suite and two serial native composer journeys on its exact source. Native Simulator screenshots and geometry do not certify physical-device or hardware-keyboard behavior.",
+  "candidate_build_passed": true,
+  "capture_only": false,
+  "complete": true,
+  "counts": {
+    "app_pngs": 14,
+    "diagnostic_pngs": 2,
+    "diagnostic_receipts": 2,
+    "scene_coverage_receipts": 2,
+    "scene_frames": 14,
+    "scope_receipts": 0
+  },
+  "feature_source_sha": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "gates": {
+    "candidate-unit": {
+      "expected_methods": 216,
+      "passed": true
+    },
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "generator_sha256": "34cf5dea589959fbcedccba5b4ac773379634ff864153bca63106c571a5dbc5e",
+  "kind": "native-visual-capture-recovery",
+  "original_execution": {
+    "boundary": "Unchanged upstream; no prior visual task evidence is reused.",
+    "reference_source": "ce377d0795f7665b83c8f5d5a668a06484d04855"
+  },
+  "problems": [],
+  "role": "after",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48986049794",
+  "schema_version": 1,
+  "source_sha": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "sources": {
+    "after": "1304fa436644e20849ca13c8530a6db5f860456f"
+  },
+  "warnings": [],
+  "workflow_sha": "fe0b2abaeb051d2e099b4b83e6c9361d94842c0a"
+}

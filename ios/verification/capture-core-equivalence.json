@@ -1,0 +1,24 @@
+{
+  "kind": "native-capture-core-equivalence",
+  "workflow_commits": {
+    "before_light": "e234df3dd0619f259179f93e99d5c342932154b8",
+    "before_dark": "554cf5a90bf0d9b6d70f0b92f5eb1d2095e197e3",
+    "after": "7b85f314f80c75dbf26bf6d9e4b00b2cf50323e0"
+  },
+  "unchanged_core_sha256": {
+    "journey_actions": "f4924e3035e8b8603d418fe1795757d45f053934b79d5526c657b538010f36fa",
+    "blur": "32eb656ec330e90579728fe28d8ea0f278ee7ad91d09236ecb06d29f2897a097",
+    "geometry": "d17d8a4fbd2c822ec78691cf920497dc71b160e611d3665797a910ab08824e63",
+    "draft_assertion": "2358a358dda95d25baf64954e374964ad88d01720473fcdaff47b50fe4fc555c",
+    "capture": "d93a8c7c7da816a09447ed10f634f3f906acb365678e40a3d5107e66b3dc7d97",
+    "require": "9642aff3a4512367ac3eae2e49d9dc6cdf3fe38d208e46692c9143db527d6db9",
+    "wait": "601217ce2e6b678a2baac8f86151f92976d109e36b85598351dd0a6ab587c11b",
+    "tap": "344033cf1456d8d99bd762e8552668d93451d28019bcf25de04eca07a6ad882f",
+    "replace": "93398e2fab01fa50200e9961267b7251ab5d3744127c742e4593bda9636933d3"
+  },
+  "draft_declaration": "    private let draft = \"Draft first line\\nDraft second line\\nDraft third line.\"",
+  "seed_fixture_sha256": "5c59bff7f2a2bd11e8e3ccc56501169498896963447f611e57493e0d57374fff",
+  "before_dark_and_after_full_swift_identical": true,
+  "passed": true,
+  "boundary": "The selected native journey actions, blur, geometry, draft assertions, full-screen capture and low-level native interaction helpers are byte-identical. The earlier Before Light helper has no connection retry and no retry counter; the later helper changes only connection setup/retry reporting, selected execution scope and machine scheduling. Product sources remain separately pinned and verified."
+}

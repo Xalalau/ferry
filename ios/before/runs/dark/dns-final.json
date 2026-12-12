@@ -1,0 +1,9 @@
+{
+  "addresses": [],
+  "elapsed_seconds": 0.0,
+  "hostname": null,
+  "kind": "actions-results-dns",
+  "schema_version": 1,
+  "status": "unset",
+  "timeout_seconds": 10
+}

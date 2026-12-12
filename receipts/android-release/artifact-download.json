@@ -1,0 +1,9 @@
+{
+  "ci_run_url": "https://github.com/Xalalau/ferry/actions/runs/48988238615",
+  "artifact_id": 16622702724,
+  "artifact_archive_sha256": "b42a4c1670eb3e2fef191d1040c79118ce64808256510f202c4f68d1c34ab2bf",
+  "apk_source_commit": "77297c6aa00098bdc8c61e886aa0b5b128406790",
+  "apk_size_bytes": 10511995,
+  "apk_sha256": "03e1691f4ebf32b9e62fb567a646b14eb9c2e398c2427bbe11283c9d0582960f",
+  "note": "Public candidate artifact receipts are preserved byte-for-byte. The APK is available separately; no signing private material is included. Final delivery requires the separate final-main verification receipt."
+}

@@ -1,0 +1,45 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: C=BR, O=Ferry Review Test, CN=Ferry Review Test 2026-12-10
+V2 Signer: certificate SHA-256 digest: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
+V2 Signer: certificate SHA-1 digest: d61756da8b131cf3a581bbec9b928cd55ada8cd4
+V2 Signer: certificate MD5 digest: 10a015f6263fef68b9c8f2ac03d24d8d
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 0da207ee481cae5f19373cf7dc073205a99245ce640e3d3a88795cb6754b31c9
+V2 Signer: public key SHA-1 digest: 12714a42b96a6b96ff4859a2a669853a76636842
+V2 Signer: public key MD5 digest: fac22f61ac16efda8ab13f1ed90cde71
+-----BEGIN CERTIFICATE-----
+MIIEgTCCAumgAwIBAgIUU3J0z3ukkQKkap6eXMg4FMu6yvIwDQYJKoZIhvcNAQEL
+BQAwUDElMCMGA1UEAwwcRmVycnkgUmV2aWV3IFRlc3QgMjAyNi0xMi0xMDEaMBgG
+A1UECgwRRmVycnkgUmV2aWV3IFRlc3QxCzAJBgNVBAYTAkJSMB4XDTI2MTIxMDIy
+MjAwM1oXDTM2MTIwNzIyMjAwM1owUDElMCMGA1UEAwwcRmVycnkgUmV2aWV3IFRl
+c3QgMjAyNi0xMi0xMDEaMBgGA1UECgwRRmVycnkgUmV2aWV3IFRlc3QxCzAJBgNV
+BAYTAkJSMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2DqJesKF9EIs
+4NW7vVXsFArqcRXP6jNkuobhXgh+WJeChuNuBStyAdaXxRE5sbyQo2TDZkNVH7zq
+BLHJQZlgYp01ytBOBagRqEDgJaBafHJdw1mee9rBIUu74Cu8s/RIvAxztq2UocZA
+D8gA0T3Y5zxnlkcCZQE6vP2xlr/bDVwupDQM/CLFyHHS1R3vkEe2c1MWHpl5A0x7
+z1zFp9mMN4JDweO7UPBhrSTHhSSrAojO3Enk4NyvzXTJkQhgtJSujk7/N1epqJXV
+/I9Pyy69fEFQO7Bmnp7a1L9ItW5PeSKVYa+sg1SCjG3EvUOG2HR8C3khkCnDAiHM
+RpNmlRevE2hnl3xCQiXE4S9u09/rmM/beL/4gCBd+iJSQSH8MnpiSMm8rDecYnLM
+p3WGRxReK1ggrwvMzdZZ43FL0sh9C/tdtf6PWZIW5JXQM6q/9bmJUgpCv+UZC1Wc
+oBmK6V98q5vKUD/ZIUt7xYKVdgZ+VnykRUL7DpQ4YXb6DT/x3941AgMBAAGjUzBR
+MB0GA1UdDgQWBBSQHvvTveQggKG7xi5DVQYd6/9hIzAfBgNVHSMEGDAWgBSQHvvT
+veQggKG7xi5DVQYd6/9hIzAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+A4IBgQCcwzXwI84gTtSzROTQSBtvHSC+2SpgOI6ZMLaq2YFrD9uB52lRZw5iDR5M
+8NKJaJFdcOwrKdd4HEXjNs7y52vQN2jR+x2Q8lT9PAo3joVSyk52tLK7TcbHp6cC
+oCmvXW7A/C1WJkghXdp25uQql3yezMcWLxHhZ9G+J+socAceu9vujyl/Vn+ZcgP2
+KpHwohlmtTkgzeeXoUdfxyY+2Quyy1Qz78ewtzeJa2m8ssTwM1JHKNVfR4eGXz9x
+PW7CHWaDuAupP24HDhpYxWaU6AUL8cceEfbA2wADN+cj6N0N/1CMnrALQwxAVO1n
+ceFWQYTPzaLbFiDnaS7hyx9RxqFyLa/CCrDbV2hKoBuDFidwUTZ5UiT/pJ4GsfL0
+rUS/ISGa6Uc/vRd/pX/tcbVyjh2xNRm1Hdx+mpzS2QMvUVHljBAOvKQ13mvCQXnx
+lYXSkJiLRgdMz77bZPqa65mlz6D9ViTHxvJL/K/+46F/mIXubauoxeVcIjHAvrRE
+jDLL4SQ=
+-----END CERTIFICATE-----

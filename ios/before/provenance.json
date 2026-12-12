@@ -1,0 +1,59 @@
+{
+  "kind": "assembled-native-upstream-comparison",
+  "source_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "ios_tree": "966f793ed8d7af5e0a38e3b4a0a05ef3ce9e92c5",
+  "captures_by_theme": {
+    "light": {
+      "source_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "ios_tree": "966f793ed8d7af5e0a38e3b4a0a05ef3ce9e92c5",
+      "workflow_commit": "e234df3dd0619f259179f93e99d5c342932154b8",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+      "file_manifest_sha256": "e153704935bece8fd9f947fea12da46abd69696e9538bffc68ccbcc9e2f85694",
+      "gates": {
+        "results-ui-light": {
+          "expected_methods": 1,
+          "passed": true
+        }
+      },
+      "scope": {
+        "selected_theme": "light",
+        "original_bundle_complete": false,
+        "original_other_gates": {
+          "results-ui-dark": {
+            "expected_methods": 1,
+            "passed": false
+          }
+        },
+        "note": "Only this independently passed theme is accepted. Overall run status and failures in other themes are preserved; no incomplete run is relabeled as fully passing."
+      },
+      "original_artifact_directory": "runs/light",
+      "connection_timeout_retries": null,
+      "connection_retry_record": "earlier helper had one Connect attempt and no retry counter"
+    },
+    "dark": {
+      "source_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "ios_tree": "966f793ed8d7af5e0a38e3b4a0a05ef3ce9e92c5",
+      "workflow_commit": "554cf5a90bf0d9b6d70f0b92f5eb1d2095e197e3",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/48996067388",
+      "file_manifest_sha256": "b91a0a9faa7082d88b0e29123253c31deb2a177e226f654bc05e9a73fd3ab56c",
+      "gates": {
+        "results-ui-dark": {
+          "expected_methods": 1,
+          "passed": true
+        }
+      },
+      "scope": {
+        "selected_theme": "dark",
+        "original_bundle_complete": true,
+        "original_other_gates": {},
+        "note": "Only this independently passed theme is accepted. Overall run status and failures in other themes are preserved; no incomplete run is relabeled as fully passing."
+      },
+      "original_artifact_directory": "runs/dark",
+      "connection_timeout_retries": 0,
+      "connection_retry_record": "recorded in native coverage"
+    }
+  },
+  "gallery_app_pngs": 14,
+  "raw_bundle_copies_retained": true,
+  "boundary": "Two independently passed theme gates, not one fully passing run. Light is retained from run48989772024, whose Dark connection failed. Original per-run receipts and failure diagnostics retain their bytes under runs/. Gallery files are byte-identical copies of the selected native captures."
+}

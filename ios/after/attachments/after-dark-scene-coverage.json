@@ -1,0 +1,25 @@
+{
+  "boundary" : "Native iPhone Simulator; no physical-device or hardware-pointer claim.",
+  "checks" : [
+    "narrow-idle-placement",
+    "focus-restores-writing-width",
+    "draft-survives-blur",
+    "draft-survives-refocus",
+    "rotation-preserves-draft",
+    "wide-layout-remains-inline"
+  ],
+  "connection_timeout_retries" : 0,
+  "kind" : "compact-composer-scene-coverage",
+  "passed" : true,
+  "role" : "after",
+  "scenes" : {
+    "dark-narrow-draft-focused" : "captured",
+    "dark-narrow-draft-idle" : "captured",
+    "dark-narrow-draft-refocused" : "captured",
+    "dark-narrow-empty-focused" : "captured",
+    "dark-narrow-empty-idle" : "captured",
+    "dark-wide-draft-focused" : "captured",
+    "dark-wide-draft-idle" : "captured"
+  },
+  "theme" : "dark"
+}

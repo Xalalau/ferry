@@ -1,0 +1,66 @@
+{
+  "boundary": "Before builds unchanged upstream and captures seven composer states in both appearances. After runs the complete unit suite and two serial native composer journeys on its exact source. Native Simulator screenshots and geometry do not certify physical-device or hardware-keyboard behavior.",
+  "candidate_build_passed": true,
+  "capture_only": true,
+  "complete": false,
+  "counts": {
+    "app_pngs": 7,
+    "diagnostic_pngs": 2,
+    "diagnostic_receipts": 2,
+    "scene_coverage_receipts": 1,
+    "scene_frames": 7,
+    "scope_receipts": 0
+  },
+  "feature_source_sha": "1304fa436644e20849ca13c8530a6db5f860456f",
+  "gates": {
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": false
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "generator_sha256": "cf4d22268c605b3f7e02cb795e9b759e3e306a9d73c5738d1ce4930f362577de",
+  "kind": "native-visual-capture-recovery",
+  "original_execution": {
+    "boundary": "Unchanged upstream; no prior visual task evidence is reused.",
+    "reference_source": "ce377d0795f7665b83c8f5d5a668a06484d04855"
+  },
+  "problems": [
+    "gate-not-passed:results-ui-dark",
+    "missing-attachment:before-dark-narrow-empty-idle",
+    "missing-attachment:before-dark-narrow-empty-focused",
+    "missing-attachment:before-dark-narrow-draft-focused",
+    "missing-attachment:before-dark-narrow-draft-idle",
+    "missing-attachment:before-dark-narrow-draft-refocused",
+    "missing-attachment:before-dark-wide-draft-focused",
+    "missing-attachment:before-dark-wide-draft-idle",
+    "missing-attachment:before-dark-narrow-empty-idle-frame",
+    "missing-attachment:before-dark-narrow-empty-focused-frame",
+    "missing-attachment:before-dark-narrow-draft-focused-frame",
+    "missing-attachment:before-dark-narrow-draft-idle-frame",
+    "missing-attachment:before-dark-narrow-draft-refocused-frame",
+    "missing-attachment:before-dark-wide-draft-focused-frame",
+    "missing-attachment:before-dark-wide-draft-idle-frame",
+    "missing-attachment:before-dark-scene-coverage",
+    "scene-frame-not-passed:before-dark-narrow-empty-idle-frame",
+    "scene-frame-not-passed:before-dark-narrow-empty-focused-frame",
+    "scene-frame-not-passed:before-dark-narrow-draft-focused-frame",
+    "scene-frame-not-passed:before-dark-narrow-draft-idle-frame",
+    "scene-frame-not-passed:before-dark-narrow-draft-refocused-frame",
+    "scene-frame-not-passed:before-dark-wide-draft-focused-frame",
+    "scene-frame-not-passed:before-dark-wide-draft-idle-frame",
+    "scene-coverage-incomplete:before-dark-scene-coverage"
+  ],
+  "role": "before",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48989772024",
+  "schema_version": 1,
+  "source_sha": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "sources": {
+    "before": "ce377d0795f7665b83c8f5d5a668a06484d04855"
+  },
+  "warnings": [],
+  "workflow_sha": "e234df3dd0619f259179f93e99d5c342932154b8"
+}
