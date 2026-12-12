@@ -1,9 +1,9 @@
-name: Ferry iOS upstream visual comparison
+name: Ferry iOS filtered message actions
 on:
   workflow_dispatch:
     inputs:
       comparison_role:
-        description: Build unchanged upstream Before or the pinned integration After
+        description: Build unchanged upstream Before or pinned iOS message-action After
         required: true
         type: choice
         options:
@@ -21,11 +21,11 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 85
+    timeout-minutes: 155
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       FERRY_COMPARISON_ROLE: ${{ inputs.comparison_role }}
-      FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'bb9542c4a40dd1cc179cfa3e979c01d271252a7e' || 'b08003db61f3019f43df45032cdf825549a10b6e' }}
+      FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd' || '2ca75f4c61a29f74a1861c76befb39d3d02f377c' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -44,39 +44,39 @@ jobs:
           cache-dependency-path: candidate/go.sum
       - name: Record bounded artifact DNS preflight
         timeout-minutes: 1
-        run: python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
+        run: python3 validation-source/theme-validation/ios-message-actions/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-initial.json"
       - name: Prepare one existing Simulator and the exact source manifest
         timeout-minutes: 20
         env:
           ACTUAL_SOURCE_SHA: ${{ steps.source_checkout.outputs.commit }}
-        run: bash validation-source/theme-validation/ios-comparison/run.sh prepare "$GITHUB_WORKSPACE/candidate"
+        run: bash validation-source/theme-validation/ios-message-actions/run.sh prepare "$GITHUB_WORKSPACE/candidate"
       - name: Build the pinned production source and external capture helper
         timeout-minutes: 20
-        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
-      - name: Verify After adaptive colors boundaries and native tag contrast
+        run: bash validation-source/theme-validation/ios-message-actions/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
+      - name: Run the complete After unit regression suite
         if: inputs.comparison_role == 'after'
-        timeout-minutes: 8
-        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-colors "$GITHUB_WORKSPACE/candidate"
-      - name: Capture the paired native Light and Dark scenes and validate compact branding
+        timeout-minutes: 15
+        run: bash validation-source/theme-validation/ios-message-actions/run.sh candidate-unit "$GITHUB_WORKSPACE/candidate"
+      - name: Validate four result contexts in Light and Dark and source mutations
         timeout-minutes: 45
-        run: bash validation-source/theme-validation/ios-comparison/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"
+        run: bash validation-source/theme-validation/ios-message-actions/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"
       - name: Restore owned Simulator settings and export local evidence
         if: always()
         timeout-minutes: 5
-        run: bash validation-source/theme-validation/ios-comparison/run.sh finalize "$GITHUB_WORKSPACE/candidate"
+        run: bash validation-source/theme-validation/ios-message-actions/run.sh finalize "$GITHUB_WORKSPACE/candidate"
       - name: Record final bounded artifact DNS diagnostic
         if: always()
         timeout-minutes: 1
-        run: python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-final.json"
+        run: python3 validation-source/theme-validation/ios-message-actions/visual_evidence_transport.py dns --output "$RUNNER_TEMP/ios-dns-final.json"
       - name: Verify and bundle only synthetic PNG and JSON evidence
         if: always()
         timeout-minutes: 3
         run: |
-          python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py bundle \
-            --review "$RUNNER_TEMP/ferry-ios-comparison-review" \
-            --output-dir "$RUNNER_TEMP/ferry-ios-comparison-export" \
-            --archive "$RUNNER_TEMP/ferry-ios-comparison-export.zip" \
-            --receipt "$RUNNER_TEMP/ferry-ios-comparison-transport.json" \
+          python3 validation-source/theme-validation/ios-message-actions/visual_evidence_transport.py bundle \
+            --review "$RUNNER_TEMP/ferry-ios-message-actions-review" \
+            --output-dir "$RUNNER_TEMP/ferry-ios-message-actions-export" \
+            --archive "$RUNNER_TEMP/ferry-ios-message-actions-export.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-message-actions-transport.json" \
             --dns-initial "$RUNNER_TEMP/ios-dns-initial.json" \
             --dns-final "$RUNNER_TEMP/ios-dns-final.json" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
@@ -85,17 +85,17 @@ jobs:
         if: always()
         timeout-minutes: 4
         run: |
-          python3 validation-source/theme-validation/ios-comparison/visual_evidence_transport.py emit \
-            --archive "$RUNNER_TEMP/ferry-ios-comparison-export.zip" \
-            --receipt "$RUNNER_TEMP/ferry-ios-comparison-transport.json"
+          python3 validation-source/theme-validation/ios-message-actions/visual_evidence_transport.py emit \
+            --archive "$RUNNER_TEMP/ferry-ios-message-actions-export.zip" \
+            --receipt "$RUNNER_TEMP/ferry-ios-message-actions-transport.json"
       - name: Upload compact paired comparison evidence
         id: native_upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         continue-on-error: true
         with:
-          name: ferry-ios-upstream-comparison-${{ inputs.comparison_role }}
-          path: ${{ runner.temp }}/ferry-ios-comparison-export/
+          name: ferry-ios-message-actions-${{ inputs.comparison_role }}
+          path: ${{ runner.temp }}/ferry-ios-message-actions-export/
           if-no-files-found: error
           retention-days: 14
       - name: Record normal artifact transport outcome

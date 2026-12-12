@@ -1,0 +1,29 @@
+# iOS filtered message actions validation
+
+> English | [简体中文](README.zh-Hans.md)
+
+This fork-only workflow validates Favorites, Search, tag results and message-type results using the production iOS app. It does not alter app colors, insert a demo mode or modify upstream source files.
+
+## Sources and execution
+
+[ pins.json ](pins.json) freezes the unchanged upstream Before commit, the feature After commit and the expected unit-test method count. The checkout action's actual commit must match the chosen pin. The workflow hashes every original iOS file before injecting the external UI test into the test target and checks those files again after testing.
+
+One existing iPhone 17 Pro / iOS 26.5 Simulator and Xcode 26.6 run serially. No clean, additional Simulator, physical device or Apple account is used. Each UI method starts a fresh disposable loopback server, seeds four synthetic originals, two favorites and the Work tag, and reinstalls only this fixture app. A source-pinned Go server supplies the actual protocol.
+
+After runs the complete FerryTests suite, followed by three independent UI invocations:
+
+- Light: four result lists, native context menus and explicit selection states.
+- Dark: the same four contexts and controls.
+- Scope mutations: removing a favorite and a tag retains the confirmed receipt while the row disappears; query changes retire selection; Edit cancellation remains in results; Reply explicitly returns to the original composer without changing its draft.
+
+Before runs only the two list-capture journeys. It is not expected to support the new menu/selection actions.
+
+## Evidence and boundaries
+
+Expected principal evidence is eight Before list screenshots and twenty-four After list/menu/selection screenshots, plus four After mutation/Reply checkpoints. Each native PNG has a receipt with its original attachment name, appearance, measured window in points and actual pixel dimensions. Source, workflow, test counts and SHA-256 hashes remain distinct.
+
+The existing SwiftUI contextMenu is exercised by long press. The app keeps native secondary-pointer behavior; this harness does not claim to test a physical mouse or trackpad. Simulator and unit results do not establish physical-device or cross-device LAN acceptance.
+
+The compact artifact contains only allowlisted synthetic PNG/JSON evidence. Normal GitHub artifact upload is preferred. The bounded recovery stream is independently verified by archive CRC, byte count, source pin and per-file SHA-256. Do not print its base64 payload through MCP. A failed build, missing method or missing required capture leaves the receipt incomplete; transport success alone is never functional acceptance.
+
+Use the workflow_dispatch role to run Before and After serially. The helper contains no Git/GitHub CLI invocation; repository operations outside Actions use the operator's novidades.sh wrapper. Product merges, PR readiness, screenshot publication and fork main promotion remain coordinated separately.
