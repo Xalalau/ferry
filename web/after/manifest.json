@@ -1,10 +1,10 @@
 {
   "role": "after",
-  "source_commit": "96a9851f4b159e5ca2e718c214f866875dbd1f61",
-  "assets_tree": "609c1bff514072bcd85f4b860456f34a0f7dba8d",
-  "binary_sha256": "1b1b58a27eec7ba361e722262f06a744e24c403dc5bf79e6bc4ffc825d587ec8",
+  "source_commit": "f63aa276ce872b7deee84d60d201de327ccd61da",
+  "assets_tree": "f801f2e8236446425477d0c41afc59831296a64a",
+  "binary_sha256": "5d68d6adb89a2de9fdd78e544ebefa9a8ed08109cb88cfa8735b085a746c8bc3",
   "renderer": "Production embedded Web UI in Chromium, Patchright, Linux, device scale 1",
-  "captured_at": "2026-12-12T13:38:55.983Z",
+  "captured_at": "2026-12-12T14:03:09.829Z",
   "images": [
     {
       "name": "light-390-idle-empty.png",
@@ -215,7 +215,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "4efd29af62412bb3ffdc2d48f27f1f41462834d84dd12b0de9c13e4cb681476d"
+      "sha256": "eb751d69484ef56b9ea136cdc612f265d02a7003d6e4694cd10340dd1ce5798f"
     },
     {
       "name": "light-390-focused-empty.png",
@@ -426,7 +426,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "5f52c30341d347de33a52c3dfa6a4233929113c8bbd0f0b0dc8a64582f04c7b7"
+      "sha256": "72ef1807419818e815c19d2840ebf7d394929a1eb08a0ca0b0564245c0f4ed60"
     },
     {
       "name": "light-390-focused-draft.png",
@@ -637,7 +637,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "b2ee340fbe2a5a4d83de5b1c9e96bfd7d30d228932258cf0217518252aaedf92"
+      "sha256": "d5412e5bf2fedf1a4f21c1afd725a74c7bc8c60ba1cf6378e6a26c88605656a3"
     },
     {
       "name": "light-390-idle-draft.png",
@@ -848,7 +848,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "54b2a1bd20dca3890f246d193eea9d81ac0d93ee297bb485edb33bcbc2595e0d"
+      "sha256": "dea253fad82c49137a0c9465e4f60181d8ca4c89a09bf9f103df231265b9cdc7"
     },
     {
       "name": "light-1280-idle-empty.png",
@@ -1059,7 +1059,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "2564419ca89624a24376a6c7ca5e4eb28e1b52db924aef6724833e52f9b68fbc"
+      "sha256": "35fb6ef427c41565ef48ebcfe8651f403b4526aae6c8b953c74acbbdae647b64"
     },
     {
       "name": "light-1280-focused-empty.png",
@@ -1270,7 +1270,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "c038000d3976da0d48907ecfed03846ad4c030d779f6e7245ced166e965c76b1"
+      "sha256": "7fe41603373e1b2d87e12dd4032c7ffeeb87f8cae027b54c001d536843d5a014"
     },
     {
       "name": "light-1280-focused-draft.png",
@@ -1481,7 +1481,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "5d137a4d2433d1a3b7480465ccc8ac4a9db80fdbf0e64675867e32c7c020cc3f"
+      "sha256": "78c46f7c725acc3fb7b2ce944a89c709de983372508dc016e536169368f6bf5c"
     },
     {
       "name": "light-1280-idle-draft.png",
@@ -1692,7 +1692,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "348ad9ef5bf0fd85227d719e13d9f3eff2caeb5a579e79da54ee344cb3882942"
+      "sha256": "1972f5c1abb4503804a648be4f773041bc8880df5f28896500d8229cd77a864e"
     },
     {
       "name": "dark-390-idle-empty.png",
@@ -1903,7 +1903,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "7cea8c954cb0e79a46ea72ba07248fb9a1552c3d4fd02c7b8aecb6e27daccc31"
+      "sha256": "8d5a2b05715c8aaa5abab8513e1db3eada30452e578d15f30936b69f89777ccb"
     },
     {
       "name": "dark-390-focused-empty.png",
@@ -2114,7 +2114,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "c2666c602d0eac43b15007e17f605caa4115bfdbdf7ea23dad82558d37c91c3c"
+      "sha256": "7d6647d53fe256238fdd0a0cf900e18b03bcef391cc85557a1cddc7b13e9e4e9"
     },
     {
       "name": "dark-390-focused-draft.png",
@@ -2325,7 +2325,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "1a2e71e814d34148600590d442649a3088dd3f2cdbb70c5ae68776b7eac90353"
+      "sha256": "837ee7183848926cf2dc615a557dc4ed1fb5fe7a7e36b11fcbdf819a04fef73f"
     },
     {
       "name": "dark-390-idle-draft.png",
@@ -2536,7 +2536,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "44229fb220ec5e340c41fe49347428bb6036b25db13a4a6e0574f2e13fa8897f"
+      "sha256": "51ad5309eb8e23547e1d8d614e03feae8845eea0a4809f3250c0f54b093f469b"
     },
     {
       "name": "dark-1280-idle-empty.png",
@@ -2747,7 +2747,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "473871f233fc760ed6c743f19a6748ba358f3467b9a83d3d90f1a4197adba6eb"
+      "sha256": "f0e53a294094f2ee23f8302e2d70edadcb01e6756e3386c166a02ea51774938f"
     },
     {
       "name": "dark-1280-focused-empty.png",
@@ -2958,7 +2958,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "3dbf2a4400c3b94e1ecaa5d8ad9a8dfa341fc9fc107a0599180207bedf9019a8"
+      "sha256": "d7551a72ac10e23e82ad525d94af031d70b6fd6f3edfb617018b9efcd1002758"
     },
     {
       "name": "dark-1280-focused-draft.png",
@@ -3169,7 +3169,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "74380b36ebacb180eb4b05678148f652e8d4afe43b7d1647567b4b8e6fc5a6cf"
+      "sha256": "ee30b4030baa864e6f52e5c224083b9dd60475a48377d2c24be049c97aacf428"
     },
     {
       "name": "dark-1280-idle-draft.png",
@@ -3380,7 +3380,7 @@
       ],
       "overflow": false,
       "sameEditor": true,
-      "sha256": "539567e9db0bc4aa2d743fd601c92ae4c5374e0eb1b50dcaa4971c1798f29b1b"
+      "sha256": "99c656cc4af38d18987a21d3bbf60c5b7659da00745e2b8a389791749b0a619b"
     }
   ],
   "console_errors": []

@@ -1,0 +1,68 @@
+TAP version 13
+# Subtest: narrow composer puts writing above tools while keeping the focused draft, selection and IME editor
+ok 1 - narrow composer puts writing above tools while keeping the focused draft, selection and IME editor
+  ---
+  duration_ms: 2768.324014
+  type: 'test'
+  ...
+# Subtest: available writing space reacts to the sidebar, visible controls and editor font size
+ok 2 - available writing space reacts to the sidebar, visible controls and editor font size
+  ---
+  duration_ms: 3622.100784
+  type: 'test'
+  ...
+# Subtest: only a narrow writing row folds at rest and reveals the unchanged editor on activation
+ok 3 - only a narrow writing row folds at rest and reveals the unchanged editor on activation
+  ---
+  duration_ms: 2428.388946
+  type: 'test'
+  ...
+# 2026/12/12 14:02:29 listening on 127.0.0.1:45481
+# 2026/12/12 14:02:29 open Ferry at http://127.0.0.1:45481 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom stays hidden in an empty chat
+ok 4 - Jump to bottom stays hidden in an empty chat
+  ---
+  duration_ms: 1101.295798
+  type: 'test'
+  ...
+# 2026/12/12 14:02:30 listening on 127.0.0.1:43433
+# 2026/12/12 14:02:30 open Ferry at http://127.0.0.1:43433 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom: desktop reader
+ok 5 - Jump to bottom: desktop reader
+  ---
+  duration_ms: 6584.626343
+  type: 'test'
+  ...
+# 2026/12/12 14:02:37 listening on 127.0.0.1:36761
+# 2026/12/12 14:02:37 open Ferry at http://127.0.0.1:36761 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom: narrow touch reader
+ok 6 - Jump to bottom: narrow touch reader
+  ---
+  duration_ms: 7177.936487
+  type: 'test'
+  ...
+# 2026/12/12 14:02:44 listening on 127.0.0.1:45559
+# 2026/12/12 14:02:44 open Ferry at http://127.0.0.1:45559 on this computer only; other devices need the server's LAN IP
+# Subtest: Own send follows only from the newest message: desktop reader
+ok 7 - Own send follows only from the newest message: desktop reader
+  ---
+  duration_ms: 11297.909803
+  type: 'test'
+  ...
+# 2026/12/12 14:02:55 listening on 127.0.0.1:42465
+# 2026/12/12 14:02:55 open Ferry at http://127.0.0.1:42465 on this computer only; other devices need the server's LAN IP
+# Subtest: Own send follows only from the newest message: narrow touch reader
+ok 8 - Own send follows only from the newest message: narrow touch reader
+  ---
+  duration_ms: 12985.959079
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49658.969143

@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-12-12T14:07:52.428988+00:00",
+  "upstream_baseline": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "previous_fork_main": "de76d32af5e707daa8d3dc535145874fa39276d1",
+  "feature_commit": "1a00b17c211d63ee3d056784e1a8725af16044ef",
+  "integration_commit": "f77cfb18897acda1811ac5e9c480276f9b9c2cb3",
+  "main_promotion_status": "pending validation",
+  "platform_equivalence": {
+    "web": {
+      "validated_source": "f63aa276ce872b7deee84d60d201de327ccd61da",
+      "trees_or_blobs": {
+        "internal": "06e285f566ce60f7cae08a13f1d8fa4de87a6861",
+        "cmd": "d7e5f2ab9acc2743125860584738830d857617bd",
+        "go.mod": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+        "go.sum": "794d15b3a941b5f174f62f30844514b0d8c085d8",
+        "scripts": "96189d714e45538265809cd5c2d606de25b30a8b"
+      }
+    },
+    "android": {
+      "validated_source": "208f638ec3bf8e2de6471e7a146ac0ee4d856345",
+      "trees_or_blobs": {
+        "android": "6f32e832a7c2c4efa6fbce43542779a02243ca0e"
+      }
+    },
+    "ios": {
+      "validated_source": "41246ef5dd709625991d8990d36bd6957f067463",
+      "trees_or_blobs": {
+        "ios": "a71465081f6bccfd56d1f624e7c974c6c5b94b96"
+      }
+    }
+  },
+  "fork_only_compose_blob": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c",
+  "independent_history_preserved": true,
+  "only_feature_integration_difference": "compose.xala.yaml",
+  "workflow_and_evidence_branches_not_merged": true
+}

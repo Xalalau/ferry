@@ -1,0 +1,54 @@
+{
+  "scene": "narrow-draft-refocused",
+  "theme": "dark",
+  "composer_width_dp": 360,
+  "editor": {
+    "left": 18,
+    "top": 16,
+    "right": 342,
+    "bottom": 86
+  },
+  "buttons": {
+    "Add attachments": {
+      "left": 18,
+      "top": 94,
+      "right": 66,
+      "bottom": 142
+    },
+    "Camera": {
+      "left": 198,
+      "top": 94,
+      "right": 246,
+      "bottom": 142
+    },
+    "Record voice message": {
+      "left": 246,
+      "top": 94,
+      "right": 294,
+      "bottom": 142
+    },
+    "Send": {
+      "left": 294,
+      "top": 94,
+      "right": 342,
+      "bottom": 142
+    }
+  },
+  "focused": true,
+  "text": "A short message.\nKept while the composer is collapsed.",
+  "min_lines": 1,
+  "max_lines": 5,
+  "max_height_px": -1,
+  "native_line_height_px": 21,
+  "font_top_px": -20,
+  "font_bottom_px": 5,
+  "padding_top_px": 12,
+  "padding_bottom_px": 12,
+  "selection_start": 2,
+  "selection_end": 7,
+  "scroll_x_px": 0,
+  "scroll_y_px": 0,
+  "font_size_px": 18,
+  "font_scale": 1,
+  "png_sha256": "d59540703bfe7f9e1a75ffa001fcc8d2a69ce0c7567e2fba64b7fab66f610aeb"
+}

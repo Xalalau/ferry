@@ -1,0 +1,50 @@
+{
+  "result": "passed",
+  "reviewer": "/root/composer_android",
+  "source_commit": "208f638ec3bf8e2de6471e7a146ac0ee4d856345",
+  "android_tree": "6f32e832a7c2c4efa6fbce43542779a02243ca0e",
+  "before_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "workflow_commit": "b16537f36a67e8426266439710b4779dbd95939c",
+  "run_id": "48982512378",
+  "coverage": {
+    "before": 14,
+    "after": 14,
+    "paired": 14,
+    "before_only": 0,
+    "after_only": 0
+  },
+  "original_pngs_reviewed": 28,
+  "inspection_method": "14 After originals inspected in the preliminary artifact and all matched byte-for-byte in the complete run. Twelve Before originals were inspected in run 48979437683 and matched byte-for-byte; the two new refocused Before originals were also inspected.",
+  "observations": [
+    "Inactive narrow hint and multiline draft occupy one clean control row in Light and Dark.",
+    "The original native editor reopens with the complete draft and selection.",
+    "No adjacent draft-line ink is visible in the resting preview; the native pixel assertion also passed.",
+    "All focused, wide and refocused Before/After pairs are byte-for-byte identical.",
+    "Buttons, spacing, surfaces, focus borders, typography and existing active-layout geometry remain intact."
+  ],
+  "identical_before_after_images": [
+    "android-compact-composer-narrow-draft-focused-dark.png",
+    "android-compact-composer-narrow-draft-focused-light.png",
+    "android-compact-composer-narrow-draft-refocused-dark.png",
+    "android-compact-composer-narrow-draft-refocused-light.png",
+    "android-compact-composer-narrow-focused-dark.png",
+    "android-compact-composer-narrow-focused-light.png",
+    "android-compact-composer-wide-focused-dark.png",
+    "android-compact-composer-wide-focused-light.png",
+    "android-compact-composer-wide-idle-dark.png",
+    "android-compact-composer-wide-idle-light.png"
+  ],
+  "physical_device_acceptance": false,
+  "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose Composer with native EditText",
+  "limitations": "Production Composer subtree rendered with native EditText in Robolectric Native Graphics, not a whole-app or physical-device capture; focus/text/selection are driven through native APIs.",
+  "lint": {
+    "Warning": 41,
+    "Hint": 2,
+    "Error": 0,
+    "Fatal": 0,
+    "new_warning": "UseKtx suggests Canvas.withClip instead of the standard save/clip/restore sequence; no behavioral lint error."
+  },
+  "artifact_id": 16620431970,
+  "artifact_zip_sha256": "e0dea405fc4954478f502b668e4af78f2195df3ad4181c9c50e000802f147f16",
+  "raw_ci_receipts_preserved": true
+}

@@ -1,6 +1,6 @@
 # Web before and after
 
-Before: upstream ce377d0795f7665b83c8f5d5a668a06484d04855. After: 96a9851f4b159e5ca2e718c214f866875dbd1f61. See each role manifest.json for capture hashes and measured geometry.
+Before: upstream ce377d0795f7665b83c8f5d5a668a06484d04855. After: f63aa276ce872b7deee84d60d201de327ccd61da. See each role manifest.json for capture hashes and measured geometry.
 
 ## Light theme
 
