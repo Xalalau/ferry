@@ -14,7 +14,7 @@ import UIKit
         guard app.state == .runningForeground else { return }
         let theme = name.contains("Dark") ? "dark" : "light"
         let diagnostic = role + "-" + theme + "-diagnostic"
-        let shot = XCTAttachment(screenshot: app.screenshot())
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = diagnostic; shot.lifetime = .keepAlways; add(shot)
         try attach(["kind": "compact-composer-diagnostic", "role": role, "test_method": name,
                     "failures_before_teardown": testRun?.failureCount ?? -1,
@@ -138,10 +138,13 @@ import UIKit
     }
 
     private func capture(_ name: String, in app: XCUIApplication, wide: Bool, focused: Bool) throws {
-        let fullName = role + "-" + name, screenshot = app.screenshot()
+        let fullName = role + "-" + name, screenshot = XCUIScreen.main.screenshot()
         let shot = XCTAttachment(screenshot: screenshot)
         shot.name = fullName; shot.lifetime = .keepAlways; add(shot)
-        let image = try XCTUnwrap(UIImage(data: screenshot.pngRepresentation)?.cgImage)
+        let nativeImage = try XCTUnwrap(UIImage(data: screenshot.pngRepresentation))
+        let image = try XCTUnwrap(nativeImage.cgImage)
+        let rotated = [UIImage.Orientation.left, .right, .leftMirrored, .rightMirrored].contains(nativeImage.imageOrientation)
+        let displayedPixels = rotated ? [image.height, image.width] : [image.width, image.height]
         let window = app.frame
         func rect(_ value: CGRect) -> [String: CGFloat] {
             ["x": value.minX, "y": value.minY, "width": value.width, "height": value.height]
@@ -150,6 +153,8 @@ import UIKit
                     "appearance": name.hasPrefix("dark-") ? "dark" : "light",
                     "viewport": ["kind": "window_points", "width": window.width, "height": window.height],
                     "screenshot_pixels": [image.width, image.height],
+                    "displayed_screenshot_pixels": displayedPixels,
+                    "image_orientation": nativeImage.imageOrientation.rawValue,
                     "editor": rect(app.textViews["message-input"].frame),
                     "attach": rect(app.buttons["attach-file"].frame),
                     "send": rect(app.buttons["send-message"].frame),
@@ -157,8 +162,12 @@ import UIKit
                     "keyboard_present": app.keyboards.firstMatch.exists,
                     "expected_keyboard": focused,
                     "draft_preserved": name.contains("draft") ? (app.textViews["message-input"].value as? String == draft) : true,
-                    "renderer": "XCUIApplication.screenshot on production iPhone Simulator"],
+                    "renderer": "XCUIScreen.main.screenshot on production iPhone Simulator"],
                    name: fullName + "-frame")
+        // The full native screen must match the current window orientation. Cropping the
+        // application element can truncate a landscape screen before applying its EXIF rotation.
+        XCTAssertEqual(Double(displayedPixels[0]) / Double(displayedPixels[1]),
+                       Double(window.width / window.height), accuracy: 0.01)
         scenes[name] = "captured"
     }
 

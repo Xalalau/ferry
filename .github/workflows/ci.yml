@@ -53,10 +53,6 @@ jobs:
       - name: Build the pinned production source and external capture helper
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios-compact-composer/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
-      - name: Run the complete After unit regression suite
-        if: inputs.comparison_role == 'after'
-        timeout-minutes: 15
-        run: bash validation-source/theme-validation/ios-compact-composer/run.sh candidate-unit "$GITHUB_WORKSPACE/candidate"
       - name: Validate compact composer geometry and draft continuity in Light and Dark
         timeout-minutes: 30
         run: bash validation-source/theme-validation/ios-compact-composer/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"

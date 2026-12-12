@@ -52,8 +52,8 @@ SCOPE_NAMES = ()
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
                **{name: ".json" for name in SCENE_FRAME_NAMES + COVERAGE_NAMES + DIAGNOSTIC_JSON_NAMES}}
 GATES = {"results-ui-light": 1, "results-ui-dark": 1}
-if ROLE == "after":
-    GATES = {"candidate-unit": CONFIG["unit_methods"], **GATES}
+# This capture-only retry reuses the unchanged source's prior complete unit run.
+# Its separate run URL and source pin are recorded in pins.json and the paired evidence.
 ROOT_JSON = ("source-manifests.json", "source-integrity.json",
              *(f"{gate}.{suffix}.json" for gate in GATES for suffix in ("summary", "test-count")))
 GENERATED = {"dns-initial.json", "dns-final.json", "selected-attachments.json",
