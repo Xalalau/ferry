@@ -1,0 +1,105 @@
+{
+  "baseline": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "candidate": "96a9851f4b159e5ca2e718c214f866875dbd1f61",
+  "png_count": 32,
+  "visual_styles_identical": true,
+  "wide_and_focused_geometry_identical": true,
+  "checks": [
+    {
+      "name": "light-390-idle-empty.png",
+      "before_height": 106,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "light-390-focused-empty.png",
+      "before_height": 106,
+      "after_height": 106,
+      "focused": true
+    },
+    {
+      "name": "light-390-focused-draft.png",
+      "before_height": 149,
+      "after_height": 149,
+      "focused": true
+    },
+    {
+      "name": "light-390-idle-draft.png",
+      "before_height": 149,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "light-1280-idle-empty.png",
+      "before_height": 60,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "light-1280-focused-empty.png",
+      "before_height": 60,
+      "after_height": 60,
+      "focused": true
+    },
+    {
+      "name": "light-1280-focused-draft.png",
+      "before_height": 104,
+      "after_height": 104,
+      "focused": true
+    },
+    {
+      "name": "light-1280-idle-draft.png",
+      "before_height": 104,
+      "after_height": 104,
+      "focused": false
+    },
+    {
+      "name": "dark-390-idle-empty.png",
+      "before_height": 106,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "dark-390-focused-empty.png",
+      "before_height": 106,
+      "after_height": 106,
+      "focused": true
+    },
+    {
+      "name": "dark-390-focused-draft.png",
+      "before_height": 149,
+      "after_height": 149,
+      "focused": true
+    },
+    {
+      "name": "dark-390-idle-draft.png",
+      "before_height": 149,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "dark-1280-idle-empty.png",
+      "before_height": 60,
+      "after_height": 60,
+      "focused": false
+    },
+    {
+      "name": "dark-1280-focused-empty.png",
+      "before_height": 60,
+      "after_height": 60,
+      "focused": true
+    },
+    {
+      "name": "dark-1280-focused-draft.png",
+      "before_height": 104,
+      "after_height": 104,
+      "focused": true
+    },
+    {
+      "name": "dark-1280-idle-draft.png",
+      "before_height": 104,
+      "after_height": 104,
+      "focused": false
+    }
+  ]
+}

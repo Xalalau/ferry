@@ -1,0 +1,3387 @@
+{
+  "role": "before",
+  "source_commit": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "assets_tree": "eea465e0eb9da2c7460e23c2d0848d828389118e",
+  "binary_sha256": "223cc4739bfeb69e23348690849abaf9fb81088fe8b6a9c86d54fc96e64a6cd2",
+  "renderer": "Production embedded Web UI in Chromium, Patchright, Linux, device scale 1",
+  "captured_at": "2026-12-12T13:31:21.749Z",
+  "images": [
+    {
+      "name": "light-390-idle-empty.png",
+      "state": "idle-empty",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 734,
+          "width": 300,
+          "height": 42,
+          "top": 734,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 725,
+          "width": 318,
+          "height": 106,
+          "top": 725,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(123, 128, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "cee38a2323df2d90d0a348de56d61274fc7cdc3ed87113b3f89901849bf043f2"
+    },
+    {
+      "name": "light-390-focused-empty.png",
+      "state": "focused-empty",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 734,
+          "width": 300,
+          "height": 42,
+          "top": 734,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 725,
+          "width": 318,
+          "height": 106,
+          "top": 725,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(0, 87, 173)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "6b732820de94f663a22b102ea93cf5b67f509a2b369cfa7213f5aecb25984b3d"
+    },
+    {
+      "name": "light-390-focused-draft.png",
+      "state": "focused-draft",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 691,
+          "width": 300,
+          "height": 85,
+          "top": 691,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          72,
+          72
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 682,
+          "width": 318,
+          "height": 149,
+          "top": 682,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(0, 87, 173)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 691,
+        "width": 300,
+        "height": 131,
+        "top": 691,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(10, 10, 10)",
+            "color": "rgb(255, 255, 255)",
+            "borderTopColor": "rgb(255, 255, 255)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "aa193e97988bb908f9c9dfc225736b6258147b68abbb01a02f8fe16a3bf8cc7c"
+    },
+    {
+      "name": "light-390-idle-draft.png",
+      "state": "idle-draft",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 691,
+          "width": 300,
+          "height": 85,
+          "top": 691,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          5,
+          14
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 682,
+          "width": 318,
+          "height": 149,
+          "top": 682,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(123, 128, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 691,
+        "width": 300,
+        "height": 131,
+        "top": 691,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(10, 10, 10)",
+            "color": "rgb(255, 255, 255)",
+            "borderTopColor": "rgb(255, 255, 255)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "45d0033ef121e6c7eae62011b0a9a1b59eb632fb868ecac3cbfa1b400ff476d6"
+    },
+    {
+      "name": "light-1280-idle-empty.png",
+      "state": "idle-empty",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 782,
+          "width": 540,
+          "height": 40,
+          "top": 782,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 772,
+          "width": 752,
+          "height": 60,
+          "top": 772,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(123, 128, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "f564456167cc0b46230880733e0981d2120a5450b7115121443dcbe1a20b94c3"
+    },
+    {
+      "name": "light-1280-focused-empty.png",
+      "state": "focused-empty",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 782,
+          "width": 540,
+          "height": 40,
+          "top": 782,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 772,
+          "width": 752,
+          "height": 60,
+          "top": 772,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(0, 87, 173)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "32a52d78ad14826b6bb83fbf06ac440f8353edb16eabb120cb50517a7697347f"
+    },
+    {
+      "name": "light-1280-focused-draft.png",
+      "state": "focused-draft",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 738,
+          "width": 540,
+          "height": 84,
+          "top": 738,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          72,
+          72
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 728,
+          "width": 752,
+          "height": 104,
+          "top": 728,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(0, 87, 173)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 738,
+        "width": 732,
+        "height": 84,
+        "top": 738,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(10, 10, 10)",
+            "color": "rgb(255, 255, 255)",
+            "borderTopColor": "rgb(255, 255, 255)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "f8f27284e886a71cee5f5047e6ef6ded4777333000b82351c3778659626d2e38"
+    },
+    {
+      "name": "light-1280-idle-draft.png",
+      "state": "idle-draft",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "light",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 738,
+          "width": 540,
+          "height": 84,
+          "top": 738,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(34, 37, 43)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          5,
+          14
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 728,
+          "width": 752,
+          "height": 104,
+          "top": 728,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(34, 37, 43)",
+          "borderTopColor": "rgb(123, 128, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.08) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 738,
+        "width": 732,
+        "height": 84,
+        "top": 738,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(83, 91, 103)",
+            "borderTopColor": "rgb(83, 91, 103)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(248, 248, 250)",
+            "color": "rgb(34, 37, 43)",
+            "borderTopColor": "rgb(34, 37, 43)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(10, 10, 10)",
+            "color": "rgb(255, 255, 255)",
+            "borderTopColor": "rgb(255, 255, 255)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "c59a0cb733aa0baafa3c6167d08276ec46378cc9ed1c12152b0b74e21cd33f7b"
+    },
+    {
+      "name": "dark-390-idle-empty.png",
+      "state": "idle-empty",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 734,
+          "width": 300,
+          "height": 42,
+          "top": 734,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 725,
+          "width": 318,
+          "height": 106,
+          "top": 725,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(123, 127, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "dc29e53bf7dca736d1d5b75f91114706001df094f9645ce0095a9f98930ed791"
+    },
+    {
+      "name": "dark-390-focused-empty.png",
+      "state": "focused-empty",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 734,
+          "width": 300,
+          "height": 42,
+          "top": 734,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 725,
+          "width": 318,
+          "height": 106,
+          "top": 725,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(157, 187, 234)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "dc52578185ffb4c3e77b0940e76a3f26e9684213885108ada3596367b5d65e3a"
+    },
+    {
+      "name": "dark-390-focused-draft.png",
+      "state": "focused-draft",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 691,
+          "width": 300,
+          "height": 85,
+          "top": 691,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          72,
+          72
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 682,
+          "width": 318,
+          "height": 149,
+          "top": 682,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(157, 187, 234)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 691,
+        "width": 300,
+        "height": 131,
+        "top": 691,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(243, 243, 243)",
+            "color": "rgb(8, 8, 8)",
+            "borderTopColor": "rgb(8, 8, 8)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "c9878a7dd924fc85cb4cadfc71adbee3eb3a2526432cd251f6eb7ecd56b9a2f6"
+    },
+    {
+      "name": "dark-390-idle-draft.png",
+      "state": "idle-draft",
+      "viewport": {
+        "width": 390,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer is-stacked",
+      "editor": {
+        "rect": {
+          "x": 73,
+          "y": 691,
+          "width": 300,
+          "height": 85,
+          "top": 691,
+          "right": 373,
+          "bottom": 776,
+          "left": 73
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "10px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "42px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          5,
+          14
+        ],
+        "usableWidth": 269
+      },
+      "composer": {
+        "rect": {
+          "x": 64,
+          "y": 682,
+          "width": 318,
+          "height": 149,
+          "top": 682,
+          "right": 382,
+          "bottom": 831,
+          "left": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(123, 127, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "8px",
+          "paddingRight": "8px",
+          "paddingBottom": "8px",
+          "paddingLeft": "8px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 73,
+        "y": 691,
+        "width": 300,
+        "height": 131,
+        "top": 691,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 73,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 115,
+            "bottom": 822,
+            "left": 73
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 119,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 161,
+            "bottom": 822,
+            "left": 119
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 285,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 327,
+            "bottom": 822,
+            "left": 285
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 331,
+            "y": 780,
+            "width": 42,
+            "height": 42,
+            "top": 780,
+            "right": 373,
+            "bottom": 822,
+            "left": 331
+          },
+          "style": {
+            "backgroundColor": "rgb(243, 243, 243)",
+            "color": "rgb(8, 8, 8)",
+            "borderTopColor": "rgb(8, 8, 8)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "9a6d0c32239651bfd683d1942090a20338a4d80f2b371b3303cdcb716355100e"
+    },
+    {
+      "name": "dark-1280-idle-empty.png",
+      "state": "idle-empty",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 782,
+          "width": 540,
+          "height": 40,
+          "top": 782,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 772,
+          "width": 752,
+          "height": 60,
+          "top": 772,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(123, 127, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "4e63ad559c8085e3877a8fb9565ad526e1661b64c0686f9813e40191d5cfdca5"
+    },
+    {
+      "name": "dark-1280-focused-empty.png",
+      "state": "focused-empty",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 782,
+          "width": 540,
+          "height": 40,
+          "top": 782,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "",
+        "selection": [
+          0,
+          0
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 772,
+          "width": 752,
+          "height": 60,
+          "top": 772,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(157, 187, 234)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "f998b955659b9256c1350a36e65404b82181e76b53775820bbb36b2a449948d2"
+    },
+    {
+      "name": "dark-1280-focused-draft.png",
+      "state": "focused-draft",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 738,
+          "width": 540,
+          "height": 84,
+          "top": 738,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": true,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          72,
+          72
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 728,
+          "width": 752,
+          "height": 104,
+          "top": 728,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(157, 187, 234)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 738,
+        "width": 732,
+        "height": 84,
+        "top": 738,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(243, 243, 243)",
+            "color": "rgb(8, 8, 8)",
+            "borderTopColor": "rgb(8, 8, 8)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "bcb0168bf59da18017c06239b7ff3b49058e19fe5ced121e5d677b33d2817b79"
+    },
+    {
+      "name": "dark-1280-idle-draft.png",
+      "state": "idle-draft",
+      "viewport": {
+        "width": 1280,
+        "height": 840,
+        "scale": 1
+      },
+      "theme": "dark",
+      "layout": "composer",
+      "editor": {
+        "rect": {
+          "x": 498.5,
+          "y": 738,
+          "width": 540,
+          "height": 84,
+          "top": 738,
+          "right": 1038.5,
+          "bottom": 822,
+          "left": 498.5
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(241, 242, 244)",
+          "borderTopWidth": "0px",
+          "borderRadius": "0px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "15px",
+          "lineHeight": "22.5px",
+          "paddingTop": "9px",
+          "paddingRight": "8px",
+          "paddingBottom": "7px",
+          "paddingLeft": "8px",
+          "boxShadow": "none",
+          "minHeight": "40px",
+          "maxHeight": "180px"
+        },
+        "focused": false,
+        "value": "Keep this draft.\nContinue the same message.\nNothing is sent by resizing.",
+        "selection": [
+          5,
+          14
+        ],
+        "usableWidth": 509
+      },
+      "composer": {
+        "rect": {
+          "x": 392.5,
+          "y": 728,
+          "width": 752,
+          "height": 104,
+          "top": 728,
+          "right": 1144.5,
+          "bottom": 832,
+          "left": 392.5
+        },
+        "style": {
+          "backgroundColor": "rgb(21, 22, 25)",
+          "color": "rgb(241, 242, 244)",
+          "borderTopColor": "rgb(123, 127, 137)",
+          "borderTopWidth": "1px",
+          "borderRadius": "32px",
+          "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "paddingTop": "9px",
+          "paddingRight": "9px",
+          "paddingBottom": "9px",
+          "paddingLeft": "9px",
+          "boxShadow": "rgba(0, 0, 0, 0.35) 0px 8px 30px 0px",
+          "minHeight": "60px",
+          "maxHeight": "none"
+        }
+      },
+      "row": {
+        "x": 402.5,
+        "y": 738,
+        "width": 732,
+        "height": 84,
+        "top": 738,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "buttons": [
+        {
+          "id": "attach",
+          "rect": {
+            "x": 402.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 442.5,
+            "bottom": 822,
+            "left": 402.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "expiry-button",
+          "rect": {
+            "x": 450.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 490.5,
+            "bottom": 822,
+            "left": 450.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(184, 189, 199)",
+            "borderTopColor": "rgb(184, 189, 199)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "0px",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "voice-record",
+          "rect": {
+            "x": 1046.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1086.5,
+            "bottom": 822,
+            "left": 1046.5
+          },
+          "style": {
+            "backgroundColor": "rgb(29, 31, 35)",
+            "color": "rgb(241, 242, 244)",
+            "borderTopColor": "rgb(241, 242, 244)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "id": "send",
+          "rect": {
+            "x": 1094.5,
+            "y": 782,
+            "width": 40,
+            "height": 40,
+            "top": 782,
+            "right": 1134.5,
+            "bottom": 822,
+            "left": 1094.5
+          },
+          "style": {
+            "backgroundColor": "rgb(243, 243, 243)",
+            "color": "rgb(8, 8, 8)",
+            "borderTopColor": "rgb(8, 8, 8)",
+            "borderTopWidth": "0px",
+            "borderRadius": "50%",
+            "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "paddingTop": "0px",
+            "paddingRight": "0px",
+            "paddingBottom": "0px",
+            "paddingLeft": "0px",
+            "boxShadow": "none",
+            "minHeight": "auto",
+            "maxHeight": "none"
+          }
+        }
+      ],
+      "overflow": false,
+      "sameEditor": true,
+      "sha256": "b2909b41e4f8d5f3f6048bc42884e46d9fd341e8172928e5c253c4de760a3283"
+    }
+  ],
+  "console_errors": []
+}

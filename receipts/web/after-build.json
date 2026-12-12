@@ -1,0 +1,8 @@
+{
+  "role": "after",
+  "source_commit": "96a9851f4b159e5ca2e718c214f866875dbd1f61",
+  "assets_tree": "609c1bff514072bcd85f4b860456f34a0f7dba8d",
+  "go": "go version go1.27.5 linux/amd64",
+  "binary_sha256": "1b1b58a27eec7ba361e722262f06a744e24c403dc5bf79e6bc4ffc825d587ec8",
+  "command": "go build -buildvcs=false"
+}
