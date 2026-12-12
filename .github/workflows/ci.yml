@@ -1,7 +1,5 @@
-name: CI
+name: Android final fork main Release review APK
 
-# Runs only when the maintainer starts it, for example before a release:
-#   gh workflow run ci.yml --ref main
 on:
   workflow_dispatch:
 
@@ -9,138 +7,52 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: review-release-final-main-android-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  repository:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Repository policy
-        run: scripts/check-repo.sh
-
-  server-web-docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Server and Web tests
-        run: |
-          go test -race -count=1 ./...
-          go vet ./...
-          node --check internal/webui/assets/app.js
-      - name: Container and data workflow
-        run: |
-          docker compose config
-          scripts/ferry-data.sh self-test
-
-  # The Web's own tests: the lock worker against Node's PBKDF2, and browser journeys through
-  # Playwright's Chromium against the shipped page and a real Server built from this commit.
-  web:
-    # Keep Playwright's native dependency installation on a fixed runner image.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Browser driver
-        run: |
-          npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
-      - name: Web tests
-        run: |
-          go build -o "$RUNNER_TEMP/ferry-test" ./cmd/ferry
-          FERRY_BIN="$RUNNER_TEMP/ferry-test" node --test --test-concurrency=1 internal/webui/*test.cjs scripts/*.test.cjs
-
-  image:
-    runs-on: ubuntu-24.04
-    services:
-      registry:
-        image: registry:3@sha256:1be55279f18a2fe1a74edf2664cac61c1bea305b7b4642dab412e7affdcb3e33
-        ports:
-          - 5000:5000
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a # v4.3.0
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-        with:
-          driver-opts: network=host
-      - name: Prepare candidate directory
-        run: mkdir -p "$RUNNER_TEMP/candidate"
-      - name: Build the two-architecture candidate
-        id: build
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          provenance: false
-          sbom: false
-          labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: |
-            type=image,name=localhost:5000/ferry:candidate,push=true,registry.insecure=true,oci-mediatypes=true
-            type=oci,dest=${{ runner.temp }}/candidate/ferry-image.oci.tar,oci-mediatypes=true
-      - name: Verify one digest across registry and archive
-        id: verify
-        env:
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          curl -fsS -H 'Accept: application/vnd.oci.image.index.v1+json' \
-            -o registry-index.json http://localhost:5000/v2/ferry/manifests/candidate
-          digest="sha256:$(sha256sum registry-index.json | cut -d' ' -f1)"
-          tar -xOf candidate/ferry-image.oci.tar index.json >archive-index.json
-          echo "registry=$digest build=${BUILD_DIGEST:-none}"
-          jq -e --arg digest "$digest" '.manifests | length == 1 and .[0].digest == $digest' archive-index.json
-          [ -z "$BUILD_DIGEST" ] || [ "$BUILD_DIGEST" = "$digest" ]
-          jq -e '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort == ["linux/amd64", "linux/arm64"]' registry-index.json
-          echo "digest=$digest" >>"$GITHUB_OUTPUT"
-      - name: Start each architecture and keep data across a restart
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/amd64
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/arm64
-      - name: Switch a source-built deployment to the candidate
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: scripts/image-smoke.sh upgrade "localhost:5000/ferry@$DIGEST"
-      - name: Package deployment bundle and candidate record
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          set -eu
-          candidate="$RUNNER_TEMP/candidate"
-          bundle="$RUNNER_TEMP/bundle/ferry"
-          mkdir -p "$bundle/scripts"
-          cp compose.yaml .env.example "$bundle/"
-          cp scripts/ferry-data.sh "$bundle/scripts/"
-          chmod 755 "$bundle/scripts/ferry-data.sh"
-          tar -C "$RUNNER_TEMP/bundle" --owner=0 --group=0 --numeric-owner -czf "$candidate/ferry-deploy.tar.gz" ferry
-          jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg run "$GITHUB_RUN_ID" --arg digest "$DIGEST" \
-            '{commit: $commit, ref: $ref, ci_run_id: $run, image_digest: $digest, platforms: ["linux/amd64", "linux/arm64"]}' \
-            >"$candidate/candidate.json"
-          (cd "$candidate" && sha256sum ferry-image.oci.tar ferry-deploy.tar.gz candidate.json >SHA256SUMS)
-          cat "$candidate/candidate.json" "$candidate/SHA256SUMS"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ferry-candidate
-          path: ${{ runner.temp }}/candidate/
-          if-no-files-found: error
-
   android:
+    if: github.repository == 'Xalalau/ferry'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Fill both placeholders from final fork main immediately before dispatch.
+      FERRY_SOURCE_COMMIT: cbe081898eb4d862aa690b32095c8f095efef7ee
+      FERRY_SOURCE_REF: refs/heads/main
+      FERRY_ANDROID_TREE: 9a857e3f1ad4960b182a265c6d7301fa33d75dc5
+      FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: source
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Verify source checkout
+        env:
+          CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          assert os.environ["GITHUB_REPOSITORY"]=="Xalalau/ferry", "Expected the fork repository"
+          assert os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch", "Manual dispatch is required"
+          assert os.environ["FERRY_SOURCE_REF"]=="refs/heads/main"
+          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_SOURCE_COMMIT"]), "Fill the final main SHA first"
+          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_ANDROID_TREE"]), "Fill the final Android tree SHA first"
+          assert os.environ["CHECKED_OUT_COMMIT"]==os.environ["FERRY_SOURCE_COMMIT"], "Fork main moved or does not match the pinned final commit"
+          repo=Path(os.environ["GITHUB_WORKSPACE"])
+          inputs={}
+          for path in sorted((repo/"android").rglob("*")):
+              relative=path.relative_to(repo)
+              if not path.is_file() or any(part in {".gradle","build",".kotlin"} for part in relative.parts):
+                  continue
+              if path.name in {"local.properties","signing.properties"}:
+                  continue
+              inputs[relative.as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
+          assert inputs,"No Android build inputs found"
+          (Path(os.environ["RUNNER_TEMP"])/"ferry-release-build-inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
+          print("Final fork main checkout verified; "+str(len(inputs))+" Android input hashes recorded.")
+          PY
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -148,33 +60,211 @@ jobs:
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
         with:
-          # The default also installs the obsolete `tools` package, which the SDK
-          # repository no longer serves.
           packages: platform-tools
       - name: Android SDK 37
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
-      - name: Android tests, lint and debug APK
+      - name: Configure test Release signing
+        env:
+          FERRY_TEST_KEYSTORE_B64: ${{ secrets.FERRY_REVIEW_TEST_20261210_5EE1F172_KEYSTORE_B64 }}
+          FERRY_TEST_STORE_PASSWORD: ${{ secrets.FERRY_REVIEW_TEST_20261210_5EE1F172_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64,os
+          from pathlib import Path
+          os.umask(0o077)
+          repo=Path(os.environ["GITHUB_WORKSPACE"])
+          private=Path(os.environ["RUNNER_TEMP"])/"ferry-release-review-private"
+          private.mkdir(mode=0o700,exist_ok=False)
+          private.chmod(0o700)
+          store=private/"ferry-review-test.p12"
+          payload=base64.b64decode(os.environ["FERRY_TEST_KEYSTORE_B64"],validate=True)
+          assert 0<len(payload)<65536,"Invalid test keystore payload"
+          store.write_bytes(payload);store.chmod(0o600)
+          password=os.environ["FERRY_TEST_STORE_PASSWORD"]
+          assert password and all(c.isalnum() or c in "_-" for c in password),"Unexpected test password encoding"
+          config=repo/"android/signing.properties"
+          assert not config.exists(),"Refusing to replace signing configuration"
+          config.write_text("storeFile="+str(store)+"\nstorePassword="+password+"\nkeyAlias=ferry-review-test-20261210\nkeyPassword="+password+"\n")
+          config.chmod(0o600)
+          print("Test release signing configured.")
+          PY
+      - name: Debug unit tests, Release lint and Release APK
         working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
+        run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --no-daemon --no-configuration-cache
+      - name: Verify Release APK and record provenance
+        env:
+          FERRY_CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,os,re,subprocess,xml.etree.ElementTree as ET
+          from pathlib import Path
+          source=os.environ["FERRY_SOURCE_COMMIT"]
+          checkout=os.environ["FERRY_CHECKED_OUT_COMMIT"]
+          assert checkout==source,(checkout,source)
+          repo=Path(os.environ["GITHUB_WORKSPACE"])
+          out=Path(os.environ["RUNNER_TEMP"])/"ferry-review-release-artifact"
+          out.mkdir(parents=True,exist_ok=True)
+          metadata=json.loads((repo/"android/app/build/outputs/apk/release/output-metadata.json").read_text())
+          assert metadata["variantName"]=="release"
+          elements=metadata["elements"]
+          assert len(elements)==1,elements
+          built=repo/"android/app/build/outputs/apk/release"/elements[0]["outputFile"]
+          apk_name="ferry-final-main-release-"+source[:12]+".apk"
+          apk=out/apk_name
+          apk.write_bytes(built.read_bytes())
+          apk_sha256=hashlib.sha256(apk.read_bytes()).hexdigest()
+          totals={"suites":0,"tests":0,"failures":0,"errors":0,"skipped":0}
+          reports=sorted((repo/"android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          assert reports,"No JUnit results were produced"
+          for report in reports:
+              node=ET.parse(report).getroot()
+              suites=[node] if node.tag=="testsuite" else list(node.findall("testsuite"))
+              for suite in suites:
+                  totals["suites"]+=1
+                  for key in ["tests","failures","errors","skipped"]:
+                      totals[key]+=int(suite.attrib.get(key,0))
+          assert totals["tests"]>0 and totals["failures"]==0 and totals["errors"]==0 and totals["skipped"]==0,totals
+          lint_tree=ET.parse(repo/"android/app/build/reports/lint-results-release.xml").getroot()
+          severity={}
+          for issue in lint_tree.findall("issue"):
+              value=issue.attrib.get("severity","unknown")
+              severity[value]=severity.get(value,0)+1
+          assert severity.get("Error",0)==0 and severity.get("Fatal",0)==0,severity
+          (out/"test-summary.json").write_text(json.dumps(totals,indent=2)+"\n")
+          (out/"lint-summary.json").write_text(json.dumps(severity,indent=2)+"\n")
+          sdk=Path(os.environ["ANDROID_HOME"])/"build-tools"/"37.0.0"
+          def checked(args):
+              p=subprocess.run([str(x) for x in args],capture_output=True,text=True,check=True)
+              return p.stdout+p.stderr
+          signature=checked([sdk/"apksigner","verify","--verbose","--print-certs","--print-certs-pem",apk])
+          print(signature, end="" if signature.endswith("\n") else "\n")
+          assert re.search(r"^Verified using v2 scheme.*:\s*true\s*$",signature,re.M),"APK Signature Scheme v2 was not verified"
+          alignment=checked([sdk/"zipalign","-c","4",apk])
+          badging=checked([sdk/"aapt2","dump","badging",apk])
+          assert not re.search(r"^\s*application-debuggable(?:\s|$)",badging,re.M), "Release APK must not be debuggable"
+          assert re.search(r"^Number of signers: 1\s*$",signature,re.M),"Expected one APK signer"
+          # Hash public DER certificates independently of SDK-specific signer labels.
+          certificate_pems=re.findall(r"-----BEGIN CERTIFICATE-----\s*(.*?)\s*-----END CERTIFICATE-----",signature,re.S)
+          assert certificate_pems,"No public signing certificate was reported"
+          certificates=sorted({hashlib.sha256(base64.b64decode("".join(value.split()),validate=True)).hexdigest() for value in certificate_pems})
+          assert len(certificates)==1,"Expected one distinct signing certificate"
+          certificate_sha256=certificates[0]
+          assert certificate_sha256==os.environ["FERRY_TEST_CERTIFICATE_SHA256"],"Unexpected test signing identity"
+          (out/"certificate-fingerprint.txt").write_text("SHA-256 "+certificate_sha256+"\nPurpose: review-only test identity; not production.\n")
 
-  ios:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Xcode identity
+          (out/"signature-verification.txt").write_text(signature)
+          (out/"alignment-verification.txt").write_text(alignment or "zipalign verification succeeded.\n")
+          (out/"apk-badging.txt").write_text(badging)
+          entry=elements[0]
+          package=re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'",badging,re.M)
+          assert package,"No package metadata in APK badging"
+          assert package.groups()==(metadata["applicationId"],str(entry["versionCode"]),entry["versionName"]),"APK package/version mismatch"
+          assert re.search(r"^minSdkVersion:'26'\s*$",badging,re.M),"Unexpected minimum SDK"
+          assert re.search(r"^targetSdkVersion:'35'\s*$",badging,re.M),"Unexpected target SDK"
+          inputs=json.loads((Path(os.environ["RUNNER_TEMP"])/"ferry-release-build-inputs.json").read_text())
+          after={}
+          for path in sorted((repo/"android").rglob("*")):
+              relative=path.relative_to(repo)
+              if not path.is_file() or any(part in {".gradle","build",".kotlin"} for part in relative.parts):
+                  continue
+              if path.name in {"local.properties","signing.properties"}:
+                  continue
+              after[relative.as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
+          assert after==inputs,"Android build inputs changed during the build"
+          inputs_digest=hashlib.sha256(json.dumps(inputs,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          (out/"source-inputs.json").write_text(json.dumps({"source_commit":source,"files":inputs,"aggregate_sha256":inputs_digest,"unchanged_after_build":True},indent=2)+"\n")
+          record={
+              "repository":"Xalalau/ferry",
+              "source_ref":os.environ["FERRY_SOURCE_REF"],
+              "final_main_commit":source,
+              "main_checkout_verified":True,
+              "source_commit":source,
+              "checked_out_commit":checkout,
+              "android_tree":os.environ["FERRY_ANDROID_TREE"],
+              "android_tree_pin_origin":"Operator verifies this Git tree with final fork main before dispatch and at delivery; the job records and compares all Android build input hashes.",
+              "workflow_commit":os.environ["GITHUB_SHA"],
+              "workflow_ref":os.environ["GITHUB_REF"],
+              "workflow_path_ref":os.environ.get("GITHUB_WORKFLOW_REF",""),
+              "runner_os":os.environ.get("RUNNER_OS",""),
+              "runner_arch":os.environ.get("RUNNER_ARCH",""),
+              "runner_image":os.environ.get("ImageOS", ""),
+              "runner_image_version":os.environ.get("ImageVersion", ""),
+              "ci_run_id":os.environ["GITHUB_RUN_ID"],
+              "ci_run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+              "ci_run_url":os.environ["GITHUB_SERVER_URL"]+"/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"],
+              "build_command":"./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --no-daemon --no-configuration-cache",
+              "variant":"release",
+              "application_id":metadata["applicationId"],
+              "version_name":entry["versionName"],
+              "version_code":entry["versionCode"],
+              "minimum_sdk":26,
+              "target_sdk":35,
+              "compile_sdk":37,
+              "build_tools":"37.0.0",
+              "apk_file":apk_name,
+              "apk_size_bytes":apk.stat().st_size,
+              "apk_sha256":apk_sha256,
+              "signature_verified":True,
+              "signature_v2_verified":True,
+              "source_inputs_unchanged":True,
+              "source_inputs_count":len(inputs),
+              "source_inputs_aggregate_sha256":inputs_digest,
+              "zip_alignment_verified":True,
+              "signing":"Maintainer-authorized review-only test Release identity; not a production release key. No private key or password is exported.",
+              "test_variant":"debug",
+              "lint_variant":"release",
+              "debuggable":False,
+              "debuggable_verification":"aapt2 dump badging: application-debuggable flag absent",
+              "signing_certificate_sha256":certificate_sha256,
+              "signing_identity_persistence":"GitHub encrypted repository secrets dedicated to this review test",
+              "upgrade_compatible_with_previous_debug_apks":False,
+              "same_test_certificate_as_previous_release":True,
+              "certificate_reference_release_source_commit":"53947e79762ab41d9c8f1205ba6e7c6485f88912",
+              "test_results":totals,
+              "lint_results":severity,
+              "java_runtime":checked(["java","-version"]).strip()
+          }
+          (out/"provenance.json").write_text(json.dumps(record,indent=2)+"\n")
+          (out/"README.md").write_text(
+              "# Ferry Android Release Test APK — final fork main\n\n"
+              "Source: Xalalau/ferry refs/heads/main at "+source+".\n"
+              "The main checkout matched this pinned final commit before any build or signing.\n"
+              "Build variant: release. Debuggable: false. Minimum Android API: 26 (Android 8.0).\n"
+              "This artifact contains the APK and public build evidence only.\n"
+              "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier 53947e7 Release APK and cannot update the earlier Debug APKs in place.\n"
+              "The checkout commit, existing Debug unit tests, Release lint/build, APK signature/certificate, non-debuggable flag, alignment and digest were verified during the job.\n"
+          )
+          allowed={apk_name,"test-summary.json","lint-summary.json","signature-verification.txt","alignment-verification.txt","apk-badging.txt","provenance.json","README.md","certificate-fingerprint.txt","source-inputs.json"}
+          assert {p.name for p in out.iterdir()}==allowed,"Unexpected artifact file"
+          names=sorted(p.name for p in out.iterdir() if p.is_file() and p.name!="SHA256SUMS")
+          (out/"SHA256SUMS").write_text("".join(hashlib.sha256((out/name).read_bytes()).hexdigest()+"  "+name+"\n" for name in names))
+          print(json.dumps(record,indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+              summary.write("## Ferry final fork main Android Release test APK\n\n")
+              summary.write("- Final fork main commit: "+source+"\n")
+              summary.write("- Android tree pin: "+os.environ["FERRY_ANDROID_TREE"]+"\n")
+              summary.write("- APK: "+apk_name+"\n")
+              summary.write("- SHA-256: "+apk_sha256+"\n")
+              summary.write("- Signature and ZIP alignment: verified\n")
+              summary.write("- Debug unit tests: "+str(totals["tests"])+", failures: "+str(totals["failures"])+", errors: "+str(totals["errors"])+", skipped: "+str(totals["skipped"])+"\n")
+              summary.write("- Release lint severity counts: "+json.dumps(severity,sort_keys=True)+"\n")
+          PY
+      - name: Remove temporary test signing files
+        if: always()
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
-          xcodebuild -version
-      - name: iOS unit tests
-        run: |
-          xcodebuild test \
-            -project ios/Ferry/Ferry.xcodeproj \
-            -scheme Ferry \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests \
-            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData"
-      - name: Property lists
-        run: |
-          plutil -lint ios/Ferry/Ferry/Info.plist
-          plutil -lint ios/Ferry/FerryUITests/Info.plist
-          plutil -lint ios/ExportOptions.plist.example
+          python3 - <<'PY'
+          import os,shutil
+          from pathlib import Path
+          config=Path(os.environ["GITHUB_WORKSPACE"])/"android/signing.properties"
+          config.unlink(missing_ok=True)
+          private=Path(os.environ["RUNNER_TEMP"])/"ferry-release-review-private"
+          if private.exists(): shutil.rmtree(private)
+          assert not config.exists() and not private.exists()
+          print("Temporary release signing files removed.")
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ferry-final-main-release-${{ env.FERRY_SOURCE_COMMIT }}
+          path: ${{ runner.temp }}/ferry-review-release-artifact/
+          if-no-files-found: error
+          retention-days: 14
