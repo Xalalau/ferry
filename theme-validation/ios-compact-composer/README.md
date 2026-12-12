@@ -1,0 +1,38 @@
+# iOS compact composer evidence helper
+
+[简体中文](README.zh-Hans.md)
+
+This fork-only helper builds the pinned production app and adds an external XCTest journey to its synchronized UI-test target. It never edits production sources. Keep it outside the product PR.
+
+## Frozen sources and environment
+
+- Before: unchanged `max1874/ferry` commit `ce377d0795f7665b83c8f5d5a668a06484d04855`.
+- After: `Xalalau/ferry` commit `41246ef5dd709625991d8990d36bd6957f067463`.
+- Runner: `macos-26-intel`, Xcode 26.6, one existing iPhone 17 Pro Simulator on iOS 26.5, Dynamic Type Large, standard contrast, English locale.
+- One native build/test invocation and one Simulator at a time. The shared workflow concurrency group is `ferry-ios-theme-validation`. No clean build command or DerivedData directory ending in `.noindex` is used.
+
+`pins.json` and the workflow pin the same exact commits. `run.sh` records every original iOS source hash before adding `CompactComposerScreenshots.swift`, then checks the hashes after execution. The app talks to its own Go server on loopback using disposable synthetic messages. The helper native-typechecks before it boots the Simulator or builds the server.
+
+## Journey and evidence
+
+Run Light and Dark separately and serially. Each journey captures seven authentic `XCUIApplication.screenshot()` PNGs and matching measured-frame receipts:
+
+1. Narrow, empty, idle.
+2. Narrow, empty, focused.
+3. Narrow, three-line draft, focused.
+4. Narrow, the same draft, idle.
+5. Narrow, the same draft, focused again.
+6. Wide landscape, the same draft, focused.
+7. Wide landscape, the same draft, idle.
+
+Before remains stacked at narrow widths. After becomes one control row while idle, then restores the existing stacked writing area on focus. Both sources stay inline at wide widths. Assertions check the actual native editor/control rectangles, keyboard state, 44-point button targets, absence of editor/control overlap, and exact draft continuity across blur, refocus and rotation. The ordinary native XCTest tap may reveal an offscreen control before activation; an arbitrary coordinate tap is never substituted.
+
+After also runs the complete 216-method unit suite, including the compact layout boundary regressions. Before is only a production build plus capture journey; no claim is made that the After unit suite ran on Before. Both UI methods must pass without skipped tests. The two teardown images are diagnostics, excluded from the 14 comparison PNGs per source.
+
+## Running and recovering
+
+Dispatch `.github/workflows/ci.yml` on this helper branch with `comparison_role=before` or `after`, using the configured `novidades.sh raposa workflow run` wrapper. Dispatches serialize through the shared concurrency group. The workflow exports an allowlisted PNG/JSON artifact and a bounded verified recovery stream in its own job log. Do not print or return the recovery payload through MCP.
+
+`visual_evidence_transport.py` checks the source pins, original-source integrity, test summaries/counts, PNG dimensions/CRC, per-file hashes, measured frame receipts and the whole recovery ZIP. Each exported attachment retains its exact XCTest origin and bytes. Never present an incomplete bundle as passing evidence. Keep the run URL, workflow commit, source commit and `file-manifest.json` with published evidence.
+
+These captures validate the production app on a Simulator. They do not certify physical devices, external keyboards, pointer behavior or every accessibility configuration. Narrow fallback and wide-layout equivalence have focused unit coverage; the screenshot journey uses the stated default text size.
