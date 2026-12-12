@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FERRY_SOURCE_COMMIT: 96a9851f4b159e5ca2e718c214f866875dbd1f61
+  FERRY_SOURCE_COMMIT: f63aa276ce872b7deee84d60d201de327ccd61da
 
 jobs:
   server:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: 96a9851f4b159e5ca2e718c214f866875dbd1f61
+          ref: f63aa276ce872b7deee84d60d201de327ccd61da
           persist-credentials: false
       - name: Verify pinned source
         env:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: compact-composer-server-96a9851
+          name: compact-composer-server-f63aa27
           path: ${{ runner.temp }}/evidence/
           if-no-files-found: error
           retention-days: 14
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: 96a9851f4b159e5ca2e718c214f866875dbd1f61
+          ref: f63aa276ce872b7deee84d60d201de327ccd61da
           persist-credentials: false
       - name: Verify pinned source
         env:
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: compact-composer-web-96a9851
+          name: compact-composer-web-f63aa27
           path: ${{ runner.temp }}/evidence/
           if-no-files-found: error
           retention-days: 14
