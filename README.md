@@ -16,7 +16,8 @@ These **128 PNGs** cover Favorites, Search, tag filters and message-type filters
 ## Validation
 
 - [Web and server CI](https://github.com/Xalalau/ferry/actions/runs/48929463074): 306 Web tests passed with no failures or skips; repository policy, Go race tests and vet passed.
-- [Android CI](https://github.com/Xalalau/ferry/actions/runs/48929410938): 373 unit/UI tests passed with no failures, errors or skips; Debug build and lint passed with no Error/Fatal findings. The receipt records 40 warnings and 2 hints.
+- [Android CI](https://github.com/Xalalau/ferry/actions/runs/48933518601): 376 unit/UI tests passed with no failures, errors or skips; Debug build and lint passed with no Error/Fatal findings. The receipt records 40 warnings and 2 hints.
 - [Web/server validation summary](validation/web-server/summary.json) preserves the source/workflow identities and evidence hashes.
+- [Integration source comparison](validation/integration-source-equivalence.json) records the exact platform trees and unchanged fork-only Compose file. Source identity and pending validation outcomes are reported separately.
 
 The native component renderer and mobile browser viewport do not establish physical-device or cross-device LAN acceptance. The gallery manifests identify actual captured commits; later source merges may reuse these captures only when the relevant production tree or asset hashes are identical.

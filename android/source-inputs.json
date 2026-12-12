@@ -8,13 +8,13 @@
     },
     "after": {
       "repository": "Xalalau/ferry",
-      "sha": "ea9dc17578677154689573fe11e9756049940079",
+      "sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
       "role": "Android candidate After"
     }
   },
   "run": {
-    "id": 48929410938,
-    "url": "https://github.com/Xalalau/ferry/actions/runs/48929410938",
+    "id": 48933518601,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48933518601",
     "workflow_sha": "a746c56a97510c49ac8921beb23c2fb415bd7b7a",
     "attempt": 1
   },
@@ -201,7 +201,7 @@
     "android/app/src/main/java/com/max1874/ferry/FerryModels.kt": "a0fad2d2ca87de7dc9cb93f6c4472b179bd2f975aa27804c78c7df8ee1cb12c4",
     "android/app/src/main/java/com/max1874/ferry/FerryPickers.kt": "d894a4d8f6a69b40a5bb5e189b1467dfd2666a80318fe3fd2aaa3feb92698367",
     "android/app/src/main/java/com/max1874/ferry/FerryTheme.kt": "d54f123d01fff23ff2268b4128c3a5e15759a5fdb8ff13693e31fdfe400fc1d9",
-    "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "ef5eb29d746ebb1420325d006f50cf97620de643fa8d2e774990f41dcc5b44f7",
+    "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt": "795e5a7f751c3d3717f0c845e602c5761973c14f467f5129656f263a9877da03",
     "android/app/src/main/java/com/max1874/ferry/FileGroups.kt": "882de99615c4873ef514f83e4fd77df60f4195a7605d67da47b9ed550034c700",
     "android/app/src/main/java/com/max1874/ferry/FileLimitFormat.kt": "aca81707060300bdbde9138199ea6c5f722521ccbf732c214a590feb0c037418",
     "android/app/src/main/java/com/max1874/ferry/FileLimitSettings.kt": "75f4888679cfa3185de4e7fe77cd654feb25d1497314efcb87d16c28c710de39",

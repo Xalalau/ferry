@@ -16,7 +16,8 @@
 ## 验证
 
 - [Web 与服务器 CI](https://github.com/Xalalau/ferry/actions/runs/48929463074)：306 项 Web 测试通过，无失败或跳过；仓库规则、Go race 测试及 vet 通过。
-- [Android CI](https://github.com/Xalalau/ferry/actions/runs/48929410938)：373 项单元/UI 测试通过，无失败、错误或跳过；Debug 构建及 lint 通过，没有 Error/Fatal。回执记录 40 项 Warning 及 2 项 Hint。
+- [Android CI](https://github.com/Xalalau/ferry/actions/runs/48933518601)：376 项单元/UI 测试通过，无失败、错误或跳过；Debug 构建及 lint 通过，没有 Error/Fatal。回执记录 40 项 Warning 及 2 项 Hint。
 - [Web/服务器验证摘要](validation/web-server/summary.json) 保留源码与 workflow 身份及证据哈希。
+- [集成源码对照](validation/integration-source-equivalence.json) 记录各平台的确切源码树及未改动的 fork 专属 Compose 文件。源码一致性与尚待完成的验证结果分别记录。
 
 原生组件渲染及移动浏览器视口不代表物理设备或跨设备局域网验收。各图库清单注明实际截图提交；后续合并仅在相关生产树或资源哈希相同时复用截图。

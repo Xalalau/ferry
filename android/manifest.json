@@ -8,13 +8,13 @@
     },
     "after": {
       "repository": "Xalalau/ferry",
-      "sha": "ea9dc17578677154689573fe11e9756049940079",
+      "sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
       "role": "Android candidate After"
     }
   },
   "run": {
-    "id": 48929410938,
-    "url": "https://github.com/Xalalau/ferry/actions/runs/48929410938",
+    "id": 48933518601,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48933518601",
     "workflow_sha": "a746c56a97510c49ac8921beb23c2fb415bd7b7a",
     "attempt": 1
   },
@@ -34,7 +34,7 @@
       "theme": "dark",
       "pairing_id": "android-favorites-list-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -55,7 +55,7 @@
       "theme": "light",
       "pairing_id": "android-favorites-list-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -76,7 +76,7 @@
       "theme": "dark",
       "pairing_id": "android-favorites-message-menu-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -97,7 +97,7 @@
       "theme": "light",
       "pairing_id": "android-favorites-message-menu-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -118,7 +118,7 @@
       "theme": "dark",
       "pairing_id": "android-search-list-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -139,7 +139,7 @@
       "theme": "light",
       "pairing_id": "android-search-list-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -160,7 +160,7 @@
       "theme": "dark",
       "pairing_id": "android-search-message-menu-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -181,7 +181,7 @@
       "theme": "light",
       "pairing_id": "android-search-message-menu-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -202,7 +202,7 @@
       "theme": "dark",
       "pairing_id": "android-tags-list-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -223,7 +223,7 @@
       "theme": "light",
       "pairing_id": "android-tags-list-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -244,7 +244,7 @@
       "theme": "dark",
       "pairing_id": "android-tags-message-menu-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -265,7 +265,7 @@
       "theme": "light",
       "pairing_id": "android-tags-message-menu-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -286,7 +286,7 @@
       "theme": "dark",
       "pairing_id": "android-types-list-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -307,7 +307,7 @@
       "theme": "light",
       "pairing_id": "android-types-list-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -328,7 +328,7 @@
       "theme": "dark",
       "pairing_id": "android-types-message-menu-dark",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -349,7 +349,7 @@
       "theme": "light",
       "pairing_id": "android-types-message-menu-light",
       "source_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
-      "run_id": 48929410938,
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -369,8 +369,8 @@
       "scene": "list",
       "theme": "dark",
       "pairing_id": "android-favorites-list-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -390,8 +390,8 @@
       "scene": "list",
       "theme": "light",
       "pairing_id": "android-favorites-list-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -411,8 +411,8 @@
       "scene": "message-menu",
       "theme": "dark",
       "pairing_id": "android-favorites-message-menu-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -432,8 +432,8 @@
       "scene": "message-menu",
       "theme": "light",
       "pairing_id": "android-favorites-message-menu-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -453,8 +453,8 @@
       "scene": "selection-actions",
       "theme": "dark",
       "pairing_id": "android-favorites-selection-actions-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -464,7 +464,7 @@
       "width": 208,
       "height": 208,
       "bytes": 8027,
-      "sha256": "7e91ccf2b7dce26bfab8ef7e9e6949b0aa93f3c173a82a54de36f80a8ab650c1",
+      "sha256": "9aeb9c5388bf1a5c8bbd38bcb703b15e135354fbfb67e8a5542919901a251e1b",
       "framing": "production popup window"
     },
     {
@@ -474,8 +474,8 @@
       "scene": "selection-actions",
       "theme": "light",
       "pairing_id": "android-favorites-selection-actions-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -484,8 +484,8 @@
       },
       "width": 208,
       "height": 208,
-      "bytes": 7985,
-      "sha256": "3ceaea9ec82a712265128d5431555b99705d91bb1b98ca3d2d5523257ad141c1",
+      "bytes": 7994,
+      "sha256": "5251b0148b009c36760f0523b4c7ae07157a0650aac5c7f682662f3d9c3ad615",
       "framing": "production popup window"
     },
     {
@@ -495,8 +495,8 @@
       "scene": "selection",
       "theme": "dark",
       "pairing_id": "android-favorites-selection-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -516,8 +516,8 @@
       "scene": "selection",
       "theme": "light",
       "pairing_id": "android-favorites-selection-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -537,8 +537,8 @@
       "scene": "list",
       "theme": "dark",
       "pairing_id": "android-search-list-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -558,8 +558,8 @@
       "scene": "list",
       "theme": "light",
       "pairing_id": "android-search-list-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -579,8 +579,8 @@
       "scene": "message-menu",
       "theme": "dark",
       "pairing_id": "android-search-message-menu-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -600,8 +600,8 @@
       "scene": "message-menu",
       "theme": "light",
       "pairing_id": "android-search-message-menu-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -621,8 +621,8 @@
       "scene": "selection-actions",
       "theme": "dark",
       "pairing_id": "android-search-selection-actions-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -642,8 +642,8 @@
       "scene": "selection-actions",
       "theme": "light",
       "pairing_id": "android-search-selection-actions-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -663,8 +663,8 @@
       "scene": "selection",
       "theme": "dark",
       "pairing_id": "android-search-selection-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -684,8 +684,8 @@
       "scene": "selection",
       "theme": "light",
       "pairing_id": "android-search-selection-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -705,8 +705,8 @@
       "scene": "list",
       "theme": "dark",
       "pairing_id": "android-tags-list-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -726,8 +726,8 @@
       "scene": "list",
       "theme": "light",
       "pairing_id": "android-tags-list-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -747,8 +747,8 @@
       "scene": "message-menu",
       "theme": "dark",
       "pairing_id": "android-tags-message-menu-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -768,8 +768,8 @@
       "scene": "message-menu",
       "theme": "light",
       "pairing_id": "android-tags-message-menu-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -789,8 +789,8 @@
       "scene": "selection-actions",
       "theme": "dark",
       "pairing_id": "android-tags-selection-actions-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -810,8 +810,8 @@
       "scene": "selection-actions",
       "theme": "light",
       "pairing_id": "android-tags-selection-actions-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -831,8 +831,8 @@
       "scene": "selection",
       "theme": "dark",
       "pairing_id": "android-tags-selection-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -852,8 +852,8 @@
       "scene": "selection",
       "theme": "light",
       "pairing_id": "android-tags-selection-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -873,8 +873,8 @@
       "scene": "list",
       "theme": "dark",
       "pairing_id": "android-types-list-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -894,8 +894,8 @@
       "scene": "list",
       "theme": "light",
       "pairing_id": "android-types-list-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -915,8 +915,8 @@
       "scene": "message-menu",
       "theme": "dark",
       "pairing_id": "android-types-message-menu-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -936,8 +936,8 @@
       "scene": "message-menu",
       "theme": "light",
       "pairing_id": "android-types-message-menu-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -957,8 +957,8 @@
       "scene": "selection-actions",
       "theme": "dark",
       "pairing_id": "android-types-selection-actions-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -978,8 +978,8 @@
       "scene": "selection-actions",
       "theme": "light",
       "pairing_id": "android-types-selection-actions-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -989,7 +989,7 @@
       "width": 164,
       "height": 208,
       "bytes": 7058,
-      "sha256": "a3b734a7c395afe2d89f5549484ecde5edc712ff74f9e41f54bc17eee6ace0f6",
+      "sha256": "02b3eda09267243a989869b5f4b735401b864ca1dad24f1be02b6763b5623694",
       "framing": "production popup window"
     },
     {
@@ -999,8 +999,8 @@
       "scene": "selection",
       "theme": "dark",
       "pairing_id": "android-types-selection-dark",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,
@@ -1020,8 +1020,8 @@
       "scene": "selection",
       "theme": "light",
       "pairing_id": "android-types-selection-light",
-      "source_sha": "ea9dc17578677154689573fe11e9756049940079",
-      "run_id": 48929410938,
+      "source_sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+      "run_id": 48933518601,
       "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
       "viewport_dp": {
         "width": 360,

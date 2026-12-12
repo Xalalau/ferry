@@ -2,8 +2,8 @@
   "schema_version": 1,
   "result": "passed",
   "run": {
-    "id": 48929410938,
-    "url": "https://github.com/Xalalau/ferry/actions/runs/48929410938",
+    "id": 48933518601,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48933518601",
     "workflow_sha": "a746c56a97510c49ac8921beb23c2fb415bd7b7a",
     "attempt": 1
   },
@@ -15,7 +15,7 @@
     },
     "after": {
       "repository": "Xalalau/ferry",
-      "sha": "ea9dc17578677154689573fe11e9756049940079",
+      "sha": "108cf6ceccef83641aff1ea21788c2fab6716da0",
       "role": "Android candidate After"
     }
   },
@@ -49,7 +49,7 @@
       "suites": [
         {
           "name": "com.max1874.ferry.ResultMessageActionsUiTest",
-          "xml_sha256": "c2821b3af7d1028e7984b1914c3d447779ef3b88dc4c46fe8e34f9e918d3fca3",
+          "xml_sha256": "e8141d61efd38512ef3e9c13d22fb6a45812cf331c08506156da8b6b6cafa22e",
           "tests": 9,
           "failures": 0,
           "errors": 0,
@@ -63,7 +63,7 @@
     "step_outcome": "success",
     "tests": {
       "totals": {
-        "tests": 373,
+        "tests": 376,
         "failures": 0,
         "errors": 0,
         "skipped": 0,
@@ -72,15 +72,15 @@
       "suites": [
         {
           "name": "com.max1874.ferry.ActionMenuIconsTest",
-          "xml_sha256": "2a679b93923f2f2eda2a5d1641dab03c3a2e6fe270fbb279cbde2d63fef6eb2b",
-          "tests": 4,
+          "xml_sha256": "56d386216a76c5dfbecb8601564d2828a7165130f47cff9d92632499bf372431",
+          "tests": 6,
           "failures": 0,
           "errors": 0,
           "skipped": 0
         },
         {
           "name": "com.max1874.ferry.AgentCommandsTest",
-          "xml_sha256": "d2eeb399cd3c37cd14fb34329d7726f1927d4e83f084f6934b9210aa955a32c8",
+          "xml_sha256": "31363c61fbf7c72d5c2d77b1f94bc718e57d250e6659cc15a9dace12a6cfe63b",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -88,7 +88,7 @@
         },
         {
           "name": "com.max1874.ferry.AgentNotificationsTest",
-          "xml_sha256": "4c28e15c7ece88c89116abee4b5928ebb1a783e2645dca018d686717ba99314a",
+          "xml_sha256": "7d152e53b94534f7dbf6de660deaf82c92a7cdeb3bf683ca79eeb80a3e4e1df3",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -96,7 +96,7 @@
         },
         {
           "name": "com.max1874.ferry.AgentProgressTest",
-          "xml_sha256": "de23bc7f35c0c2dfb8365aa6765cc1a37f8bcdd93aaa4944196bacd9d7e1f6d0",
+          "xml_sha256": "d979be5b2509f52114e37d448acc423a2bb6771ecd2f46daa6df16d33128e95e",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -104,7 +104,7 @@
         },
         {
           "name": "com.max1874.ferry.CameraFilesTest",
-          "xml_sha256": "0e5e88f9fe961703ff16f714ca758909234a8f51fa0120f1283ce229c8cffa8d",
+          "xml_sha256": "5942160c512c7aa6f25fbc3a1cd211c3d259d9c4ab1aa9885db67bed3c41dc70",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -112,7 +112,7 @@
         },
         {
           "name": "com.max1874.ferry.ComposerDraftStoreTest",
-          "xml_sha256": "08edeec8369a52bdc375a12083b8415c746bd22bbe868379df69dd6c449e1bfb",
+          "xml_sha256": "822461b10e5de1ca8639198a65a6cb88f4f56d7fbd0df44b4e5d5a00f75fc1ee",
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -120,7 +120,7 @@
         },
         {
           "name": "com.max1874.ferry.ComposerDraftViewModelTest",
-          "xml_sha256": "8c94ffc654963ad5f8e468e578ec9897bcdb216a877e601007de6fbfe327bfc1",
+          "xml_sha256": "b71ca55a3068af8b49b552abc9e85ca226b3d438c816e568b34f2e1cc32f4254",
           "tests": 13,
           "failures": 0,
           "errors": 0,
@@ -128,7 +128,7 @@
         },
         {
           "name": "com.max1874.ferry.ComposerLayoutTest",
-          "xml_sha256": "5d7545977411005e325fe58380752c12f05f6ba6eeb430d1f89204efdc7a324c",
+          "xml_sha256": "6934c6a11cb3c436ae0a5545e379b86317406c76eba843b395f69aa5c56d8863",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -136,7 +136,7 @@
         },
         {
           "name": "com.max1874.ferry.DroppedFileTest",
-          "xml_sha256": "9b856b4b99c3e77fc9d3b505d319a83d8d7f381e88f3953a5dd7b7ed1650b550",
+          "xml_sha256": "2aa77090453f8a8fff76c49b36d0c99369141c09e3101a629c63e72c947c9378",
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -144,7 +144,7 @@
         },
         {
           "name": "com.max1874.ferry.ExportManagerTest",
-          "xml_sha256": "c3a2082214f86bd6ffcfc1dd3eea48cd58a3676ba4eb7477b3df0c43a7ed7844",
+          "xml_sha256": "53f7160390813a5f79ca3dbe8407c33d0abb136e3c68304ba8340fa99863b650",
           "tests": 17,
           "failures": 0,
           "errors": 0,
@@ -152,7 +152,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryCipherTest",
-          "xml_sha256": "fde4399eabc924ddd600910d166799055f9f63764ff14aed126ed50f1c775a4c",
+          "xml_sha256": "06d805d17940b5caa2dea55d662f39f182b30f82726067e554113348178228df",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -160,7 +160,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryClientTest",
-          "xml_sha256": "f565e0c8654fe77fcfeba6cf5ea2438f4f484b20c9fac34c10028f0ddd4eded7",
+          "xml_sha256": "3ef228f36a5d670f2c93a30c136d50b4dc1bd84d6df09a1262e2fc06d001b54d",
           "tests": 26,
           "failures": 0,
           "errors": 0,
@@ -168,7 +168,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryComponentsUiTest",
-          "xml_sha256": "e7a3b5d3d461080f64cbf2e66d2d1dcdccdfa2c485c6b83529edbb9a350cf926",
+          "xml_sha256": "cc714fcd374341ec3c590c38f66e1df4172eabd4d9849984b74c54519eab8f2c",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -176,7 +176,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryJsonTest",
-          "xml_sha256": "cc6bf110c3dea370c6d988e89ef8f5c5a74f73341907300d308e8c01090db481",
+          "xml_sha256": "9d35715d94f29eaf7e5fbf8cb10ee72086667cc9085f0c7ca7f6130a8f25f33e",
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -184,7 +184,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryThemeTest",
-          "xml_sha256": "e6a827876f9af5131be7dc9e8115b2f2753e5bde3667b2d910c949b0513bd9ce",
+          "xml_sha256": "dcb7d0517d5682755c89979e65cff0b2b700c3e7bdc2e38788a36b420182dfb8",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -192,7 +192,7 @@
         },
         {
           "name": "com.max1874.ferry.FerryViewModelTest",
-          "xml_sha256": "7224b66f653aa875a458b00056fdd56b7b36233fbde75c52d3580015e9cb3e34",
+          "xml_sha256": "c29966568093ca4515c02fd92a49775d16e5c5bb15b5773865d87f3e4f42f6d5",
           "tests": 107,
           "failures": 0,
           "errors": 0,
@@ -200,7 +200,7 @@
         },
         {
           "name": "com.max1874.ferry.FileTransferTest",
-          "xml_sha256": "9323c3aaebd9bfa7644636b90572420ba0732ec5fe6b393c306ddaf5c729cdbc",
+          "xml_sha256": "fa5e8d496d9d0ba3a6828b483b8d70679a8f42bc38c3fe95b46e49ced3aa38d8",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -208,7 +208,7 @@
         },
         {
           "name": "com.max1874.ferry.GalleryImageCacheTest",
-          "xml_sha256": "d396204a26e3d40d47c97d035bacdc3c51237dac1fe6beb2ebeb165222e440bc",
+          "xml_sha256": "66c922a63cf0affbf26db4a3806c0a44cf18dfd70612aebf79d8ece90beec277",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -216,7 +216,7 @@
         },
         {
           "name": "com.max1874.ferry.GalleryReadPriorityTest",
-          "xml_sha256": "965d4a913d45e502070f2db37e14755b28c9b24a2bef82a0878c814241147004",
+          "xml_sha256": "5f6d01789cbf0c40261b572357fd6e9ee68b628e9105f87e8e369076b905cf34",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -224,7 +224,7 @@
         },
         {
           "name": "com.max1874.ferry.ImageLimitSettingsTest",
-          "xml_sha256": "f3c1da21ded80a9ca823b5d9b7cdd2f570b61476d22520652d27fe12fe2390f6",
+          "xml_sha256": "430ae1aea352b5f161b4bac029301ce207f454c0bd608a8f478756b265280b78",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -232,7 +232,7 @@
         },
         {
           "name": "com.max1874.ferry.ImagePreviewCacheTest",
-          "xml_sha256": "05f62feb216009914d0ac4450f689222e5aa15147a8336b9449393396a95492e",
+          "xml_sha256": "f048705802675aeadc598546064f70c0e9a12e1af87e8929b156fc852abd2f94",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -240,7 +240,7 @@
         },
         {
           "name": "com.max1874.ferry.ImageReadLaneTest",
-          "xml_sha256": "74003dfd7a7a1df2862503e640a5ac2c6c9c9f7ce527bda4d07e27f2b8cb1af1",
+          "xml_sha256": "f656eb6ebb0d7ebf08b6f65939f07fb57482993250f85a7ce7ca5eec15dd03de",
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -248,7 +248,7 @@
         },
         {
           "name": "com.max1874.ferry.ImageZoomTest",
-          "xml_sha256": "e0759fd716f25b8125143f6cfc7195329e8d12094d4d6fa2d2544c227357871c",
+          "xml_sha256": "7994193e649d2f3b73eb3a7298d72d58346c65eb7111d2f6ffa182f099da3da6",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -256,7 +256,7 @@
         },
         {
           "name": "com.max1874.ferry.InlinePreviewOrientationTest",
-          "xml_sha256": "eb4835fefba039c1e36a140af21f3781edf3b50b0a77a275fb4dd831d3d2ed14",
+          "xml_sha256": "d4a2181b11594b5fe7dcac45f8264ef03eb2902441903884363a33ce5d6b12d1",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -264,7 +264,7 @@
         },
         {
           "name": "com.max1874.ferry.IntegrationTokensTest",
-          "xml_sha256": "ac614c72a7a5e5398b32ac548908b4bbd9122e2b2aa796d25a83288c12308b3b",
+          "xml_sha256": "c1b7faddc6739f06b6bdf168f761ab42367463193d41fdd0c7ddcc5034d63df1",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -272,7 +272,7 @@
         },
         {
           "name": "com.max1874.ferry.JumpToLatestTest",
-          "xml_sha256": "c5678fabce0267d1c0b4056bf9c3f2d5789acc84f040a051ea165695ef40d04b",
+          "xml_sha256": "a5f8e9e2aa4305144d8cce45845d4314dbc173f7546fe13cc79fa91ecde009c8",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -280,7 +280,7 @@
         },
         {
           "name": "com.max1874.ferry.LastTimelineTest",
-          "xml_sha256": "859c3fa8d8065abb80294a0787689dd6f2cf7abb5c81f565ab9ae3ba40af7d58",
+          "xml_sha256": "f8efd0f746ff5fed9674b3461fbd4909862ce9dd56cd587827a51e06c87aa12d",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -288,7 +288,7 @@
         },
         {
           "name": "com.max1874.ferry.LocalLockTest",
-          "xml_sha256": "556ff9960475e851ea3c84386a12163aca693ae2b7449d4226fc5b4db5b0acbf",
+          "xml_sha256": "5359cfe71051ea9bc390ca0add3b5ea32e5bbadc0c6682b49b24dba002dcc267",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -296,7 +296,7 @@
         },
         {
           "name": "com.max1874.ferry.MessageForwardTest",
-          "xml_sha256": "2bb8e42454f1452d45ac20449bd6f7616e5c5f63921b7f2edfd86d38977e4df9",
+          "xml_sha256": "9f9f065cb523a1ac4a27ccc84d4b64277dc333b90b753d6e1dea775335d82cf8",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -304,7 +304,7 @@
         },
         {
           "name": "com.max1874.ferry.MessageMarkdownTest",
-          "xml_sha256": "7bef1854dd54d371cd86924a1f04ff108de41b907a30e5fde845679974453402",
+          "xml_sha256": "eba17348168cd9fc181051fb9300495f92aed0cdadc724fc0556e1d1e7974f33",
           "tests": 21,
           "failures": 0,
           "errors": 0,
@@ -312,7 +312,7 @@
         },
         {
           "name": "com.max1874.ferry.NativeExpiryContractTest",
-          "xml_sha256": "94d62d9c4f5be3fcde64105e1e15b8b14f723bc14800d65c562f5857cde9d3b4",
+          "xml_sha256": "1fbf8412df36d9fa079df8893073d719d65bb0e9c8a5282507f43f22f128f9f7",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -320,7 +320,7 @@
         },
         {
           "name": "com.max1874.ferry.NativeFilterContractTest",
-          "xml_sha256": "e92440698f6664b7fdfd2ff35dcbd49e88ab288d32c65be953f41c5081d42591",
+          "xml_sha256": "25f197b739ac9ff1808a2419ceb4cf3100673999470b6388b662e2a5780fac39",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -328,7 +328,7 @@
         },
         {
           "name": "com.max1874.ferry.NativeTagsContractTest",
-          "xml_sha256": "71c19188cb6580e33e1613c59311dccd4694489614efc4928bfac4120b71ea10",
+          "xml_sha256": "6226e8dabeb166418b64ca36c02eb8cdc1c892bb6f9d08cb3ae022aac6462d35",
           "tests": 10,
           "failures": 0,
           "errors": 0,
@@ -336,7 +336,7 @@
         },
         {
           "name": "com.max1874.ferry.NotificationsTest",
-          "xml_sha256": "c6bd78db10e60ddde8e02b4ca367a976d692de5f487c74dd61304ed45d9f2c8e",
+          "xml_sha256": "e514af69d823350a3389ede64ff0cb9ca15da6ec607a9e7f9b200284dc468171",
           "tests": 11,
           "failures": 0,
           "errors": 0,
@@ -344,7 +344,7 @@
         },
         {
           "name": "com.max1874.ferry.PhotoCropTest",
-          "xml_sha256": "de99368f34a18d2254679f0493eb95b6f4bd835b4d4f2b8541a7bf4f2ac27195",
+          "xml_sha256": "4905e1b9a879c571aa12f989de47955d709e8593c8dab9ecf355a911426cbe05",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -352,7 +352,7 @@
         },
         {
           "name": "com.max1874.ferry.PlaybackMediaTest",
-          "xml_sha256": "3c71e0d79c879be1a19130ae420c5018f80795cc313061b9f3d6ed76c149ae8b",
+          "xml_sha256": "3b866fd8f0197fd8f191d0805146b6768ed2719fd025cddb9490329de55df6ef",
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -360,7 +360,7 @@
         },
         {
           "name": "com.max1874.ferry.PreviewDismissalTest",
-          "xml_sha256": "ffff8e22009b97cccde57f7aad4d4f6188ef6e65ac5135051473cb17c870455d",
+          "xml_sha256": "9bd49ff65038b082a8310a64d2b755b3cd1424629bf458a206bc2abdd261d253",
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -368,7 +368,7 @@
         },
         {
           "name": "com.max1874.ferry.PreviewMemoryTest",
-          "xml_sha256": "b0a61744515aaf4b51372755cca417098b78a0855ecec9613d789ec25fe164e8",
+          "xml_sha256": "73eab3373fe6447a368d2a17b63c8b9e980a2f1dab81e6b546718b70f116f96b",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -376,7 +376,7 @@
         },
         {
           "name": "com.max1874.ferry.RepliesTest",
-          "xml_sha256": "00c7092a03a240c45edf03123143fd9a30d680401c88e56dd915612279815355",
+          "xml_sha256": "0d28689863d81f4fdd5d17d79857a4b316c4f325d762de76295a12e5e83fe056",
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -384,15 +384,15 @@
         },
         {
           "name": "com.max1874.ferry.ResultMessageActionsTest",
-          "xml_sha256": "884b93a1080090c3cb13a9f9e836540cf28ed62d645064d562ed59d4091a34b0",
-          "tests": 15,
+          "xml_sha256": "6d438757a12c0518378697866c45ea1c7514ad14ca80ab3df2dc5a952eca1482",
+          "tests": 16,
           "failures": 0,
           "errors": 0,
           "skipped": 0
         },
         {
           "name": "com.max1874.ferry.ResultMessageActionsUiTest",
-          "xml_sha256": "aefb62d3cae3555e82468ed3f434c596ea3e252e0937fbb3c7e3bfb560482eff",
+          "xml_sha256": "fc4b1c00f4d6a122c3dd266bb863d5bc3bd0acb601e19e137b0767bb50f7d4ef",
           "tests": 9,
           "failures": 0,
           "errors": 0,
@@ -400,7 +400,7 @@
         },
         {
           "name": "com.max1874.ferry.RowRecompositionTest",
-          "xml_sha256": "c88e2de25eec7ddaea525a6f354e6a90e2b854f322c2cf4ac0049239f5dbf940",
+          "xml_sha256": "64d1c3138388f9b557e0048343e75ea8165d34e5cbe8484df87b20cca767192d",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -408,7 +408,7 @@
         },
         {
           "name": "com.max1874.ferry.SelectionActionsUiTest",
-          "xml_sha256": "6759649da76f2a8f7fcaebcacab01717605269433126e825cb38176fb1313237",
+          "xml_sha256": "a1249062b7b9287ef4ca3cb6e32c596b2a805408b5c35c8609d965cd61a33b57",
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -416,7 +416,7 @@
         },
         {
           "name": "com.max1874.ferry.SenderRunsTest",
-          "xml_sha256": "a140f8ba850955eb46b1b5f09d9098d8b6a188141b41e727096ace49cd1fec00",
+          "xml_sha256": "57a7706b2f604b14ba3ca5a79691e71a58ff48feaf5bddca9506d5a4f11453c4",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -424,7 +424,7 @@
         },
         {
           "name": "com.max1874.ferry.ServerEndpointTest",
-          "xml_sha256": "226a6b47ed9ef996ebd48f0ab6221fe9f88fa650af021d976fb5b062fd7a6942",
+          "xml_sha256": "489484bad699d8818f060379d03d2eda399356d531b5c869a9e6e97e8b7f4fed",
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -432,7 +432,7 @@
         },
         {
           "name": "com.max1874.ferry.SiteLinkTest",
-          "xml_sha256": "7d05a5eed7ed3eb8e7353840985e16d7c88af49ee450016d027d8a502f4ddb1e",
+          "xml_sha256": "2994723d9c0e41471504eb5f8d99896a7eb59ba56089870962ef516d7b3d7ae8",
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -440,7 +440,7 @@
         },
         {
           "name": "com.max1874.ferry.SystemDownloadsTest",
-          "xml_sha256": "a6f6f25703db47b27ecc23df3edd3446f153c1dda786feae9877b3d22c5f0cc9",
+          "xml_sha256": "8cd21846b11b72838d046e3bca3be17fa60daa11c7b1dbd8462d8155dc71a4e2",
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -448,7 +448,7 @@
         },
         {
           "name": "com.max1874.ferry.TextHistoryTest",
-          "xml_sha256": "da5164e6b3be3a77fa2e880ee17ba6740143ba40be936e88862190e54eabdeb2",
+          "xml_sha256": "1549ce1d66d1755b1eb56d3f772aa76eb32d1ec8370a5dd587bcb1c8991abe6c",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -456,7 +456,7 @@
         },
         {
           "name": "com.max1874.ferry.ThemeReviewUiTest",
-          "xml_sha256": "8c096ca41288f187b2f4e5928d237d9e4d1300672c452885160d7d98d7420cab",
+          "xml_sha256": "cf414c93cfe25f0a944ffb3f3a7024088cf9482b1a70e5d2cc9bf3ce6f7f54a1",
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -464,7 +464,7 @@
         },
         {
           "name": "com.max1874.ferry.TimelineMuteTest",
-          "xml_sha256": "41998d983e67dfd710ac6d0d72b52f4cd2fd99d32ff9cb5ce41e455b462af9c5",
+          "xml_sha256": "53e44e001812eeda30613ffbf45e5ea91b4117dbcbb2bbbcab42a68928ba6928",
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -472,7 +472,7 @@
         },
         {
           "name": "com.max1874.ferry.TimelineRowsTest",
-          "xml_sha256": "50531ebf57556f412151a913229fa2f7a4c3cbe905932afadd6fa35efd47d175",
+          "xml_sha256": "ad252ccc169f3d1212090b95b7f3b99c374d77d0477499a4009b2a10eb7e3591",
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -480,7 +480,7 @@
         },
         {
           "name": "com.max1874.ferry.YouTubeThumbnailTest",
-          "xml_sha256": "ad9a67bee5d4f8b1a3bb77b2ac67fd4d51050f903d307877f17e7732f327fcef",
+          "xml_sha256": "ebfa75c4803fd0cdd41496cb92c59c79f644de338827c908b46677b9eaad8c51",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -710,7 +710,7 @@
       "xml_sha256": "ac02f9926bc7bcb4cf91bc2494b7027fb06a04e31cb990d2532e6ccc24d32fc4"
     }
   },
-  "source_inputs_sha256": "075f495535bccc52582354a574ffa5d8d18846ad48bc2523ee4f5f457be82dbb",
-  "manifest_sha256": "71f4d4b93ff886b911856aa9ff5b138171682909f2db285383073cbd4cfcb6b3",
+  "source_inputs_sha256": "d961e805a791bbe2374f1c218c449e8924205dd372d10c3e13d3d972c10b6eb9",
+  "manifest_sha256": "8bab326e56018e8ca5d6cc2e4d0a91d3f132d12965a9ed223853affcbdbc5848",
   "errors": []
 }
