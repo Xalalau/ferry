@@ -25,8 +25,6 @@ jobs:
       FERRY_UPSTREAM_BASE: ce377d0795f7665b83c8f5d5a668a06484d04855
       FERRY_WORKFLOW_SHA: ${{ github.workflow_sha }}
       FERRY_WORKFLOW_REF: ${{ github.workflow_ref }}
-      FERRY_EVIDENCE: ${{ runner.temp }}/ferry-time-display-web
-      FERRY_BIN: ${{ runner.temp }}/ferry-time-display-test
       GOTOOLCHAIN: local
       GOFLAGS: -mod=readonly
     steps:
@@ -35,6 +33,7 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "A full lowercase commit SHA is required."; exit 1; }
+          printf 'FERRY_EVIDENCE=%s/ferry-time-display-web\nFERRY_BIN=%s/ferry-time-display-test\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
       - name: Check out this isolated validation helper
         id: helper
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
