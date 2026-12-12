@@ -25,7 +25,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       FERRY_COMPARISON_ROLE: ${{ inputs.comparison_role }}
-      FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd' || '2ca75f4c61a29f74a1861c76befb39d3d02f377c' }}
+      FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd' || 'c2d3d0cfbfe1958f7372db893cdead307a046547' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
