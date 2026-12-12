@@ -1,0 +1,110 @@
+{
+  "after_only": [
+    "dark-favorites-menu.png",
+    "dark-favorites-selection.png",
+    "dark-search-menu.png",
+    "dark-search-selection.png",
+    "dark-tags-menu.png",
+    "dark-tags-selection.png",
+    "dark-types-menu.png",
+    "dark-types-selection.png",
+    "light-favorites-menu.png",
+    "light-favorites-selection.png",
+    "light-favorites-unfavorite-receipt.png",
+    "light-search-explicit-reply.png",
+    "light-search-menu.png",
+    "light-search-query-retired.png",
+    "light-search-selection.png",
+    "light-tags-menu.png",
+    "light-tags-removal-receipt.png",
+    "light-tags-selection.png",
+    "light-types-menu.png",
+    "light-types-selection.png"
+  ],
+  "attempt_history": {
+    "path": "attempt-history.json",
+    "sha256": "d5e04915b96196263df7e40f77f61923dd2f95f9d7c0830a4a00782fffb2cae6"
+  },
+  "before_only": [],
+  "before_run": {
+    "conclusion": "success",
+    "id": 48938984134,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48938984134",
+    "workflow_sha": "c75c052c2a56dbe9672c1b58e2eddff13dffffb5"
+  },
+  "boundary": "Native iPhone Simulator screenshots of production views, synthetic loopback fixture. Before tests capture the existing upstream lists; only After tests exercise the new result actions. Standard SwiftUI contextMenu is exercised by long press; physical mouse/trackpad and device acceptance are not claimed.",
+  "checks": {
+    "after_ui_methods": 3,
+    "after_unit_methods": 214,
+    "before_ui_methods": 2,
+    "exact_sources": true,
+    "native_long_press": true,
+    "original_sources_unchanged": true,
+    "payload_hashes": true,
+    "physical_pointer_testing": false
+  },
+  "counts": {
+    "after": 28,
+    "after_only": 20,
+    "before": 8,
+    "before_only": 0,
+    "excluded_diagnostic_pngs": 5,
+    "pairs": 8
+  },
+  "known_limitations": [
+    {
+      "acceptance": "Functional Reply and draft preservation are accepted with this explicit layout limitation; this is not an unrestricted visual approval of the preview. The authentic image is retained unchanged and no production layout change is included.",
+      "id": "preserved-reply-preview-expansion",
+      "implementation_evidence": {
+        "after_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+        "path": "ios/Ferry/Ferry/ReplyQuote.swift",
+        "sha256_at_both_sources": "adc677c36062739c7ac714b6a8fbaf1e1be8015a34e95135a9d2bd324d14a93e",
+        "timeline_reply_layout_diff": "unchanged",
+        "upstream_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd"
+      },
+      "interpretation": "The existing preview implementation and relevant timeline composer layout are preserved. No matching Before Reply screenshot was captured, so identical upstream rendering is not claimed.",
+      "observation": "The explicit Reply checkpoint shows a vertically expanded quote preview with substantial empty space and a tall accent line. Harbor beta, Harbor laptop and the original composer draft remain legible and correct.",
+      "severity": "non_blocking_for_filtered_result_actions",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "source_attachment": "after-light-search-explicit-reply.png"
+    }
+  ],
+  "pairs": [
+    "dark-favorites-list.png",
+    "dark-search-list.png",
+    "dark-tags-list.png",
+    "dark-types-list.png",
+    "light-favorites-list.png",
+    "light-search-list.png",
+    "light-tags-list.png",
+    "light-types-list.png"
+  ],
+  "platform": "iOS",
+  "receipts": [
+    {
+      "path": "before-validation.json",
+      "sha256": "432e69bd1a6ce7674ab1c3512221348788931d4b3d9d867f7189709b6d7441c6"
+    },
+    {
+      "path": "after-validation.json",
+      "sha256": "9fe8609ce9b3264c96649b7ac589b46d45a68f63edf0b62cee2bc8e7be90008c"
+    }
+  ],
+  "result": "passed",
+  "run": {
+    "conclusion": "success",
+    "id": 48955313475,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48955313475",
+    "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+  },
+  "schema_version": 1,
+  "sources": {
+    "before_sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+    "candidate_sha": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+    "equivalence": "The executed After, combined feature and fork integration candidate have the identical complete ios/ tree.",
+    "feature_sha": "b6b87774fe459ebd3de1a2c1b5fd17e8030a0dd7",
+    "integration_sha": "de76d32af5e707daa8d3dc535145874fa39276d1",
+    "ios_tree_sha": "f5d921d68b2674f4d2d99efcce72aa349829fdae"
+  },
+  "visual_acceptance": "functional_gates_passed_and_authentic_visual_evidence_accepted_with_documented_nonblocking_layout_observation"
+}

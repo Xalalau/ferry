@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "verified_at_utc": "2026-12-12T09:57:19.185036+00:00",
+  "repository": "Xalalau/ferry",
+  "integration_branch": "work/ferry-result-actions-main-integration",
+  "integration_commit": "de76d32af5e707daa8d3dc535145874fa39276d1",
+  "feature_commit": "b6b87774fe459ebd3de1a2c1b5fd17e8030a0dd7",
+  "previous_fork_main": "957e47678402acf44f7bcf3dd29a2e687e34d57d",
+  "observed_remote_main": "957e47678402acf44f7bcf3dd29a2e687e34d57d",
+  "remote_main_promoted": false,
+  "web_server": {
+    "validated_source_commit": "61a6b317017138796288a28dbf246aff407b5f9d",
+    "equal_paths": [
+      "cmd",
+      "internal",
+      "scripts",
+      "go.mod",
+      "go.sum",
+      ".github"
+    ],
+    "matches": true
+  },
+  "web_screenshots": {
+    "actual_capture_commit": "cc0e46a4b9b5a684e216f0a7d052884c49e54aec",
+    "assets_git_tree": "976661e4a6e35defb3d829a6574c190f740c8311",
+    "integration_assets_git_tree": "976661e4a6e35defb3d829a6574c190f740c8311",
+    "assets_sha256": "a7699d8639cee0f94a56fdb6d8ab08ceee50a87baa347f8f25d01efc6ae773bb",
+    "matches": true
+  },
+  "feature_difference_from_fork": [
+    "compose.xala.yaml"
+  ],
+  "fork_compose_unchanged": true,
+  "compose_absent_from_feature": true,
+  "all_source_and_previous_main_commits_are_ancestors": true,
+  "note": "Source equivalence only. Platform validation receipts separately establish outcomes; main promotion follows the final native gates.",
+  "android": {
+    "source_commit": "108cf6ceccef83641aff1ea21788c2fab6716da0",
+    "source_tree": "61df0658fd3c0e4f39944a09047354b70e6f5b49",
+    "integration_tree": "61df0658fd3c0e4f39944a09047354b70e6f5b49",
+    "matches": true
+  },
+  "ios": {
+    "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+    "source_tree": "f5d921d68b2674f4d2d99efcce72aa349829fdae",
+    "integration_tree": "f5d921d68b2674f4d2d99efcce72aa349829fdae",
+    "matches": true
+  }
+}

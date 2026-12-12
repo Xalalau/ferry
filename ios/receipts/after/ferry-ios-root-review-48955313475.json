@@ -1,0 +1,71 @@
+{
+  "reviewer": "/root",
+  "reviewed_at_utc": "2026-12-12T10:02:11.160935+00:00",
+  "run_id": 48955313475,
+  "method": "Direct inspection of each original PNG through sandbox_view_image, one per tool call; no generated or edited images.",
+  "reviewed_count": 12,
+  "functional_evidence": "Accepted with the recorded nonblocking layout observation; functional actions are established by CI assertions, not screenshots alone.",
+  "visual_result": "reviewed_with_documented_limitation",
+  "images": [
+    {
+      "file": "after-dark-favorites-menu.png",
+      "sha256": "3ae5fcbce55692b921e77818735a2ed60d439e128a916f1c1063ee7c0ed1ee25",
+      "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions."
+    },
+    {
+      "file": "after-light-favorites-selection.png",
+      "sha256": "90490eda11c4ba08f7ca52598ef1089aeca44a91dd0cd0154253abefb1757950",
+      "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable."
+    },
+    {
+      "file": "after-dark-search-menu.png",
+      "sha256": "f578d66613d892e5f1ebae82c1f27518065077e6e5d99cea63c850191a758d64",
+      "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions."
+    },
+    {
+      "file": "after-light-search-selection.png",
+      "sha256": "d9b40343d9cf902c5817c9eca0304be9e3da98f1937c5c7642025f5136df9fdb",
+      "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable."
+    },
+    {
+      "file": "after-dark-tags-menu.png",
+      "sha256": "dd5a37fcb4ed417ed669bb25874e63f7501018a8e41aa87197e30db62bd6ac3d",
+      "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions."
+    },
+    {
+      "file": "after-light-tags-selection.png",
+      "sha256": "7d64ac61ff484bffb2a3e3c6bdb2027d76233fc749831a03e8d3a438a8e6a8e9",
+      "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable."
+    },
+    {
+      "file": "after-dark-types-menu.png",
+      "sha256": "319d151f67d5c4334936136235e96f67db1313868ad5089a55391dea47dae379",
+      "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions."
+    },
+    {
+      "file": "after-light-types-selection.png",
+      "sha256": "cd892ebe300449292fef625544ef2b82108381b1dcb874710ddbf856b5f1e9d3",
+      "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable."
+    },
+    {
+      "file": "after-light-favorites-unfavorite-receipt.png",
+      "sha256": "d41ff78fe27c03a844617a53bec007ca8dbd103e9ded59f5a76f3a09afa77fb1",
+      "observation": "The receipt visibly states 1 selected messages, 1 of 1 confirmed, stars removed while messages stay in the timeline; Retry remaining is disabled. The native navigation title is truncated but the full action explanation remains readable."
+    },
+    {
+      "file": "after-light-search-query-retired.png",
+      "sha256": "bcc8f2863bf4f3b87067cb924656a4c599be156d8c41c1a4cd4d72144184fda6",
+      "observation": "The query is Unrelated, the only displayed text row is Unrelated original, and the selection toolbar/checkboxes are absent; normal Back to timeline and selection entry controls have returned."
+    },
+    {
+      "file": "after-light-tags-removal-receipt.png",
+      "sha256": "f21eb1d0b97eab1002d29d5d2ed665a6d96ec90b7c7ca99aa9fecd6100d25dae",
+      "observation": "The Tags sheet shows one selected message, Work as Not assigned, and 1 of 1 confirmed. The chosen-tag-only explanation is readable."
+    },
+    {
+      "file": "after-light-search-explicit-reply.png",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "observation": "Reply targets Harbor beta from Harbor laptop and the composer preserves Keep this draft while browsing results. The quote preview has excessive vertical whitespace and a very tall accent line. This is a recorded visual limitation, not an unrestricted visual approval; the component implementation was preserved, but this review has no corresponding upstream Reply screenshot."
+    }
+  ]
+}

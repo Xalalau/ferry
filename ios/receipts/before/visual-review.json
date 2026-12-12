@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "platform": "iOS",
+  "role": "before",
+  "result": "passed",
+  "reviewer": "ios_refinement",
+  "review_method": "Manual inspection of each original XCTest PNG through native ImageContent; no image pixels were changed.",
+  "run": {
+    "conclusion": "success",
+    "id": 48938984134,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48938984134",
+    "workflow_sha": "c75c052c2a56dbe9672c1b58e2eddff13dffffb5"
+  },
+  "source_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+  "accepted_png_sha256": {
+    "before-light-favorites-list.png": "2da3815d52cd7497272a695a8b52038fe31251d67d0c5400db63b21a20d378d8",
+    "before-light-search-list.png": "e4c305e59bf66f04b9b2e160c086cb855326fde5f4067af963ceb1014202a7eb",
+    "before-light-tags-list.png": "15cb68cccc53bec554f80b20b2b4f6a4b5ac48a99a2dff9bed56079d8b4e4b9c",
+    "before-light-types-list.png": "bba27702189adeb2911bfc3e185b1a5574b19137f31ae911e56ab1a890ccd28b",
+    "before-dark-favorites-list.png": "eb69d4cb124592a6292725e43007a1c5b7f235fbd53af1801180f06d6eed6cf1",
+    "before-dark-search-list.png": "b5b7a4e917f4b9ad149a001d7d2c664fe50c253dfe20735b979db676ca60f1cd",
+    "before-dark-tags-list.png": "57d72cfccf29089dfe2209dde4c5cc25af5171e902a2459a09692dd4be3cd3db",
+    "before-dark-types-list.png": "de3b2452343539ea629bef9b3278482fcc486f419401c5dc8787652367900d94"
+  },
+  "reviewed_app_pngs": 8,
+  "accepted_app_pngs": 8,
+  "excluded_app_pngs": 0,
+  "observations": {
+    "favorites": "Both themes show the Favorites sheet, both starred Work originals and their Go to message controls, fully in frame.",
+    "search": "Both themes show the Harbor query, the search type/tag controls, both text originals and the matching 57-byte file. The keyboard does not obscure the captured lists.",
+    "tags": "Both themes show All / Tag: Work and only the two tagged originals, with navigation and Go to message controls in frame.",
+    "types": "Both themes show Files and the matching harbor-checklist.txt card with its 57-byte label and Go to message control.",
+    "appearance": "The actual upstream native grouped surfaces, black Dark inline canvas and existing accent treatment are preserved. Light and Dark are correctly represented.",
+    "framing": "All eight screenshots are complete 1206x2622-pixel app windows at 402x874 points; the relevant list content and controls are legible and unoccluded."
+  },
+  "boundaries": [
+    "Before provides list states only, not the new result menus or selection actions.",
+    "Two teardown diagnostic screenshots are retained in the original artifact and excluded from the public application gallery."
+  ],
+  "reviewed_at_utc": "2026-12-12T06:48:04.017007+00:00",
+  "independent_review": {
+    "reviewer": "root",
+    "result": "no_objections",
+    "scope": "Four key Before screenshots, in addition to the primary review of all eight.",
+    "accepted_png_sha256": {
+      "before-light-search-list.png": "e4c305e59bf66f04b9b2e160c086cb855326fde5f4067af963ceb1014202a7eb",
+      "before-dark-favorites-list.png": "eb69d4cb124592a6292725e43007a1c5b7f235fbd53af1801180f06d6eed6cf1",
+      "before-light-tags-list.png": "15cb68cccc53bec554f80b20b2b4f6a4b5ac48a99a2dff9bed56079d8b4e4b9c",
+      "before-dark-types-list.png": "de3b2452343539ea629bef9b3278482fcc486f419401c5dc8787652367900d94"
+    },
+    "observations": "Query and results are legible, no keyboard covers the content, the matching filter is visible, and native surfaces are preserved."
+  }
+}

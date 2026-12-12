@@ -1,0 +1,78 @@
+{
+  "app_pngs": 28,
+  "capture_recovery_sha256": "43aa2121023cf635441c43844d84391f51531fb2608ac51a2886726abed2d499",
+  "diagnostic_png_count_excluded": 3,
+  "diagnostic_pngs_excluded": [
+    "after-light-diagnostic",
+    "after-dark-diagnostic",
+    "after-scope-diagnostic"
+  ],
+  "eligible_diagnostic_png_names": [
+    "after-light-diagnostic",
+    "after-dark-diagnostic",
+    "after-scope-diagnostic"
+  ],
+  "executed_helper_bytes_match": true,
+  "file_manifest_sha256": "d61ac75d4ebf95f75f3d332392b957b9353f597c1bf3ff87c0a4a38462b15f6d",
+  "gates": {
+    "candidate-unit": {
+      "expected_methods": 214,
+      "passed": true
+    },
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-scope": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "independent_git_source_bytes_match": true,
+  "known_limitations": [
+    {
+      "acceptance": "Functional Reply and draft preservation are accepted with this explicit layout limitation; this is not an unrestricted visual approval of the preview. The authentic image is retained unchanged and no production layout change is included.",
+      "id": "preserved-reply-preview-expansion",
+      "implementation_evidence": {
+        "after_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+        "path": "ios/Ferry/Ferry/ReplyQuote.swift",
+        "sha256_at_both_sources": "adc677c36062739c7ac714b6a8fbaf1e1be8015a34e95135a9d2bd324d14a93e",
+        "timeline_reply_layout_diff": "unchanged",
+        "upstream_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd"
+      },
+      "interpretation": "The existing preview implementation and relevant timeline composer layout are preserved. No matching Before Reply screenshot was captured, so identical upstream rendering is not claimed.",
+      "observation": "The explicit Reply checkpoint shows a vertically expanded quote preview with substantial empty space and a tall accent line. Harbor beta, Harbor laptop and the original composer draft remain legible and correct.",
+      "severity": "non_blocking_for_filtered_result_actions",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "source_attachment": "after-light-search-explicit-reply.png"
+    }
+  ],
+  "manifest": {
+    "path": "after-manifest.json",
+    "sha256": "77f7fde9ed8c2a20fefcf63aa9ee45c2ada50887f6c722fa67d5a63861e546cd"
+  },
+  "original_ios_files_verified": 132,
+  "payload_files_verified": 79,
+  "platform": "iOS",
+  "result": "passed",
+  "role": "after",
+  "run": {
+    "conclusion": "success",
+    "id": 48955313475,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48955313475",
+    "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+  },
+  "schema_version": 1,
+  "source_archive_sha256": "b0a39a368781085eb860d98d5b87c4b29502ce9a657326f23a49d52abe721d22",
+  "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+  "source_integrity_passed": true,
+  "visual_acceptance": "functional_gates_passed_and_authentic_visual_evidence_accepted_with_documented_nonblocking_layout_observation",
+  "visual_review": {
+    "path": "receipts/after/visual-review.json",
+    "sha256": "5c247f19e3fe144370130a886d3e404bfb6f76f5214abb824942f230abab6f2f"
+  }
+}

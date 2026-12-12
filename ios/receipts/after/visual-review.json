@@ -1,0 +1,159 @@
+{
+  "acceptance_scope": "functional_gates_passed_and_authentic_visual_evidence_accepted_with_documented_nonblocking_layout_observation",
+  "accepted_app_pngs": 28,
+  "accepted_png_sha256": {
+    "after-dark-favorites-list.png": "c796645719efa8f611886cf53588118e154dc1f51eeed3376104f3b074f69544",
+    "after-dark-favorites-menu.png": "3ae5fcbce55692b921e77818735a2ed60d439e128a916f1c1063ee7c0ed1ee25",
+    "after-dark-favorites-selection.png": "13be8b59f4d760e5faa76cbead152e85893f8f745068c4b6dafee9ff843cd893",
+    "after-dark-search-list.png": "ccce7c6845c639616a32cb0e2d7f4a1122edece7b6246083c777346c7db055ce",
+    "after-dark-search-menu.png": "f578d66613d892e5f1ebae82c1f27518065077e6e5d99cea63c850191a758d64",
+    "after-dark-search-selection.png": "0708fd04a4a2026bb683bb87a1f89baad3d0c1829988c64a4c1e592f33421c95",
+    "after-dark-tags-list.png": "3b68a1f913766f94f6da625d7b1342c21479352509be66e2355dc2c3a9358be3",
+    "after-dark-tags-menu.png": "dd5a37fcb4ed417ed669bb25874e63f7501018a8e41aa87197e30db62bd6ac3d",
+    "after-dark-tags-selection.png": "ac1e8909e38f0f53ef8f012849e7b6caac6dec8961e028273c6b4d4854756730",
+    "after-dark-types-list.png": "49054091c39cbb19bcc31107aac1e5c63fe6274f2a8c563b15f2549893fb37b1",
+    "after-dark-types-menu.png": "319d151f67d5c4334936136235e96f67db1313868ad5089a55391dea47dae379",
+    "after-dark-types-selection.png": "48e7865c3f30a1ef0fe85dddc06d5a7cd6e2d4d3929be77e1235b1972cab6c34",
+    "after-light-favorites-list.png": "589fe36096b020742a3fdfc3f08bb71b34dfb810e6b4e76ebc374e33d9daf4c5",
+    "after-light-favorites-menu.png": "5f3ca3db524c29dd252d9172eb08f02d0fc607b8307d7378266e744280ab3cdf",
+    "after-light-favorites-selection.png": "90490eda11c4ba08f7ca52598ef1089aeca44a91dd0cd0154253abefb1757950",
+    "after-light-favorites-unfavorite-receipt.png": "d41ff78fe27c03a844617a53bec007ca8dbd103e9ded59f5a76f3a09afa77fb1",
+    "after-light-search-explicit-reply.png": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+    "after-light-search-list.png": "90528e6b7295e7dc069f8e7debec5735abf31bcf44d6998ac952243c55f8c175",
+    "after-light-search-menu.png": "10f457b8f99213fe3d7b80215965d3f4ed5f9b9daba1cf7ff6ff9caca88ada98",
+    "after-light-search-query-retired.png": "bcc8f2863bf4f3b87067cb924656a4c599be156d8c41c1a4cd4d72144184fda6",
+    "after-light-search-selection.png": "d9b40343d9cf902c5817c9eca0304be9e3da98f1937c5c7642025f5136df9fdb",
+    "after-light-tags-list.png": "aa3dbc4e66fdf583f133504de91870527dacf7c796533bf7481063259d58fd38",
+    "after-light-tags-menu.png": "2eaa510bdbefc847ba0cd9dd1c6a631bdfc4a492a1c7470e5cebeb3f49c06537",
+    "after-light-tags-removal-receipt.png": "f21eb1d0b97eab1002d29d5d2ed665a6d96ec90b7c7ca99aa9fecd6100d25dae",
+    "after-light-tags-selection.png": "7d64ac61ff484bffb2a3e3c6bdb2027d76233fc749831a03e8d3a438a8e6a8e9",
+    "after-light-types-list.png": "fbb637960c9d3df7c47622da96e13b442513e72859c9b7690b9f139d74ced8ea",
+    "after-light-types-menu.png": "3fbf0720891a93b0ead1118b96c43277d65964149c877cf8f038d61a2a2558fb",
+    "after-light-types-selection.png": "cd892ebe300449292fef625544ef2b82108381b1dcb874710ddbf856b5f1e9d3"
+  },
+  "boundaries": [
+    "Screenshots establish appearance and framing; action outcomes and stale guards are established separately by the strict CI assertions and unit suite.",
+    "The real SwiftUI context menu was exercised by long press on iPhone Simulator; physical mouse/trackpad and physical-device acceptance are not claimed.",
+    "Three real After teardown diagnostic PNGs remain in the original artifact and are excluded from the application gallery.",
+    "Before provides eight matching result-list states only. The new menus, selection states and four mutation/draft checkpoints are After-only."
+  ],
+  "excluded_app_pngs": 0,
+  "independent_review": {
+    "functional_evidence": "Accepted with the recorded nonblocking layout observation; functional actions are established by CI assertions, not screenshots alone.",
+    "images": [
+      {
+        "file": "after-dark-favorites-menu.png",
+        "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions.",
+        "sha256": "3ae5fcbce55692b921e77818735a2ed60d439e128a916f1c1063ee7c0ed1ee25"
+      },
+      {
+        "file": "after-light-favorites-selection.png",
+        "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable.",
+        "sha256": "90490eda11c4ba08f7ca52598ef1089aeca44a91dd0cd0154253abefb1757950"
+      },
+      {
+        "file": "after-dark-search-menu.png",
+        "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions.",
+        "sha256": "f578d66613d892e5f1ebae82c1f27518065077e6e5d99cea63c850191a758d64"
+      },
+      {
+        "file": "after-light-search-selection.png",
+        "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable.",
+        "sha256": "d9b40343d9cf902c5817c9eca0304be9e3da98f1937c5c7642025f5136df9fdb"
+      },
+      {
+        "file": "after-dark-tags-menu.png",
+        "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions.",
+        "sha256": "dd5a37fcb4ed417ed669bb25874e63f7501018a8e41aa87197e30db62bd6ac3d"
+      },
+      {
+        "file": "after-light-tags-selection.png",
+        "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable.",
+        "sha256": "7d64ac61ff484bffb2a3e3c6bdb2027d76233fc749831a03e8d3a438a8e6a8e9"
+      },
+      {
+        "file": "after-dark-types-menu.png",
+        "observation": "Native context menu is legible in Dark theme; Select messages precedes the destructive Delete action. Context/represented row is consistent with the requested view. Text menus show Reply, Copy, Select text, Forward, favorite, Tags and Edit; the file menu shows Save original file instead of text-only actions.",
+        "sha256": "319d151f67d5c4334936136235e96f67db1313868ad5089a55391dea47dae379"
+      },
+      {
+        "file": "after-light-types-selection.png",
+        "observation": "Light selection state is legible. Exactly one checkbox is checked, the toolbar shows Delete 1 and Cancel, and Go to message is visually disabled during selection. The original view/filter remains identifiable.",
+        "sha256": "cd892ebe300449292fef625544ef2b82108381b1dcb874710ddbf856b5f1e9d3"
+      },
+      {
+        "file": "after-light-favorites-unfavorite-receipt.png",
+        "observation": "The receipt visibly states 1 selected messages, 1 of 1 confirmed, stars removed while messages stay in the timeline; Retry remaining is disabled. The native navigation title is truncated but the full action explanation remains readable.",
+        "sha256": "d41ff78fe27c03a844617a53bec007ca8dbd103e9ded59f5a76f3a09afa77fb1"
+      },
+      {
+        "file": "after-light-search-query-retired.png",
+        "observation": "The query is Unrelated, the only displayed text row is Unrelated original, and the selection toolbar/checkboxes are absent; normal Back to timeline and selection entry controls have returned.",
+        "sha256": "bcc8f2863bf4f3b87067cb924656a4c599be156d8c41c1a4cd4d72144184fda6"
+      },
+      {
+        "file": "after-light-tags-removal-receipt.png",
+        "observation": "The Tags sheet shows one selected message, Work as Not assigned, and 1 of 1 confirmed. The chosen-tag-only explanation is readable.",
+        "sha256": "f21eb1d0b97eab1002d29d5d2ed665a6d96ec90b7c7ca99aa9fecd6100d25dae"
+      },
+      {
+        "file": "after-light-search-explicit-reply.png",
+        "observation": "Reply targets Harbor beta from Harbor laptop and the composer preserves Keep this draft while browsing results. The quote preview has excessive vertical whitespace and a very tall accent line. This is a recorded visual limitation, not an unrestricted visual approval; the component implementation was preserved, but this review has no corresponding upstream Reply screenshot.",
+        "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445"
+      }
+    ],
+    "method": "Direct inspection of each original PNG through sandbox_view_image, one per tool call; no generated or edited images.",
+    "reviewed_at_utc": "2026-12-12T10:02:11.160935+00:00",
+    "reviewed_count": 12,
+    "reviewer": "/root",
+    "run_id": 48955313475,
+    "visual_result": "reviewed_with_documented_limitation"
+  },
+  "independent_review_receipt": {
+    "name": "ferry-ios-root-review-48955313475.json",
+    "sha256": "8ee6dbcb02195c0e8fb4f5008d59a2140a074d56f94e444f7828f28f5f7b92ec"
+  },
+  "known_limitations": [
+    {
+      "acceptance": "Functional Reply and draft preservation are accepted with this explicit layout limitation; this is not an unrestricted visual approval of the preview. The authentic image is retained unchanged and no production layout change is included.",
+      "id": "preserved-reply-preview-expansion",
+      "implementation_evidence": {
+        "after_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+        "path": "ios/Ferry/Ferry/ReplyQuote.swift",
+        "sha256_at_both_sources": "adc677c36062739c7ac714b6a8fbaf1e1be8015a34e95135a9d2bd324d14a93e",
+        "timeline_reply_layout_diff": "unchanged",
+        "upstream_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd"
+      },
+      "interpretation": "The existing preview implementation and relevant timeline composer layout are preserved. No matching Before Reply screenshot was captured, so identical upstream rendering is not claimed.",
+      "observation": "The explicit Reply checkpoint shows a vertically expanded quote preview with substantial empty space and a tall accent line. Harbor beta, Harbor laptop and the original composer draft remain legible and correct.",
+      "severity": "non_blocking_for_filtered_result_actions",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "source_attachment": "after-light-search-explicit-reply.png"
+    }
+  ],
+  "observations": {
+    "favorites": "Both themes show the Favorites sheet and its two Work originals. Context menus include the normal text actions and Select messages immediately before Delete. Selection remains in Favorites, checks only Harbor alpha and disables Go to message and the direct star controls.",
+    "framing": "All 28 captures are complete 1206x2622-pixel app windows with measured 402x874-point viewports. Relevant menus, selection controls and original bodies are legible. The Reply layout limitation is explicitly recorded rather than hidden.",
+    "mutations": "The unfavorite and tag-removal receipts each show 1 of 1 confirmed. The latter shows Work as Not assigned. The changed Unrelated query shows only Unrelated original and retires the old selection toolbar.",
+    "native_layout": "The existing Light grouped surfaces, Dark grouped sheets, black Dark inline canvases and native accent treatment remain coherent across the four result contexts. The unfavorite navigation title truncates at the available native width while its full explanation and acknowledgment remain legible.",
+    "reply": "Explicit Reply navigates to Harbor beta from Harbor laptop and preserves Keep this draft while browsing results. Its preserved quote preview has the non-blocking vertical layout observation recorded separately.",
+    "search": "Both themes retain the Harbor query, type/tag controls, both matching text originals and the 57-byte file. Native menus belong to the represented original. Selection checks only Harbor alpha, exposes the result-owned toolbar and disables result navigation.",
+    "tags": "Both themes show All / Tag: Work and only the two matching originals. Opening a menu preserves the result context; selection stays within the Work filter with one checked original.",
+    "types": "Both themes show the Files filter and harbor-checklist.txt. File menus show Reply, Save original file, Forward, Favorite, Tags, Select messages and Delete. Text-only actions are absent, the file is checked in selection and Go to message is disabled."
+  },
+  "platform": "iOS",
+  "result": "passed",
+  "review_method": "Manual inspection of all 28 original XCTest PNGs through native ImageContent. Independent root inspection of 12 original PNGs. No screenshot pixels were changed.",
+  "reviewed_app_pngs": 28,
+  "reviewed_at_utc": "2026-12-12T10:03:01.331983+00:00",
+  "reviewer": "/root/ios_refinement",
+  "role": "after",
+  "run": {
+    "conclusion": "success",
+    "id": 48955313475,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48955313475",
+    "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+  },
+  "schema_version": 1,
+  "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547"
+}

@@ -1,0 +1,13 @@
+{
+  "boundary" : "SwiftUI contextMenu exercised by long press; external mouse hardware is not simulated.",
+  "kind" : "result-scene-coverage",
+  "passed" : true,
+  "role" : "before",
+  "scenes" : {
+    "dark-favorites-list" : "captured",
+    "dark-search-list" : "captured",
+    "dark-tags-list" : "captured",
+    "dark-types-list" : "captured"
+  },
+  "theme" : "dark"
+}

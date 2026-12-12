@@ -1,0 +1,14 @@
+{
+  "checks" : [
+    "unfavorite-removes-only-selected-result",
+    "own-ack-retained",
+    "query-retires-selection",
+    "tag-removal-prunes-selection",
+    "edit-cancel-stays-in-results",
+    "reply-explicitly-navigates",
+    "composer-draft-preserved"
+  ],
+  "kind" : "result-scope-journey",
+  "passed" : true,
+  "role" : "after"
+}

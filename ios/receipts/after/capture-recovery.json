@@ -1,0 +1,49 @@
+{
+  "boundary": "Before builds unchanged upstream and captures four result lists in both appearances. After runs the complete unit suite and three serial native UI journeys on its exact source. Long press exercises the production contextMenu; physical mouse/device acceptance is not claimed.",
+  "candidate_build_passed": true,
+  "capture_only": false,
+  "complete": true,
+  "counts": {
+    "app_pngs": 28,
+    "diagnostic_pngs": 3,
+    "diagnostic_receipts": 3,
+    "scene_coverage_receipts": 2,
+    "scene_frames": 28,
+    "scope_receipts": 1
+  },
+  "feature_source_sha": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+  "gates": {
+    "candidate-unit": {
+      "expected_methods": 214,
+      "passed": true
+    },
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-scope": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "generator_sha256": "839725fda628cd00c87d11044deb8e6383862205d75776961eb19cc8ef4edfdb",
+  "kind": "native-visual-capture-recovery",
+  "original_execution": {
+    "boundary": "Unchanged upstream; no prior visual task evidence is reused.",
+    "reference_source": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd"
+  },
+  "problems": [],
+  "role": "after",
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/48955313475",
+  "schema_version": 1,
+  "source_sha": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+  "sources": {
+    "after": "c2d3d0cfbfe1958f7372db893cdead307a046547"
+  },
+  "warnings": [],
+  "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+}

@@ -1,0 +1,828 @@
+{
+  "acceptance": "functional_passed_visual_evidence_accepted_with_documented_limitations",
+  "app_pngs": 28,
+  "capture_recovery_sha256": "43aa2121023cf635441c43844d84391f51531fb2608ac51a2886726abed2d499",
+  "diagnostic_png_count_excluded": 3,
+  "diagnostic_pngs_excluded": [
+    "after-light-diagnostic",
+    "after-dark-diagnostic",
+    "after-scope-diagnostic"
+  ],
+  "eligible_diagnostic_png_names": [
+    "after-light-diagnostic",
+    "after-dark-diagnostic",
+    "after-scope-diagnostic"
+  ],
+  "executed_helper_bytes_match": true,
+  "file_manifest_sha256": "d61ac75d4ebf95f75f3d332392b957b9353f597c1bf3ff87c0a4a38462b15f6d",
+  "files": [
+    {
+      "bytes": 166380,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-favorites-list-frame.json",
+      "frame_receipt_sha256": "be0f24a3843b36585cff933cd1ce8d9659aff7b1db5a56645fc878c25ba47580",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/C59B5D6E-A3F3-4DA0-938B-4E19F6BA5D23.png",
+      "path": "after/light-favorites-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-list",
+      "sha256": "589fe36096b020742a3fdfc3f08bb71b34dfb810e6b4e76ebc374e33d9daf4c5",
+      "source_attachment": "after-light-favorites-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 299605,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-favorites-menu-frame.json",
+      "frame_receipt_sha256": "e0f3a02861c3ae1c5f89bd889cdfddfc90dc8a6c0a1eadf142ad069cb1e8b3ca",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/2945A3BC-1E2E-4CDA-9915-AB148F406A58.png",
+      "path": "after/light-favorites-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-menu",
+      "sha256": "5f3ca3db524c29dd252d9172eb08f02d0fc607b8307d7378266e744280ab3cdf",
+      "source_attachment": "after-light-favorites-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 163852,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-favorites-selection-frame.json",
+      "frame_receipt_sha256": "577e25288f73769fec1117d0e0320aec87e4790a7b2f2ef5b60e19257c31fc76",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/9163CA6E-51DE-4084-AD6E-8A6290F0A75F.png",
+      "path": "after/light-favorites-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-selection",
+      "sha256": "90490eda11c4ba08f7ca52598ef1089aeca44a91dd0cd0154253abefb1757950",
+      "source_attachment": "after-light-favorites-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 201616,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-search-list-frame.json",
+      "frame_receipt_sha256": "96dcb95092af12c271fe8055bc78fa420fe3dd04173071d334f6cb1bec241eb6",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/5B1F6849-2801-4009-9B6F-5738D0F68F84.png",
+      "path": "after/light-search-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-list",
+      "sha256": "90528e6b7295e7dc069f8e7debec5735abf31bcf44d6998ac952243c55f8c175",
+      "source_attachment": "after-light-search-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 354709,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-search-menu-frame.json",
+      "frame_receipt_sha256": "63037b110bec8f39494115431b76e2c1ba309eea436d1a1294dd4e3d8bf09938",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/9FED01A9-3C68-4ADB-9871-69852574B5DA.png",
+      "path": "after/light-search-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-menu",
+      "sha256": "10f457b8f99213fe3d7b80215965d3f4ed5f9b9daba1cf7ff6ff9caca88ada98",
+      "source_attachment": "after-light-search-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 198858,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-search-selection-frame.json",
+      "frame_receipt_sha256": "754faaac22edd9ffc11fb4c59a756f720bab7210f6ad003f5e267c075ab9156e",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/42A6627F-F27D-4A97-A217-DE980237E9AF.png",
+      "path": "after/light-search-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-selection",
+      "sha256": "d9b40343d9cf902c5817c9eca0304be9e3da98f1937c5c7642025f5136df9fdb",
+      "source_attachment": "after-light-search-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 153153,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-tags-list-frame.json",
+      "frame_receipt_sha256": "e069b6af2f52ec06f3554a6c98aff091fdddcbce09e7f41485e26c01b0406dc7",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/EB72B96E-9092-4B98-A19E-7B09F86FE14F.png",
+      "path": "after/light-tags-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-list",
+      "sha256": "aa3dbc4e66fdf583f133504de91870527dacf7c796533bf7481063259d58fd38",
+      "source_attachment": "after-light-tags-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 279286,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-tags-menu-frame.json",
+      "frame_receipt_sha256": "356f9c98a07ff48160b25f44f44558988a1c765aad6d9c14f0e7d5356f4b4aae",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/9E5BA75D-3F76-4ADE-BA7A-7D3075C39883.png",
+      "path": "after/light-tags-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-menu",
+      "sha256": "2eaa510bdbefc847ba0cd9dd1c6a631bdfc4a492a1c7470e5cebeb3f49c06537",
+      "source_attachment": "after-light-tags-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 154212,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-tags-selection-frame.json",
+      "frame_receipt_sha256": "5c82e6b87929957041c1fcdcfece8993d040c5698ce29e656656a8f268b20799",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/4791C174-D554-4EE5-ABC9-A168FB028212.png",
+      "path": "after/light-tags-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-selection",
+      "sha256": "7d64ac61ff484bffb2a3e3c6bdb2027d76233fc749831a03e8d3a438a8e6a8e9",
+      "source_attachment": "after-light-tags-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 138997,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-types-list-frame.json",
+      "frame_receipt_sha256": "21218af1544fa7d93f8ee6c29f2f4dbd80a39a951ced56cb4fb12dbe4dbb2a32",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/450D39A0-423C-4FDF-9D6D-233F3D3B694C.png",
+      "path": "after/light-types-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-list",
+      "sha256": "fbb637960c9d3df7c47622da96e13b442513e72859c9b7690b9f139d74ced8ea",
+      "source_attachment": "after-light-types-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 264752,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-types-menu-frame.json",
+      "frame_receipt_sha256": "b99610e2885f960c14333a9e0db83b48c765c982b9d0ad52a618b9093bc5bafc",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/1809196C-F76B-4C6F-8C7E-FD0652B7A99E.png",
+      "path": "after/light-types-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-menu",
+      "sha256": "3fbf0720891a93b0ead1118b96c43277d65964149c877cf8f038d61a2a2558fb",
+      "source_attachment": "after-light-types-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 138693,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-types-selection-frame.json",
+      "frame_receipt_sha256": "4faee2d6abfaa9b752e7233a05ed9226e3b43a6b48428f5135780f046aa7f08a",
+      "height": 2622,
+      "original_export_path": "results-ui-light-screenshots/CE4577F1-0547-429F-998E-9300DF0B56EB.png",
+      "path": "after/light-types-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-selection",
+      "sha256": "cd892ebe300449292fef625544ef2b82108381b1dcb874710ddbf856b5f1e9d3",
+      "source_attachment": "after-light-types-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testLightResultActions",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 152215,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-favorites-list-frame.json",
+      "frame_receipt_sha256": "56a97d12fa75bbbd1cd7c18ae9e58d783873d8f51fc33ca94e467a66bc2e02b0",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/D1EB9D5A-240F-4EEC-8F1E-81DD6786A311.png",
+      "path": "after/dark-favorites-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-list",
+      "sha256": "c796645719efa8f611886cf53588118e154dc1f51eeed3376104f3b074f69544",
+      "source_attachment": "after-dark-favorites-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 253006,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-favorites-menu-frame.json",
+      "frame_receipt_sha256": "4ba696827358634132336e620ab4c40352ee1a33f5479e90ee7f8dd41234fcc3",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/74DA69DE-7B3C-4DBA-8980-9CFC526F6147.png",
+      "path": "after/dark-favorites-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-menu",
+      "sha256": "3ae5fcbce55692b921e77818735a2ed60d439e128a916f1c1063ee7c0ed1ee25",
+      "source_attachment": "after-dark-favorites-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 150034,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-favorites-selection-frame.json",
+      "frame_receipt_sha256": "96a915b5c5199284b590becabef9f561f8b23aac75e86270ba823d96e0a1bad0",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/9C7D79DB-2CE0-4F0E-934F-E500CA36CA03.png",
+      "path": "after/dark-favorites-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-selection",
+      "sha256": "13be8b59f4d760e5faa76cbead152e85893f8f745068c4b6dafee9ff843cd893",
+      "source_attachment": "after-dark-favorites-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 188424,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-search-list-frame.json",
+      "frame_receipt_sha256": "0ddc4320a72954c5cb5f1507fbab3fd179a2aae4ac0c60deaff69061408f6513",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/9EC6D54D-C118-40EC-BD9C-CB4BB2388D33.png",
+      "path": "after/dark-search-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-list",
+      "sha256": "ccce7c6845c639616a32cb0e2d7f4a1122edece7b6246083c777346c7db055ce",
+      "source_attachment": "after-dark-search-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 320814,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-search-menu-frame.json",
+      "frame_receipt_sha256": "d76b6ebc40578964231fe3b894fd2893e81e303b2bc579e44445a60eb2a313f1",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/120641C7-3BF2-4937-8607-FECEDAA578CF.png",
+      "path": "after/dark-search-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-menu",
+      "sha256": "f578d66613d892e5f1ebae82c1f27518065077e6e5d99cea63c850191a758d64",
+      "source_attachment": "after-dark-search-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 186437,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-search-selection-frame.json",
+      "frame_receipt_sha256": "8a1dc280568ec8fc26d2113ff93ca4eb536ea5a342b07faa6db953e1cadabb46",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/403D5EFF-50C3-419F-9F8C-998946E8D6AE.png",
+      "path": "after/dark-search-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-selection",
+      "sha256": "0708fd04a4a2026bb683bb87a1f89baad3d0c1829988c64a4c1e592f33421c95",
+      "source_attachment": "after-dark-search-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 125717,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-tags-list-frame.json",
+      "frame_receipt_sha256": "f96fb4fa042e0cb40f3f9da350260d36f79dccf1e6dd8227dda2361ce16070ae",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/96392D7F-C50A-4425-9BAA-761344432210.png",
+      "path": "after/dark-tags-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-list",
+      "sha256": "3b68a1f913766f94f6da625d7b1342c21479352509be66e2355dc2c3a9358be3",
+      "source_attachment": "after-dark-tags-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 219797,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-tags-menu-frame.json",
+      "frame_receipt_sha256": "a37fbfd98d84d3cf43462c6ef0066bf7019cc23641eed81bbc468c44c26aec4f",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/3D3FA41D-1E34-4660-B934-F72558AAE4E0.png",
+      "path": "after/dark-tags-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-menu",
+      "sha256": "dd5a37fcb4ed417ed669bb25874e63f7501018a8e41aa87197e30db62bd6ac3d",
+      "source_attachment": "after-dark-tags-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 128683,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-tags-selection-frame.json",
+      "frame_receipt_sha256": "bbc3eafcf7fc5edac7d2ba0f9137fe870afd894790488c02415ea13cbc4fbce0",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/45D7E02B-416D-4857-8E56-6EB30D41D04F.png",
+      "path": "after/dark-tags-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-selection",
+      "sha256": "ac1e8909e38f0f53ef8f012849e7b6caac6dec8961e028273c6b4d4854756730",
+      "source_attachment": "after-dark-tags-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 106725,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-types-list-frame.json",
+      "frame_receipt_sha256": "c3e8cb229731a45bcc2327f2a11113a125838574e6db98863255eddae4ad2215",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/FEE4B02B-D9F5-4CD3-963C-8418257816D7.png",
+      "path": "after/dark-types-list.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-list",
+      "sha256": "49054091c39cbb19bcc31107aac1e5c63fe6274f2a8c563b15f2549893fb37b1",
+      "source_attachment": "after-dark-types-list.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 198820,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-types-menu-frame.json",
+      "frame_receipt_sha256": "8915b586dc5150d4ded9ffc8eb585e1b917ec308332bffc33d9584cd689e94af",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/D5172270-559E-4CBE-9F99-159990A3CE55.png",
+      "path": "after/dark-types-menu.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-menu",
+      "sha256": "319d151f67d5c4334936136235e96f67db1313868ad5089a55391dea47dae379",
+      "source_attachment": "after-dark-types-menu.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 107650,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/dark-types-selection-frame.json",
+      "frame_receipt_sha256": "5b5c47012ff97b947cb73b9ea05a90858de07e9be0f6cebbfbaae1e483c52e92",
+      "height": 2622,
+      "original_export_path": "results-ui-dark-screenshots/659558A8-0489-4787-9917-367BB73293B0.png",
+      "path": "after/dark-types-selection.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "types-selection",
+      "sha256": "48e7865c3f30a1ef0fe85dddc06d5a7cd6e2d4d3929be77e1235b1972cab6c34",
+      "source_attachment": "after-dark-types-selection.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testDarkResultActions",
+      "theme": "dark",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 131938,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-favorites-unfavorite-receipt-frame.json",
+      "frame_receipt_sha256": "bbef99306e97a8fff66defb45827f11b919019596093f7280063fd05fe40c407",
+      "height": 2622,
+      "original_export_path": "results-ui-scope-screenshots/D536BBF9-32D4-4626-9FBB-27A192141714.png",
+      "path": "after/light-favorites-unfavorite-receipt.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "favorites-unfavorite-receipt",
+      "sha256": "d41ff78fe27c03a844617a53bec007ca8dbd103e9ded59f5a76f3a09afa77fb1",
+      "source_attachment": "after-light-favorites-unfavorite-receipt.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testScopeMutationsAndDraftPreservation",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 149003,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-search-query-retired-frame.json",
+      "frame_receipt_sha256": "61817d3f78aa77721085eda947c205ccf405893ba5aaceb8ac898f895f228985",
+      "height": 2622,
+      "original_export_path": "results-ui-scope-screenshots/5B2E4466-2818-432F-976F-C795FE47B870.png",
+      "path": "after/light-search-query-retired.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-query-retired",
+      "sha256": "bcc8f2863bf4f3b87067cb924656a4c599be156d8c41c1a4cd4d72144184fda6",
+      "source_attachment": "after-light-search-query-retired.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testScopeMutationsAndDraftPreservation",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 134917,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-tags-removal-receipt-frame.json",
+      "frame_receipt_sha256": "9adb3e827c24cfc60a68efac385269c7b03f8056faa21a27bbbc6f796ac6e4a5",
+      "height": 2622,
+      "original_export_path": "results-ui-scope-screenshots/6A67EE5B-6195-4053-9F71-B33E9D2FBEFC.png",
+      "path": "after/light-tags-removal-receipt.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "tags-removal-receipt",
+      "sha256": "f21eb1d0b97eab1002d29d5d2ed665a6d96ec90b7c7ca99aa9fecd6100d25dae",
+      "source_attachment": "after-light-tags-removal-receipt.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testScopeMutationsAndDraftPreservation",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    },
+    {
+      "bytes": 308554,
+      "ci_run_id": 48955313475,
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "frame_receipt": "after/light-search-explicit-reply-frame.json",
+      "frame_receipt_sha256": "57ad004fea6d956fe71d24fdb4a880705f169e43a7a2b550cd559b80298d0507",
+      "height": 2622,
+      "original_export_path": "results-ui-scope-screenshots/849944BB-2833-4359-8800-1982C684E001.png",
+      "path": "after/light-search-explicit-reply.png",
+      "renderer": "XCUIApplication.screenshot on production iPhone Simulator",
+      "scene": "search-explicit-reply",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "source_attachment": "after-light-search-explicit-reply.png",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "test_method": "MessageResultScreenshots.testScopeMutationsAndDraftPreservation",
+      "theme": "light",
+      "viewport": {
+        "height": 874,
+        "kind": "window_points",
+        "width": 402
+      },
+      "width": 1206,
+      "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+    }
+  ],
+  "gates": {
+    "candidate-unit": {
+      "expected_methods": 214,
+      "passed": true
+    },
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-scope": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "independent_git_source_bytes_match": true,
+  "known_limitations": [
+    {
+      "acceptance": "Functional Reply and draft preservation are accepted with this explicit layout limitation; this is not an unrestricted visual approval of the preview. The authentic image is retained unchanged and no production layout change is included.",
+      "id": "preserved-reply-preview-expansion",
+      "implementation_evidence": {
+        "after_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+        "path": "ios/Ferry/Ferry/ReplyQuote.swift",
+        "sha256_at_both_sources": "adc677c36062739c7ac714b6a8fbaf1e1be8015a34e95135a9d2bd324d14a93e",
+        "timeline_reply_layout_diff": "unchanged",
+        "upstream_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd"
+      },
+      "interpretation": "The existing preview implementation and relevant timeline composer layout are preserved. No matching Before Reply screenshot was captured, so identical upstream rendering is not claimed.",
+      "observation": "The explicit Reply checkpoint shows a vertically expanded quote preview with substantial empty space and a tall accent line. Harbor beta, Harbor laptop and the original composer draft remain legible and correct.",
+      "severity": "non_blocking_for_filtered_result_actions",
+      "sha256": "f8083ba8275cb6a29ec75e6dfded8a3feeb536d5dca9a825c47739c130d5f445",
+      "source_attachment": "after-light-search-explicit-reply.png"
+    }
+  ],
+  "original_ios_files_verified": 132,
+  "payload_files_verified": 79,
+  "platform": "iOS",
+  "role": "after",
+  "run": {
+    "conclusion": "success",
+    "id": 48955313475,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48955313475",
+    "workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7"
+  },
+  "schema_version": 1,
+  "source_archive_sha256": "b0a39a368781085eb860d98d5b87c4b29502ce9a657326f23a49d52abe721d22",
+  "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+  "source_integrity_passed": true,
+  "visual_acceptance": "functional_gates_passed_and_authentic_visual_evidence_accepted_with_documented_nonblocking_layout_observation"
+}

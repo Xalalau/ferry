@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "accepted_at_utc": "2026-12-12T06:45:18.885209+00:00",
+  "scope": "Candidate APK and public build evidence only; this receipt neither verifies nor promotes final main",
+  "source": {
+    "repository": "Xalalau/ferry",
+    "ref": "refs/heads/work/ferry-result-actions-main-integration",
+    "commit": "de76d32af5e707daa8d3dc535145874fa39276d1",
+    "android_tree": "61df0658fd3c0e4f39944a09047354b70e6f5b49",
+    "git_archive_input_count": 188,
+    "git_archive_inputs_aggregate_sha256": "cefec4ad0d7bf178ead8e3703802e09a2a7a27ab5cc1ff1a79703e6c295d8340",
+    "matches_exact_git_archive": true
+  },
+  "run": {
+    "id": 48942418902,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48942418902",
+    "conclusion": "success",
+    "attempt": 1,
+    "workflow_sha": "f9cc6689eed5ebbdbcab3aca3d86c05e08adf26c",
+    "workflow_ref": "refs/heads/ci/ferry-result-actions-release-apk"
+  },
+  "artifact": {
+    "id": 16603273126,
+    "name": "ferry-release-de76d32af5e707daa8d3dc535145874fa39276d1",
+    "api_digest": "sha256:40707d6953152bfe9918b6dfc730bdac250d6d1f19097064eb2ee55059ba0763",
+    "downloaded_zip_sha256": "40707d6953152bfe9918b6dfc730bdac250d6d1f19097064eb2ee55059ba0763",
+    "downloaded_zip_bytes": 10070421,
+    "api_digest_matches_download": true,
+    "sha256sums_verified_files": 11,
+    "allowed_original_files": [
+      "README.md",
+      "README.zh-Hans.md",
+      "SHA256SUMS",
+      "alignment-verification.txt",
+      "apk-badging.txt",
+      "certificate-fingerprint.txt",
+      "ferry-release-de76d32af5e7.apk",
+      "lint-summary.json",
+      "provenance.json",
+      "signature-verification.txt",
+      "source-inputs.json",
+      "test-summary.json"
+    ]
+  },
+  "apk": {
+    "path": "artifact/ferry-release-de76d32af5e7.apk",
+    "sha256": "70d43fa8095db7842f595a8d5b8c6312efbabdccfe11faa2bf1f9be4509e1d68",
+    "bytes": 10511995,
+    "application_id": "com.max1874.ferry",
+    "version_name": "1.0.3",
+    "version_code": 5,
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "compile_sdk": 37,
+    "debuggable": false
+  },
+  "signature": {
+    "verified_by": "CI apksigner 37.0.0 against the exact artifact APK; its bytes match the signed build receipt",
+    "v2_verified": true,
+    "one_signer": true,
+    "public_certificate_sha256": "49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7",
+    "certificate_digest_independently_recomputed_from_public_der": true,
+    "signature_receipt_sha256": "9b0bf4fbcc57075d071b3848196773b33441bedf8bda760466b2d7518f2f0dbd"
+  },
+  "alignment": {
+    "verified_by": "CI zipalign -c 4 against the exact artifact APK",
+    "passed": true,
+    "receipt_sha256": "fbc3a0c3b319ae5597a961880c026ea5446ea1dcbcd812b476640d6a4293e82c"
+  },
+  "tests": {
+    "suites": 52,
+    "tests": 376,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 40,
+    "Hint": 2
+  },
+  "provenance_sha256": "62f7c01de90fc3b9b2283bcc6b6fbd432c151cfc799f96abdb3cf8f23b345c6b",
+  "delivery_gate": {
+    "status": "blocked_pending_final_main_verification",
+    "satisfied_by_this_receipt": false,
+    "required_receipt": "final-main-verification.json",
+    "required_remote_main_commit": "de76d32af5e707daa8d3dc535145874fa39276d1",
+    "exact_full_commit_match_required": true,
+    "android_tree_match_alone_is_insufficient": true,
+    "source_change_requires_new_build": true
+  }
+}

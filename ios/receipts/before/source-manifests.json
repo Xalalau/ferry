@@ -1,0 +1,561 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "label": "before",
+      "commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "repository": "max1874/ferry",
+      "ios_manifest": [
+        {
+          "path": "ios/ExportOptions.plist.example",
+          "sha256": "6aed991bfa592d21a8a3bd3910daa9982cb74b45990712781a16fa60b8cdee6c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AICompatibilitySettings.swift",
+          "sha256": "1906a6cbaf344e14aafff37be1f504007a2235294689b49de3bdc54d5662a4d4"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AgentBar.swift",
+          "sha256": "e106915fd69e4f1f68cfc9b2e026acf27143543d39a53c3c975ff2ba6c23e469"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AgentCommands.swift",
+          "sha256": "75c8712c3818cc3c994e2e3ebe0cf47cf3f2e1bdf81f5af35147fa7788a74f3a"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AgentProgress.swift",
+          "sha256": "9250bad34c6f59007edc99c34afe259a4ae7ccd7c2129a273413013904c0e3d6"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AgentTurns.swift",
+          "sha256": "14eeb4575d93588bb3d656982e9036c9076dd4aeb33e7c7953e8902bd15e8f50"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AppModel.swift",
+          "sha256": "a3e43b0e5f6ab7801ac2e6efa601f102a6f1db8a94baff12cfe709763fc6a722"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ArchiveDestination.swift",
+          "sha256": "1ea19733f6d1969026705860f6408afe7b3d91550fc0579afc3d4b35c9c6f6e5"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ArchiveExport.swift",
+          "sha256": "98b0d65238216471eb7c8ea6e168e593fe0c47ac280defcf82762b755fc5c11d"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ArchivePage.swift",
+          "sha256": "47725c819564f12be50a7d74067dbf5c052b32c012a27b209a4272284d08db55"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Assets.xcassets/AccentColor.colorset/Contents.json",
+          "sha256": "4b1e21684c47cfe966154ef93afab96e75f6ae8c40e4a5fbc0bdace3093e6387"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+          "sha256": "8a73191ca3e8f2d82b7be1ec181ab91bb35c592cdfec0a1eb7a3450538190ad8"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Assets.xcassets/AppIcon.appiconset/Contents.json",
+          "sha256": "6f1dc4e5ed599a56147ae5c0ffb64995d87ff792b88a49657e23de444e989b23"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Assets.xcassets/Contents.json",
+          "sha256": "0fd49ba3c3585c709678e0046a821c3c60685ec7063720d30d3a3448be3a208b"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AttachmentPlayback.swift",
+          "sha256": "690b9a48c9218bdb7a37ec940b7247838c7be2dd763bc944a3622a708e0a96a9"
+        },
+        {
+          "path": "ios/Ferry/Ferry/AutoCleanup.swift",
+          "sha256": "14a5bc3e2c19489bdd0f0ab33b37e78c4b26b55d2414355c91c7c597f73ab08d"
+        },
+        {
+          "path": "ios/Ferry/Ferry/BatchLayout.swift",
+          "sha256": "daa95613b45700fd443b76424865d5c57087c4fe469d866a5416a13cb9212a00"
+        },
+        {
+          "path": "ios/Ferry/Ferry/CameraCapture.swift",
+          "sha256": "18a137f6d95d0e1af92c9542d9d862b0df1e14a43ca738dc0962c492d8dc2550"
+        },
+        {
+          "path": "ios/Ferry/Ferry/CameraMedia.swift",
+          "sha256": "efb50fd74f479147ce6a47b4c0db18f91628ea0c6aa95e18f2075cd80d3f0153"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ClearHistory.swift",
+          "sha256": "4c155c70c27cb1452a1838dea5cbd9b1547aa7bef26f842a5968f536811f613c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ComposerDrafts.swift",
+          "sha256": "e43e75d8fbf1eaf4a3eca051ca3ad5ddcd11adf2b021d53b2f91ee5f49272f3b"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ComposerLayout.swift",
+          "sha256": "c440974224883bd42ac0f219049180dcc639e874f36fbbb150822b6802ed3b81"
+        },
+        {
+          "path": "ios/Ferry/Ferry/CredentialStore.swift",
+          "sha256": "d63c12e294cfb19afbad24063876e763e62c652994ccdcf0e1a8726f7e6676e0"
+        },
+        {
+          "path": "ios/Ferry/Ferry/DevicesView.swift",
+          "sha256": "11da3e70b19a3e23d2a5cdbe3acfa7c4d4aeb97d28fd706c9bf2a8f7e1ea8f44"
+        },
+        {
+          "path": "ios/Ferry/Ferry/DroppedFile.swift",
+          "sha256": "8b5bb9f2e276fa0012d80a7d6622985bc00dfeb4a6795f1a75c8aaa20527f7a3"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ExportGrant.swift",
+          "sha256": "5f52cebe714f0e85d96f5d28456da3b80199d42966d841814143c4ea9b9c9886"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Favorites.swift",
+          "sha256": "83e8d07c25fa2f829894278f4b4652b17bae5008a76a82bca120941079320414"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FerryApp.swift",
+          "sha256": "a9b8ba0a6a61a6ec941e10c89015aed3e7a722816c264e3768c0318bca5ebf0c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FerryClient.swift",
+          "sha256": "55cabbb680b573f456895d699bd8c06aae7ae52a430fae3e25330880113eb54c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FerryFileLimit.swift",
+          "sha256": "262d0eafd9dc2e7a706a255d331fba2a68ecc51a0adaac88cc3df1b8b2f5117e"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FerryTheme.swift",
+          "sha256": "3d3a296ec87c7448d56cd63b3dbd8806b899ec3f9fd9d8cfd28091cb16cc4250"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FileLimitFormat.swift",
+          "sha256": "f2f4b7aa578931fa98209ff457e25a527d3c13e333c44c83dcefa5ab1591aa76"
+        },
+        {
+          "path": "ios/Ferry/Ferry/FileSave.swift",
+          "sha256": "7058090601ab50194994db2772000cf53b8fedde50f6bd8393f250f4c70cf68d"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ForegroundTransfer.swift",
+          "sha256": "ea992f4bd41bf1af79d39b67e5a43d27df30c361ed9b5285ca18578872bd819b"
+        },
+        {
+          "path": "ios/Ferry/Ferry/GroupActions.swift",
+          "sha256": "08d6e89352a337f9eeb12149d639d61d79714af2dc84f1d5625c36ae14d56c40"
+        },
+        {
+          "path": "ios/Ferry/Ferry/HistoryBrowser.swift",
+          "sha256": "03131ec06f892dfd7cf02852d33294a44f2513d09d01153dd046ecf3d3662b52"
+        },
+        {
+          "path": "ios/Ferry/Ferry/HistoryPrefetch.swift",
+          "sha256": "b6cf716185a1e3a5d4358039b6944eea38492fa49c0359b553afcac5ef6eca35"
+        },
+        {
+          "path": "ios/Ferry/Ferry/HistorySnapshot.swift",
+          "sha256": "4f605d75c63da52232a60e4087a3e2b10ca2b480204bb872c1167a83b17c2a10"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImageGallery.swift",
+          "sha256": "98037a259dd6ac8f79b95b8e2cd77a1dd8fd4a42c07eb6ed5d6749521cea45e4"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImageLimit.swift",
+          "sha256": "c1bf4cf78c4c31e242a1d634e76bed82bfe49fc2eeabc46c28dd442730066610"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImagePaste.swift",
+          "sha256": "b1f468e981c05a02771d8fc4dc5378179dd80f34840216263faa51ad3a27be16"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImagePreviewCache.swift",
+          "sha256": "196ace46bdbb81573b72f84540033c56f8e58524812103d584cd05c583233120"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImagePreviewClient.swift",
+          "sha256": "16509cbe43f898785f2656d6f973721dfaf4501f52a2caee1cc20a50f862c345"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ImageSample.swift",
+          "sha256": "6a48442ce707cbf04c8775210923aac12fdb7f2c41be7dded60d5a62c953c307"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Info.plist",
+          "sha256": "7932180bb5e958df91ee8299d5c2df7d916598c17bf73e0c9cf8713fbb0d9ef5"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Integrations.swift",
+          "sha256": "902d66ad25ad364f91766e385e94544a133747b9db951bc35ad043ff8cef8800"
+        },
+        {
+          "path": "ios/Ferry/Ferry/IntegrationsSettings.swift",
+          "sha256": "5636b7a7ce4b765eec67487e04e3d9a801644e9e10a988a8b79750286d563077"
+        },
+        {
+          "path": "ios/Ferry/Ferry/LinkPreviewMemory.swift",
+          "sha256": "3ece7080d0a51dea57d12a3ac87797e76948c4181c9354e050532d79ecd52c18"
+        },
+        {
+          "path": "ios/Ferry/Ferry/LinkPreviewPayload.swift",
+          "sha256": "f44cd0f5da335c3ecc799b6d853c0879465ba8b4b6a68fc533b577208b8a9d92"
+        },
+        {
+          "path": "ios/Ferry/Ferry/LocalLock.swift",
+          "sha256": "38cea855484a1ca3620e6bad7e1958a7a80b32bc03bfee086a01bbd074651be6"
+        },
+        {
+          "path": "ios/Ferry/Ferry/LocalPreferences.swift",
+          "sha256": "50ec97c7f21d0fad7bca3277adfa165279b688276e0b8334917eef3a76d37951"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageEditView.swift",
+          "sha256": "9d619e9098d4c634896b59d0bc945fbddb9ac024574ed94e9024ac5b5c87defb"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageExpiry.swift",
+          "sha256": "4c4f56fc710cfb0703777b56787410a92d74cc3a6529e2d8fbaf4490cfc37d7c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageForwardView.swift",
+          "sha256": "9759f30b51158414be9b9b5c15da7bd28cf4974de8e85881488573a4d0a0938c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageInput.swift",
+          "sha256": "8b773314e1360370673abe5466be4351e23d3fc77211069c396435370b4b2253"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageMarkdown.swift",
+          "sha256": "7db6974ec11230927f305327e55f218397a61aca865a20d06f4b383c5c1521db"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessagePresentation.swift",
+          "sha256": "db2e9bc3cb5329e027eea1bbd231b52d7c646c5d012b7fd314e2b8b27c9dbddf"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageRow.swift",
+          "sha256": "0a0b91cab4890cc675ae930e515a2c0dac3751d6182696914d8758130356d661"
+        },
+        {
+          "path": "ios/Ferry/Ferry/MessageSelection.swift",
+          "sha256": "def601b7dc8f3b7160068475b8252ea1d64ecfb55fe98c61190951da464e9ef8"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Models.swift",
+          "sha256": "2290973cbebf80fd5970af4105185a8914ea931e36d94fc915b4c1c943b07cb4"
+        },
+        {
+          "path": "ios/Ferry/Ferry/NavigationMenu.swift",
+          "sha256": "d0bbee710276049d8772e207ccd2e04b10e3b5b569a67b630fe4d6f015351791"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Notifications.swift",
+          "sha256": "e43a2dbbe619944e7632d0e79ed97a677060dc2c5e1092ba78ae8a9d88f84ff3"
+        },
+        {
+          "path": "ios/Ferry/Ferry/PhotoEditor.swift",
+          "sha256": "c85956e7f80e85ace4386d20512cacafc75739f389d63dd977f9e564f5d69632"
+        },
+        {
+          "path": "ios/Ferry/Ferry/PickedMedia.swift",
+          "sha256": "0a91e359f7c25cf034f2f3a3a6b90934c72d3fae362c171fb56cb6c22c8848eb"
+        },
+        {
+          "path": "ios/Ferry/Ferry/PlaybackTicket.swift",
+          "sha256": "567cb88b3cf2840f73443291f0e9b277682caa4ac19a48f05658538f5268c004"
+        },
+        {
+          "path": "ios/Ferry/Ferry/PreviewDismissal.swift",
+          "sha256": "9d3f2c2b5d20c4936fad13685449c7f090d95a28019ae61672ded62e6ab5bdcf"
+        },
+        {
+          "path": "ios/Ferry/Ferry/PrivacyInfo.xcprivacy",
+          "sha256": "0c057923dc06908dc3553b10bf96e199400f43b46a8cec504f8cb324a83d87f7"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ReplyQuote.swift",
+          "sha256": "adc677c36062739c7ac714b6a8fbaf1e1be8015a34e95135a9d2bd324d14a93e"
+        },
+        {
+          "path": "ios/Ferry/Ferry/RootView.swift",
+          "sha256": "431ffad84dd61c16d8aafe99c72d62cc3d31d17782cdffc4882da9fbd77c096d"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SelectText.swift",
+          "sha256": "3e7b30d128f7826f54718af32ebc965e89b014023e8a6de442e55ad4f2060be2"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SelectionActionsMenu.swift",
+          "sha256": "a6364a8a77628bbfab21c4a2f78b6dad10f86fd5cdca54186864697946e2b6b5"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SenderRuns.swift",
+          "sha256": "8a2e4a2c373134694dc84a9b838df3469236e50f58f90f0f426be8b0d55cf5da"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ServerEndpoint.swift",
+          "sha256": "50e90da146414364ae761b5c72961231fc39768207d35ab86a3e7b39649c0922"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ServerStorage.swift",
+          "sha256": "cb33fbf5581b2d7e4b08ace20706ceca27f42622db294af82dacd258af03fd4c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ServerStorageIndicator.swift",
+          "sha256": "e9f7479e94b016b9a9b7457497132e9d1132665fb26d7cddb6da58008083a954"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SettingsView.swift",
+          "sha256": "6c895f3be756dd29d5b376a6dda230c6ae5d1b99cc5a22c08c6b407908d94f03"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SiteCard.swift",
+          "sha256": "9e6686128154678a9990577a7f03615ae7db7773b618eb65057663fe45861652"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SmallJSON.swift",
+          "sha256": "27ed5b4bfc1b1722d61ebf08fc69d733cb466365336fba901d3607a9359fb7dd"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SwitcherShield.swift",
+          "sha256": "7d32d8045ef958f8084f72baa77d7b5f30da1dea45ec91a7cfc94125b0b33fe5"
+        },
+        {
+          "path": "ios/Ferry/Ferry/SystemCameraPicker.swift",
+          "sha256": "762e701a23b877648cb6f5c2cad25f43e79aa8305b4a109da7df836ce1b25732"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Tags.swift",
+          "sha256": "700d151017b671714c5504f996f70c6ac1e02ea9938b3762b1d4c1411ee2fd37"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TagsView.swift",
+          "sha256": "55d56de8d87f8d6b989e90ac4f434aa81667e73ffe042506c942c9aa00a88b7a"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TextHistory.swift",
+          "sha256": "9c1ca679a32c7e223baf992398de40622d318f3164e120f9cbd0b2aa16493592"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ThirdParty/record_darwin_license.txt",
+          "sha256": "b0cbe4a6717dc8286d44792bd905fdc49f179b80af8d1543e4194e61766803a3"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ThirdPartyNotices.txt",
+          "sha256": "845c51400f9a8c912d33cfb72e943cfc30f5b32b6b2c7e8c87a1cf96f0a5f58c"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TimelineBlock.swift",
+          "sha256": "445888df5dab5b86330e6a6498494037f06cb626719ba2a34d1c1a1a8d4176cf"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TimelineContentPreview.swift",
+          "sha256": "406fb70a6eb1d35819bc9c280f7e9d34a42d6abd7b14d736401644dcf8e3de6e"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TimelineFilter.swift",
+          "sha256": "1d1d80751fd2b9ba4f83f902fc2ca6e035d5b6038d14f36f51b90a5a5f15bdbc"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TimelineSelection.swift",
+          "sha256": "f74f8187a71fdd04a9131dc916520946cc9320d0f252305cf82d8e758409ed8f"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TimelineView.swift",
+          "sha256": "593ba2a7ed6ed93c244258dfd35aa79161a857f54ae5bde39f845411d93b2634"
+        },
+        {
+          "path": "ios/Ferry/Ferry/Timelines.swift",
+          "sha256": "8e30a267c2836b8315823b42d0ab807591be6e73665c5f72279a756509c8958a"
+        },
+        {
+          "path": "ios/Ferry/Ferry/TransferIO.h",
+          "sha256": "52811a383a6d77ab808e8f01bac71b6d2fe9a3f9527dcd24efe3b8777e802380"
+        },
+        {
+          "path": "ios/Ferry/Ferry/VoiceRecording.swift",
+          "sha256": "34c7f45057b793b85301a31c0cbf13ce0f6b5d55932b6d828b24e19520ab3764"
+        },
+        {
+          "path": "ios/Ferry/Ferry/ZoomableImage.swift",
+          "sha256": "38c984a4191428ae20e1da63e42bdcf121003560027d993f23d97f22276c2c7f"
+        },
+        {
+          "path": "ios/Ferry/Ferry.xcodeproj/project.pbxproj",
+          "sha256": "6a30d5e51b321d9e6059012baa7961371ab92c94e5d538459f96571864a94f35"
+        },
+        {
+          "path": "ios/Ferry/Ferry.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+          "sha256": "5bd40995ab1921253b24cfa5b7f62b971a1782d079ca3324113110f5ef74b0a7"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/AgentCommandsTests.swift",
+          "sha256": "2c41e110ec3c014e7bc3c970ebde06b8d95776d2bcee114c75d611214686f618"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/AgentProgressTests.swift",
+          "sha256": "7c5802c3c019a5fee78b164e3ccc49440b6a88e1e1bd874cd44951b82536b863"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ArchiveValidationTests.swift",
+          "sha256": "4f9f30d18d7645fae4c5c8a631d49cdaa2555d9696c693aa05b6b5b37dbd2f76"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/AttachmentPlaybackTests.swift",
+          "sha256": "05dbb7f4502cff6c11887e8926b4dd8aa9c780544d9ecbbd494a8a05c4d22537"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/CaptureMediaTests.swift",
+          "sha256": "1af44f81898a9894b9b59288f02ed6a7fa4cf9e1d8fffa1b94c682d51280507c"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ComposerDraftTests.swift",
+          "sha256": "e482b58894eaeeec78e643987fb15052f9778ca74df25389a191b217a46261f1"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ComposerLayoutTests.swift",
+          "sha256": "c08189bf330e77b0e56dd4053513d29474ba3fb5705aa53439d67ef0e8accbf2"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/DevicePresenceTests.swift",
+          "sha256": "6decb44c622bc9bf268e4623183325aad3fd3f4d327014b1fc98868f9fb81ae8"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/FavoritesTests.swift",
+          "sha256": "3d74f2d4030862da084bf4bd97cea1bc987f81e035b445ceece96039d500f350"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/FerryTests.swift",
+          "sha256": "0a6eae451a31acf2fe7065118dd4642ffe27ac660ccfd0d03c4dcf0fb9c00162"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/FerryThemeTests.swift",
+          "sha256": "b8ca22ddc9e141534f9061cea48c8551d965c5a8470ae42d56f39e6764b21861"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/GalleryIndexTests.swift",
+          "sha256": "5485c44ead28b302810a4401b637be425d0eab307891ca861419fd4f901531d0"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ImageLimitTests.swift",
+          "sha256": "8c67ad2d59148d07886020df655badc2c729fddacc96d27aad58e300b515512d"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ImagePreviewCacheTests.swift",
+          "sha256": "8e839bff8984b827e86505848a17d032c41e81d8dd8fbca4bdc061dc85adc4a0"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ImageZoomTests.swift",
+          "sha256": "71932cefd0901b72a22775ee0ba5e49cf20e1a7537a5c725e3d556b1f4fbd090"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/IntegrationTokenTests.swift",
+          "sha256": "ed1e71f0fb9b19bb79b74c7e554fd8acc3b9980d3fcd46d5686f47cc594b220f"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/LocalLockTests.swift",
+          "sha256": "a9091553ec70fcc2e38d61c5bd52e95af6c46728b80bd03a855639814b68854c"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/MessageForwardTests.swift",
+          "sha256": "1962715bf0cae1b02a5dda66fffff565ae9f178e807a79a00b2366b615207840"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/MessageMarkdownTests.swift",
+          "sha256": "732ea9087af01cc4c8b29540d72899e15d2c33d99e19f9d730e63a0f40e47049"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/MessageSelectionTests.swift",
+          "sha256": "e463ad50e58bc38244e7131d7300c1c714b13b73f9206492a758e08808875845"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/NativeFilterContractTests.swift",
+          "sha256": "00832c50ed89accae7370fc7e4b2d182464e16561deece540a4a88430b8bbc00"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/NativeTagsContractTests.swift",
+          "sha256": "35921b724d31cdae6770a839dbc07c872b71ec62731857075bcdd85ea3931bc8"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/NotificationTests.swift",
+          "sha256": "331fc22358de2d74dc973651026c2042c4e8efefab8d4639a71f622a94caa67a"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/PhotoCropTests.swift",
+          "sha256": "cbb951bca8cd0362439f8f5e3d9298c428e497e30b8e3daf92d04398ba0c9935"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/PreviewDismissalTests.swift",
+          "sha256": "947a1cd5c4e8452f7547b20257a86a3c4f93dc6f1cb8e481fafe426f5ceb784d"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/PreviewReadLaneTests.swift",
+          "sha256": "52ad1be8f19a3ef9a16aa46c11bee08decb3e5d7e86aa6bc18954c63e394724e"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ReplyQuoteTests.swift",
+          "sha256": "0402ca71aa0332dcbc92b597e8c7e2b311e24acba97a1c980c6272aee69671f7"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/SenderRunsTests.swift",
+          "sha256": "3c2bcfebe0f30d70dcc6bfbb62aceb0aa3c58c68f8fabee59ee0f6778b3d6c77"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/ServerStorageTests.swift",
+          "sha256": "22aa2050d724aa502186295145764184c83a4f87e80c1e654fd00e78b3ce480d"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/TextHistoryTests.swift",
+          "sha256": "8d4778422d2669024028638e35a853c627a97dea0c8ea9a4d658e25df1b67e16"
+        },
+        {
+          "path": "ios/Ferry/FerryTests/TimelineMuteTests.swift",
+          "sha256": "6c256d4bce3e67ac16365bbce0abc3eceb579eeae2c990c106682599aa7c64a2"
+        },
+        {
+          "path": "ios/Ferry/FerryUITests/FerryUITests.swift",
+          "sha256": "e8a81d35108194081e605f0331e931da30d834dc616222927765daef32e7c6da"
+        },
+        {
+          "path": "ios/Ferry/FerryUITests/Info.plist",
+          "sha256": "4d201b6ebe778bb13391e8e47f6c3da3104d465748f27c6c29f27b0d5d0d10de"
+        }
+      ]
+    }
+  ],
+  "harness": [
+    {
+      "path": "MessageResultScreenshots.swift",
+      "sha256": "18fe5456f60c08a4033c7d8fb54ac7e73c086ce3b157e41116b03b6937dd7e77"
+    },
+    {
+      "path": "README.md",
+      "sha256": "07c0e54adad480970652e191e88a8db0c0a280c892bb1d0537b0940c0d83cfe4"
+    },
+    {
+      "path": "README.zh-Hans.md",
+      "sha256": "595285a2759634b51336a6edf04396e9dda494ddffeddd8dcc20f07b545dcaf7"
+    },
+    {
+      "path": "pins.json",
+      "sha256": "1698b739e6191d2d6d78a2877a0c6808bd52bfe38d48b5464319d2b8cc844eb5"
+    },
+    {
+      "path": "run.sh",
+      "sha256": "19af90e2167c5698e0ed661aa6aac93748a9947a3f0bf04e595655bad61d4556"
+    },
+    {
+      "path": "seed_fixture.py",
+      "sha256": "a67558008f0c9de222c77bce2969dba8d3b1743dfdd1eabede6fbb25b8d459c1"
+    },
+    {
+      "path": "visual_evidence_transport.py",
+      "sha256": "839725fda628cd00c87d11044deb8e6383862205d75776961eb19cc8ef4edfdb"
+    }
+  ],
+  "feature_source_sha": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+  "scope": "Native result actions: upstream Before and pinned iOS feature After are built independently.",
+  "boundary": "One serial iPhone Simulator, synthetic local fixture, no physical-device acceptance."
+}

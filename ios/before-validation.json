@@ -1,0 +1,51 @@
+{
+  "app_pngs": 8,
+  "capture_recovery_sha256": "a4a1b7663967ce336b28cd49bc1cac65b753398b13b6992baa7bbd54f9f3cd75",
+  "diagnostic_png_count_excluded": 2,
+  "diagnostic_pngs_excluded": [
+    "before-light-diagnostic",
+    "before-dark-diagnostic"
+  ],
+  "eligible_diagnostic_png_names": [
+    "before-light-diagnostic",
+    "before-dark-diagnostic"
+  ],
+  "executed_helper_bytes_match": true,
+  "file_manifest_sha256": "89346b2bdb5440531bbb42f999a5d1c6b95bc4580d422777aa06441d20abde21",
+  "gates": {
+    "results-ui-dark": {
+      "expected_methods": 1,
+      "passed": true
+    },
+    "results-ui-light": {
+      "expected_methods": 1,
+      "passed": true
+    }
+  },
+  "independent_git_source_bytes_match": true,
+  "known_limitations": [],
+  "manifest": {
+    "path": "before-manifest.json",
+    "sha256": "6bf28694e8b7387837b99aa0e29add446400391ee7a030486d5344dbcc089fbd"
+  },
+  "original_ios_files_verified": 129,
+  "payload_files_verified": 32,
+  "platform": "iOS",
+  "result": "passed",
+  "role": "before",
+  "run": {
+    "conclusion": "success",
+    "id": 48938984134,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48938984134",
+    "workflow_sha": "c75c052c2a56dbe9672c1b58e2eddff13dffffb5"
+  },
+  "schema_version": 1,
+  "source_archive_sha256": "052b6030bcd2ecec66c0533016b86d10367947cfeeebc2d84c640e59dce1dafe",
+  "source_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+  "source_integrity_passed": true,
+  "visual_acceptance": "accepted",
+  "visual_review": {
+    "path": "receipts/before/visual-review.json",
+    "sha256": "80ee695cf93015d41ce2d808ebf36cf78e34b08956e79dad078c81e225cdaa88"
+  }
+}

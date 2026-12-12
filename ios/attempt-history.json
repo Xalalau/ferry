@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "platform": "iOS",
+  "attempts": [
+    {
+      "run_id": 48928731547,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48928731547",
+      "workflow_sha": "1a04c19a772fd0ffeb12a5360b81a063716caedf",
+      "source_commit": "2ca75f4c61a29f74a1861c76befb39d3d02f377c",
+      "conclusion": "failure",
+      "build": "passed",
+      "unit_methods": {
+        "expected": 213,
+        "passed": 213
+      },
+      "ui_result": "failed_fixture_precondition",
+      "captured_app_pngs": 0,
+      "cause": "connect() required the keyboard to disappear after closing navigation; native composer focus was restored. This assertion ran before any result surface and was unrelated to the feature contract.",
+      "correction": "CI-only b28854f retains assertDraft and every result/menu/selection/frame gate, removes only the keyboard-dismissal precondition and adds teardown diagnostics.",
+      "payload_hashes_verified": true,
+      "files_verified": 10,
+      "file_manifest_sha256": "25383aa5955b1d886f377080163567a1f45b55212daf2e996447ef87a03fc4ba"
+    },
+    {
+      "run_id": 48928777436,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48928777436",
+      "workflow_sha": "1a04c19a772fd0ffeb12a5360b81a063716caedf",
+      "source_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "conclusion": "cancelled",
+      "stage": "prepare",
+      "captured_app_pngs": 0,
+      "cause": "Cancelled the owned Before attempt after the identical connect keyboard precondition failed on After, before compiling or capturing. Replaced serially by run48931882888 with CI-only b28854f."
+    },
+    {
+      "run_id": 48931618109,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48931618109",
+      "workflow_sha": "b28854f88fd50cdd47b99d80c534a796df1c56ce",
+      "source_commit": "2ca75f4c61a29f74a1861c76befb39d3d02f377c",
+      "conclusion": "cancelled",
+      "stage": "build-for-testing",
+      "unit_methods_executed": 0,
+      "ui_methods_executed": 0,
+      "captured_app_pngs": 0,
+      "cause": "Cancelled the owned After attempt during build because its source was superseded by the filtered-group Reply safety fix c2d3d0c. The server whole-send protocol cannot quote a filtered subset; results now offer only individual Reply. This was a deliberate source retirement, not a UI test failure.",
+      "replacement_run_id": 48933352547,
+      "replacement_source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547"
+    },
+    {
+      "run_id": 48931882888,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48931882888",
+      "workflow_sha": "b28854f88fd50cdd47b99d80c534a796df1c56ce",
+      "source_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "conclusion": "failure",
+      "outcome": "compilation_failed_ci_helper",
+      "stage": "build-for-testing",
+      "xcode_exit": 65,
+      "ui_methods_executed": 0,
+      "captured_app_pngs": 0,
+      "cause": "The nonisolated synchronous XCTest tearDownWithError override called main-actor UI and attach methods. Swift 6 rejected sending self across that isolation boundary in MessageResultScreenshots.swift:18.",
+      "correction": "CI-only f083319 uses @MainActor override func tearDown() async throws. Diagnostic body, product sources, fixtures and action assertions are unchanged.",
+      "reference": "https://developer.apple.com/documentation/xctest/set-up-and-tear-down-state-in-your-tests",
+      "payload_hashes_verified": true,
+      "files_verified": 6,
+      "file_manifest_sha256": "75fec12d0e3e3db0698f4f0960dc0b0729f40b3ad42acac77944bd210b2297e8",
+      "replacement_run_id": 48935340892
+    },
+    {
+      "run_id": 48933352547,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48933352547",
+      "workflow_sha": "b6295e8f318553c56c80170f561a58b428d7e7f7",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "cancelled",
+      "stage": "prepare",
+      "unit_methods_executed": 0,
+      "ui_methods_executed": 0,
+      "captured_app_pngs": 0,
+      "cause": "Cancelled the owned After during Prepare after Before proved a compilation error in their shared diagnostic teardown helper. No product verdict or screenshots were produced. Replaced by After 48935141344 with CI-only f083319.",
+      "replacement_run_id": 48935141344
+    },
+    {
+      "run_id": 48935141344,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48935141344",
+      "workflow_sha": "f083319793b502f205ef20120831d1104b91ebe7",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "failure",
+      "build": "passed",
+      "unit_methods": {
+        "expected": 214,
+        "passed": 214
+      },
+      "ui_result": "failed_global_selector_scope",
+      "ui_methods": {
+        "executed": 1,
+        "failed": 1,
+        "not_executed": [
+          "testDarkResultActions",
+          "testScopeMutationsAndDraftPreservation"
+        ]
+      },
+      "captured_app_pngs": 0,
+      "diagnostic_pngs": 1,
+      "cause": "A global message-text firstMatch resolved the timeline copy behind the Favorites sheet. The real Favorites original was visible; screenshot and AX show the hidden timeline Alpha at (68,420) preceding the result Alpha at (32,381.7). The hittability assertion correctly rejected the hidden element before any principal screenshot.",
+      "correction": "CI-only owner scoping: retain the innermost native container holding the expected Favorites/Search NavigationBar; scope rows, selection presence/absence/counts and selection toolbar controls to it, including while popups cover it. Inline filters use the active timeline. No product or interaction gate is changed.",
+      "payload_hashes_verified": true,
+      "files_verified": 12,
+      "file_manifest_sha256": "9fca756bf0d42c7f0e50db9499ea0873dc39974fbbdcc114a4e2650a89f06699",
+      "diagnostic_png_sha256": "11365eafcaf27c8208f5c7d1afc5f85f945d8eb31b1c24f1011c620edab52132",
+      "diagnostic_ax_sha256": "6226e62730b9dad3235a8cbbe2db1b4ae0ebd7193417906b5b582a34f8a8bc91",
+      "replacement_run_id": 48938869483
+    },
+    {
+      "run_id": 48935340892,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48935340892",
+      "workflow_sha": "f083319793b502f205ef20120831d1104b91ebe7",
+      "source_commit": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "conclusion": "cancelled",
+      "stage": "prepare",
+      "captured_app_pngs": 0,
+      "ui_methods_executed": 0,
+      "cause": "Cancelled during Prepare after checking unchanged upstream uses the same retained timeline + HistoryBrowser sheet hierarchy and the same helper global selector. No existing valid capture was discarded. The replacement only scopes native test queries to the real result owner.",
+      "replacement_run_id": 48938984134
+    },
+    {
+      "run_id": 48938869483,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48938869483",
+      "workflow_sha": "c75c052c2a56dbe9672c1b58e2eddff13dffffb5",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "failure",
+      "build": "passed",
+      "unit_methods": {
+        "expected": 214,
+        "passed": 214
+      },
+      "ui_result": "failed_ci_confirmation_cancel_selector",
+      "ui_methods": {
+        "executed": 1,
+        "failed": 1,
+        "passed": 0,
+        "not_executed": [
+          "testDarkResultActions",
+          "testScopeMutationsAndDraftPreservation"
+        ]
+      },
+      "captured_app_pngs": 3,
+      "diagnostic_pngs": 1,
+      "completed_ui_journeys": 0,
+      "cause": "The native iOS 26.5 Delete confirmation appeared as a Popover containing a Sheet and the destructive Delete button only. Its accessible PopoverDismissRegion cancels by tapping outside. Both global Cancel matches were selection toolbars behind the popover and correctly non-hittable; tapVisible(Cancel) failed at helper line248. Original product behavior and the three Favorites Light list/menu/selection frames remain observable, but the journey did not complete.",
+      "correction": "CI-only e45f806 scopes the confirmation by its observed Sheet label, requires the Delete action hittable, then uses its own Cancel when present or the native PopoverDismissRegion. It requires confirmation/Delete to disappear and preserves same-original selection, count1 and row-present assertions. Before does not use this step and continues unchanged.",
+      "payload_hashes_verified": true,
+      "files_verified": 18,
+      "original_ios_files_verified": 132,
+      "file_manifest_sha256": "158801588ea6899f475c271a5cf2b24b6abf577c1243c8a17ec282a1327b64e2",
+      "diagnostic_png_sha256": "0bb7177759c753b24d4765eb2e7c35d8ca4e5bee88f217297078a4fdf0fee4df",
+      "diagnostic_ax_sha256": "ce72f8528c24cc5ea7b56186e43ada06d2f151a353270625cc309637ac0c03aa",
+      "replacement_run_id": 48941852071
+    },
+    {
+      "run_id": 48941852071,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48941852071",
+      "workflow_sha": "e45f806ccacec28a6c63126f1ab96c315b222b1d",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "failure",
+      "build": "passed",
+      "unit_methods": {
+        "expected": 214,
+        "passed": 214
+      },
+      "ui_result": "failed_native_menu_ax_input_delivery",
+      "ui_methods": {
+        "executed": 1,
+        "failed": 1,
+        "passed": 0,
+        "not_executed": [
+          "testDarkResultActions",
+          "testScopeMutationsAndDraftPreservation"
+        ]
+      },
+      "captured_app_pngs": 6,
+      "diagnostic_pngs": 1,
+      "completed_ui_journeys": 0,
+      "completed_context_flow_before_failure": [
+        "light/favorites"
+      ],
+      "cause": "Search Light reached its list, context menu and one-original selection. Copy was enabled, but XCTest reported an invalid AX activation point for the native menu button at {{144,85.3},{250,42}}. Its internal tap retry returned with the menu still open and Copy unchanged; the persistent Copied-label assertion failed at helper line69. This does not establish that the product Copy action was executed or failed. The preceding Favorites flow, including native popover cancellation, completed.",
+      "payload_hashes_verified": true,
+      "files_verified": 24,
+      "original_ios_files_verified": 132,
+      "file_manifest_sha256": "d007a1fa99d6b0564285067e82d8ac75bfca8c4e5ff06304bb68b46b25e074a8",
+      "diagnostic_png_sha256": "a854e2d943139f2830ad4674eca07bcd7ab7ca30c0110d846c62f2522c0eab8a",
+      "diagnostic_ax_sha256": "3b37796ab25b68868a2b47d09dbd6c567a7febd3e517b0bbe9a2bbd77cca41bd",
+      "hit_point_log_sha256": "6bbe765c6db7ed13f3d462382dc0b7936f9a27cd7a6f6a616b1b2866587e8e49",
+      "correction": "CI-only 4d5ee8b, reviewed and published: validate normal control hittability; for an explicit native menu action allowlist, identify the unique CollectionView/button/cell, validate enabled/finite contained geometry, record the target/point and issue one relative-center physical tap with strict dismissal/feedback checks. Run the three independently reset UI methods serially in strict child shells and retain a nonzero aggregate result if any fails.",
+      "correction_workflow_sha": "4d5ee8b643bdc1f6b5e0ce72857daa8c02ec6452",
+      "replacement_run_id": 48948456817
+    },
+    {
+      "run_id": 48948456817,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48948456817",
+      "workflow_sha": "4d5ee8b643bdc1f6b5e0ce72857daa8c02ec6452",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "failure",
+      "build": "failed_ci_helper_compilation",
+      "unit_methods_executed": 0,
+      "ui_methods_executed": 0,
+      "captured_app_pngs": 0,
+      "xcode_exit": 65,
+      "cause": "Six new diagnostic frame strings used NSStringFromCGRect, which the actual Swift 6 / iPhoneSimulator26.5 compiler rejects as obsoleted in Swift 3 and renamed NSCoder.string(for:). Only the external MessageResultScreenshots helper reported these compilation errors. No unit or UI method ran; this attempt provides no new production acceptance.",
+      "correction": "Six direct API-name replacements; preserve frames, input targets, allowlist and assertions. Add strict standalone helper typechecking with the recorded native target/SDK/XCTest framework before expensive Simulator/server preparation. No product change.",
+      "payload_hashes_verified": true,
+      "files_verified": 6,
+      "original_ios_files_verified": 132,
+      "file_manifest_sha256": "051f6bd17883e1861eb86ce9dfecf78a0ffa28137d2091a0586c21b60078d6ed",
+      "failed_log_sha256": "b9288e076adf95e1cca4432662d10e847355c4fcfa011f3d0946d64292fd9f13",
+      "replacement_run_id": 48950478557,
+      "correction_workflow_sha": "6ee5b9c868ae97bfd678472e5ef615197dc0e918"
+    },
+    {
+      "run_id": 48950478557,
+      "url": "https://github.com/Xalalau/ferry/actions/runs/48950478557",
+      "workflow_sha": "6ee5b9c868ae97bfd678472e5ef615197dc0e918",
+      "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+      "conclusion": "failure",
+      "build": "passed",
+      "native_helper_typecheck": "passed",
+      "unit_methods": {
+        "expected": 214,
+        "passed": 214
+      },
+      "ui_result": "failed_global_input_hittability_precondition",
+      "ui_methods": {
+        "executed": 3,
+        "failed": 3,
+        "passed": 0
+      },
+      "completed_ui_journeys": 0,
+      "captured_app_pngs": 0,
+      "diagnostic_pngs": 3,
+      "cause": "All three independent journeys stopped before connection at helper line337: the new universal pre-tap hittability assertion rejected Connect behind the device-name keyboard. The observed Connect frame starts at y552.7 while the keyboard assistant begins at y539; native XCTest tap previously revealed this same control automatically. None of the result actions or native-menu frame exception was exercised in this attempt.",
+      "correction": "Restore native XCTest reveal-and-input semantics for normal existing/enabled targets while recording actual frame/hittability. Keep explicit result visibility/confirmation guards, owner scoping, every action postcondition, strict native-menu allowlist and serial invocation aggregation. No product change.",
+      "payload_hashes_verified": true,
+      "files_verified": 20,
+      "original_ios_files_verified": 132,
+      "file_manifest_sha256": "4509d1520d7b133511bfb55cad890800970a87253dd822e7b9a805188a117b24",
+      "failed_log_sha256": "70a2d73cbf72fdbf3d42c65060024609c8f015b5b04b12fb3f08ff6a874f9b86",
+      "diagnostic_png_sha256": {
+        "after-light-diagnostic.png": "5eebf2ca06a9f6f2b4a5fcd0b41863c1e2b126b88475ba7048727f60ad576617",
+        "after-dark-diagnostic.png": "fd24941253a952341327f39fee3439610fa563bc8c793f84c7c898bacf1aa209",
+        "after-scope-diagnostic.png": "2fbae691c8474b5ccbbdb3fa5944f7111684311d360ddb26817689422d24e9f5"
+      },
+      "replacement_run_id": 48955313475,
+      "correction_workflow_sha": "757aa085946ac65b5267efa82f0ae6b9626e06e7",
+      "prior_native_reveal_evidence": {
+        "run_id": 48941852071,
+        "workflow_sha": "e45f806ccacec28a6c63126f1ab96c315b222b1d",
+        "source_commit": "c2d3d0cfbfe1958f7372db893cdead307a046547",
+        "observed": "XCTest logged Scroll element to visible, computed the Connect hit point at (201,491.83333333333331), delivered its tap and then found open-menu.",
+        "excerpt_sha256": "a32bf35075a39d58173cd26c3cde54e196e229f30e47c1ff1bdb53054aafb5d6"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "appearance" : "light",
+  "kind" : "result-scene-frame",
+  "renderer" : "XCUIApplication.screenshot on production iPhone Simulator",
+  "role" : "after",
+  "screenshot_name" : "after-light-search-menu",
+  "screenshot_pixels" : [
+    1206,
+    2622
+  ],
+  "viewport" : {
+    "height" : 874,
+    "kind" : "window_points",
+    "width" : 402
+  }
+}
