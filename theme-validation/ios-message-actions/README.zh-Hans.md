@@ -20,6 +20,8 @@ Before 仅运行两个列表截图方法，不要求旧版本具备新增的菜�
 
 ## 证据与边界
 
+诊断清理使用 `@MainActor override func tearDown() async throws`，使 UI 调用和附件 helper 在 Swift 6 下保持同一 actor 隔离，遵循 [XCTest 生命周期指南](https://developer.apple.com/documentation/xctest/set-up-and-tear-down-state-in-your-tests)。
+
 主要证据目标为八张 Before 列表截图、二十四张 After 列表／菜单／选择截图，以及四张 After 变更／回复检查截图。每个方法还保留结束时的截图与辅助功能树用于故障诊断，这些诊断不会放入公开图库。关闭导航后，编辑器可能恢复键盘焦点；测试验证草稿保留，不强制要求键盘消失。每个主要原生 PNG 都有回执，包含原始附件名、主题、以点计量的窗口大小和实际像素尺寸。源码、工作流、测试数量与 SHA-256 分别记录。
 
 测试通过长按触发现有的 SwiftUI contextMenu。应用保留系统辅助指针行为；本 helper 不声称验证了实体鼠标或触控板。模拟器与单元测试结果也不代表实体设备或跨设备局域网验收。

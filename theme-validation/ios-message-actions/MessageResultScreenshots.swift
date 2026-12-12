@@ -8,7 +8,7 @@ import UIKit
     private let draft = "Keep this draft while browsing results."
     private var scenes: [String: String] = [:]
     override func setUpWithError() throws { continueAfterFailure = false }
-    override func tearDownWithError() throws {
+    @MainActor override func tearDown() async throws {
         let app = XCUIApplication()
         guard app.state == .runningForeground else { return }
         let phase = name.contains("Dark") ? "dark" : name.contains("Scope") ? "scope" : "light"
