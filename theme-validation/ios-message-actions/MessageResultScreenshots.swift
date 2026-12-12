@@ -28,8 +28,8 @@ import UIKit
     private func resultJourney(theme: String) throws {
         let app = try connect()
         for context in ["favorites", "search", "tags", "types"] {
-            try open(context, in: app)
-            let row = context == "types" ? fileMessage(in: app) : message(alpha, in: app)
+            let owner = try open(context, in: app)
+            let row = context == "types" ? fileMessage(in: owner) : message(alpha, in: owner)
             try reveal(row, in: app)
             try capture(theme + "-" + context + "-list", in: app)
             if role == "after" {
@@ -45,20 +45,20 @@ import UIKit
                     try require(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Save original file'")).firstMatch)
                     XCTAssertFalse(app.buttons["copy-message"].exists)
                 }
-                XCTAssertFalse(app.buttons["cancel-selection"].exists, "A context menu does not select or navigate.")
+                XCTAssertFalse(owner.buttons["cancel-selection"].exists, "A context menu does not select or navigate.")
                 try capture(theme + "-" + context + "-menu", in: app)
                 app.buttons["select-message-from-menu"].tap()
-                try require(app.buttons["cancel-selection"])
-                let chosen = selection(context == "types" ? file : alpha, in: app)
+                try require(owner.buttons["cancel-selection"])
+                let chosen = selection(context == "types" ? file : alpha, in: owner)
                 try require(chosen)
                 XCTAssertTrue(chosen.isSelected, "The menu selects its original.")
-                XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND selected == true")).count, 1)
-                try require(app.buttons["selection-actions"])
-                XCTAssertTrue(app.buttons["selection-actions"].label.contains("1 selected"))
-                let go = app.buttons["Go to message"].firstMatch
+                XCTAssertEqual(owner.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND selected == true")).count, 1)
+                try require(owner.buttons["selection-actions"])
+                XCTAssertTrue(owner.buttons["selection-actions"].label.contains("1 selected"))
+                let go = owner.buttons["Go to message"].firstMatch
                 try require(go); XCTAssertFalse(go.isEnabled)
                 try capture(theme + "-" + context + "-selection", in: app)
-                app.buttons["selection-actions"].tap()
+                owner.buttons["selection-actions"].tap()
                 try require(app.buttons["copy-selected"])
                 if context == "types" {
                     XCTAssertFalse(app.buttons["copy-selected"].isEnabled, "Copy must not omit a selected file.")
@@ -66,14 +66,14 @@ import UIKit
                 } else {
                     XCTAssertTrue(app.buttons["copy-selected"].isEnabled)
                     app.buttons["copy-selected"].tap()
-                    XCTAssertTrue(app.buttons["selection-actions"].label.contains("Copied 1 messages"))
+                    XCTAssertTrue(owner.buttons["selection-actions"].label.contains("Copied 1 messages"))
                 }
-                app.buttons["recall-selected"].tap()
+                owner.buttons["recall-selected"].tap()
                 try require(app.buttons["Delete"].firstMatch)
                 try tapVisible("Cancel", in: app)
                 try require(chosen); XCTAssertTrue(chosen.isSelected)
-                app.buttons["cancel-selection"].tap()
-                try requireGone(app.buttons["cancel-selection"])
+                owner.buttons["cancel-selection"].tap()
+                try requireGone(owner.buttons["cancel-selection"])
                 try require(row)
             }
             try close(context, in: app)
@@ -88,8 +88,8 @@ import UIKit
     func testScopeMutationsAndDraftPreservation() throws {
         guard role == "after" else { XCTFail("This method belongs to After."); return }
         let app = try connect()
-        try open("favorites", in: app); try select(alpha, in: app)
-        app.buttons["selection-actions"].tap()
+        let favorites = try open("favorites", in: app); try select(alpha, in: app, owner: favorites)
+        favorites.buttons["selection-actions"].tap()
         try require(app.buttons["favorite-selected"]); app.buttons["favorite-selected"].tap()
         try require(app.navigationBars["Remove from favorites"])
         app.buttons["Apply"].tap()
@@ -97,25 +97,25 @@ import UIKit
         try require(app.staticTexts["1 of 1 confirmed."], timeout: 15)
         try capture("light-favorites-unfavorite-receipt", in: app)
         app.navigationBars["Remove from favorites"].buttons["Done"].tap()
-        try require(app.buttons["cancel-selection"])
-        XCTAssertFalse(selection(alpha, in: app).exists)
-        XCTAssertFalse(app.buttons["selection-actions"].isEnabled)
-        app.buttons["cancel-selection"].tap()
+        try require(favorites.buttons["cancel-selection"])
+        XCTAssertFalse(selection(alpha, in: favorites).exists)
+        XCTAssertFalse(favorites.buttons["selection-actions"].isEnabled)
+        favorites.buttons["cancel-selection"].tap()
         try close("favorites", in: app); try assertDraft(in: app)
 
-        try open("search", in: app); try select(alpha, in: app)
-        let query = app.textFields["Message text, link or filename"]
+        let search = try open("search", in: app); try select(alpha, in: app, owner: search)
+        let query = search.textFields["Message text, link or filename"]
         try reveal(query, in: app, earlier: true)
         replace(query, with: "Unrelated")
-        try requireGone(app.buttons["cancel-selection"])
+        try requireGone(search.buttons["cancel-selection"])
         query.typeText("\n")
-        try require(message("Unrelated original", in: app))
-        XCTAssertFalse(message(alpha, in: app).exists)
+        try require(message("Unrelated original", in: search))
+        XCTAssertFalse(message(alpha, in: search).exists)
         try capture("light-search-query-retired", in: app)
         try close("search", in: app); try assertDraft(in: app)
 
-        try open("tags", in: app); try select(alpha, in: app)
-        app.buttons["selection-actions"].tap(); app.buttons["tag-selected"].tap()
+        let tags = try open("tags", in: app); try select(alpha, in: app, owner: tags)
+        tags.buttons["selection-actions"].tap(); app.buttons["tag-selected"].tap()
         try require(app.navigationBars["Tags"])
         let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'selected-tag-' AND label CONTAINS 'Work'")).firstMatch
         try requireHittable(work); work.tap()
@@ -123,22 +123,22 @@ import UIKit
         try require(app.staticTexts["1 of 1 confirmed."], timeout: 15)
         try capture("light-tags-removal-receipt", in: app)
         app.navigationBars["Tags"].buttons["Done"].tap()
-        try require(app.buttons["cancel-selection"])
-        XCTAssertFalse(selection(alpha, in: app).exists)
-        XCTAssertFalse(app.buttons["selection-actions"].isEnabled)
-        app.buttons["cancel-selection"].tap()
+        try require(tags.buttons["cancel-selection"])
+        XCTAssertFalse(selection(alpha, in: tags).exists)
+        XCTAssertFalse(tags.buttons["selection-actions"].isEnabled)
+        tags.buttons["cancel-selection"].tap()
         try close("tags", in: app); try assertDraft(in: app)
 
-        try open("search", in: app)
-        try reveal(message(beta, in: app), in: app)
-        message(beta, in: app).press(forDuration: 1)
+        let replies = try open("search", in: app)
+        try reveal(message(beta, in: replies), in: app)
+        message(beta, in: replies).press(forDuration: 1)
         app.buttons["edit-message"].tap()
         try require(app.textViews["edit-message-text"])
         replace(app.textViews["edit-message-text"], with: "Unsaved result edit")
         app.navigationBars["Edit text"].buttons["Cancel"].tap()
         try requireGone(app.textViews["edit-message-text"])
-        try require(app.navigationBars["Search"]); try require(message(beta, in: app))
-        message(beta, in: app).press(forDuration: 1)
+        try require(app.navigationBars["Search"]); try require(message(beta, in: replies))
+        message(beta, in: replies).press(forDuration: 1)
         try require(app.buttons["Reply"].firstMatch); app.buttons["Reply"].firstMatch.tap()
         try requireGone(app.navigationBars["Search"]); try require(app.buttons["Cancel reply"])
         try assertDraft(in: app)
@@ -171,31 +171,43 @@ import UIKit
         return app
     }
 
-    private func open(_ context: String, in app: XCUIApplication) throws {
+    /// Use the presented result owner, never a matching row or toolbar behind its sheet.
+    private func presentedResults(_ title: String, in app: XCUIApplication) throws -> XCUIElement {
+        try require(app.navigationBars[title])
+        let ancestors = app.otherElements.containing(.navigationBar, identifier: title).allElementsBoundByIndex
+        let owner = try XCTUnwrap(ancestors.last, "Missing presented result owner: \(title)")
+        XCTAssertEqual(owner.navigationBars.count, 1, "The owner must contain only its result navigation.")
+        XCTAssertEqual(owner.scrollViews.count, 1, "The owner must exclude the timeline behind the sheet.")
+        return owner
+    }
+
+    private func open(_ context: String, in app: XCUIApplication) throws -> XCUIElement {
+        let owner: XCUIElement
         switch context {
         case "favorites":
             try requireHittable(app.buttons["Favorites"].firstMatch)
             app.buttons["Favorites"].firstMatch.tap()
-            try require(app.navigationBars["Favorites"])
-            try require(message(alpha, in: app), timeout: 15)
+            owner = try presentedResults("Favorites", in: app)
         case "search":
             app.buttons["Search"].firstMatch.tap()
-            let query = app.textFields["Message text, link or filename"]
+            owner = try presentedResults("Search", in: app)
+            let query = owner.textFields["Message text, link or filename"]
             try require(query); replace(query, with: "Harbor"); query.typeText("\n")
-            try require(message(alpha, in: app), timeout: 15)
         case "tags":
             try requireHittable(app.buttons["timeline-tag-filter"], timeout: 15)
             app.buttons["timeline-tag-filter"].tap()
             try require(app.buttons["Work"].firstMatch); app.buttons["Work"].firstMatch.tap()
             dismissMenu(in: app)
-            try require(message(alpha, in: app), timeout: 15)
+            owner = app // Inline filters replace the timeline rows; they do not present a sheet.
         case "types":
             app.buttons["timeline-filter"].tap()
             try require(app.buttons["Files"].firstMatch); app.buttons["Files"].firstMatch.tap()
             dismissMenu(in: app)
-            try require(fileMessage(in: app), timeout: 15)
+            owner = app
         default: XCTFail("Unknown context"); throw Failure.missing
         }
+        try require(context == "types" ? fileMessage(in: owner) : message(alpha, in: owner), timeout: 15)
+        return owner
     }
     private func close(_ context: String, in app: XCUIApplication) throws {
         if context == "favorites" || context == "search" {
@@ -210,21 +222,21 @@ import UIKit
         }
         try requireHittable(app.buttons["open-menu"]); try assertDraft(in: app)
     }
-    private func select(_ text: String, in app: XCUIApplication) throws {
-        let row = message(text, in: app)
+    private func select(_ text: String, in app: XCUIApplication, owner: XCUIElement) throws {
+        let row = message(text, in: owner)
         try reveal(row, in: app); row.press(forDuration: 1)
         try require(app.buttons["select-message-from-menu"]); app.buttons["select-message-from-menu"].tap()
-        try require(app.buttons["cancel-selection"])
-        XCTAssertTrue(selection(text, in: app).isSelected)
+        try require(owner.buttons["cancel-selection"])
+        XCTAssertTrue(selection(text, in: owner).isSelected)
     }
-    private func message(_ text: String, in app: XCUIApplication) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "identifier == 'message-text' AND label == %@", text)).firstMatch
+    private func message(_ text: String, in owner: XCUIElement) -> XCUIElement {
+        owner.staticTexts.matching(NSPredicate(format: "identifier == 'message-text' AND label == %@", text)).firstMatch
     }
-    private func fileMessage(in app: XCUIApplication) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "identifier == 'message-file-name' AND label == %@", file)).firstMatch
+    private func fileMessage(in owner: XCUIElement) -> XCUIElement {
+        owner.staticTexts.matching(NSPredicate(format: "identifier == 'message-file-name' AND label == %@", file)).firstMatch
     }
-    private func selection(_ text: String, in app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND label CONTAINS %@", text)).firstMatch
+    private func selection(_ text: String, in owner: XCUIElement) -> XCUIElement {
+        owner.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND label CONTAINS %@", text)).firstMatch
     }
     private func assertDraft(in app: XCUIApplication) throws {
         try require(app.textViews["message-input"])
