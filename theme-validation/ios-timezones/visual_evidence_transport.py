@@ -38,11 +38,14 @@ MODES = ("light", "dark") if APPEARANCE == "both" else (APPEARANCE,)
 SOURCE = PINNED[ROLE]
 VISUAL = PINNED["after"]
 SOURCES = {ROLE: SOURCE}
-ORIGINAL = {"reference_source": PINNED["before"], "boundary": "Unchanged upstream; no prior visual task evidence is reused."}
+ORIGINAL = {"reference_source": PINNED["before"], "previous_runs": CONFIG["previous_runs"],
+            "boundary": "Settings-only follow-up. The earlier UTC timeline/Devices frames and After unit results "
+                        "retain their original run attribution. The first Before journey stopped at a menu row "
+                        "outside the medium sheet; incomplete prior journeys are not marked passed."}
 MAX_ARCHIVE = 24 * 1024 * 1024
 MAX_EXPANDED = 80 * 1024 * 1024
 CHUNK_BYTES = 2048
-SCENES = ("paired-timeline-utc", "paired-devices-utc", "paired-settings-insertion")
+SCENES = ("paired-settings-insertion",)
 if ROLE == "after":
     SCENES += ("settings-default", "picker-default", "settings-server-new-york", "timeline-server-new-york",
                "favorites-server-new-york", "devices-server-new-york", "picker-device", "settings-device-tokyo",
@@ -59,8 +62,7 @@ SCOPE_NAMES = ()
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
                **{name: ".json" for name in SCENE_FRAME_NAMES + COVERAGE_NAMES + DIAGNOSTIC_JSON_NAMES}}
 GATES = {f"results-ui-{mode}": 1 for mode in MODES}
-if ROLE == "after": GATES["candidate-unit"] = CONFIG["unit_methods"]
-# The After run executes its complete pinned unit suite; no prior acceptance is substituted.
+# This follow-up runs UI only. Unit evidence belongs to the original pinned After run.
 ROOT_JSON = ("source-manifests.json", "source-integrity.json",
              *(f"{ROLE}-{mode}-seed.json" for mode in MODES),
              *(f"{ROLE}-{mode}-utc-after.json" for mode in MODES),
@@ -437,13 +439,15 @@ def bundle(args: argparse.Namespace) -> int:
                 "workflow_sha": args.workflow_sha, "generator_sha256": file_sha(Path(__file__))}
     payloads["capture-recovery.json"] = jbytes({
         "schema_version": 1, "kind": "native-visual-capture-recovery", **identity,
-        "sources": SOURCES, "role": ROLE, "feature_source_sha": VISUAL, "server_sha": CONFIG["server"], "fixture_sha256": CONFIG["fixture_sha256"], "capture_only": ROLE == "before", "selected_appearances": list(MODES), "complete": complete,
+        "sources": SOURCES, "role": ROLE, "feature_source_sha": VISUAL, "server_sha": CONFIG["server"], "fixture_sha256": CONFIG["fixture_sha256"], "capture_only": True, "selected_appearances": list(MODES), "complete": complete,
         "original_execution": ORIGINAL, "candidate_build_passed": build_ok,
         "gates": gates, "counts": counts, "problems": problems, "warnings": warnings,
-        "unit_methods": CONFIG["unit_methods"] if ROLE == "after" else None,
+        "validation_scope": CONFIG["validation_scope"], "unit_methods_executed_this_run": 0,
+        "previous_unit_run": CONFIG["previous_runs"]["after"] if ROLE == "after" else None,
         "boundary": "Paired scenes compare unchanged upstream and pinned iOS source with the same real server and UTC fixture. "
                     "After-only scenes exercise defaults, device override, midnight and DST. "
-                    "The After source runs its complete unit suite in this job. Native Simulator screenshots do not certify physical devices.",
+                    "No unit suite is repeated in this Settings-only follow-up; prior results retain their own run identity. "
+                    "Native Simulator screenshots do not certify physical devices.",
 
     })
     payloads["file-manifest.json"] = jbytes({

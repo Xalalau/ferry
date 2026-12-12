@@ -27,12 +27,9 @@ import UIKit
     private func journey(theme: String) throws {
         XCUIDevice.shared.orientation = .portrait
         let app = try connect()
+        // UTC timeline and device-date pairs retain their original native run provenance.
+        // This follow-up only repeats navigation that depends on opening Settings.
         try assertTimes(["12:15", "6:59", "7:00"], in: app)
-        try capture(theme + "-paired-timeline-utc", in: app, display: "UTC", paired: true)
-        try openDevices(in: app)
-        try require(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Connected Dec 12")).firstMatch)
-        try capture(theme + "-paired-devices-utc", in: app, display: "UTC", paired: true)
-        try tap(app.buttons["Close"].firstMatch)
         try openSettings(in: app)
         try align(app.staticTexts["Interface language: English"], in: app)
         try capture(theme + "-paired-settings-insertion", in: app, display: "UTC", paired: true)
@@ -88,10 +85,10 @@ import UIKit
             try backToTimeline(in: app)
             try assertTimes(["7:15", "1:59", "3:00"], in: app)
         }
-        try attach(["kind": "time-zone-scene-coverage", "role": role, "theme": theme, "scenes": scenes, "passed": true,
+        try attach(["kind": "time-zone-scene-coverage", "role": role, "theme": theme, "scenes": scenes, "passed": true, "capture_scope": "settings-follow-up",
                     "checks": role == "after" ? ["shared-default-save", "DST-gap", "midnight-device-date",
                         "favorites-display", "searchable-IANA-picker", "local-override", "override-persists-relaunch",
-                        "override-off-follows-server"] : ["unchanged-upstream-UTC-timeline", "UTC-device-date", "settings-insertion-point"],
+                        "override-off-follows-server"] : ["settings-insertion-point"],
                     "boundary": "Native Simulator evidence, not physical-device acceptance."],
                    name: role + "-" + theme + "-scene-coverage")
     }
@@ -112,12 +109,17 @@ import UIKit
     }
 
     private func openSettings(in app: XCUIApplication) throws {
-        try tap(app.buttons["open-menu"]); try tap(app.buttons["open-settings"])
+        try tap(app.buttons["open-menu"])
+        // The menu begins at its medium detent. SwiftUI virtualizes rows below the visible list.
+        try reveal(app.buttons["open-settings"], in: app)
+        try tap(app.buttons["open-settings"])
         try require(app.navigationBars["Settings"])
     }
 
     private func openDevices(in app: XCUIApplication) throws {
-        try tap(app.buttons["open-menu"]); try tap(app.buttons["Devices"])
+        try tap(app.buttons["open-menu"])
+        try reveal(app.buttons["Devices"], in: app)
+        try tap(app.buttons["Devices"])
         try require(app.navigationBars["Devices"])
     }
 

@@ -37,7 +37,8 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
     'schema_version':1,'sources':[{'label':role,'commit':sha,
        'repository':'max1874/ferry' if role=='before' else 'Xalalau/ferry','ios_manifest':files}],
     'harness':harness,'feature_source_sha':pins['after'],
-    'scope':'Time display: unchanged upstream Before and pinned iOS After are built independently.',
+    'scope':'Settings-only follow-up: unchanged upstream Before and pinned iOS After are built independently.',
+    'previous_runs':pins['previous_runs'], 'unit_methods_executed_this_run':0,
     'server_sha':pins['server'],
     'boundary':'One serial iPhone Simulator, synthetic local fixture, no physical-device acceptance.'
 },indent=2)+'\n')

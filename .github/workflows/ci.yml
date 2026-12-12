@@ -1,4 +1,4 @@
-name: Ferry iOS time zones
+name: Ferry iOS time zones Settings follow-up
 on:
   workflow_dispatch:
     inputs:
@@ -72,11 +72,7 @@ jobs:
       - name: Build the pinned production source and external capture helper
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios-timezones/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
-      - name: Run all 228 iOS unit methods serially
-        if: inputs.comparison_role == 'after'
-        timeout-minutes: 20
-        run: bash validation-source/theme-validation/ios-timezones/run.sh candidate-unit "$GITHUB_WORKSPACE/candidate"
-      - name: Validate time-zone settings and display in both appearances
+      - name: Capture the remaining Settings journeys in both appearances
         timeout-minutes: 30
         run: bash validation-source/theme-validation/ios-timezones/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"
       - name: Restore owned Simulator settings and export local evidence

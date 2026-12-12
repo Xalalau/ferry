@@ -3,5 +3,10 @@
   "after": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
   "server": "9c4289fbb9cfaf57b37be27fdf8d347e69e656cf",
   "unit_methods": 228,
-  "fixture_sha256": "2d69158807ba684a017409b7da2ec174f2965af08de84d531b5b04c983f810ad"
+  "fixture_sha256": "2d69158807ba684a017409b7da2ec174f2965af08de84d531b5b04c983f810ad",
+  "validation_scope": "settings-follow-up",
+  "previous_runs": {
+    "before": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+    "after": "https://github.com/Xalalau/ferry/actions/runs/49039917896"
+  }
 }
