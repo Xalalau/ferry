@@ -36,3 +36,7 @@ Dispatch `.github/workflows/ci.yml` on this helper branch with `comparison_role=
 `visual_evidence_transport.py` checks the source pins, original-source integrity, test summaries/counts, PNG dimensions/CRC, per-file hashes, measured frame receipts and the whole recovery ZIP. Each exported attachment retains its exact XCTest origin and bytes. Never present an incomplete bundle as passing evidence. Keep the run URL, workflow commit, source commit and `file-manifest.json` with published evidence.
 
 These captures validate the production app on a Simulator. They do not certify physical devices, external keyboards, pointer behavior or every accessibility configuration. Narrow fallback and wide-layout equivalence have focused unit coverage; the screenshot journey uses the stated default text size.
+
+## Infrastructure retry record
+
+Run `48979504514` passed native helper typechecking and Simulator startup, then failed downloading Go modules from `proxy.golang.org` with TCP timeouts before any product build or UI test. Run `48979510881` was canceled during Go setup, before native preparation or any product build. The helper now builds the local fixture before Simulator startup and uses `GOPROXY=https://proxy.golang.org|direct` so a proxy transport failure can fall back to the module source; module checksums remain enforced. Production source pins are unchanged. These attempts are not passing product evidence.

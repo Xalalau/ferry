@@ -51,6 +51,12 @@ PY
     -I "$simulator_platform/Developer/usr/lib" \
     -module-name FerryUITests -module-alias Testing=_Testing_Unavailable \
     2>&1 | tee "$output/harness-typecheck.log"
+  # Resolve/build the fixture before paying for Simulator startup. The official direct
+  # fallback applies to proxy transport failures as well as missing modules; go.sum stays enforced.
+  (
+    cd "$candidate_source"
+    GOPROXY='https://proxy.golang.org|direct' go build -o "$RUNNER_TEMP/ferry-theme-server" ./cmd/ferry
+  )
   sw_vers > "$output/runner.txt"
   uname -m >> "$output/runner.txt"
   xcodebuild -version >> "$output/runner.txt"
@@ -91,10 +97,6 @@ if role=='after':
     wanted=json.loads((support/'pins.json').read_text())['unit_methods']
     if count!=wanted: raise SystemExit(f'Expected {wanted} unit methods; source has {count}.')
 PY
-  (
-    cd "$candidate_source"
-    go build -o "$RUNNER_TEMP/ferry-theme-server" ./cmd/ferry
-  )
   exit 0
 fi
 
