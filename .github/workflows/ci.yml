@@ -10,6 +10,15 @@ on:
           - before
           - after
         default: before
+      appearance:
+        description: Capture both appearances or only the missing appearance
+        required: true
+        type: choice
+        options:
+          - both
+          - light
+          - dark
+        default: both
 
 permissions:
   contents: read
@@ -25,6 +34,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       FERRY_COMPARISON_ROLE: ${{ inputs.comparison_role }}
+      FERRY_COMPARISON_APPEARANCE: ${{ inputs.appearance }}
       FERRY_COMPARISON_SOURCE_SHA: ${{ inputs.comparison_role == 'before' && 'ce377d0795f7665b83c8f5d5a668a06484d04855' || '1304fa436644e20849ca13c8530a6db5f860456f' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -53,7 +63,7 @@ jobs:
       - name: Build the pinned production source and external capture helper
         timeout-minutes: 20
         run: bash validation-source/theme-validation/ios-compact-composer/run.sh candidate-build "$GITHUB_WORKSPACE/candidate"
-      - name: Validate compact composer geometry and draft continuity in Light and Dark
+      - name: Validate selected composer appearances and draft continuity
         timeout-minutes: 30
         run: bash validation-source/theme-validation/ios-compact-composer/run.sh candidate-ui "$GITHUB_WORKSPACE/candidate"
       - name: Restore owned Simulator settings and export local evidence

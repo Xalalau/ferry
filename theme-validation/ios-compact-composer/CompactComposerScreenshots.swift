@@ -7,6 +7,7 @@ import UIKit
     private let draft = "Draft first line\nDraft second line\nDraft third line."
     private var scenes: [String: String] = [:]
     private var lastInteraction: [String: Any] = [:]
+    private var connectionTimeoutRetries = 0
     override func setUpWithError() throws { continueAfterFailure = false }
 
     @MainActor override func tearDown() async throws {
@@ -19,7 +20,7 @@ import UIKit
         try attach(["kind": "compact-composer-diagnostic", "role": role, "test_method": name,
                     "failures_before_teardown": testRun?.failureCount ?? -1,
                     "keyboard_present": app.keyboards.firstMatch.exists,
-                    "last_interaction": lastInteraction,
+                    "last_interaction": lastInteraction, "connection_timeout_retries": connectionTimeoutRetries,
                     "accessibility_tree": app.debugDescription], name: diagnostic + "-state")
         app.terminate()
         XCUIDevice.shared.orientation = .portrait
@@ -74,7 +75,7 @@ import UIKit
         try capture(theme + "-wide-draft-idle", in: app, wide: true, focused: false)
 
         try attach(["kind": "compact-composer-scene-coverage", "role": role, "theme": theme,
-                    "scenes": scenes, "passed": true,
+                    "scenes": scenes, "passed": true, "connection_timeout_retries": connectionTimeoutRetries,
                     "checks": ["narrow-idle-placement", "focus-restores-writing-width", "draft-survives-blur",
                                "draft-survives-refocus", "rotation-preserves-draft", "wide-layout-remains-inline"],
                     "boundary": "Native iPhone Simulator; no physical-device or hardware-pointer claim."],
@@ -88,8 +89,23 @@ import UIKit
         let server = try XCTUnwrap(Bundle(for: Self.self).object(forInfoDictionaryKey: "FERRY_UI_SERVER") as? String)
         try replace(app.textFields["server-address"], with: server)
         try replace(app.textFields["device-name"], with: "Composer review iPhone")
-        try tap(app.buttons["connect-device"])
-        try require(app.buttons["open-menu"], timeout: 20)
+        XCTAssertEqual(app.textFields["server-address"].value as? String, server)
+        let menu = app.buttons["open-menu"], error = app.staticTexts["access-error"]
+        for attempt in 0..<2 {
+            try tap(app.buttons["connect-device"])
+            if attempt > 0 {
+                try wait("Previous connection error clears", timeout: 10) { !error.exists || menu.exists }
+            }
+            try wait("Native connection result", timeout: 90) { menu.exists || error.exists }
+            if menu.exists { break }
+            guard attempt == 0 && error.label == "The request timed out." else {
+                XCTFail("Connection failed: \(error.label)"); throw Failure.postcondition
+            }
+            // A single native retry is allowed only for the observed fixture transport timeout.
+            // Composer assertions and captures are never retried or relaxed.
+            connectionTimeoutRetries += 1
+        }
+        try require(menu)
         try require(app.textViews["message-input"])
         try require(app.staticTexts.matching(NSPredicate(format: "identifier == 'message-text' AND label == %@", "Harbor beta")).firstMatch)
         return app

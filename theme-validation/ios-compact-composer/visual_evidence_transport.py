@@ -31,6 +31,10 @@ if ROLE not in ("before", "after"):
     raise ValueError("FERRY_COMPARISON_ROLE must be before or after.")
 CONFIG = json.loads(Path(__file__).with_name("pins.json").read_text())
 PINNED = {key: CONFIG[key] for key in ("before", "after")}
+APPEARANCE = os.environ.get("FERRY_COMPARISON_APPEARANCE", "both")
+if APPEARANCE not in ("both", "light", "dark"):
+    raise ValueError("FERRY_COMPARISON_APPEARANCE must be both, light or dark.")
+MODES = ("light", "dark") if APPEARANCE == "both" else (APPEARANCE,)
 SOURCE = PINNED[ROLE]
 VISUAL = PINNED["after"]
 SOURCES = {ROLE: SOURCE}
@@ -40,18 +44,18 @@ MAX_EXPANDED = 80 * 1024 * 1024
 CHUNK_BYTES = 2048
 SCENES = ("narrow-empty-idle", "narrow-empty-focused", "narrow-draft-focused",
           "narrow-draft-idle", "narrow-draft-refocused", "wide-draft-focused", "wide-draft-idle")
-APP_PNG_NAMES = tuple(f"{ROLE}-{mode}-{scene}" for mode in ("light", "dark") for scene in SCENES)
+APP_PNG_NAMES = tuple(f"{ROLE}-{mode}-{scene}" for mode in MODES for scene in SCENES)
 EXTRA_SCENES = ()
 TAG_PNG_NAMES = ()
-DIAGNOSTIC_PNG_NAMES = tuple(f"{ROLE}-{mode}-diagnostic" for mode in ("light", "dark"))
+DIAGNOSTIC_PNG_NAMES = tuple(f"{ROLE}-{mode}-diagnostic" for mode in MODES)
 DIAGNOSTIC_JSON_NAMES = tuple(name + "-state" for name in DIAGNOSTIC_PNG_NAMES)
 PNG_NAMES = APP_PNG_NAMES + DIAGNOSTIC_PNG_NAMES
 SCENE_FRAME_NAMES = tuple(name + "-frame" for name in APP_PNG_NAMES)
-COVERAGE_NAMES = tuple(f"{ROLE}-{mode}-scene-coverage" for mode in ("light", "dark"))
+COVERAGE_NAMES = tuple(f"{ROLE}-{mode}-scene-coverage" for mode in MODES)
 SCOPE_NAMES = ()
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
                **{name: ".json" for name in SCENE_FRAME_NAMES + COVERAGE_NAMES + DIAGNOSTIC_JSON_NAMES}}
-GATES = {"results-ui-light": 1, "results-ui-dark": 1}
+GATES = {f"results-ui-{mode}": 1 for mode in MODES}
 # This capture-only retry reuses the unchanged source's prior complete unit run.
 # Its separate run URL and source pin are recorded in pins.json and the paired evidence.
 ROOT_JSON = ("source-manifests.json", "source-integrity.json",
@@ -397,7 +401,7 @@ def bundle(args: argparse.Namespace) -> int:
                         "Expected full-width editor above the controls.")
         except (KeyError, TypeError, ValueError):
             problems.append("scene-frame-not-passed:" + name)
-    for mode, name in zip(("light", "dark"), COVERAGE_NAMES):
+    for mode, name in zip(MODES, COVERAGE_NAMES):
         try:
             coverage = strict_json(payloads["attachments/" + name + ".json"])
             require(coverage.get("kind") == "compact-composer-scene-coverage" and coverage.get("role") == ROLE
@@ -440,11 +444,14 @@ def bundle(args: argparse.Namespace) -> int:
                 "workflow_sha": args.workflow_sha, "generator_sha256": file_sha(Path(__file__))}
     payloads["capture-recovery.json"] = jbytes({
         "schema_version": 1, "kind": "native-visual-capture-recovery", **identity,
-        "sources": SOURCES, "role": ROLE, "feature_source_sha": VISUAL, "capture_only": ROLE == "before", "complete": complete,
+        "sources": SOURCES, "role": ROLE, "feature_source_sha": VISUAL, "capture_only": True, "selected_appearances": list(MODES), "complete": complete,
         "original_execution": ORIGINAL, "candidate_build_passed": build_ok,
         "gates": gates, "counts": counts, "problems": problems, "warnings": warnings,
-        "boundary": "Before builds unchanged upstream and captures seven composer states in both appearances. "
-                    "After runs the complete unit suite and two serial native composer journeys on its exact source. "
+        "reused_unit_validation": {"run_url": CONFIG["unit_validation_run"],
+                                   "source_sha": CONFIG["unit_validation_source"],
+                                   "methods": CONFIG["unit_methods"]},
+        "boundary": "Each selected appearance captures seven composer states on its pinned production source. "
+                    "The unchanged After source reuses its separately recorded complete unit run; this run is capture-only. "
                     "Native Simulator screenshots and geometry do not certify physical-device or hardware-keyboard behavior.",
     })
     payloads["file-manifest.json"] = jbytes({

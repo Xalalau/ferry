@@ -272,7 +272,11 @@ case "$stage" in
       -only-testing:FerryTests FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   candidate-ui)
-    modes=(light dark)
+    case "${FERRY_COMPARISON_APPEARANCE:-both}" in
+      both) modes=(light dark) ;;
+      light|dark) modes=("$FERRY_COMPARISON_APPEARANCE") ;;
+      *) printf 'Unknown capture appearance: %s\n' "$FERRY_COMPARISON_APPEARANCE" >&2; exit 2 ;;
+    esac
     ui_result=0
     for mode in "${modes[@]}"; do
       # Only this external process runs with the parent's errexit suspended.
