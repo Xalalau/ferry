@@ -6,7 +6,7 @@ This fork-only workflow validates Favorites, Search, tag results and message-typ
 
 ## Sources and execution
 
-[ pins.json ](pins.json) freezes the unchanged upstream Before commit, the feature After commit and the expected unit-test method count. The checkout action's actual commit must match the chosen pin. The workflow hashes every original iOS file before injecting the external UI test into the test target and checks those files again after testing.
+[pins.json](pins.json) freezes the unchanged upstream Before commit, the feature After commit and the expected unit-test method count. The checkout action's actual commit must match the chosen pin. The workflow hashes every original iOS file before injecting the external UI test into the test target and checks those files again after testing.
 
 One existing iPhone 17 Pro / iOS 26.5 Simulator and Xcode 26.6 run serially. No clean, additional Simulator, physical device or Apple account is used. Each UI method starts a fresh disposable loopback server, seeds four synthetic originals, two favorites and the Work tag, and reinstalls only this fixture app. A source-pinned Go server supplies the actual protocol.
 
@@ -20,7 +20,7 @@ Before runs only the two list-capture journeys. It is not expected to support th
 
 ## Evidence and boundaries
 
-Expected principal evidence is eight Before list screenshots and twenty-four After list/menu/selection screenshots, plus four After mutation/Reply checkpoints. Each native PNG has a receipt with its original attachment name, appearance, measured window in points and actual pixel dimensions. Source, workflow, test counts and SHA-256 hashes remain distinct.
+Expected principal evidence is eight Before list screenshots and twenty-four After list/menu/selection screenshots, plus four After mutation/Reply checkpoints. Each method also retains a teardown screenshot and accessibility tree for failure diagnosis; these diagnostics stay outside the public gallery. Composer keyboard focus may be restored after navigation; draft preservation is asserted without imposing keyboard dismissal. Each principal native PNG has a receipt with its original attachment name, appearance, measured window in points and actual pixel dimensions. Source, workflow, test counts and SHA-256 hashes remain distinct.
 
 The existing SwiftUI contextMenu is exercised by long press. The app keeps native secondary-pointer behavior; this harness does not claim to test a physical mouse or trackpad. Simulator and unit results do not establish physical-device or cross-device LAN acceptance.
 

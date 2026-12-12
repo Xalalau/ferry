@@ -43,14 +43,16 @@ SCENES = tuple(context + "-" + state for context in ("favorites", "search", "tag
 EXTRA_SCENES = ("light-favorites-unfavorite-receipt", "light-search-query-retired",
                 "light-tags-removal-receipt", "light-search-explicit-reply") if ROLE == "after" else ()
 APP_PNG_NAMES = tuple(f"{ROLE}-{mode}-{surface}" for mode in ("light", "dark") for surface in SCENES) + tuple(f"{ROLE}-{scene}" for scene in EXTRA_SCENES)
-TAG_PNG_NAMES = DIAGNOSTIC_PNG_NAMES = DIAGNOSTIC_JSON_NAMES = ()
-PNG_NAMES = APP_PNG_NAMES
+TAG_PNG_NAMES = ()
+DIAGNOSTIC_PNG_NAMES = tuple(f"{ROLE}-{mode}-diagnostic" for mode in (("light", "dark", "scope") if ROLE == "after" else ("light", "dark")))
+DIAGNOSTIC_JSON_NAMES = tuple(name + "-state" for name in DIAGNOSTIC_PNG_NAMES)
+PNG_NAMES = APP_PNG_NAMES + DIAGNOSTIC_PNG_NAMES
 FRAME_NAMES = COMPOSER_NAMES = BRAND_NAMES = ()
 SCENE_FRAME_NAMES = tuple(name + "-frame" for name in APP_PNG_NAMES)
 COVERAGE_NAMES = tuple(f"{ROLE}-{mode}-scene-coverage" for mode in ("light", "dark"))
 SCOPE_NAMES = (f"{ROLE}-scope-journey",) if ROLE == "after" else ()
 ATTACHMENTS = {**{name: ".png" for name in PNG_NAMES},
-               **{name: ".json" for name in SCENE_FRAME_NAMES + COVERAGE_NAMES + SCOPE_NAMES}}
+               **{name: ".json" for name in SCENE_FRAME_NAMES + COVERAGE_NAMES + SCOPE_NAMES + DIAGNOSTIC_JSON_NAMES}}
 GATES = {"results-ui-light": 1, "results-ui-dark": 1}
 if ROLE == "after":
     GATES = {"candidate-unit": CONFIG["unit_methods"], **GATES, "results-ui-scope": 1}
@@ -360,7 +362,7 @@ def bundle(args: argparse.Namespace) -> int:
         problems.append("invalid-or-missing-selected-attachments")
     retained, used_sources = [], set()
     for name, suffix in ATTACHMENTS.items():
-        gate = ("results-ui-scope" if name in SCOPE_NAMES or any(name == ROLE + "-" + extra or name == ROLE + "-" + extra + "-frame" for extra in EXTRA_SCENES)
+        gate = ("results-ui-scope" if "-scope-" in name or name in SCOPE_NAMES or any(name == ROLE + "-" + extra or name == ROLE + "-" + extra + "-frame" for extra in EXTRA_SCENES)
                 else "results-ui-dark" if "-dark-" in name else "results-ui-light")
         matches = [entry for entry in attachments if named_attachment(entry, name, suffix)
                    and entry.get("path", "").startswith(gate + "-screenshots/")]
@@ -440,6 +442,8 @@ def bundle(args: argparse.Namespace) -> int:
         "scene_frames": sum("attachments/" + name + ".json" in payloads for name in SCENE_FRAME_NAMES),
         "scene_coverage_receipts": sum("attachments/" + name + ".json" in payloads for name in COVERAGE_NAMES),
         "scope_receipts": sum("attachments/" + name + ".json" in payloads for name in SCOPE_NAMES),
+        "diagnostic_pngs": sum("attachments/" + name + ".png" in payloads for name in DIAGNOSTIC_PNG_NAMES),
+        "diagnostic_receipts": sum("attachments/" + name + ".json" in payloads for name in DIAGNOSTIC_JSON_NAMES),
     }
     complete = not problems
     identity = {"run_url": args.run_url, "source_sha": SOURCE,

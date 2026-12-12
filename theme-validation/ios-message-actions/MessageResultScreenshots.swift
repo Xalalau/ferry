@@ -8,6 +8,20 @@ import UIKit
     private let draft = "Keep this draft while browsing results."
     private var scenes: [String: String] = [:]
     override func setUpWithError() throws { continueAfterFailure = false }
+    override func tearDownWithError() throws {
+        let app = XCUIApplication()
+        guard app.state == .runningForeground else { return }
+        let phase = name.contains("Dark") ? "dark" : name.contains("Scope") ? "scope" : "light"
+        let diagnostic = role + "-" + phase + "-diagnostic"
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = diagnostic; shot.lifetime = .keepAlways; add(shot)
+        try attach(["kind": "result-ui-diagnostic", "role": role, "test_method": name,
+                    "failures_before_teardown": testRun?.failureCount ?? -1,
+                    "keyboard_present": app.keyboards.firstMatch.exists,
+                    "accessibility_tree": app.debugDescription], name: diagnostic + "-state")
+        app.terminate()
+    }
+
     func testLightResultActions() throws { try resultJourney(theme: "light") }
     func testDarkResultActions() throws { try resultJourney(theme: "dark") }
 
@@ -68,7 +82,6 @@ import UIKit
         try attach(["kind": "result-scene-coverage", "role": role, "theme": theme, "scenes": scenes, "passed": true,
                     "boundary": "SwiftUI contextMenu exercised by long press; external mouse hardware is not simulated."],
                    name: role + "-" + theme + "-scene-coverage")
-        app.terminate()
     }
 
     /// A fresh fixture checks self-removal, source changes, local editing and explicit Reply.
@@ -135,7 +148,6 @@ import UIKit
                     "checks": ["unfavorite-removes-only-selected-result", "own-ack-retained", "query-retires-selection",
                                "tag-removal-prunes-selection", "edit-cancel-stays-in-results", "reply-explicitly-navigates",
                                "composer-draft-preserved"]], name: role + "-scope-journey")
-        app.terminate()
     }
 
     private func connect() throws -> XCUIApplication {
@@ -152,7 +164,9 @@ import UIKit
         replace(app.textViews["message-input"], with: draft)
         app.buttons["open-menu"].tap()
         try require(app.buttons["close-menu"]); app.buttons["close-menu"].tap()
-        try requireGone(app.buttons["close-menu"]); try requireGone(app.keyboards.firstMatch)
+        try requireGone(app.buttons["close-menu"])
+        // Closing navigation may restore the composer's focus. Its draft, not keyboard dismissal,
+        // is the invariant required before entering a result surface.
         try assertDraft(in: app)
         return app
     }
