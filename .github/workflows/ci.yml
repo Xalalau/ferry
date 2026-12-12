@@ -1,146 +1,60 @@
-name: CI
+name: Android filtered message actions review
 
-# Runs only when the maintainer starts it, for example before a release:
-#   gh workflow run ci.yml --ref main
 on:
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact published Android product commit
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ferry-android-result-actions-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HEAD_SHA: ${{ inputs.source_sha }}
+  BASE_SHA: b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd
+  TZ: UTC
 
 jobs:
-  repository:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Repository policy
-        run: scripts/check-repo.sh
-
-  server-web-docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Server and Web tests
-        run: |
-          go test -race -count=1 ./...
-          go vet ./...
-          node --check internal/webui/assets/app.js
-      - name: Container and data workflow
-        run: |
-          docker compose config
-          scripts/ferry-data.sh self-test
-
-  # The Web's own tests: the lock worker against Node's PBKDF2, and browser journeys through
-  # Playwright's Chromium against the shipped page and a real Server built from this commit.
-  web:
-    # Keep Playwright's native dependency installation on a fixed runner image.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Browser driver
-        run: |
-          npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
-      - name: Web tests
-        run: |
-          go build -o "$RUNNER_TEMP/ferry-test" ./cmd/ferry
-          FERRY_BIN="$RUNNER_TEMP/ferry-test" node --test --test-concurrency=1 internal/webui/*test.cjs scripts/*.test.cjs
-
-  image:
-    runs-on: ubuntu-24.04
-    services:
-      registry:
-        image: registry:3@sha256:1be55279f18a2fe1a74edf2664cac61c1bea305b7b4642dab412e7affdcb3e33
-        ports:
-          - 5000:5000
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a # v4.3.0
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-        with:
-          driver-opts: network=host
-      - name: Prepare candidate directory
-        run: mkdir -p "$RUNNER_TEMP/candidate"
-      - name: Build the two-architecture candidate
-        id: build
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          provenance: false
-          sbom: false
-          labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: |
-            type=image,name=localhost:5000/ferry:candidate,push=true,registry.insecure=true,oci-mediatypes=true
-            type=oci,dest=${{ runner.temp }}/candidate/ferry-image.oci.tar,oci-mediatypes=true
-      - name: Verify one digest across registry and archive
-        id: verify
-        env:
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          curl -fsS -H 'Accept: application/vnd.oci.image.index.v1+json' \
-            -o registry-index.json http://localhost:5000/v2/ferry/manifests/candidate
-          digest="sha256:$(sha256sum registry-index.json | cut -d' ' -f1)"
-          tar -xOf candidate/ferry-image.oci.tar index.json >archive-index.json
-          echo "registry=$digest build=${BUILD_DIGEST:-none}"
-          jq -e --arg digest "$digest" '.manifests | length == 1 and .[0].digest == $digest' archive-index.json
-          [ -z "$BUILD_DIGEST" ] || [ "$BUILD_DIGEST" = "$digest" ]
-          jq -e '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort == ["linux/amd64", "linux/arm64"]' registry-index.json
-          echo "digest=$digest" >>"$GITHUB_OUTPUT"
-      - name: Start each architecture and keep data across a restart
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/amd64
-          scripts/image-smoke.sh run "localhost:5000/ferry@$DIGEST" linux/arm64
-      - name: Switch a source-built deployment to the candidate
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: scripts/image-smoke.sh upgrade "localhost:5000/ferry@$DIGEST"
-      - name: Package deployment bundle and candidate record
-        env:
-          DIGEST: ${{ steps.verify.outputs.digest }}
-        run: |
-          set -eu
-          candidate="$RUNNER_TEMP/candidate"
-          bundle="$RUNNER_TEMP/bundle/ferry"
-          mkdir -p "$bundle/scripts"
-          cp compose.yaml .env.example "$bundle/"
-          cp scripts/ferry-data.sh "$bundle/scripts/"
-          chmod 755 "$bundle/scripts/ferry-data.sh"
-          tar -C "$RUNNER_TEMP/bundle" --owner=0 --group=0 --numeric-owner -czf "$candidate/ferry-deploy.tar.gz" ferry
-          jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg run "$GITHUB_RUN_ID" --arg digest "$DIGEST" \
-            '{commit: $commit, ref: $ref, ci_run_id: $run, image_digest: $digest, platforms: ["linux/amd64", "linux/arm64"]}' \
-            >"$candidate/candidate.json"
-          (cd "$candidate" && sha256sum ferry-image.oci.tar ferry-deploy.tar.gz candidate.json >SHA256SUMS)
-          cat "$candidate/candidate.json" "$candidate/SHA256SUMS"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ferry-candidate
-          path: ${{ runner.temp }}/candidate/
-          if-no-files-found: error
-
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Check out the exact Android candidate
+        id: head
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: Xalalau/ferry
+          ref: ${{ inputs.source_sha }}
+          path: head
+          persist-credentials: false
+      - name: Check out the exact upstream Before
+        id: base
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: max1874/ferry
+          ref: b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd
+          path: base
+          persist-credentials: false
+      - name: Check out this exact validation harness
+        id: review
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          path: review
+          persist-credentials: false
+      - name: Verify sources and install only the baseline test fixture
+        id: prepare
+        env:
+          ACTUAL_HEAD: ${{ steps.head.outputs.commit }}
+          ACTUAL_BASE: ${{ steps.base.outputs.commit }}
+          ACTUAL_REVIEW: ${{ steps.review.outputs.commit }}
+        run: python3 review/theme-validation/android-result-actions/prepare.py
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -148,33 +62,40 @@ jobs:
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
         with:
-          # The default also installs the obsolete `tools` package, which the SDK
-          # repository no longer serves.
           packages: platform-tools
       - name: Android SDK 37
+        id: sdk
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
-      - name: Android tests, lint and debug APK
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
-
-  ios:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Xcode identity
+      - name: Candidate unit and UI tests, lint, debug build and native captures
+        id: head_checks
+        working-directory: head/android
+        env:
+          FERRY_SCREENSHOTS: /tmp/ferry-result-actions-head
+          FERRY_RESULT_ACTIONS_BASELINE: '0'
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
-          xcodebuild -version
-      - name: iOS unit tests
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --no-configuration-cache --max-workers=2 --console=plain 2>&1 | tee "$RUNNER_TEMP/ferry-android-result-actions-evidence/head-gradle.log"
+      - name: Render and document the exact upstream behavior
+        id: base_tests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.sdk.outcome == 'success' }}
+        working-directory: base/android
+        env:
+          FERRY_SCREENSHOTS: /tmp/ferry-result-actions-base
+          FERRY_RESULT_ACTIONS_BASELINE: '1'
         run: |
-          xcodebuild test \
-            -project ios/Ferry/Ferry.xcodeproj \
-            -scheme Ferry \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests \
-            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData"
-      - name: Property lists
-        run: |
-          plutil -lint ios/Ferry/Ferry/Info.plist
-          plutil -lint ios/Ferry/FerryUITests/Info.plist
-          plutil -lint ios/ExportOptions.plist.example
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests com.max1874.ferry.ResultMessageActionsUiTest --no-daemon --no-configuration-cache --max-workers=2 --console=plain 2>&1 | tee "$RUNNER_TEMP/ferry-android-result-actions-evidence/base-gradle.log"
+      - name: Collect original captures and verify factual receipts
+        if: ${{ always() }}
+        env:
+          BASE_OUTCOME: ${{ steps.base_tests.outcome }}
+          HEAD_OUTCOME: ${{ steps.head_checks.outcome }}
+        run: python3 review/theme-validation/android-result-actions/collect.py
+      - name: Upload review evidence even when a gate fails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ferry-android-result-actions-${{ inputs.source_sha }}
+          path: ${{ runner.temp }}/ferry-android-result-actions-evidence/
+          if-no-files-found: error
+          retention-days: 14
