@@ -17,9 +17,9 @@ jobs:
     timeout-minutes: 30
     env:
       # Fill both placeholders from final fork main immediately before dispatch.
-      FERRY_SOURCE_COMMIT: cbe081898eb4d862aa690b32095c8f095efef7ee
+      FERRY_SOURCE_COMMIT: de76d32af5e707daa8d3dc535145874fa39276d1
       FERRY_SOURCE_REF: refs/heads/main
-      FERRY_ANDROID_TREE: 9a857e3f1ad4960b182a265c6d7301fa33d75dc5
+      FERRY_ANDROID_TREE: 61df0658fd3c0e4f39944a09047354b70e6f5b49
       FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
