@@ -69,9 +69,10 @@ import UIKit
                     XCTAssertTrue(owner.buttons["selection-actions"].label.contains("Copied 1 messages"))
                 }
                 owner.buttons["recall-selected"].tap()
-                try require(app.buttons["Delete"].firstMatch)
-                try tapVisible("Cancel", in: app)
+                try cancelDeleteConfirmation(in: app)
                 try require(chosen); XCTAssertTrue(chosen.isSelected)
+                XCTAssertEqual(owner.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND selected == true")).count, 1)
+                try require(row)
                 owner.buttons["cancel-selection"].tap()
                 try requireGone(owner.buttons["cancel-selection"])
                 try require(row)
@@ -243,9 +244,20 @@ import UIKit
         XCTAssertEqual(app.textViews["message-input"].value as? String, draft)
     }
     private func dismissMenu(in app: XCUIApplication) { app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.70)).tap() }
-    private func tapVisible(_ label: String, in app: XCUIApplication) throws {
-        let target = app.buttons.matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex.first { $0.isHittable }
-        try XCTUnwrap(target).tap()
+    private func cancelDeleteConfirmation(in app: XCUIApplication) throws {
+        let confirmation = app.sheets["Delete 1 selected message from all devices?"]
+        let delete = confirmation.buttons["Delete"]
+        try requireHittable(delete)
+        let cancel = confirmation.buttons["Cancel"]
+        if cancel.exists {
+            try requireHittable(cancel); cancel.tap()
+        } else {
+            // A native popover omits Cancel and supplies an accessible outside-dismiss region.
+            let dismiss = app.otherElements["PopoverDismissRegion"]
+            try requireHittable(dismiss); dismiss.tap()
+        }
+        try requireGone(delete)
+        try requireGone(confirmation)
     }
     private func reveal(_ element: XCUIElement, in app: XCUIApplication, earlier: Bool = false) throws {
         for _ in 0..<7 {
