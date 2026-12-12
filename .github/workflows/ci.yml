@@ -1,4 +1,4 @@
-name: Android final fork main Release review APK
+name: Android pinned integration candidate Release review APK
 
 on:
   workflow_dispatch:
@@ -16,18 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Fill both placeholders from final fork main immediately before dispatch.
+      # Pin the integration candidate; final remote main verification is a separate delivery gate.
       FERRY_SOURCE_COMMIT: de76d32af5e707daa8d3dc535145874fa39276d1
-      FERRY_SOURCE_REF: refs/heads/main
+      FERRY_SOURCE_REF: refs/heads/work/ferry-result-actions-main-integration
       FERRY_ANDROID_TREE: 61df0658fd3c0e4f39944a09047354b70e6f5b49
       FERRY_TEST_CERTIFICATE_SHA256: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: refs/heads/main
+          ref: refs/heads/work/ferry-result-actions-main-integration
           persist-credentials: false
-      - name: Verify source checkout
+      - name: Verify exact integration candidate checkout
         env:
           CHECKED_OUT_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
@@ -36,10 +36,10 @@ jobs:
           from pathlib import Path
           assert os.environ["GITHUB_REPOSITORY"]=="Xalalau/ferry", "Expected the fork repository"
           assert os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch", "Manual dispatch is required"
-          assert os.environ["FERRY_SOURCE_REF"]=="refs/heads/main"
-          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_SOURCE_COMMIT"]), "Fill the final main SHA first"
-          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_ANDROID_TREE"]), "Fill the final Android tree SHA first"
-          assert os.environ["CHECKED_OUT_COMMIT"]==os.environ["FERRY_SOURCE_COMMIT"], "Fork main moved or does not match the pinned final commit"
+          assert os.environ["FERRY_SOURCE_REF"]=="refs/heads/work/ferry-result-actions-main-integration"
+          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_SOURCE_COMMIT"]), "Fill the exact integration candidate SHA first"
+          assert re.fullmatch(r"[0-9a-f]{40}",os.environ["FERRY_ANDROID_TREE"]), "Fill the exact candidate Android tree SHA first"
+          assert os.environ["CHECKED_OUT_COMMIT"]==os.environ["FERRY_SOURCE_COMMIT"], "Integration candidate moved or does not match the pinned commit"
           repo=Path(os.environ["GITHUB_WORKSPACE"])
           inputs={}
           for path in sorted((repo/"android").rglob("*")):
@@ -51,7 +51,7 @@ jobs:
               inputs[relative.as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
           assert inputs,"No Android build inputs found"
           (Path(os.environ["RUNNER_TEMP"])/"ferry-release-build-inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
-          print("Final fork main checkout verified; "+str(len(inputs))+" Android input hashes recorded.")
+          print("Exact integration candidate checkout verified; "+str(len(inputs))+" Android input hashes recorded. Final main verification remains pending.")
           PY
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
@@ -109,7 +109,7 @@ jobs:
           elements=metadata["elements"]
           assert len(elements)==1,elements
           built=repo/"android/app/build/outputs/apk/release"/elements[0]["outputFile"]
-          apk_name="ferry-final-main-release-"+source[:12]+".apk"
+          apk_name="ferry-release-"+source[:12]+".apk"
           apk=out/apk_name
           apk.write_bytes(built.read_bytes())
           apk_sha256=hashlib.sha256(apk.read_bytes()).hexdigest()
@@ -176,12 +176,22 @@ jobs:
           record={
               "repository":"Xalalau/ferry",
               "source_ref":os.environ["FERRY_SOURCE_REF"],
-              "final_main_commit":source,
-              "main_checkout_verified":True,
+              "candidate_commit":source,
+              "candidate_checkout_verified":True,
+              "delivery_status":"blocked_pending_final_main_verification",
+              "final_main_verification":{
+                  "status":"pending",
+                  "required_receipt":"final-main-verification.json",
+                  "required_remote_ref":"Xalalau/ferry refs/heads/main",
+                  "required_remote_commit":source,
+                  "exact_commit_match_required":True,
+                  "android_tree_match_alone_is_insufficient":True,
+                  "source_change_requires_rebuild":True
+              },
               "source_commit":source,
               "checked_out_commit":checkout,
               "android_tree":os.environ["FERRY_ANDROID_TREE"],
-              "android_tree_pin_origin":"Operator verifies this Git tree with final fork main before dispatch and at delivery; the job records and compares all Android build input hashes.",
+              "android_tree_pin_origin":"Operator verifies this Git tree against the pinned integration candidate before dispatch; the job records and compares all Android build input hashes. Delivery separately requires remote main to match the full source commit.",
               "workflow_commit":os.environ["GITHUB_SHA"],
               "workflow_ref":os.environ["GITHUB_REF"],
               "workflow_path_ref":os.environ.get("GITHUB_WORKFLOW_REF",""),
@@ -226,22 +236,37 @@ jobs:
           }
           (out/"provenance.json").write_text(json.dumps(record,indent=2)+"\n")
           (out/"README.md").write_text(
-              "# Ferry Android Release Test APK — final fork main\n\n"
-              "Source: Xalalau/ferry refs/heads/main at "+source+".\n"
-              "The main checkout matched this pinned final commit before any build or signing.\n"
+              "# Ferry Android Release review APK — integration candidate\n\n"
+              "[简体中文](README.zh-Hans.md)\n\n"
+              "Source: Xalalau/ferry "+os.environ["FERRY_SOURCE_REF"]+" at "+source+".\n"
+              "The integration checkout matched this exact pinned commit before any build or signing. This does not verify or promote fork main.\n"
               "Build variant: release. Debuggable: false. Minimum Android API: 26 (Android 8.0).\n"
+              "Final main verification: pending. Do not deliver this as the final-main APK until a separate final-main-verification.json receipt confirms that remote Xalalau/ferry refs/heads/main equals the exact source commit above. A matching Android tree alone is insufficient. If the final source commit changes, this artifact is superseded and must be rebuilt from that commit.\n"
               "This artifact contains the APK and public build evidence only.\n"
               "The APK uses a dedicated, persistent review-only test Release identity, not a production key. It uses the same public signing certificate as the earlier 53947e7 Release APK and cannot update the earlier Debug APKs in place.\n"
-              "The checkout commit, existing Debug unit tests, Release lint/build, APK signature/certificate, non-debuggable flag, alignment and digest were verified during the job.\n"
+              "The candidate checkout commit, Debug unit tests, Release lint/build, APK signature/certificate, non-debuggable flag, alignment and digest were verified during the job.\n"
           )
-          allowed={apk_name,"test-summary.json","lint-summary.json","signature-verification.txt","alignment-verification.txt","apk-badging.txt","provenance.json","README.md","certificate-fingerprint.txt","source-inputs.json"}
+          (out/"README.zh-Hans.md").write_text(
+              "# Ferry Android Release 审查 APK — 集成候选版本\n\n"
+              "[English](README.md)\n\n"
+              "源版本：Xalalau/ferry "+os.environ["FERRY_SOURCE_REF"]+"，提交 "+source+"。\n"
+              "构建或签名前，集成分支的检出版本已与此精确固定提交核对一致。这不代表已验证或推进 fork 的 main。\n"
+              "构建变体：release。可调试：否。最低 Android API：26（Android 8.0）。\n"
+              "最终 main 验证：待完成。只有单独的 final-main-verification.json 收据确认远端 Xalalau/ferry refs/heads/main 与上述源提交完全一致后，才可将此 APK 作为最终 main 的 APK 交付。仅 Android 树一致并不充分。如果最终源提交发生变化，此制品即被取代，必须从该提交重新构建。\n"
+              "此制品仅包含 APK 和公开构建证据。\n"
+              "APK 使用专用且持久的审查测试 Release 签名身份，不是生产密钥。其公开签名证书与此前 53947e7 Release APK 相同，不能直接覆盖此前的 Debug APK。\n"
+              "本次运行已验证候选检出提交、Debug 单元测试、Release lint/构建、APK 签名及证书、不可调试标志、对齐和摘要。\n"
+          )
+          allowed={apk_name,"test-summary.json","lint-summary.json","signature-verification.txt","alignment-verification.txt","apk-badging.txt","provenance.json","README.md","README.zh-Hans.md","certificate-fingerprint.txt","source-inputs.json"}
           assert {p.name for p in out.iterdir()}==allowed,"Unexpected artifact file"
           names=sorted(p.name for p in out.iterdir() if p.is_file() and p.name!="SHA256SUMS")
           (out/"SHA256SUMS").write_text("".join(hashlib.sha256((out/name).read_bytes()).hexdigest()+"  "+name+"\n" for name in names))
           print(json.dumps(record,indent=2))
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
-              summary.write("## Ferry final fork main Android Release test APK\n\n")
-              summary.write("- Final fork main commit: "+source+"\n")
+              summary.write("## Ferry Android Release review APK — integration candidate\n\n")
+              summary.write("- Candidate source ref: "+os.environ["FERRY_SOURCE_REF"]+"\n")
+              summary.write("- Exact candidate commit: "+source+"\n")
+              summary.write("- Delivery blocked: a separate final-main-verification.json must confirm remote main equals this full commit. A changed source requires a new build; Android tree equality alone is insufficient.\n")
               summary.write("- Android tree pin: "+os.environ["FERRY_ANDROID_TREE"]+"\n")
               summary.write("- APK: "+apk_name+"\n")
               summary.write("- SHA-256: "+apk_sha256+"\n")
@@ -264,7 +289,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ferry-final-main-release-${{ env.FERRY_SOURCE_COMMIT }}
+          name: ferry-release-${{ env.FERRY_SOURCE_COMMIT }}
           path: ${{ runner.temp }}/ferry-review-release-artifact/
           if-no-files-found: error
           retention-days: 14
