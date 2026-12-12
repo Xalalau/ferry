@@ -7,6 +7,7 @@ import UIKit
     private let alpha = "Harbor alpha", beta = "Harbor beta", file = "harbor-checklist.txt"
     private let draft = "Keep this draft while browsing results."
     private var scenes: [String: String] = [:]
+    private var lastInteraction: [String: Any] = [:]
     override func setUpWithError() throws { continueAfterFailure = false }
     @MainActor override func tearDown() async throws {
         let app = XCUIApplication()
@@ -18,6 +19,7 @@ import UIKit
         try attach(["kind": "result-ui-diagnostic", "role": role, "test_method": name,
                     "failures_before_teardown": testRun?.failureCount ?? -1,
                     "keyboard_present": app.keyboards.firstMatch.exists,
+                    "last_interaction": lastInteraction,
                     "accessibility_tree": app.debugDescription], name: diagnostic + "-state")
         app.terminate()
     }
@@ -33,7 +35,7 @@ import UIKit
             try reveal(row, in: app)
             try capture(theme + "-" + context + "-list", in: app)
             if role == "after" {
-                row.press(forDuration: 1)
+                try openContextMenu(on: row)
                 try require(app.buttons["select-message-from-menu"])
                 try require(app.buttons["forward-message"])
                 try require(app.buttons["recall-message"])
@@ -47,7 +49,7 @@ import UIKit
                 }
                 XCTAssertFalse(owner.buttons["cancel-selection"].exists, "A context menu does not select or navigate.")
                 try capture(theme + "-" + context + "-menu", in: app)
-                app.buttons["select-message-from-menu"].tap()
+                try tap(app.buttons["select-message-from-menu"])
                 try require(owner.buttons["cancel-selection"])
                 let chosen = selection(context == "types" ? file : alpha, in: owner)
                 try require(chosen)
@@ -58,22 +60,23 @@ import UIKit
                 let go = owner.buttons["Go to message"].firstMatch
                 try require(go); XCTAssertFalse(go.isEnabled)
                 try capture(theme + "-" + context + "-selection", in: app)
-                owner.buttons["selection-actions"].tap()
+                try tap(owner.buttons["selection-actions"])
                 try require(app.buttons["copy-selected"])
                 if context == "types" {
                     XCTAssertFalse(app.buttons["copy-selected"].isEnabled, "Copy must not omit a selected file.")
                     dismissMenu(in: app)
                 } else {
                     XCTAssertTrue(app.buttons["copy-selected"].isEnabled)
-                    app.buttons["copy-selected"].tap()
-                    XCTAssertTrue(owner.buttons["selection-actions"].label.contains("Copied 1 messages"))
+                    try tapNativeMenuAction(.copy, in: app)
+                    try requireGone(app.buttons["copy-selected"])
+                    try requireLabel(owner.buttons["selection-actions"], contains: "Copied 1 messages")
                 }
-                owner.buttons["recall-selected"].tap()
+                try tap(owner.buttons["recall-selected"])
                 try cancelDeleteConfirmation(in: app)
                 try require(chosen); XCTAssertTrue(chosen.isSelected)
                 XCTAssertEqual(owner.buttons.matching(NSPredicate(format: "identifier == 'select-message' AND selected == true")).count, 1)
                 try require(row)
-                owner.buttons["cancel-selection"].tap()
+                try tap(owner.buttons["cancel-selection"])
                 try requireGone(owner.buttons["cancel-selection"])
                 try require(row)
             }
@@ -90,24 +93,24 @@ import UIKit
         guard role == "after" else { XCTFail("This method belongs to After."); return }
         let app = try connect()
         let favorites = try open("favorites", in: app); try select(alpha, in: app, owner: favorites)
-        favorites.buttons["selection-actions"].tap()
-        try require(app.buttons["favorite-selected"]); app.buttons["favorite-selected"].tap()
+        try tap(favorites.buttons["selection-actions"])
+        try require(app.buttons["favorite-selected"]); try tapNativeMenuAction(.favorite, in: app)
         try require(app.navigationBars["Remove from favorites"])
-        app.buttons["Apply"].tap()
-        try require(app.buttons["Remove favorites"]); app.buttons["Remove favorites"].tap()
+        try tap(app.navigationBars["Remove from favorites"].buttons["Apply"])
+        try require(app.buttons["Remove favorites"]); try tap(app.buttons["Remove favorites"])
         try require(app.staticTexts["1 of 1 confirmed."], timeout: 15)
         try capture("light-favorites-unfavorite-receipt", in: app)
-        app.navigationBars["Remove from favorites"].buttons["Done"].tap()
+        try tap(app.navigationBars["Remove from favorites"].buttons["Done"])
         try require(favorites.buttons["cancel-selection"])
         XCTAssertFalse(selection(alpha, in: favorites).exists)
         XCTAssertFalse(favorites.buttons["selection-actions"].isEnabled)
-        favorites.buttons["cancel-selection"].tap()
+        try tap(favorites.buttons["cancel-selection"])
         try close("favorites", in: app); try assertDraft(in: app)
 
         let search = try open("search", in: app); try select(alpha, in: app, owner: search)
         let query = search.textFields["Message text, link or filename"]
         try reveal(query, in: app, earlier: true)
-        replace(query, with: "Unrelated")
+        try replace(query, with: "Unrelated")
         try requireGone(search.buttons["cancel-selection"])
         query.typeText("\n")
         try require(message("Unrelated original", in: search))
@@ -116,35 +119,35 @@ import UIKit
         try close("search", in: app); try assertDraft(in: app)
 
         let tags = try open("tags", in: app); try select(alpha, in: app, owner: tags)
-        tags.buttons["selection-actions"].tap(); app.buttons["tag-selected"].tap()
+        try tap(tags.buttons["selection-actions"]); try tapNativeMenuAction(.tags, in: app)
         try require(app.navigationBars["Tags"])
         let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'selected-tag-' AND label CONTAINS 'Work'")).firstMatch
-        try requireHittable(work); work.tap()
-        try require(app.buttons["Remove from all selected"]); app.buttons["Remove from all selected"].tap()
+        try tap(work)
+        try require(app.buttons["Remove from all selected"]); try tapNativeMenuAction(.removeTag, in: app)
         try require(app.staticTexts["1 of 1 confirmed."], timeout: 15)
         try capture("light-tags-removal-receipt", in: app)
-        app.navigationBars["Tags"].buttons["Done"].tap()
+        try tap(app.navigationBars["Tags"].buttons["Done"])
         try require(tags.buttons["cancel-selection"])
         XCTAssertFalse(selection(alpha, in: tags).exists)
         XCTAssertFalse(tags.buttons["selection-actions"].isEnabled)
-        tags.buttons["cancel-selection"].tap()
+        try tap(tags.buttons["cancel-selection"])
         try close("tags", in: app); try assertDraft(in: app)
 
         let replies = try open("search", in: app)
         try reveal(message(beta, in: replies), in: app)
-        message(beta, in: replies).press(forDuration: 1)
-        app.buttons["edit-message"].tap()
+        try openContextMenu(on: message(beta, in: replies))
+        try tap(app.buttons["edit-message"])
         try require(app.textViews["edit-message-text"])
-        replace(app.textViews["edit-message-text"], with: "Unsaved result edit")
-        app.navigationBars["Edit text"].buttons["Cancel"].tap()
+        try replace(app.textViews["edit-message-text"], with: "Unsaved result edit")
+        try tap(app.navigationBars["Edit text"].buttons["Cancel"])
         try requireGone(app.textViews["edit-message-text"])
         try require(app.navigationBars["Search"]); try require(message(beta, in: replies))
-        message(beta, in: replies).press(forDuration: 1)
-        try require(app.buttons["Reply"].firstMatch); app.buttons["Reply"].firstMatch.tap()
+        try openContextMenu(on: message(beta, in: replies))
+        try require(app.buttons["Reply"].firstMatch); try tap(app.buttons["Reply"].firstMatch)
         try requireGone(app.navigationBars["Search"]); try require(app.buttons["Cancel reply"])
         try assertDraft(in: app)
         try capture("light-search-explicit-reply", in: app)
-        app.buttons["Cancel reply"].tap(); try assertDraft(in: app)
+        try tap(app.buttons["Cancel reply"]); try assertDraft(in: app)
         try attach(["kind": "result-scope-journey", "role": role, "passed": true,
                     "checks": ["unfavorite-removes-only-selected-result", "own-ack-retained", "query-retires-selection",
                                "tag-removal-prunes-selection", "edit-cancel-stays-in-results", "reply-explicitly-navigates",
@@ -157,14 +160,14 @@ import UIKit
         app.launch()
         let server = try XCTUnwrap(Bundle(for: Self.self).object(forInfoDictionaryKey: "FERRY_UI_SERVER") as? String)
         try require(app.textFields["server-address"])
-        replace(app.textFields["server-address"], with: server)
-        replace(app.textFields["device-name"], with: "Result actions iPhone")
-        app.buttons["connect-device"].tap()
+        try replace(app.textFields["server-address"], with: server)
+        try replace(app.textFields["device-name"], with: "Result actions iPhone")
+        try tap(app.buttons["connect-device"])
         try require(app.buttons["open-menu"], timeout: 20)
         try require(app.textViews["message-input"])
-        replace(app.textViews["message-input"], with: draft)
-        app.buttons["open-menu"].tap()
-        try require(app.buttons["close-menu"]); app.buttons["close-menu"].tap()
+        try replace(app.textViews["message-input"], with: draft)
+        try tap(app.buttons["open-menu"])
+        try require(app.buttons["close-menu"]); try tap(app.buttons["close-menu"])
         try requireGone(app.buttons["close-menu"])
         // Closing navigation may restore the composer's focus. Its draft, not keyboard dismissal,
         // is the invariant required before entering a result surface.
@@ -186,23 +189,21 @@ import UIKit
         let owner: XCUIElement
         switch context {
         case "favorites":
-            try requireHittable(app.buttons["Favorites"].firstMatch)
-            app.buttons["Favorites"].firstMatch.tap()
+            try tap(app.buttons["Favorites"].firstMatch)
             owner = try presentedResults("Favorites", in: app)
         case "search":
-            app.buttons["Search"].firstMatch.tap()
+            try tap(app.buttons["Search"].firstMatch)
             owner = try presentedResults("Search", in: app)
             let query = owner.textFields["Message text, link or filename"]
-            try require(query); replace(query, with: "Harbor"); query.typeText("\n")
+            try require(query); try replace(query, with: "Harbor"); query.typeText("\n")
         case "tags":
-            try requireHittable(app.buttons["timeline-tag-filter"], timeout: 15)
-            app.buttons["timeline-tag-filter"].tap()
-            try require(app.buttons["Work"].firstMatch); app.buttons["Work"].firstMatch.tap()
+            try tap(app.buttons["timeline-tag-filter"], timeout: 15)
+            try require(app.buttons["Work"].firstMatch); try tap(app.buttons["Work"].firstMatch)
             dismissMenu(in: app)
             owner = app // Inline filters replace the timeline rows; they do not present a sheet.
         case "types":
-            app.buttons["timeline-filter"].tap()
-            try require(app.buttons["Files"].firstMatch); app.buttons["Files"].firstMatch.tap()
+            try tap(app.buttons["timeline-filter"])
+            try require(app.buttons["Files"].firstMatch); try tap(app.buttons["Files"].firstMatch)
             dismissMenu(in: app)
             owner = app
         default: XCTFail("Unknown context"); throw Failure.missing
@@ -212,21 +213,20 @@ import UIKit
     }
     private func close(_ context: String, in app: XCUIApplication) throws {
         if context == "favorites" || context == "search" {
-            try requireHittable(app.buttons["Back to timeline"])
-            app.buttons["Back to timeline"].tap()
+            try tap(app.buttons["Back to timeline"])
             try requireGone(app.navigationBars[context == "favorites" ? "Favorites" : "Search"])
         } else {
             let filter = app.buttons[context == "tags" ? "timeline-tag-filter" : "timeline-filter"]
-            try requireHittable(filter); filter.tap()
+            try tap(filter)
             let all = app.buttons[context == "tags" ? "All tags" : "All"].firstMatch
-            try require(all); all.tap(); dismissMenu(in: app)
+            try require(all); try tap(all); dismissMenu(in: app)
         }
         try requireHittable(app.buttons["open-menu"]); try assertDraft(in: app)
     }
     private func select(_ text: String, in app: XCUIApplication, owner: XCUIElement) throws {
         let row = message(text, in: owner)
-        try reveal(row, in: app); row.press(forDuration: 1)
-        try require(app.buttons["select-message-from-menu"]); app.buttons["select-message-from-menu"].tap()
+        try reveal(row, in: app); try openContextMenu(on: row)
+        try require(app.buttons["select-message-from-menu"]); try tap(app.buttons["select-message-from-menu"])
         try require(owner.buttons["cancel-selection"])
         XCTAssertTrue(selection(text, in: owner).isSelected)
     }
@@ -243,6 +243,67 @@ import UIKit
         try require(app.textViews["message-input"])
         XCTAssertEqual(app.textViews["message-input"].value as? String, draft)
     }
+    private func tap(_ element: XCUIElement, timeout: TimeInterval = 8) throws {
+        try requireHittable(element, timeout: timeout)
+        lastInteraction = ["kind": "native-element-tap", "identifier": element.identifier,
+                           "label": element.label, "frame": NSStringFromCGRect(element.frame)]
+        lastInteraction["hittable_before_tap"] = true
+        element.tap()
+    }
+    private func openContextMenu(on element: XCUIElement) throws {
+        try requireHittable(element)
+        lastInteraction = ["kind": "native-context-menu-long-press", "identifier": element.identifier,
+                           "label": element.label, "frame": NSStringFromCGRect(element.frame)]
+        element.press(forDuration: 1)
+    }
+    private enum NativeMenuAction: String {
+        case copy = "copy-selected", favorite = "favorite-selected", tags = "tag-selected"
+        case removeTag = "Remove from all selected"
+    }
+    private func tapNativeMenuAction(_ action: NativeMenuAction, in app: XCUIApplication) throws {
+        let attribute = action == .removeTag ? "label" : "identifier"
+        let predicate = NSPredicate(format: "%K == %@", attribute, action.rawValue)
+        try require(app.buttons.matching(predicate).firstMatch)
+        let menus = app.collectionViews.allElementsBoundByIndex.filter { $0.buttons.matching(predicate).count > 0 }
+        guard menus.count == 1, let menu = menus.first else {
+            XCTFail("Exactly one presented native menu must own this allowlisted action"); throw Failure.invalidMenu
+        }
+        let items = menu.buttons.matching(predicate)
+        let cells = menu.cells.allElementsBoundByIndex.filter { $0.buttons.matching(predicate).count > 0 }
+        guard items.count == 1, cells.count == 1, let cell = cells.first else {
+            XCTFail("The native menu action and owning cell must be unique"); throw Failure.invalidMenu
+        }
+        let item = items.firstMatch
+        guard item.isEnabled else { XCTFail("The native menu action must be enabled"); throw Failure.invalidMenu }
+        let itemFrame = item.frame, cellFrame = cell.frame
+        let menuFrame = menu.frame, windowFrame = app.frame
+        lastInteraction = ["kind": "single-native-menu-frame-tap", "selector_attribute": attribute,
+                           "selector_value": action.rawValue, "identifier": item.identifier,
+                           "label": item.label, "item_frame": NSStringFromCGRect(itemFrame),
+                           "cell_frame": NSStringFromCGRect(cellFrame), "menu_frame": NSStringFromCGRect(menuFrame),
+                           "window_frame": NSStringFromCGRect(windowFrame), "ax_hittable": item.isHittable]
+        for frame in [itemFrame, cellFrame, menuFrame, windowFrame] {
+            guard frame.width > 0, frame.height > 0,
+                  [frame.minX, frame.minY, frame.width, frame.height].allSatisfy({ $0.isFinite }) else {
+                XCTFail("Invalid native menu geometry"); throw Failure.invalidFrame
+            }
+        }
+        guard windowFrame.contains(itemFrame), menuFrame.contains(itemFrame), cellFrame.contains(itemFrame) else {
+            XCTFail("The identified action must lie inside its native menu cell and app window")
+            throw Failure.invalidFrame
+        }
+        lastInteraction["observed_center"] = ["x": itemFrame.midX, "y": itemFrame.midY]
+        // iOS 26.5 exposed an invalid AX activation point for this visible menu row.
+        // Send one physical tap relative to that exact row, without an AX tap or retry first.
+        item.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+    private func requireLabel(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 8) throws {
+        try require(element, timeout: timeout)
+        let matched = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in element.label.contains(text) }, object: element)
+        guard XCTWaiter.wait(for: [matched], timeout: timeout) == .completed else {
+            XCTFail("Missing expected action feedback: \(text)"); throw Failure.missing
+        }
+    }
     private func dismissMenu(in app: XCUIApplication) { app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.70)).tap() }
     private func cancelDeleteConfirmation(in app: XCUIApplication) throws {
         let confirmation = app.sheets["Delete 1 selected message from all devices?"]
@@ -250,11 +311,11 @@ import UIKit
         try requireHittable(delete)
         let cancel = confirmation.buttons["Cancel"]
         if cancel.exists {
-            try requireHittable(cancel); cancel.tap()
+            try tap(cancel)
         } else {
             // A native popover omits Cancel and supplies an accessible outside-dismiss region.
             let dismiss = app.otherElements["PopoverDismissRegion"]
-            try requireHittable(dismiss); dismiss.tap()
+            try tap(dismiss)
         }
         try requireGone(delete)
         try requireGone(confirmation)
@@ -266,7 +327,7 @@ import UIKit
         }
         try requireHittable(element)
     }
-    private enum Failure: Error { case missing, notHittable, remained }
+    private enum Failure: Error { case missing, notHittable, remained, invalidFrame, invalidMenu }
     private func require(_ element: XCUIElement, timeout: TimeInterval = 8) throws {
         guard element.waitForExistence(timeout: timeout) else { XCTFail("Missing element: \(element)"); throw Failure.missing }
     }
@@ -279,8 +340,8 @@ import UIKit
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !element.exists }, object: element)
         guard XCTWaiter.wait(for: [gone], timeout: timeout) == .completed else { XCTFail("Remained: \(element)"); throw Failure.remained }
     }
-    private func replace(_ field: XCUIElement, with value: String) {
-        field.tap()
+    private func replace(_ field: XCUIElement, with value: String) throws {
+        try tap(field)
         let existing = (field.value as? String)?.count ?? 0
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing) + value)
     }

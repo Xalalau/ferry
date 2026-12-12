@@ -260,21 +260,38 @@ case "$stage" in
       -only-testing:FerryTests FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   candidate-ui)
-    for mode in light dark; do
-      start_fixture "$role-$mode" "$candidate_derived"
-      xcrun simctl ui "$device" appearance "$mode"
-      method=testLightResultActions
-      if test "$mode" = dark; then method=testDarkResultActions; fi
-      run_xcode "results-ui-$mode" test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-        -derivedDataPath "$candidate_derived" -resultBundlePath "$output/results-ui-$mode.xcresult" \
-        "-only-testing:FerryUITests/MessageResultScreenshots/$method" FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+    modes=(light dark)
+    if test "$role" = after; then modes+=(scope); fi
+    ui_result=0
+    for mode in "${modes[@]}"; do
+      # Only this external process runs with the parent's errexit suspended.
+      # Each invocation starts a fresh bash with its own set -euo pipefail and EXIT cleanup.
+      set +e
+      bash "$support/run.sh" "candidate-ui-$mode" "$candidate_source"
+      invocation_result=$?
+      set -e
+      printf 'UI invocation %s exited %s\n' "$mode" "$invocation_result"
+      if test "$invocation_result" != 0 && test "$ui_result" = 0; then ui_result=$invocation_result; fi
     done
-    if test "$role" = before; then exit 0; fi
-    start_fixture "$role-scope" "$candidate_derived"
-    xcrun simctl ui "$device" appearance light
-    run_xcode results-ui-scope test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
-      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/results-ui-scope.xcresult" \
-      -only-testing:FerryUITests/MessageResultScreenshots/testScopeMutationsAndDraftPreservation FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
+    exit "$ui_result"
+    ;;
+  candidate-ui-light|candidate-ui-dark|candidate-ui-scope)
+    mode=${stage#candidate-ui-}
+    appearance=$mode
+    case "$mode" in
+      light) method=testLightResultActions ;;
+      dark) method=testDarkResultActions ;;
+      scope)
+        test "$role" = after
+        appearance=light
+        method=testScopeMutationsAndDraftPreservation
+        ;;
+    esac
+    start_fixture "$role-$mode" "$candidate_derived"
+    xcrun simctl ui "$device" appearance "$appearance"
+    run_xcode "results-ui-$mode" test-without-building -project "$candidate_source/ios/Ferry/Ferry.xcodeproj" "${common[@]}" \
+      -derivedDataPath "$candidate_derived" -resultBundlePath "$output/results-ui-$mode.xcresult" \
+      "-only-testing:FerryUITests/MessageResultScreenshots/$method" FERRY_UI_SERVER=http://127.0.0.1:42817 FERRY_UI_PASSWORD=
     ;;
   *) printf 'Unknown stage: %s\n' "$stage" >&2; exit 2 ;;
 esac
