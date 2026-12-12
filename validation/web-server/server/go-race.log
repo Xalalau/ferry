@@ -1,0 +1,16 @@
+go: downloading github.com/gen2brain/h265 v0.3.1
+go: downloading github.com/gen2brain/gav1d v0.4.1
+go: downloading golang.org/x/image v0.49.0
+go: downloading golang.org/x/sys v0.51.0
+go: downloading modernc.org/sqlite v1.57.0
+go: downloading modernc.org/libc v1.74.4
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/dustin/go-humanize v1.0.1
+go: downloading modernc.org/memory v1.11.0
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+ok  	github.com/max1874/ferry/cmd/ferry	1.069s
+ok  	github.com/max1874/ferry/cmd/ferry-export	1.230s
+ok  	github.com/max1874/ferry/internal/ferry	212.174s
+?   	github.com/max1874/ferry/internal/limits	[no test files]
+ok  	github.com/max1874/ferry/internal/webui	1.090s

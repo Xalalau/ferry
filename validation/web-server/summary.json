@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "scope": [
+    "server",
+    "web"
+  ],
+  "repository": "Xalalau/ferry",
+  "source_commit": "61a6b317017138796288a28dbf246aff407b5f9d",
+  "workflow_commit": "fe0107ecd5aceb5c9221b486bfc45ceb3a2c1534",
+  "run": {
+    "id": 48929463074,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48929463074",
+    "event": "workflow_dispatch",
+    "branch": "ci/filtered-message-actions-web",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-12T04:12:58Z",
+    "updated_at": "2026-12-12T04:23:09Z"
+  },
+  "server": {
+    "status": "completed",
+    "conclusion": "success",
+    "job_id": 150487882979,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48929463074/job/150487882979",
+    "started_at": "2026-12-12T04:13:02Z",
+    "completed_at": "2026-12-12T04:17:58Z",
+    "source_pin_verified": true,
+    "commands": [
+      "scripts/check-repo.sh",
+      "go test -race -count=1 -timeout=20m ./...",
+      "go vet ./..."
+    ],
+    "packages": [
+      {
+        "status": "ok",
+        "package": "github.com/max1874/ferry/cmd/ferry",
+        "detail": "1.069s"
+      },
+      {
+        "status": "ok",
+        "package": "github.com/max1874/ferry/cmd/ferry-export",
+        "detail": "1.230s"
+      },
+      {
+        "status": "ok",
+        "package": "github.com/max1874/ferry/internal/ferry",
+        "detail": "212.174s"
+      },
+      {
+        "status": "?",
+        "package": "github.com/max1874/ferry/internal/limits",
+        "detail": "[no test files]"
+      },
+      {
+        "status": "ok",
+        "package": "github.com/max1874/ferry/internal/webui",
+        "detail": "1.090s"
+      }
+    ],
+    "passed_packages": 4,
+    "packages_without_test_files": 1,
+    "individual_go_test_count": null,
+    "go_count_note": "The Go command did not emit per-test results; package results are reported without inventing a test total."
+  },
+  "web": {
+    "status": "completed",
+    "conclusion": "success",
+    "job_id": 150487883304,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48929463074/job/150487883304",
+    "started_at": "2026-12-12T04:13:02Z",
+    "completed_at": "2026-12-12T04:23:08Z",
+    "source_pin_verified": true,
+    "command": "FERRY_BIN=<packaged Ferry binary> node --test --test-reporter=tap --test-concurrency=1 internal/webui/*test.cjs scripts/*.test.cjs",
+    "tap_complete": true,
+    "totals": {
+      "tests": 306,
+      "suites": 0,
+      "pass": 306,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 504012.975066
+    },
+    "top_level_plan_end": 304,
+    "skip_details": [],
+    "failure_test_names": [],
+    "evidence": "web/web-tests.tap"
+  },
+  "evidence_files": [
+    {
+      "file": "server/go-race.log",
+      "bytes": 806,
+      "sha256": "55895d30cce95e8858b8cc3ef7f95adbca87fdc8198b508d19dc3f0a7ae0533e"
+    },
+    {
+      "file": "server/go-vet.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "server/repository.log",
+      "bytes": 146,
+      "sha256": "217ed1748260ad09b1d9c88703b1e22ed2f0fe85318c022cef80cc73df243aa1"
+    },
+    {
+      "file": "server/source-commit.txt",
+      "bytes": 41,
+      "sha256": "c5a9a332e3773652ec5171fc5cc9faa9968e3cc8698406928cb6ef6af4026ed7"
+    },
+    {
+      "file": "web/source-commit.txt",
+      "bytes": 41,
+      "sha256": "c5a9a332e3773652ec5171fc5cc9faa9968e3cc8698406928cb6ef6af4026ed7"
+    },
+    {
+      "file": "web/web-tests.tap",
+      "bytes": 85398,
+      "sha256": "374cb7e5f0bcd45d3b19ce9889bec04710f1c6df21df23b0d39b42fff5006643"
+    }
+  ],
+  "generated_at": "2026-12-12T04:24:19.236820+00:00"
+}

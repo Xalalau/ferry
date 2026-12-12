@@ -1,0 +1,716 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "run": {
+    "id": 48929410938,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48929410938",
+    "workflow_sha": "a746c56a97510c49ac8921beb23c2fb415bd7b7a",
+    "attempt": 1
+  },
+  "sources": {
+    "before": {
+      "repository": "max1874/ferry",
+      "sha": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "role": "exact upstream Before"
+    },
+    "after": {
+      "repository": "Xalalau/ferry",
+      "sha": "ea9dc17578677154689573fe11e9756049940079",
+      "role": "Android candidate After"
+    }
+  },
+  "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose FerryApp",
+  "physical_device_acceptance": false,
+  "visual_review": "pending human/agent inspection of original PNGs",
+  "checks": {
+    "before_product_unchanged": true,
+    "after_product_unchanged": true,
+    ":app:testDebugUnitTest": true,
+    ":app:lintDebug": true,
+    ":app:assembleDebug": true
+  },
+  "coverage": {
+    "before": 16,
+    "after": 32,
+    "paired": 16,
+    "before_only": 0,
+    "after_only": 16
+  },
+  "before": {
+    "step_outcome": "success",
+    "tests": {
+      "totals": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 1
+      },
+      "suites": [
+        {
+          "name": "com.max1874.ferry.ResultMessageActionsUiTest",
+          "xml_sha256": "c2821b3af7d1028e7984b1914c3d447779ef3b88dc4c46fe8e34f9e918d3fca3",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "issues": []
+    }
+  },
+  "after": {
+    "step_outcome": "success",
+    "tests": {
+      "totals": {
+        "tests": 373,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 52
+      },
+      "suites": [
+        {
+          "name": "com.max1874.ferry.ActionMenuIconsTest",
+          "xml_sha256": "2a679b93923f2f2eda2a5d1641dab03c3a2e6fe270fbb279cbde2d63fef6eb2b",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.AgentCommandsTest",
+          "xml_sha256": "d2eeb399cd3c37cd14fb34329d7726f1927d4e83f084f6934b9210aa955a32c8",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.AgentNotificationsTest",
+          "xml_sha256": "4c28e15c7ece88c89116abee4b5928ebb1a783e2645dca018d686717ba99314a",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.AgentProgressTest",
+          "xml_sha256": "de23bc7f35c0c2dfb8365aa6765cc1a37f8bcdd93aaa4944196bacd9d7e1f6d0",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.CameraFilesTest",
+          "xml_sha256": "0e5e88f9fe961703ff16f714ca758909234a8f51fa0120f1283ce229c8cffa8d",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ComposerDraftStoreTest",
+          "xml_sha256": "08edeec8369a52bdc375a12083b8415c746bd22bbe868379df69dd6c449e1bfb",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ComposerDraftViewModelTest",
+          "xml_sha256": "8c94ffc654963ad5f8e468e578ec9897bcdb216a877e601007de6fbfe327bfc1",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ComposerLayoutTest",
+          "xml_sha256": "5d7545977411005e325fe58380752c12f05f6ba6eeb430d1f89204efdc7a324c",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.DroppedFileTest",
+          "xml_sha256": "9b856b4b99c3e77fc9d3b505d319a83d8d7f381e88f3953a5dd7b7ed1650b550",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ExportManagerTest",
+          "xml_sha256": "c3a2082214f86bd6ffcfc1dd3eea48cd58a3676ba4eb7477b3df0c43a7ed7844",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryCipherTest",
+          "xml_sha256": "fde4399eabc924ddd600910d166799055f9f63764ff14aed126ed50f1c775a4c",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryClientTest",
+          "xml_sha256": "f565e0c8654fe77fcfeba6cf5ea2438f4f484b20c9fac34c10028f0ddd4eded7",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryComponentsUiTest",
+          "xml_sha256": "e7a3b5d3d461080f64cbf2e66d2d1dcdccdfa2c485c6b83529edbb9a350cf926",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryJsonTest",
+          "xml_sha256": "cc6bf110c3dea370c6d988e89ef8f5c5a74f73341907300d308e8c01090db481",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryThemeTest",
+          "xml_sha256": "e6a827876f9af5131be7dc9e8115b2f2753e5bde3667b2d910c949b0513bd9ce",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FerryViewModelTest",
+          "xml_sha256": "7224b66f653aa875a458b00056fdd56b7b36233fbde75c52d3580015e9cb3e34",
+          "tests": 107,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.FileTransferTest",
+          "xml_sha256": "9323c3aaebd9bfa7644636b90572420ba0732ec5fe6b393c306ddaf5c729cdbc",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.GalleryImageCacheTest",
+          "xml_sha256": "d396204a26e3d40d47c97d035bacdc3c51237dac1fe6beb2ebeb165222e440bc",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.GalleryReadPriorityTest",
+          "xml_sha256": "965d4a913d45e502070f2db37e14755b28c9b24a2bef82a0878c814241147004",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ImageLimitSettingsTest",
+          "xml_sha256": "f3c1da21ded80a9ca823b5d9b7cdd2f570b61476d22520652d27fe12fe2390f6",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ImagePreviewCacheTest",
+          "xml_sha256": "05f62feb216009914d0ac4450f689222e5aa15147a8336b9449393396a95492e",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ImageReadLaneTest",
+          "xml_sha256": "74003dfd7a7a1df2862503e640a5ac2c6c9c9f7ce527bda4d07e27f2b8cb1af1",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ImageZoomTest",
+          "xml_sha256": "e0759fd716f25b8125143f6cfc7195329e8d12094d4d6fa2d2544c227357871c",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.InlinePreviewOrientationTest",
+          "xml_sha256": "eb4835fefba039c1e36a140af21f3781edf3b50b0a77a275fb4dd831d3d2ed14",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.IntegrationTokensTest",
+          "xml_sha256": "ac614c72a7a5e5398b32ac548908b4bbd9122e2b2aa796d25a83288c12308b3b",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.JumpToLatestTest",
+          "xml_sha256": "c5678fabce0267d1c0b4056bf9c3f2d5789acc84f040a051ea165695ef40d04b",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.LastTimelineTest",
+          "xml_sha256": "859c3fa8d8065abb80294a0787689dd6f2cf7abb5c81f565ab9ae3ba40af7d58",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.LocalLockTest",
+          "xml_sha256": "556ff9960475e851ea3c84386a12163aca693ae2b7449d4226fc5b4db5b0acbf",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.MessageForwardTest",
+          "xml_sha256": "2bb8e42454f1452d45ac20449bd6f7616e5c5f63921b7f2edfd86d38977e4df9",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.MessageMarkdownTest",
+          "xml_sha256": "7bef1854dd54d371cd86924a1f04ff108de41b907a30e5fde845679974453402",
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.NativeExpiryContractTest",
+          "xml_sha256": "94d62d9c4f5be3fcde64105e1e15b8b14f723bc14800d65c562f5857cde9d3b4",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.NativeFilterContractTest",
+          "xml_sha256": "e92440698f6664b7fdfd2ff35dcbd49e88ab288d32c65be953f41c5081d42591",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.NativeTagsContractTest",
+          "xml_sha256": "71c19188cb6580e33e1613c59311dccd4694489614efc4928bfac4120b71ea10",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.NotificationsTest",
+          "xml_sha256": "c6bd78db10e60ddde8e02b4ca367a976d692de5f487c74dd61304ed45d9f2c8e",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.PhotoCropTest",
+          "xml_sha256": "de99368f34a18d2254679f0493eb95b6f4bd835b4d4f2b8541a7bf4f2ac27195",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.PlaybackMediaTest",
+          "xml_sha256": "3c71e0d79c879be1a19130ae420c5018f80795cc313061b9f3d6ed76c149ae8b",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.PreviewDismissalTest",
+          "xml_sha256": "ffff8e22009b97cccde57f7aad4d4f6188ef6e65ac5135051473cb17c870455d",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.PreviewMemoryTest",
+          "xml_sha256": "b0a61744515aaf4b51372755cca417098b78a0855ecec9613d789ec25fe164e8",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.RepliesTest",
+          "xml_sha256": "00c7092a03a240c45edf03123143fd9a30d680401c88e56dd915612279815355",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ResultMessageActionsTest",
+          "xml_sha256": "884b93a1080090c3cb13a9f9e836540cf28ed62d645064d562ed59d4091a34b0",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ResultMessageActionsUiTest",
+          "xml_sha256": "aefb62d3cae3555e82468ed3f434c596ea3e252e0937fbb3c7e3bfb560482eff",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.RowRecompositionTest",
+          "xml_sha256": "c88e2de25eec7ddaea525a6f354e6a90e2b854f322c2cf4ac0049239f5dbf940",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.SelectionActionsUiTest",
+          "xml_sha256": "6759649da76f2a8f7fcaebcacab01717605269433126e825cb38176fb1313237",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.SenderRunsTest",
+          "xml_sha256": "a140f8ba850955eb46b1b5f09d9098d8b6a188141b41e727096ace49cd1fec00",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ServerEndpointTest",
+          "xml_sha256": "226a6b47ed9ef996ebd48f0ab6221fe9f88fa650af021d976fb5b062fd7a6942",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.SiteLinkTest",
+          "xml_sha256": "7d05a5eed7ed3eb8e7353840985e16d7c88af49ee450016d027d8a502f4ddb1e",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.SystemDownloadsTest",
+          "xml_sha256": "a6f6f25703db47b27ecc23df3edd3446f153c1dda786feae9877b3d22c5f0cc9",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.TextHistoryTest",
+          "xml_sha256": "da5164e6b3be3a77fa2e880ee17ba6740143ba40be936e88862190e54eabdeb2",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.ThemeReviewUiTest",
+          "xml_sha256": "8c096ca41288f187b2f4e5928d237d9e4d1300672c452885160d7d98d7420cab",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.TimelineMuteTest",
+          "xml_sha256": "41998d983e67dfd710ac6d0d72b52f4cd2fd99d32ff9cb5ce41e455b462af9c5",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.TimelineRowsTest",
+          "xml_sha256": "50531ebf57556f412151a913229fa2f7a4c3cbe905932afadd6fa35efd47d175",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.max1874.ferry.YouTubeThumbnailTest",
+          "xml_sha256": "ad9a67bee5d4f8b1a3bb77b2ac67fd4d51050f903d307877f17e7732f327fcef",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "issues": []
+    },
+    "lint": {
+      "available": true,
+      "counts": {
+        "Warning": 40,
+        "Hint": 2
+      },
+      "issues": [
+        {
+          "id": "ExifInterface",
+          "severity": "Warning",
+          "message": "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead"
+        },
+        {
+          "id": "ExifInterface",
+          "severity": "Warning",
+          "message": "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead"
+        },
+        {
+          "id": "OldTargetApi",
+          "severity": "Warning",
+          "message": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        },
+        {
+          "id": "AndroidGradlePluginVersion",
+          "severity": "Warning",
+          "message": "A newer version of Gradle than 9.8.1 is available: 9.9.4"
+        },
+        {
+          "id": "GradleDependency",
+          "severity": "Warning",
+          "message": "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.11.0 is available: 2.11.1"
+        },
+        {
+          "id": "GradleDependency",
+          "severity": "Warning",
+          "message": "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.11.0 is available: 2.11.1"
+        },
+        {
+          "id": "ModifierParameter",
+          "severity": "Warning",
+          "message": "Optional Modifier parameter should have a default value of `Modifier`"
+        },
+        {
+          "id": "AutoboxingStateCreation",
+          "severity": "Hint",
+          "message": "Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        },
+        {
+          "id": "AutoboxingStateCreation",
+          "severity": "Hint",
+          "message": "Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        },
+        {
+          "id": "UnusedResources",
+          "severity": "Warning",
+          "message": "The resource `R.raw.autolink_java_license` appears to be unused"
+        },
+        {
+          "id": "UnusedResources",
+          "severity": "Warning",
+          "message": "The resource `R.raw.commonmark_java_license` appears to be unused"
+        },
+        {
+          "id": "UnusedResources",
+          "severity": "Warning",
+          "message": "The resource `R.raw.record_android_license` appears to be unused"
+        },
+        {
+          "id": "UnusedResources",
+          "severity": "Warning",
+          "message": "The resource `R.raw.tabler_icons_license` appears to be unused"
+        },
+        {
+          "id": "IconLauncherShape",
+          "severity": "Warning",
+          "message": "Launcher icon used as round icon did not have a circular shape"
+        },
+        {
+          "id": "ViewConstructor",
+          "severity": "Warning",
+          "message": "Custom view `PasteEditor` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `ViewGroup.isEmpty` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX function `createBitmap` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX function `createBitmap` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `SharedPreferences.edit` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        },
+        {
+          "id": "UseKtx",
+          "severity": "Warning",
+          "message": "Use the KTX extension function `String.toUri` instead?"
+        }
+      ],
+      "xml_sha256": "ac02f9926bc7bcb4cf91bc2494b7027fb06a04e31cb990d2532e6ccc24d32fc4"
+    }
+  },
+  "source_inputs_sha256": "075f495535bccc52582354a574ffa5d8d18846ad48bc2523ee4f5f457be82dbb",
+  "manifest_sha256": "71f4d4b93ff886b911856aa9ff5b138171682909f2db285383073cbd4cfcb6b3",
+  "errors": []
+}

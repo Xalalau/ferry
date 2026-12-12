@@ -1,0 +1,4345 @@
+{
+  "schema": 1,
+  "baseline": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+  "screenshots": [
+    {
+      "file": "after/desktop-dark-favorites-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 524,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 538.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 540.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 540.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 538,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 102028,
+      "sha256": "dfb0caaef6c6f38373dbb269b0049438f75160fd99fbec2bc7fe09e5e648c58d"
+    },
+    {
+      "file": "after/desktop-dark-favorites-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 524,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 538.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 540.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 540.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 538,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 90554,
+      "sha256": "b394491b9262a1ea55c04baf49cd3787fcb22e079c4f760fd62e062f88e35199"
+    },
+    {
+      "file": "after/desktop-dark-favorites-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 452,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 466.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 468.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 468.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 465,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 466,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 87423,
+      "sha256": "799ba8bd9173b475dc35973a0b4e6e2cb460df9342c05d3864ee7d9d6586ada2"
+    },
+    {
+      "file": "after/desktop-dark-favorites-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 452,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 466.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 468.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 468.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 465,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 466,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 80162,
+      "sha256": "9f0bc46876a8c7d7e584b1e56b37ed203c358f8dda380bae1c050f7e3bc83144"
+    },
+    {
+      "file": "after/desktop-dark-search-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 864,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 878.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 880.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 880.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 878,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 93561,
+      "sha256": "6895808824258094b3d5203ec990e1eaf0b7af41b3ce377a7b226a636f39aeab"
+    },
+    {
+      "file": "after/desktop-dark-search-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 864,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 878.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 880.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 880.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 878,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85708,
+      "sha256": "fe4f6f2d7657355d41b82baeab994350879669967cf9e5667b6c2548d71d8b8e"
+    },
+    {
+      "file": "after/desktop-dark-search-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 792,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 806.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 808.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 808.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 805,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 806,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 95072,
+      "sha256": "9b240b064e44c535d0c4c9ef6f1123a34ac44f0a252ac758f79e8e9b0fbadda1"
+    },
+    {
+      "file": "after/desktop-dark-search-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 792,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 806.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 808.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 808.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 805,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 806,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85901,
+      "sha256": "c9897ca3ace590d6cc36b3de6134f47ecd1375ce80170fbb6e2fc3185b86ec64"
+    },
+    {
+      "file": "after/desktop-dark-tags-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 91713,
+      "sha256": "2cd4dc6d0eeed85acf377461dcec42a6ce7d4697ac7231f9f4392d21138bf101"
+    },
+    {
+      "file": "after/desktop-dark-tags-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85037,
+      "sha256": "26d8940ec9c25198d30185fd8fe3b204e1a025bec22de0c0e0053b75c0e76036"
+    },
+    {
+      "file": "after/desktop-dark-tags-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 77407,
+      "sha256": "d03c5382543642f99546c38230dba479d8621247481dd66ebde14358239930d5"
+    },
+    {
+      "file": "after/desktop-dark-tags-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 74125,
+      "sha256": "efabb65a841ec107cf70260c2a418f7b73a4962790c026f2ead62a42237d1b67"
+    },
+    {
+      "file": "after/desktop-dark-types-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 56780,
+      "sha256": "2e5649769aa84386e35cf82f5a1fec7f7ec55111b48763ce14fc0b1e680e1d2b"
+    },
+    {
+      "file": "after/desktop-dark-types-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 52403,
+      "sha256": "fa83d0bcab9840c47fbbc6f58ed06a2add07dfa2953cb232669e5ef3a268e05b"
+    },
+    {
+      "file": "after/desktop-dark-types-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 49688,
+      "sha256": "607694fcd64681dabc4fe638979d7128e494c0bd046e6959aefb372477ce8068"
+    },
+    {
+      "file": "after/desktop-dark-types-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 46069,
+      "sha256": "2a55eac25485c222fc6e6e32bc23dd6738e8cff462c27d3c195c02f8982d8050"
+    },
+    {
+      "file": "after/desktop-light-favorites-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 524,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 538.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 540.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 540.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 538,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 102213,
+      "sha256": "b1d04bd9bf0697154ff074cd3e058d4c54581d0aeb9619b3e02c02f2368f94d4"
+    },
+    {
+      "file": "after/desktop-light-favorites-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 524,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 538.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 540.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 540.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 538,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 90038,
+      "sha256": "fc8eccaeccf0eeae57e8401a762e1e09a118ff7455fa73b5e8568920014695d3"
+    },
+    {
+      "file": "after/desktop-light-favorites-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 452,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 466.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 468.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 468.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 465,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 466,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 88280,
+      "sha256": "f46596b237d7560331886da873eca938bf1b68b8ead4f13eea71051e72f14425"
+    },
+    {
+      "file": "after/desktop-light-favorites-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 452,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 466.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 468.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 468.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 465,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 466,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 79894,
+      "sha256": "0a6ddab8849105d1e9e351badaec24ef4ed2c14dfac877ec05317f308021edbb"
+    },
+    {
+      "file": "after/desktop-light-search-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 864,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 878.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 880.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 880.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 878,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 93855,
+      "sha256": "fdbbc743c8b51392c26a23e93381af0eed1893226d31ebeaf98e21dcc06aa174"
+    },
+    {
+      "file": "after/desktop-light-search-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 864,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 878.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 880.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 880.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 878,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85249,
+      "sha256": "3ad37590d8f20523d1a197bf5bf946def8e5e0c7b82918a3f4e72e2c85eed0a9"
+    },
+    {
+      "file": "after/desktop-light-search-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 792,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 806.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 808.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 808.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 805,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 806,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 96089,
+      "sha256": "1b96e231e9df39af11a1b3ce3ff2b7f01be2a68cd99260b299538ece7d1051d0"
+    },
+    {
+      "file": "after/desktop-light-search-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 721.5,
+            "y": 792,
+            "width": 422,
+            "height": 46
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 731.5,
+                "y": 806.578125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 805.125,
+                "y": 808.5,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 822.125,
+                "y": 808.5,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 890.84375,
+                "y": 805,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 1061.46875,
+                "y": 806,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85671,
+      "sha256": "e4d095bcdae3831efbef63dcc8b5cc1ca0934927df54f0b6f63a0ba92408598c"
+    },
+    {
+      "file": "after/desktop-light-tags-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 91704,
+      "sha256": "d6bdef037c1752e4a421ff5f4e8e44d3eb0efaebf7b58774dedfa28ce0f81d71"
+    },
+    {
+      "file": "after/desktop-light-tags-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 84309,
+      "sha256": "f05907adad709c7c7d55830ca195734d30a1c893005919049d4cac9f564cd956"
+    },
+    {
+      "file": "after/desktop-light-tags-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 78444,
+      "sha256": "2458f71cc4aec860ac4e6a12ac032f4cf15845f014f13847927e99f01a5a7742"
+    },
+    {
+      "file": "after/desktop-light-tags-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 73899,
+      "sha256": "8b486a1cbe081e686a537893b194fc3a43e14987d0e41d5641d142f835d3cc2a"
+    },
+    {
+      "file": "after/desktop-light-types-context-menu.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "secondary mouse click",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 57676,
+      "sha256": "eb018d3dbd16df14226452da60e62b100310c19c3cfd9cec373f3d0b8374dac8"
+    },
+    {
+      "file": "after/desktop-light-types-list.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 51985,
+      "sha256": "2e38eec2aca1745560afacadbd35260bcedb18f982e47a920b4eb15a95f115d9"
+    },
+    {
+      "file": "after/desktop-light-types-selection-actions.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 50613,
+      "sha256": "f471961e0e2a45aee78de5af2cf867336fe28c874799e0bd96cd22f78cbe302f"
+    },
+    {
+      "file": "after/desktop-light-types-selection.png",
+      "variant": "after",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 46036,
+      "sha256": "c5d885e647ab619602b696dfe0d7580dae0adb418d662d108a3fa4750a24372e"
+    },
+    {
+      "file": "after/mobile-dark-favorites-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 696.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 702.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 704.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 704.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 727.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 54336,
+      "sha256": "a11abb30b306c7fe9f91dca6b5f267c319e7356ccf32c7ceb494c045b05be1f9"
+    },
+    {
+      "file": "after/mobile-dark-favorites-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 696.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 702.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 704.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 704.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 727.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 61330,
+      "sha256": "18df0c8229c20d270bb4c9f1f75715718aba27633ccbc591d724e205703f1dbc"
+    },
+    {
+      "file": "after/mobile-dark-favorites-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 624.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 632.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 634,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 634,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 630.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 658.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 57265,
+      "sha256": "12cac792cc005b57125feecbe9ea396a510f7a7f37b933247cd3ffd0d136b363"
+    },
+    {
+      "file": "after/mobile-dark-favorites-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 624.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 632.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 634,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 634,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 630.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 658.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 60457,
+      "sha256": "a0f285153c4fa791b29e1d74b65b8aff8977f74ab29ccb894b3901c2fc79ea29"
+    },
+    {
+      "file": "after/mobile-dark-search-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 615.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 621.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 623.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 623.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 646.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 51600,
+      "sha256": "022eb24f9c9e9f79b20a416b32be2a0c6c380630e6efb92baa6f9889bb6d940a"
+    },
+    {
+      "file": "after/mobile-dark-search-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 615.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 621.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 623.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 623.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 646.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 57989,
+      "sha256": "1811efb57d1bc3092c4f854620693986c282c11f06fda4c04024c2a4fa84642b"
+    },
+    {
+      "file": "after/mobile-dark-search-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 543.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 551.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 553,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 553,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 549.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 577.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 51842,
+      "sha256": "179918b2827a7f4a4fa7eab53d3fcc5e42e4964c31584198b6fa9efc896565ac"
+    },
+    {
+      "file": "after/mobile-dark-search-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 543.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 551.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 553,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 553,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 549.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 577.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 54269,
+      "sha256": "0c03b2a3d576bf4c9cce7c760784e896199fab803ee6e52bc17242ee5be97ce9"
+    },
+    {
+      "file": "after/mobile-dark-tags-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 53448,
+      "sha256": "68e95c6944a7e9ff46f5e0ae3b9c5b1223f1564f0a63b7f4545c9d190abcc58e"
+    },
+    {
+      "file": "after/mobile-dark-tags-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 59415,
+      "sha256": "a0bf2664f31ba78149bacfbca5459026aecfe947de987bbb9ae4494999f7a6c6"
+    },
+    {
+      "file": "after/mobile-dark-tags-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 51854,
+      "sha256": "9d87d97917c28ac04bd09b3ef49a7497e53e4099bdbfc7c8c29d95a9082b7bb4"
+    },
+    {
+      "file": "after/mobile-dark-tags-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 56440,
+      "sha256": "e3975cb2a62e576cb5faafb9795a2f760cf79ce9f333bdc046a8def8f15a6bbd"
+    },
+    {
+      "file": "after/mobile-dark-types-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 36292,
+      "sha256": "1e3b0ce433d6301ca1be8cbd49e08d78cdb643823c60a68bfabfe0b116743cf6"
+    },
+    {
+      "file": "after/mobile-dark-types-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 34464,
+      "sha256": "e934aba60b55ff70d69336685d43a1a2910afb21d213a094011dbd8569b8f70a"
+    },
+    {
+      "file": "after/mobile-dark-types-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 28776,
+      "sha256": "a15c3c0655e37f31fceff78ac1458391b1dc3810fd7264ef9c547170452a20de"
+    },
+    {
+      "file": "after/mobile-dark-types-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 28871,
+      "sha256": "36a034fe8fc9e3285e0c8d71c3e1825f3d362b7180498c8057a2787bc33819ab"
+    },
+    {
+      "file": "after/mobile-light-favorites-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 696.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 702.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 704.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 704.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 727.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 55249,
+      "sha256": "90078c92f0c6c8f9d814ed71723d568a4219d53f8b30feb4c67bc64172365280"
+    },
+    {
+      "file": "after/mobile-light-favorites-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 696.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 702.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 704.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 704.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 727.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 60871,
+      "sha256": "8516328e9b6b07e8334ec1da4fda996a8977e91ee308198eb2bf2ad86dca8936"
+    },
+    {
+      "file": "after/mobile-light-favorites-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 624.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 632.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 634,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 634,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 630.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 658.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 57989,
+      "sha256": "01642d9bd8b15b9c1ac5101a38890bc992ae0688fd518a36caf19258b8c61a05"
+    },
+    {
+      "file": "after/mobile-light-favorites-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 624.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 632.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 634,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 634,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 630.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 658.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 60234,
+      "sha256": "6530c581030334a30b97bd41ec66d656e8e770b1217ecdc881920e766d329720"
+    },
+    {
+      "file": "after/mobile-light-search-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "context-menu",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 615.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 621.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 623.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 623.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 646.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 52114,
+      "sha256": "4b6ffdda47b125a81f87620c3b17e0496f4089e9cdd25b25ee0369eccb5f9a45"
+    },
+    {
+      "file": "after/mobile-light-search-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "list",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 615.5,
+            "width": 208.078125,
+            "height": 54.84375
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 621.5,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 623.421875,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 623.421875,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 646.34375,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 57181,
+      "sha256": "b7d59a2d149f398e6b1c5a76fbfb0cebfa354fccce0c90605f6b21bed57149a9"
+    },
+    {
+      "file": "after/mobile-light-search-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 543.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 551.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 553,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 553,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 549.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 577.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 52556,
+      "sha256": "9869cacd6d4883fd2c0533b4cee93923316f89e270f31cecbfd40123bb7e34b0"
+    },
+    {
+      "file": "after/mobile-light-search-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "selection",
+      "groupHeaderGeometry": [
+        {
+          "bounds": {
+            "x": 90.921875,
+            "y": 543.5,
+            "width": 208.078125,
+            "height": 58
+          },
+          "fields": [
+            {
+              "label": "tag-pill tag-color-teal",
+              "text": "Crossing",
+              "bounds": {
+                "x": 100.921875,
+                "y": 551.078125,
+                "width": 65.625,
+                "height": 16.84375
+              }
+            },
+            {
+              "label": "message-source-icon",
+              "text": "Web Browser",
+              "bounds": {
+                "x": 174.546875,
+                "y": 553,
+                "width": 13,
+                "height": 13
+              }
+            },
+            {
+              "label": "time",
+              "text": "01:10 AM",
+              "bounds": {
+                "x": 191.546875,
+                "y": 553,
+                "width": 60.71875,
+                "height": 13
+              }
+            },
+            {
+              "label": "batch-choice",
+              "text": "",
+              "bounds": {
+                "x": 260.265625,
+                "y": 549.5,
+                "width": 20,
+                "height": 20
+              }
+            },
+            {
+              "label": "",
+              "text": "2 files",
+              "bounds": {
+                "x": 216.96875,
+                "y": 577.5,
+                "width": 72.03125,
+                "height": 18
+              }
+            }
+          ]
+        }
+      ],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 53801,
+      "sha256": "01151ff97944d577c65d6a12b9ab621f4ad68e4ee81ec78c8e66165e75b850ce"
+    },
+    {
+      "file": "after/mobile-light-tags-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 53944,
+      "sha256": "e4f89902b98d882b1b1989d97403384d589480e9d0c2d773424ab55368f96480"
+    },
+    {
+      "file": "after/mobile-light-tags-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 58578,
+      "sha256": "9f0f2d5f000b9aadf2dc2f97851652d561a5d8aeab9f866f3ed34ac9f19426cd"
+    },
+    {
+      "file": "after/mobile-light-tags-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 52491,
+      "sha256": "85fbb7e0563ae3785f83148bca7b4e98255cf5709749db6d383e4720c08c9d9c"
+    },
+    {
+      "file": "after/mobile-light-tags-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 56079,
+      "sha256": "7965522fd0c6e71756dfe71ed06c54129478263dd77be7207dd121694edd8065"
+    },
+    {
+      "file": "after/mobile-light-types-context-menu.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "context-menu",
+      "groupHeaderGeometry": [],
+      "interaction": "Shift+F10 with touch viewport",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 36844,
+      "sha256": "946825507d8a2696554dc83f723cfb77ebe0fe1006479c468849336355ae100c"
+    },
+    {
+      "file": "after/mobile-light-types-list.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "list",
+      "groupHeaderGeometry": [],
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 33864,
+      "sha256": "02fa7061336f6f12976a914fce29edc0e8696f23ba627af8188ba106cfa68aa6"
+    },
+    {
+      "file": "after/mobile-light-types-selection-actions.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "selection-actions",
+      "groupHeaderGeometry": [],
+      "interaction": "Selected message actions",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 29576,
+      "sha256": "ece8c13ebfda1f534aea226c16b0f8b2d261393686fc8124d93e43389d73f17d"
+    },
+    {
+      "file": "after/mobile-light-types-selection.png",
+      "variant": "after",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "selection",
+      "groupHeaderGeometry": [],
+      "interaction": "Select messages and a second visible original",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 28532,
+      "sha256": "746d240178a3756913dfdc7a939a08114ef1aba9a5d6956b2c0f68cea78077ec"
+    },
+    {
+      "file": "before/desktop-dark-favorites-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 90209,
+      "sha256": "66bc997cc4cd3f8272d4cab5d653611308bdaab916d2294b067cfe912ca161cb"
+    },
+    {
+      "file": "before/desktop-dark-search-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "search",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 85370,
+      "sha256": "6b5260489c5613af206fe665d3c662fcc9f2bf5bd896837476258eee694b0cdd"
+    },
+    {
+      "file": "before/desktop-dark-tags-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "tags",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 84357,
+      "sha256": "7a5ad35cc8d306863c8f7695420624221c10476ed7df9276c092b6004b7c79f4"
+    },
+    {
+      "file": "before/desktop-dark-types-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "dark",
+      "context": "types",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 51619,
+      "sha256": "0a6b4bc653cc4d3b5cb60238a3bbb56529123bb49051dbea86d2e160f0748bad"
+    },
+    {
+      "file": "before/desktop-light-favorites-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "favorites",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 89719,
+      "sha256": "b8fffd10d4eeb5ffbc79ef72b084f4f3d81d8f0940103890345bd0acd644a8c0"
+    },
+    {
+      "file": "before/desktop-light-search-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "search",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 84928,
+      "sha256": "21b3a04458c7344b6666856781e645695455afcafc7dffb67c03bad57e308dbf"
+    },
+    {
+      "file": "before/desktop-light-tags-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "tags",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 83596,
+      "sha256": "2aea0dca823592e08ea3b7d814a2b4da3dc70cc41da5ee77d5875f2a1648c611"
+    },
+    {
+      "file": "before/desktop-light-types-list.png",
+      "variant": "before",
+      "profile": "desktop",
+      "theme": "light",
+      "context": "types",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "png": {
+        "width": 1280,
+        "height": 900
+      },
+      "bytes": 51185,
+      "sha256": "a49086bcc5fd5858ac0b556c00991cfe41b2d0cb43d9a923c908058ae43c9140"
+    },
+    {
+      "file": "before/mobile-dark-favorites-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "favorites",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 60631,
+      "sha256": "9a8bd95e7cbce72dd7edcdb9f3d6ea4a99291f926017f0cbca2f80ec0ad59500"
+    },
+    {
+      "file": "before/mobile-dark-search-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "search",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 58667,
+      "sha256": "fb0b90287d5ebce7734dbc5dc696bb76e1251472829771e68a2a4740f21503cf"
+    },
+    {
+      "file": "before/mobile-dark-tags-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "tags",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 58756,
+      "sha256": "6050331436d13439e37e692008b97486e5a0f2cbeeb1143d896b46c14d1da45c"
+    },
+    {
+      "file": "before/mobile-dark-types-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "dark",
+      "context": "types",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 33715,
+      "sha256": "ec61c58b63b963ee90353b6fbc678fd675f6a89c37fd37a9a3b07e5d5820f920"
+    },
+    {
+      "file": "before/mobile-light-favorites-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "favorites",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 60233,
+      "sha256": "6e49a63f18efe2eb6f6491b048c0a5102c8b24e7d96000f392c6e7ee34c1f68b"
+    },
+    {
+      "file": "before/mobile-light-search-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "search",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 58083,
+      "sha256": "21ededbd950f01dac53b064eb7fe2ddbb2f540cde84453cb6c39b522e5f47d26"
+    },
+    {
+      "file": "before/mobile-light-tags-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "tags",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 57963,
+      "sha256": "43dbc572a63713b92d2327f36b601fb14b43d78da151e29af1692aa864fd3c85"
+    },
+    {
+      "file": "before/mobile-light-types-list.png",
+      "variant": "before",
+      "profile": "mobile",
+      "theme": "light",
+      "context": "types",
+      "state": "list",
+      "interaction": "normal result browsing",
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "png": {
+        "width": 320,
+        "height": 780
+      },
+      "bytes": 33187,
+      "sha256": "17e66a7dd508b2578d56919c9fc90d144a6dc2d1df6d3fd3fc8a4edfa441c9f0"
+    }
+  ],
+  "sources": {
+    "before": {
+      "revision": "b0d88ffbc9d8fc315b9b63d6adab9ee16f2750cd",
+      "webAssetsSha256": "e01f264d78c6fbd3586acd74988db3e213c06b4456a48366c6fbb8559e52cbf3",
+      "binarySha256": "b484850dd140ccb97c6b0f0a3c7ec10aa44067ee83010b5eee878f0f23e11fe3",
+      "assets": [
+        {
+          "path": "internal/webui/assets/access-settings.js",
+          "bytes": 6666,
+          "sha256": "0a8e19d3564cbbd17db8c851d63c9d0c827956a307952d6545d6cf0b2582ef72"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.css",
+          "bytes": 2914,
+          "sha256": "7b12f2f7649a65008dbe26f7f99f3cdf82a936c07f435ff419dd754544bbdce1"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.js",
+          "bytes": 12168,
+          "sha256": "2e62b9dc551c682031a26b6ef1f088a5fce24d8afc6fcb94424ef62bd420bd32"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.css",
+          "bytes": 2563,
+          "sha256": "cba5c140b6c750bfb96269b64502ccf4190a21b59ee9660182d40a7ddd5da086"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.js",
+          "bytes": 9687,
+          "sha256": "2f87b985bf811a8b3b6e23e199409f2d2b7fae0ec1ae365aee4071d90f69a728"
+        },
+        {
+          "path": "internal/webui/assets/app.css",
+          "bytes": 78885,
+          "sha256": "a80d69d587bebd36d15903efb17273fb4f008b6d013608da12f6a3a6fbf9d2cf"
+        },
+        {
+          "path": "internal/webui/assets/app.js",
+          "bytes": 185592,
+          "sha256": "3e7c2f99a68623bc2cc4bc638bbd872afce19551d4c20ea0bf2f96f3d27b895e"
+        },
+        {
+          "path": "internal/webui/assets/auto-cleanup.js",
+          "bytes": 9271,
+          "sha256": "7ea32ce587192d274b991beaeb53a00c0a784e1cea9f057fcde4ca22d3aa7f68"
+        },
+        {
+          "path": "internal/webui/assets/chat-menu.js",
+          "bytes": 3983,
+          "sha256": "a6bb51a49a41f98797ad805e08a41608155ef469c0dadf7c7e3f8ac11a22b03c"
+        },
+        {
+          "path": "internal/webui/assets/composer-draft.js",
+          "bytes": 5113,
+          "sha256": "145214c4b046bc0c21e2b65d20e394fdeb7253b8407bbaed313843168ae36999"
+        },
+        {
+          "path": "internal/webui/assets/composer-layout.js",
+          "bytes": 3304,
+          "sha256": "03b529ba7162c99662c70c1a7497ad633ead2adf2fcb1e99cf45a7955ed79bfb"
+        },
+        {
+          "path": "internal/webui/assets/confirmation.js",
+          "bytes": 2064,
+          "sha256": "d1b10cdf0199f98604ec54981bbec19d7059c41fa71a9e3e3eaf2188bdcb37cd"
+        },
+        {
+          "path": "internal/webui/assets/current-edits.js",
+          "bytes": 2710,
+          "sha256": "139ac6cfed39d9745c0b2561dbbf697764e29cab737a99a30c37c0d593b98d2e"
+        },
+        {
+          "path": "internal/webui/assets/device-presence.js",
+          "bytes": 1680,
+          "sha256": "9e86978979354abe36385d5b9a030aabec8c8aeb2843e42aa184e2e0594a1d51"
+        },
+        {
+          "path": "internal/webui/assets/expiry.css",
+          "bytes": 3602,
+          "sha256": "9e8ccbb50096978c6ad54afd7751c9bab025f2be6ee18788df7c46c3e90ac1ee"
+        },
+        {
+          "path": "internal/webui/assets/expiry.js",
+          "bytes": 13228,
+          "sha256": "4d83fc926d0c25a60685743d89d0ca5658b6f091971cbbeff50dbb6442def073"
+        },
+        {
+          "path": "internal/webui/assets/export.js",
+          "bytes": 39827,
+          "sha256": "47e84af8e55407e4032c093c8ad531728e45c9518eeb24d5bc9eee35cbe47e0a"
+        },
+        {
+          "path": "internal/webui/assets/favorites.js",
+          "bytes": 15995,
+          "sha256": "a7276e31c8dcd06579c27a985699e1ed739504d79eaaa4ec1821654c8f11e8db"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-256.png",
+          "bytes": 66268,
+          "sha256": "4499c67e007bdc43c49e2270b4ac08e3108a415abe5510c49ffafdf64f0df124"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-64.png",
+          "bytes": 4167,
+          "sha256": "955ccc1cd11bbdad9f4cae8925fb5e6205ced0d67b1c0d126dfe3597c745260d"
+        },
+        {
+          "path": "internal/webui/assets/file-batches.js",
+          "bytes": 9136,
+          "sha256": "b80d1b472e0394c1b99d84da137d0277ea3720271c0365c5e1f53fa6fd9ba23e"
+        },
+        {
+          "path": "internal/webui/assets/file-limit-settings.js",
+          "bytes": 8252,
+          "sha256": "f37d47db24e257b572f6b75472692db396ad350e1325eb32f547fd42344f4f3b"
+        },
+        {
+          "path": "internal/webui/assets/file-limit.js",
+          "bytes": 233,
+          "sha256": "2e422a82c98e96482ec8516964019695d117fa7f8814adbea23d1913724cd52d"
+        },
+        {
+          "path": "internal/webui/assets/group-actions.js",
+          "bytes": 10138,
+          "sha256": "c316d8eb87867f5ddf4b154b98952521d5925712c83a669bc1fa9c7d9ee00abc"
+        },
+        {
+          "path": "internal/webui/assets/image-cache.js",
+          "bytes": 14769,
+          "sha256": "c111b9b809e6b63c6b3908f58539b6e31d9bf4b8644db3e4c8ccade5f3291427"
+        },
+        {
+          "path": "internal/webui/assets/image-gallery.js",
+          "bytes": 8275,
+          "sha256": "56555e6ce8fb426d08d69315cf7805a6f60d0dd547b88735b342c9897d351b32"
+        },
+        {
+          "path": "internal/webui/assets/image-limit-settings.js",
+          "bytes": 5730,
+          "sha256": "d210eda032d2afeb326348007e7fe0d3e68699d46fb50923e7701b9541d1c0d3"
+        },
+        {
+          "path": "internal/webui/assets/image-limit.js",
+          "bytes": 3202,
+          "sha256": "b712c496647fdfe405f76728f92c6f37dce2f385be5ee3c2b7ad12b915c0da69"
+        },
+        {
+          "path": "internal/webui/assets/image-zoom.js",
+          "bytes": 5430,
+          "sha256": "a0c20387a7e54a7614543ac28e727ceb36a2461d8dde37a8d273a1b9e278317d"
+        },
+        {
+          "path": "internal/webui/assets/index.html",
+          "bytes": 80673,
+          "sha256": "84d85574f1607f4da41be35cf0426e0d81263f2ceebfc8c834ba46e877fdb013"
+        },
+        {
+          "path": "internal/webui/assets/integrations.js",
+          "bytes": 20033,
+          "sha256": "2511db3903253f0fa35edd3e1872fa58d4d9044af1ecdffdee382c08cd6ea909"
+        },
+        {
+          "path": "internal/webui/assets/link-preview-settings.js",
+          "bytes": 3669,
+          "sha256": "7c0e11fcd6dcc6613b5144eb79f22d98d07dd0ddfdbc1059b86a8b00f7c860cf"
+        },
+        {
+          "path": "internal/webui/assets/link-preview.js",
+          "bytes": 7640,
+          "sha256": "5d416273d2b5d947c02ad38993fa6fec93d72b084f2dec6ba8fb5a1c652a402a"
+        },
+        {
+          "path": "internal/webui/assets/local-ai.js",
+          "bytes": 7514,
+          "sha256": "31ae9fde892552a3be9c532a1570d535db367513b3c32f445e49439c815dc349"
+        },
+        {
+          "path": "internal/webui/assets/local-gate.js",
+          "bytes": 6175,
+          "sha256": "ca5964b82fb1eda334a17183f58241286ae9cd9f801312884dfaa28b03732514"
+        },
+        {
+          "path": "internal/webui/assets/local-lock.js",
+          "bytes": 4984,
+          "sha256": "d3af71de22f07bc10fb92f4deeaab22540fe49ecec4ce8b01ab032b936debe11"
+        },
+        {
+          "path": "internal/webui/assets/lock-worker.js",
+          "bytes": 4179,
+          "sha256": "0aec29964f30b318b48a868ab3072655fbc2d60e92f73257b9b1e03e4610ee7a"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.LICENSE.txt",
+          "bytes": 2942,
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.NOTICE.txt",
+          "bytes": 513,
+          "sha256": "42fd8f8760fde355f72773b4833b6c6a092b7ef5c9c7aa8b1586bdd6cf783eb4"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.umd.js",
+          "bytes": 57464,
+          "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+        },
+        {
+          "path": "internal/webui/assets/media-preview.js",
+          "bytes": 15207,
+          "sha256": "e8c6005d3e16e20a1d15f753bce1e6596c7161954c70a3be6460b18b76b7c435"
+        },
+        {
+          "path": "internal/webui/assets/message-context.js",
+          "bytes": 7244,
+          "sha256": "b9f617182791c1a6b75e49f6893969a82cc99a3c1d22c0c3d9662c3f4a6b411a"
+        },
+        {
+          "path": "internal/webui/assets/message-edit-history.js",
+          "bytes": 4913,
+          "sha256": "3cf6c3a2afbd3a79793094c92c134e3bae77881d9d001b1d30adce6810960100"
+        },
+        {
+          "path": "internal/webui/assets/message-forward.js",
+          "bytes": 14274,
+          "sha256": "0e74eed63e7e5d8d02a8eaada439b62746d855dd420e9fd3be0f863132383c4b"
+        },
+        {
+          "path": "internal/webui/assets/message-results.js",
+          "bytes": 2732,
+          "sha256": "cb8f030ade2cbdecf9565e9d1af4e2908bb73d35a15542000c5a034017b4f755"
+        },
+        {
+          "path": "internal/webui/assets/notifications.js",
+          "bytes": 19002,
+          "sha256": "dd29a6d0d7f9b7dc3977650ed5f186c5b19ffaf4aa583a2243b0757ce4c3fa6c"
+        },
+        {
+          "path": "internal/webui/assets/photo-crop.js",
+          "bytes": 7629,
+          "sha256": "76232d078c95be619cab4e35a3beef7f661f79c2887f92003672fedf9396628a"
+        },
+        {
+          "path": "internal/webui/assets/preferences.js",
+          "bytes": 3628,
+          "sha256": "49e1800096ec891c5b4bd72c4809b1ebf1e9a8ef874ecdf21aafb13c0de39202"
+        },
+        {
+          "path": "internal/webui/assets/preview-bytes.js",
+          "bytes": 836,
+          "sha256": "0c906593532cfe6708ffcd5052581c2dee30ad0d6e489e81dec4f76d6ae89918"
+        },
+        {
+          "path": "internal/webui/assets/profile-settings.js",
+          "bytes": 15849,
+          "sha256": "ee18f28d46a4f2697690a4b8b9cec55c266c1a41488da6097910a434a0f09f9e"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-LICENSE.txt",
+          "bytes": 1373,
+          "sha256": "1a2e6a0fbddc07e5c6f22cab24d013b1acd08563b95976134f66761177f4e0a3"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-v1.8.0-es6.js",
+          "bytes": 45336,
+          "sha256": "6a1116192ed1dd67fa1bf31e77f5817103d71c23bbac24c382e698b7668bdd01"
+        },
+        {
+          "path": "internal/webui/assets/raster-header.js",
+          "bytes": 851,
+          "sha256": "139b1dcfa34747d9b1d0e9787e004efbc7e7e2dd6e9fc6ba2f731a94d3daf101"
+        },
+        {
+          "path": "internal/webui/assets/reply-quote.js",
+          "bytes": 6599,
+          "sha256": "71bf704bdc984e9ed808b9479138e4aad7d2cec26eb2ee8eebfed294780646b6"
+        },
+        {
+          "path": "internal/webui/assets/result-pages.js",
+          "bytes": 4245,
+          "sha256": "2dd44730181bb9ee16fa336495f108481173cb7999cdc458bfe8ea796ad8d0e6"
+        },
+        {
+          "path": "internal/webui/assets/search.js",
+          "bytes": 6108,
+          "sha256": "70ec72e0dd0eb0a70b818e8bf0853b879eb95d135dd0e54d3a19be022fe0269b"
+        },
+        {
+          "path": "internal/webui/assets/selection-actions.js",
+          "bytes": 12121,
+          "sha256": "8b76482679a17ee720fe7c8d0a7f5d9605ab4b304a4d6ebc19eaa4437aa8d974"
+        },
+        {
+          "path": "internal/webui/assets/sender-runs.js",
+          "bytes": 8201,
+          "sha256": "b6927fdcce3714f61ee1b2659006b7c7ea3ccdde423d92710058ffdbf254f60e"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.css",
+          "bytes": 3963,
+          "sha256": "8bde15bfe08cb5f055a013e2de07134fb81688dfb46c32e6fbfa75dc1780fd0a"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.js",
+          "bytes": 7137,
+          "sha256": "6d59b87c0851dd69debe69d43827ed7ed72e062929c4e1c8fc47701bc39a8ce7"
+        },
+        {
+          "path": "internal/webui/assets/settings-layout.css",
+          "bytes": 8599,
+          "sha256": "95ccc478ac1d8aa5b91d9d5d4277d1ccfd33587753e46ad18a765377222f71e5"
+        },
+        {
+          "path": "internal/webui/assets/settings.css",
+          "bytes": 6843,
+          "sha256": "6f7bd14540e8bc43382511fb941ea20e7391403f2804b6648d788e1fa603487c"
+        },
+        {
+          "path": "internal/webui/assets/site-preview.js",
+          "bytes": 10826,
+          "sha256": "3b3c8f77d51a01c80167e6c651c5988a31f16f262339ddd64c2ce455aba55eb2"
+        },
+        {
+          "path": "internal/webui/assets/tabler-icons-LICENSE.txt",
+          "bytes": 1126,
+          "sha256": "b0a7ebe0f4219b288912315732ee8073598a1f141cf9bc3035a6ff60625f1f28"
+        },
+        {
+          "path": "internal/webui/assets/tags.js",
+          "bytes": 42353,
+          "sha256": "05559a0285654cd715ec44388bd40f3f5faea84d1df802cc4dbdb5c6aad51ee4"
+        },
+        {
+          "path": "internal/webui/assets/theme-boot.js",
+          "bytes": 919,
+          "sha256": "5ea9b772d578abe5474f66c5c08dd80ec031976c79290f1e50e1b1da4515a924"
+        },
+        {
+          "path": "internal/webui/assets/theme.css",
+          "bytes": 2309,
+          "sha256": "a551f83a5c26c671c6b322379916c8b37a59f04dc3d9b6e4db9ba9820ab79f7f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.css",
+          "bytes": 1077,
+          "sha256": "75483fc6359efeeb9e685e67deabaf8d4a13c14c698c88121c36a2ccea4da1e8"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.js",
+          "bytes": 2514,
+          "sha256": "094bcf52418d6b82894b96bb28dca6e969306a45f0b05a9c4fa58d8a17215552"
+        },
+        {
+          "path": "internal/webui/assets/timeline-filter.js",
+          "bytes": 9869,
+          "sha256": "a0da6911c218cac17c36ef649e3d139459533a94f9025f28861bb1df4872fdc8"
+        },
+        {
+          "path": "internal/webui/assets/timeline-interactions.js",
+          "bytes": 23838,
+          "sha256": "679bafa69de5ae40d89410953014d5becc31abfa5ee639cd8d89db8ed1efd9b2"
+        },
+        {
+          "path": "internal/webui/assets/timeline-pager.js",
+          "bytes": 7721,
+          "sha256": "c4c62fe8cd1be5ec49f7d7a47b5bdf78a393f20822386fe01e21a6d69dc5bebc"
+        },
+        {
+          "path": "internal/webui/assets/timeline-virtualizer.js",
+          "bytes": 9582,
+          "sha256": "a2c1f098a7edd03680919e2b3b70bb78924c4e45a8db5cb1c54df0eec69bcf0e"
+        },
+        {
+          "path": "internal/webui/assets/timelines.js",
+          "bytes": 26498,
+          "sha256": "4161849893a78a7520c2675e723dabd1adf6d61773ea36a81004f87ea905d524"
+        },
+        {
+          "path": "internal/webui/assets/transfer.js",
+          "bytes": 2979,
+          "sha256": "ef40426bd5d94e84dea847018d66f98c4d64939c39ebde1b8413560a5f6303bf"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.css",
+          "bytes": 2358,
+          "sha256": "349b01e960715964b4e98a0ec15d9faf013e1219e25b39ce4391e7675b3005c7"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.js",
+          "bytes": 7635,
+          "sha256": "5a1f4283776b18b36ae41394187b3af2ffd1e5de35e879b06fdc9dd150cc2c2e"
+        },
+        {
+          "path": "internal/webui/assets/voice-recorder.js",
+          "bytes": 6017,
+          "sha256": "9d9df6333fb29b69080fc86c83ed41f30c3ee0a96ddf013a5eb0fdce5c129e9d"
+        }
+      ],
+      "captureScriptSha256": "d39c784b5a0d52fcc9003dc77bd35fb65f789d5e8459b35eabbc72dc3db9a0c5"
+    },
+    "after": {
+      "revision": "cc0e46a4b9b5a684e216f0a7d052884c49e54aec",
+      "captureScriptSha256": "04feea73981d71722fe3559aef79f809ca618c7d83f410a97fc4dacea6a1094a",
+      "webAssetsSha256": "a7699d8639cee0f94a56fdb6d8ab08ceee50a87baa347f8f25d01efc6ae773bb",
+      "binarySha256": "9726d5fb1c4f48a37eb11604480e78be4e0a1b0e2b946ddc1591626130222224",
+      "assets": [
+        {
+          "path": "internal/webui/assets/access-settings.js",
+          "bytes": 6666,
+          "sha256": "0a8e19d3564cbbd17db8c851d63c9d0c827956a307952d6545d6cf0b2582ef72"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.css",
+          "bytes": 2914,
+          "sha256": "7b12f2f7649a65008dbe26f7f99f3cdf82a936c07f435ff419dd754544bbdce1"
+        },
+        {
+          "path": "internal/webui/assets/agent-progress.js",
+          "bytes": 12168,
+          "sha256": "2e62b9dc551c682031a26b6ef1f088a5fce24d8afc6fcb94424ef62bd420bd32"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.css",
+          "bytes": 2563,
+          "sha256": "cba5c140b6c750bfb96269b64502ccf4190a21b59ee9660182d40a7ddd5da086"
+        },
+        {
+          "path": "internal/webui/assets/agent-rich.js",
+          "bytes": 9687,
+          "sha256": "2f87b985bf811a8b3b6e23e199409f2d2b7fae0ec1ae365aee4071d90f69a728"
+        },
+        {
+          "path": "internal/webui/assets/app.css",
+          "bytes": 79699,
+          "sha256": "85c00f59464af60ea0dc762efcfe27dcf3c1f4a83267213b137979625c5a08c6"
+        },
+        {
+          "path": "internal/webui/assets/app.js",
+          "bytes": 193138,
+          "sha256": "2a9339511f36bd7992425eabf653adf75571d8fff85414f65d97c6bad60ad542"
+        },
+        {
+          "path": "internal/webui/assets/auto-cleanup.js",
+          "bytes": 9271,
+          "sha256": "7ea32ce587192d274b991beaeb53a00c0a784e1cea9f057fcde4ca22d3aa7f68"
+        },
+        {
+          "path": "internal/webui/assets/chat-menu.js",
+          "bytes": 3983,
+          "sha256": "a6bb51a49a41f98797ad805e08a41608155ef469c0dadf7c7e3f8ac11a22b03c"
+        },
+        {
+          "path": "internal/webui/assets/composer-draft.js",
+          "bytes": 5113,
+          "sha256": "145214c4b046bc0c21e2b65d20e394fdeb7253b8407bbaed313843168ae36999"
+        },
+        {
+          "path": "internal/webui/assets/composer-layout.js",
+          "bytes": 3304,
+          "sha256": "03b529ba7162c99662c70c1a7497ad633ead2adf2fcb1e99cf45a7955ed79bfb"
+        },
+        {
+          "path": "internal/webui/assets/confirmation.js",
+          "bytes": 2064,
+          "sha256": "d1b10cdf0199f98604ec54981bbec19d7059c41fa71a9e3e3eaf2188bdcb37cd"
+        },
+        {
+          "path": "internal/webui/assets/current-edits.js",
+          "bytes": 2710,
+          "sha256": "139ac6cfed39d9745c0b2561dbbf697764e29cab737a99a30c37c0d593b98d2e"
+        },
+        {
+          "path": "internal/webui/assets/device-presence.js",
+          "bytes": 1680,
+          "sha256": "9e86978979354abe36385d5b9a030aabec8c8aeb2843e42aa184e2e0594a1d51"
+        },
+        {
+          "path": "internal/webui/assets/expiry.css",
+          "bytes": 3602,
+          "sha256": "9e8ccbb50096978c6ad54afd7751c9bab025f2be6ee18788df7c46c3e90ac1ee"
+        },
+        {
+          "path": "internal/webui/assets/expiry.js",
+          "bytes": 13228,
+          "sha256": "4d83fc926d0c25a60685743d89d0ca5658b6f091971cbbeff50dbb6442def073"
+        },
+        {
+          "path": "internal/webui/assets/export.js",
+          "bytes": 39827,
+          "sha256": "47e84af8e55407e4032c093c8ad531728e45c9518eeb24d5bc9eee35cbe47e0a"
+        },
+        {
+          "path": "internal/webui/assets/favorites.js",
+          "bytes": 16256,
+          "sha256": "e0fe5322299571229f49e093e229016455b481b8ce1b909f8ca4d7f2a7c4ce32"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-256.png",
+          "bytes": 66268,
+          "sha256": "4499c67e007bdc43c49e2270b4ac08e3108a415abe5510c49ffafdf64f0df124"
+        },
+        {
+          "path": "internal/webui/assets/ferry-icon-64.png",
+          "bytes": 4167,
+          "sha256": "955ccc1cd11bbdad9f4cae8925fb5e6205ced0d67b1c0d126dfe3597c745260d"
+        },
+        {
+          "path": "internal/webui/assets/file-batches.js",
+          "bytes": 9281,
+          "sha256": "22a48245ff44257bf47b83768e2749f156c0f3ac43757a70f9aab08976fde92f"
+        },
+        {
+          "path": "internal/webui/assets/file-limit-settings.js",
+          "bytes": 8252,
+          "sha256": "f37d47db24e257b572f6b75472692db396ad350e1325eb32f547fd42344f4f3b"
+        },
+        {
+          "path": "internal/webui/assets/file-limit.js",
+          "bytes": 233,
+          "sha256": "2e422a82c98e96482ec8516964019695d117fa7f8814adbea23d1913724cd52d"
+        },
+        {
+          "path": "internal/webui/assets/group-actions.js",
+          "bytes": 10230,
+          "sha256": "8dedcc25de76136d5abe336ba08daec25ea2090de47fe35a2b7752d9949dbe79"
+        },
+        {
+          "path": "internal/webui/assets/image-cache.js",
+          "bytes": 14769,
+          "sha256": "c111b9b809e6b63c6b3908f58539b6e31d9bf4b8644db3e4c8ccade5f3291427"
+        },
+        {
+          "path": "internal/webui/assets/image-gallery.js",
+          "bytes": 8275,
+          "sha256": "56555e6ce8fb426d08d69315cf7805a6f60d0dd547b88735b342c9897d351b32"
+        },
+        {
+          "path": "internal/webui/assets/image-limit-settings.js",
+          "bytes": 5730,
+          "sha256": "d210eda032d2afeb326348007e7fe0d3e68699d46fb50923e7701b9541d1c0d3"
+        },
+        {
+          "path": "internal/webui/assets/image-limit.js",
+          "bytes": 3202,
+          "sha256": "b712c496647fdfe405f76728f92c6f37dce2f385be5ee3c2b7ad12b915c0da69"
+        },
+        {
+          "path": "internal/webui/assets/image-zoom.js",
+          "bytes": 5430,
+          "sha256": "a0c20387a7e54a7614543ac28e727ceb36a2461d8dde37a8d273a1b9e278317d"
+        },
+        {
+          "path": "internal/webui/assets/index.html",
+          "bytes": 80673,
+          "sha256": "84d85574f1607f4da41be35cf0426e0d81263f2ceebfc8c834ba46e877fdb013"
+        },
+        {
+          "path": "internal/webui/assets/integrations.js",
+          "bytes": 20033,
+          "sha256": "2511db3903253f0fa35edd3e1872fa58d4d9044af1ecdffdee382c08cd6ea909"
+        },
+        {
+          "path": "internal/webui/assets/link-preview-settings.js",
+          "bytes": 3669,
+          "sha256": "7c0e11fcd6dcc6613b5144eb79f22d98d07dd0ddfdbc1059b86a8b00f7c860cf"
+        },
+        {
+          "path": "internal/webui/assets/link-preview.js",
+          "bytes": 7640,
+          "sha256": "5d416273d2b5d947c02ad38993fa6fec93d72b084f2dec6ba8fb5a1c652a402a"
+        },
+        {
+          "path": "internal/webui/assets/local-ai.js",
+          "bytes": 7514,
+          "sha256": "31ae9fde892552a3be9c532a1570d535db367513b3c32f445e49439c815dc349"
+        },
+        {
+          "path": "internal/webui/assets/local-gate.js",
+          "bytes": 6175,
+          "sha256": "ca5964b82fb1eda334a17183f58241286ae9cd9f801312884dfaa28b03732514"
+        },
+        {
+          "path": "internal/webui/assets/local-lock.js",
+          "bytes": 4984,
+          "sha256": "d3af71de22f07bc10fb92f4deeaab22540fe49ecec4ce8b01ab032b936debe11"
+        },
+        {
+          "path": "internal/webui/assets/lock-worker.js",
+          "bytes": 4179,
+          "sha256": "0aec29964f30b318b48a868ab3072655fbc2d60e92f73257b9b1e03e4610ee7a"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.LICENSE.txt",
+          "bytes": 2942,
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.NOTICE.txt",
+          "bytes": 513,
+          "sha256": "42fd8f8760fde355f72773b4833b6c6a092b7ef5c9c7aa8b1586bdd6cf783eb4"
+        },
+        {
+          "path": "internal/webui/assets/marked-v18.4.0.umd.js",
+          "bytes": 57464,
+          "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+        },
+        {
+          "path": "internal/webui/assets/media-preview.js",
+          "bytes": 15207,
+          "sha256": "e8c6005d3e16e20a1d15f753bce1e6596c7161954c70a3be6460b18b76b7c435"
+        },
+        {
+          "path": "internal/webui/assets/message-context.js",
+          "bytes": 7120,
+          "sha256": "c0108a7d3104e986de91b365264ad17a87bd25b94d27ef39ad91f831b3c32ec4"
+        },
+        {
+          "path": "internal/webui/assets/message-edit-history.js",
+          "bytes": 4913,
+          "sha256": "3cf6c3a2afbd3a79793094c92c134e3bae77881d9d001b1d30adce6810960100"
+        },
+        {
+          "path": "internal/webui/assets/message-forward.js",
+          "bytes": 14274,
+          "sha256": "0e74eed63e7e5d8d02a8eaada439b62746d855dd420e9fd3be0f863132383c4b"
+        },
+        {
+          "path": "internal/webui/assets/message-results.js",
+          "bytes": 3270,
+          "sha256": "2137b527529bcf6dbad359a0d1d7488493c7cfac739485fdd1190f7e110f1d83"
+        },
+        {
+          "path": "internal/webui/assets/notifications.js",
+          "bytes": 19002,
+          "sha256": "dd29a6d0d7f9b7dc3977650ed5f186c5b19ffaf4aa583a2243b0757ce4c3fa6c"
+        },
+        {
+          "path": "internal/webui/assets/photo-crop.js",
+          "bytes": 7629,
+          "sha256": "76232d078c95be619cab4e35a3beef7f661f79c2887f92003672fedf9396628a"
+        },
+        {
+          "path": "internal/webui/assets/preferences.js",
+          "bytes": 3628,
+          "sha256": "49e1800096ec891c5b4bd72c4809b1ebf1e9a8ef874ecdf21aafb13c0de39202"
+        },
+        {
+          "path": "internal/webui/assets/preview-bytes.js",
+          "bytes": 836,
+          "sha256": "0c906593532cfe6708ffcd5052581c2dee30ad0d6e489e81dec4f76d6ae89918"
+        },
+        {
+          "path": "internal/webui/assets/profile-settings.js",
+          "bytes": 15849,
+          "sha256": "ee18f28d46a4f2697690a4b8b9cec55c266c1a41488da6097910a434a0f09f9e"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-LICENSE.txt",
+          "bytes": 1373,
+          "sha256": "1a2e6a0fbddc07e5c6f22cab24d013b1acd08563b95976134f66761177f4e0a3"
+        },
+        {
+          "path": "internal/webui/assets/qrcodegen-v1.8.0-es6.js",
+          "bytes": 45336,
+          "sha256": "6a1116192ed1dd67fa1bf31e77f5817103d71c23bbac24c382e698b7668bdd01"
+        },
+        {
+          "path": "internal/webui/assets/raster-header.js",
+          "bytes": 851,
+          "sha256": "139b1dcfa34747d9b1d0e9787e004efbc7e7e2dd6e9fc6ba2f731a94d3daf101"
+        },
+        {
+          "path": "internal/webui/assets/reply-quote.js",
+          "bytes": 6825,
+          "sha256": "5ab1aaf38189a698cb247c7c8ca7408234f1b883ed0efcb82e5b09666f33f14c"
+        },
+        {
+          "path": "internal/webui/assets/result-pages.js",
+          "bytes": 4245,
+          "sha256": "2dd44730181bb9ee16fa336495f108481173cb7999cdc458bfe8ea796ad8d0e6"
+        },
+        {
+          "path": "internal/webui/assets/search.js",
+          "bytes": 6181,
+          "sha256": "b715e39892c94e167ed7703b8ca4e5650488b48814749d3041d3d84bfe715a57"
+        },
+        {
+          "path": "internal/webui/assets/selection-actions.js",
+          "bytes": 12094,
+          "sha256": "cfb9e5b1ebe9317df2557608936e745e24041a192cbcc6c472490d5994e41ba2"
+        },
+        {
+          "path": "internal/webui/assets/sender-runs.js",
+          "bytes": 8201,
+          "sha256": "b6927fdcce3714f61ee1b2659006b7c7ea3ccdde423d92710058ffdbf254f60e"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.css",
+          "bytes": 3963,
+          "sha256": "8bde15bfe08cb5f055a013e2de07134fb81688dfb46c32e6fbfa75dc1780fd0a"
+        },
+        {
+          "path": "internal/webui/assets/server-storage.js",
+          "bytes": 7137,
+          "sha256": "6d59b87c0851dd69debe69d43827ed7ed72e062929c4e1c8fc47701bc39a8ce7"
+        },
+        {
+          "path": "internal/webui/assets/settings-layout.css",
+          "bytes": 8599,
+          "sha256": "95ccc478ac1d8aa5b91d9d5d4277d1ccfd33587753e46ad18a765377222f71e5"
+        },
+        {
+          "path": "internal/webui/assets/settings.css",
+          "bytes": 6843,
+          "sha256": "6f7bd14540e8bc43382511fb941ea20e7391403f2804b6648d788e1fa603487c"
+        },
+        {
+          "path": "internal/webui/assets/site-preview.js",
+          "bytes": 10826,
+          "sha256": "3b3c8f77d51a01c80167e6c651c5988a31f16f262339ddd64c2ce455aba55eb2"
+        },
+        {
+          "path": "internal/webui/assets/tabler-icons-LICENSE.txt",
+          "bytes": 1126,
+          "sha256": "b0a7ebe0f4219b288912315732ee8073598a1f141cf9bc3035a6ff60625f1f28"
+        },
+        {
+          "path": "internal/webui/assets/tags.js",
+          "bytes": 42353,
+          "sha256": "05559a0285654cd715ec44388bd40f3f5faea84d1df802cc4dbdb5c6aad51ee4"
+        },
+        {
+          "path": "internal/webui/assets/theme-boot.js",
+          "bytes": 919,
+          "sha256": "5ea9b772d578abe5474f66c5c08dd80ec031976c79290f1e50e1b1da4515a924"
+        },
+        {
+          "path": "internal/webui/assets/theme.css",
+          "bytes": 2309,
+          "sha256": "a551f83a5c26c671c6b322379916c8b37a59f04dc3d9b6e4db9ba9820ab79f7f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.css",
+          "bytes": 1077,
+          "sha256": "75483fc6359efeeb9e685e67deabaf8d4a13c14c698c88121c36a2ccea4da1e8"
+        },
+        {
+          "path": "internal/webui/assets/timeline-example.js",
+          "bytes": 2514,
+          "sha256": "094bcf52418d6b82894b96bb28dca6e969306a45f0b05a9c4fa58d8a17215552"
+        },
+        {
+          "path": "internal/webui/assets/timeline-filter.js",
+          "bytes": 9900,
+          "sha256": "47f8d40610b71a3f0e87d2625dec5aef31dec1bfe48440075bb6ba00b42cb15f"
+        },
+        {
+          "path": "internal/webui/assets/timeline-interactions.js",
+          "bytes": 23838,
+          "sha256": "679bafa69de5ae40d89410953014d5becc31abfa5ee639cd8d89db8ed1efd9b2"
+        },
+        {
+          "path": "internal/webui/assets/timeline-pager.js",
+          "bytes": 7721,
+          "sha256": "c4c62fe8cd1be5ec49f7d7a47b5bdf78a393f20822386fe01e21a6d69dc5bebc"
+        },
+        {
+          "path": "internal/webui/assets/timeline-virtualizer.js",
+          "bytes": 9582,
+          "sha256": "a2c1f098a7edd03680919e2b3b70bb78924c4e45a8db5cb1c54df0eec69bcf0e"
+        },
+        {
+          "path": "internal/webui/assets/timelines.js",
+          "bytes": 26498,
+          "sha256": "4161849893a78a7520c2675e723dabd1adf6d61773ea36a81004f87ea905d524"
+        },
+        {
+          "path": "internal/webui/assets/transfer.js",
+          "bytes": 2979,
+          "sha256": "ef40426bd5d94e84dea847018d66f98c4d64939c39ebde1b8413560a5f6303bf"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.css",
+          "bytes": 2358,
+          "sha256": "349b01e960715964b4e98a0ec15d9faf013e1219e25b39ce4391e7675b3005c7"
+        },
+        {
+          "path": "internal/webui/assets/turn-activity.js",
+          "bytes": 7635,
+          "sha256": "5a1f4283776b18b36ae41394187b3af2ffd1e5de35e879b06fdc9dd150cc2c2e"
+        },
+        {
+          "path": "internal/webui/assets/voice-recorder.js",
+          "bytes": 6017,
+          "sha256": "9d9df6333fb29b69080fc86c83ed41f30c3ee0a96ddf013a5eb0fdce5c129e9d"
+        }
+      ]
+    }
+  },
+  "resources": [
+    {
+      "variant": "before",
+      "profile": "desktop",
+      "startedAt": "2026-12-12T03:56:38.577Z",
+      "fixtureClosed": true,
+      "fixtureOriginals": [
+        {
+          "id": "5aef357c4d94c00ae00f412dcc147ae9",
+          "sequence": 1,
+          "kind": "file",
+          "filename": "Crossing-route.txt",
+          "bytes": 51
+        },
+        {
+          "id": "4a70966b09b37d752944fa2a43b05d63",
+          "sequence": 2,
+          "kind": "file",
+          "filename": "Crossing-checklist.md",
+          "bytes": 57
+        },
+        {
+          "id": "af0171a01ae1039013438821f6beeb65",
+          "sequence": 3,
+          "kind": "text",
+          "text": "Crossing plan: **North pier, Saturday at 09:30.**\nBring the route notes and check the return sailing."
+        },
+        {
+          "id": "210650679e775fe635addd6d0259ec55",
+          "sequence": 4,
+          "kind": "text",
+          "text": "Crossing links: https://crossing.example.invalid/schedule\nI saved the checklist for our next trip."
+        }
+      ],
+      "browserErrors": [],
+      "externalPreviewRequests": 0,
+      "finishedAt": "2026-12-12T03:56:46.077Z"
+    },
+    {
+      "variant": "before",
+      "profile": "mobile",
+      "startedAt": "2026-12-12T03:56:47.870Z",
+      "fixtureClosed": true,
+      "fixtureOriginals": [
+        {
+          "id": "721e3d2678bfec0bed5bf7f875c179eb",
+          "sequence": 1,
+          "kind": "file",
+          "filename": "Crossing-route.txt",
+          "bytes": 51
+        },
+        {
+          "id": "7db3a46983f798c2caba62ee66379067",
+          "sequence": 2,
+          "kind": "file",
+          "filename": "Crossing-checklist.md",
+          "bytes": 57
+        },
+        {
+          "id": "815ff4cb6a5baedb64f45b91159d2b5f",
+          "sequence": 3,
+          "kind": "text",
+          "text": "Crossing plan: **North pier, Saturday at 09:30.**\nBring the route notes and check the return sailing."
+        },
+        {
+          "id": "6f1f34f08c2124c06c8b7a18feed16b9",
+          "sequence": 4,
+          "kind": "text",
+          "text": "Crossing links: https://crossing.example.invalid/schedule\nI saved the checklist for our next trip."
+        }
+      ],
+      "browserErrors": [],
+      "externalPreviewRequests": 0,
+      "finishedAt": "2026-12-12T03:56:54.504Z"
+    },
+    {
+      "variant": "after",
+      "profile": "desktop",
+      "startedAt": "2026-12-12T04:10:34.066Z",
+      "fixtureClosed": true,
+      "fixtureOriginals": [
+        {
+          "id": "ec0fc7c2baecc97dc7d6a263abd7775a",
+          "sequence": 1,
+          "kind": "file",
+          "filename": "Crossing-route.txt",
+          "bytes": 51
+        },
+        {
+          "id": "a2bc09218e882833b63e3b092e3ee144",
+          "sequence": 2,
+          "kind": "file",
+          "filename": "Crossing-checklist.md",
+          "bytes": 57
+        },
+        {
+          "id": "88eac114186aed8da990a3985eee5b9f",
+          "sequence": 3,
+          "kind": "text",
+          "text": "Crossing plan: **North pier, Saturday at 09:30.**\nBring the route notes and check the return sailing."
+        },
+        {
+          "id": "1bc41b75be33c57717bf080564202b5a",
+          "sequence": 4,
+          "kind": "text",
+          "text": "Crossing links: https://crossing.example.invalid/schedule\nI saved the checklist for our next trip."
+        }
+      ],
+      "browserErrors": [],
+      "externalPreviewRequests": 0,
+      "finishedAt": "2026-12-12T04:10:46.951Z"
+    },
+    {
+      "variant": "after",
+      "profile": "mobile",
+      "startedAt": "2026-12-12T04:10:48.523Z",
+      "fixtureClosed": true,
+      "fixtureOriginals": [
+        {
+          "id": "1caccbbb31eb1604244fd6d433aa90de",
+          "sequence": 1,
+          "kind": "file",
+          "filename": "Crossing-route.txt",
+          "bytes": 51
+        },
+        {
+          "id": "478dcbedb860b18be08ec2011e9f3d9d",
+          "sequence": 2,
+          "kind": "file",
+          "filename": "Crossing-checklist.md",
+          "bytes": 57
+        },
+        {
+          "id": "07d31230b98514a5a622619435dd63fa",
+          "sequence": 3,
+          "kind": "text",
+          "text": "Crossing plan: **North pier, Saturday at 09:30.**\nBring the route notes and check the return sailing."
+        },
+        {
+          "id": "37568b1989c46c79e6cfbc08d92d088d",
+          "sequence": 4,
+          "kind": "text",
+          "text": "Crossing links: https://crossing.example.invalid/schedule\nI saved the checklist for our next trip."
+        }
+      ],
+      "browserErrors": [],
+      "externalPreviewRequests": 0,
+      "finishedAt": "2026-12-12T04:11:09.216Z"
+    }
+  ],
+  "complete": true,
+  "captureScriptSha256": "04feea73981d71722fe3559aef79f809ca618c7d83f410a97fc4dacea6a1094a",
+  "driver": {
+    "name": "playwright",
+    "version": "1.65.2",
+    "chromium": "/usr/bin/chromium"
+  },
+  "notes": [
+    "Screenshots are direct browser captures of independent packaged Ferry servers with synthetic fixture data created through the actual API.",
+    "Before is upstream at the recorded baseline; after is a separate source checkout and binary.",
+    "No screenshot pixels, page markup or CSS are composed or retouched.",
+    "Selection is tested against originals older than the loaded chat page; the composer draft stays intact.",
+    "These are Chromium desktop/mobile viewport captures, not Android or iOS native screenshots."
+  ],
+  "finishedAt": "2026-12-12T04:11:09.342Z"
+}

@@ -1,0 +1,417 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "run_id": 48929410938,
+  "source": "Original PNGs extracted from the successful GitHub Actions artifact, without image alteration",
+  "scope": "All 48 PNGs checked for context, labels, selected rows, clipping and light/dark appearance; real Compose component rendering, not physical-device acceptance",
+  "direct_final_inspection_count": 14,
+  "byte_identical_prior_inspection_count": 34,
+  "prior_attempt_visual_review_sha256": "68ddf727fdc2422f106a798a5688a2b7b013ceeb8da65f77f6107a224566aa12",
+  "prior_attempt_workflow_result": "failure",
+  "images": [
+    {
+      "path": "before/android-results-favorites-list-dark.png",
+      "sha256": "d5c4349c701c613975a937c58ecc3ce4d30a97ac034a6afb58cbbafd5b0a3371",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-favorites-list-dark.png",
+      "prior_sha256": "d5c4349c701c613975a937c58ecc3ce4d30a97ac034a6afb58cbbafd5b0a3371"
+    },
+    {
+      "path": "before/android-results-favorites-list-light.png",
+      "sha256": "ad8cb039b5dbb8f14f32e12d61619b49dd3604effe734c461d03f3d568cf203c",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-favorites-list-light.png",
+      "prior_sha256": "ad8cb039b5dbb8f14f32e12d61619b49dd3604effe734c461d03f3d568cf203c"
+    },
+    {
+      "path": "before/android-results-favorites-message-menu-dark.png",
+      "sha256": "757f89ba591eccc6821ece627a9cabe7c2c7596c6c0365028cf85daeefce3799",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-favorites-message-menu-dark.png",
+      "prior_sha256": "757f89ba591eccc6821ece627a9cabe7c2c7596c6c0365028cf85daeefce3799"
+    },
+    {
+      "path": "before/android-results-favorites-message-menu-light.png",
+      "sha256": "b94a601bdaafbb9de62b9f79abfe4f568ac6a3e973d5fed3eef848881a703285",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-favorites-message-menu-light.png",
+      "prior_sha256": "b94a601bdaafbb9de62b9f79abfe4f568ac6a3e973d5fed3eef848881a703285"
+    },
+    {
+      "path": "before/android-results-search-list-dark.png",
+      "sha256": "9683195c54aa7a518f240aca17cbd7ac706d61895324820e932ac8cbaaa6a4ac",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-search-list-dark.png",
+      "prior_sha256": "9683195c54aa7a518f240aca17cbd7ac706d61895324820e932ac8cbaaa6a4ac"
+    },
+    {
+      "path": "before/android-results-search-list-light.png",
+      "sha256": "4a5728680ae0dd555e6b637bf68b00506841670e59567e78a737fb55ec4a0ef0",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-search-list-light.png",
+      "prior_sha256": "4a5728680ae0dd555e6b637bf68b00506841670e59567e78a737fb55ec4a0ef0"
+    },
+    {
+      "path": "before/android-results-search-message-menu-dark.png",
+      "sha256": "b1bf49d442bd388bdba1e6a9c8ebaacb3d87baa75826963fccd4adafe2893570",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-search-message-menu-dark.png",
+      "prior_sha256": "b1bf49d442bd388bdba1e6a9c8ebaacb3d87baa75826963fccd4adafe2893570"
+    },
+    {
+      "path": "before/android-results-search-message-menu-light.png",
+      "sha256": "78c2d5503978ee90423f236881506386b02a1c3d715b5d1b476e79c8f79284eb",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-search-message-menu-light.png",
+      "prior_sha256": "78c2d5503978ee90423f236881506386b02a1c3d715b5d1b476e79c8f79284eb"
+    },
+    {
+      "path": "before/android-results-tags-list-dark.png",
+      "sha256": "ef0a72f8c863afd302ff5309b18a3612aef9d725668aa86d622fa4186c8537ff",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-tags-list-dark.png",
+      "prior_sha256": "ef0a72f8c863afd302ff5309b18a3612aef9d725668aa86d622fa4186c8537ff"
+    },
+    {
+      "path": "before/android-results-tags-list-light.png",
+      "sha256": "ccd0370d4a4932e52df4f748466e7681df74ba27895e1d290e32df6731669a5e",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-tags-list-light.png",
+      "prior_sha256": "ccd0370d4a4932e52df4f748466e7681df74ba27895e1d290e32df6731669a5e"
+    },
+    {
+      "path": "before/android-results-tags-message-menu-dark.png",
+      "sha256": "740dcd0ba95006f3391ec9e734694464cac7a53c6f29d77560863906411c6355",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-tags-message-menu-dark.png",
+      "prior_sha256": "740dcd0ba95006f3391ec9e734694464cac7a53c6f29d77560863906411c6355"
+    },
+    {
+      "path": "before/android-results-tags-message-menu-light.png",
+      "sha256": "641002ccfb05dbab6bfdf07d5adc2d2af10d824310c4ad59cf40dc7f0bf05940",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-tags-message-menu-light.png",
+      "prior_sha256": "641002ccfb05dbab6bfdf07d5adc2d2af10d824310c4ad59cf40dc7f0bf05940"
+    },
+    {
+      "path": "before/android-results-types-list-dark.png",
+      "sha256": "e9d18ba3823f2f9a65da366ec72f656e819fb65becb6b11accaff57c4ec6df8c",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-types-list-dark.png",
+      "prior_sha256": "e9d18ba3823f2f9a65da366ec72f656e819fb65becb6b11accaff57c4ec6df8c"
+    },
+    {
+      "path": "before/android-results-types-list-light.png",
+      "sha256": "be3208370c58943506f5b185bf86053fb2fe774a9c55d88ebe73c7fcb16d4df0",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-types-list-light.png",
+      "prior_sha256": "be3208370c58943506f5b185bf86053fb2fe774a9c55d88ebe73c7fcb16d4df0"
+    },
+    {
+      "path": "before/android-results-types-message-menu-dark.png",
+      "sha256": "740dcd0ba95006f3391ec9e734694464cac7a53c6f29d77560863906411c6355",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-types-message-menu-dark.png",
+      "prior_sha256": "740dcd0ba95006f3391ec9e734694464cac7a53c6f29d77560863906411c6355"
+    },
+    {
+      "path": "before/android-results-types-message-menu-light.png",
+      "sha256": "641002ccfb05dbab6bfdf07d5adc2d2af10d824310c4ad59cf40dc7f0bf05940",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "before/android-results-types-message-menu-light.png",
+      "prior_sha256": "641002ccfb05dbab6bfdf07d5adc2d2af10d824310c4ad59cf40dc7f0bf05940"
+    },
+    {
+      "path": "after/android-results-favorites-list-dark.png",
+      "sha256": "9515c9f3ae4c012626858d6516cc9e1aea7837c6c009f507d0ee0a6a3287029b",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-list-dark.png",
+      "prior_sha256": "9515c9f3ae4c012626858d6516cc9e1aea7837c6c009f507d0ee0a6a3287029b"
+    },
+    {
+      "path": "after/android-results-favorites-list-light.png",
+      "sha256": "a2d60551b24bd8b6ed730f5a576e137d0653d07f80260205bf55dcfc6a1e5863",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-list-light.png",
+      "prior_sha256": "a2d60551b24bd8b6ed730f5a576e137d0653d07f80260205bf55dcfc6a1e5863"
+    },
+    {
+      "path": "after/android-results-favorites-message-menu-dark.png",
+      "sha256": "43d5f808b031afa1fc9940cdb96226efbb20c8fb2159701fb6553e42fd6ade0f",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-message-menu-dark.png",
+      "prior_sha256": "43d5f808b031afa1fc9940cdb96226efbb20c8fb2159701fb6553e42fd6ade0f"
+    },
+    {
+      "path": "after/android-results-favorites-message-menu-light.png",
+      "sha256": "f6f2bac45bdbe2f2523b0b8cf88d8f1e555a76df8dbd4d8c4895eacd1dbff590",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-message-menu-light.png",
+      "prior_sha256": "f6f2bac45bdbe2f2523b0b8cf88d8f1e555a76df8dbd4d8c4895eacd1dbff590"
+    },
+    {
+      "path": "after/android-results-favorites-selection-actions-dark.png",
+      "sha256": "7e91ccf2b7dce26bfab8ef7e9e6949b0aa93f3c173a82a54de36f80a8ab650c1",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-favorites-selection-actions-light.png",
+      "sha256": "3ceaea9ec82a712265128d5431555b99705d91bb1b98ca3d2d5523257ad141c1",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-favorites-selection-dark.png",
+      "sha256": "d48efab9682eaea3336ccfff3864b3299958144cb6c74954f5cb32ff8515d5fb",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-selection-dark.png",
+      "prior_sha256": "d48efab9682eaea3336ccfff3864b3299958144cb6c74954f5cb32ff8515d5fb"
+    },
+    {
+      "path": "after/android-results-favorites-selection-light.png",
+      "sha256": "011ca9d60f667d972eb760d1b1ea5f5e582989f2b596af1760d41b898f857542",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-favorites-selection-light.png",
+      "prior_sha256": "011ca9d60f667d972eb760d1b1ea5f5e582989f2b596af1760d41b898f857542"
+    },
+    {
+      "path": "after/android-results-search-list-dark.png",
+      "sha256": "680aab3dcba2f5d64d231105b1a1c49cadd67bff57c472bb3deb8f7ac249808d",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-search-list-dark.png",
+      "prior_sha256": "680aab3dcba2f5d64d231105b1a1c49cadd67bff57c472bb3deb8f7ac249808d"
+    },
+    {
+      "path": "after/android-results-search-list-light.png",
+      "sha256": "a3bd49965664579b5878f66ef9d0a34b3ae4793f243dff751ce743a36e24efc1",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-search-list-light.png",
+      "prior_sha256": "a3bd49965664579b5878f66ef9d0a34b3ae4793f243dff751ce743a36e24efc1"
+    },
+    {
+      "path": "after/android-results-search-message-menu-dark.png",
+      "sha256": "b15aec6d2f3fed25cd848edcf88f7afdcb19fc3a9d89855e68c2a04236bbc1de",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-search-message-menu-dark.png",
+      "prior_sha256": "b15aec6d2f3fed25cd848edcf88f7afdcb19fc3a9d89855e68c2a04236bbc1de"
+    },
+    {
+      "path": "after/android-results-search-message-menu-light.png",
+      "sha256": "223079babe63ed3ff0596783e93af9bc88aec04d62eaef75f4a04d57e6c0f245",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-search-message-menu-light.png",
+      "prior_sha256": "223079babe63ed3ff0596783e93af9bc88aec04d62eaef75f4a04d57e6c0f245"
+    },
+    {
+      "path": "after/android-results-search-selection-actions-dark.png",
+      "sha256": "22100233232e4abebd43703437f7cf64100ab76d607252076b1916c4e4053a70",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-search-selection-actions-light.png",
+      "sha256": "a7f7abc350139332a3e7dbe3df76780d6357f8501c6e06d8c4f6c07c36ff6349",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-search-selection-dark.png",
+      "sha256": "f62dabd7563b657b5bebfae9fdb1885a6220c1c8d3a390b38f2908b87d77f3bd",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    },
+    {
+      "path": "after/android-results-search-selection-light.png",
+      "sha256": "23a8c577bddbcf28e0bbe17881eed568166e43977994e51d0f799a18f26de837",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    },
+    {
+      "path": "after/android-results-tags-list-dark.png",
+      "sha256": "4c5dde63591190b655da9eecac3a260d0f64f88aebb536c2d151a20a4af1ae11",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-tags-list-dark.png",
+      "prior_sha256": "4c5dde63591190b655da9eecac3a260d0f64f88aebb536c2d151a20a4af1ae11"
+    },
+    {
+      "path": "after/android-results-tags-list-light.png",
+      "sha256": "15335bf86fb7480d5f5e42d2c371df61a3504266e6090f2794252bce5990908b",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-tags-list-light.png",
+      "prior_sha256": "15335bf86fb7480d5f5e42d2c371df61a3504266e6090f2794252bce5990908b"
+    },
+    {
+      "path": "after/android-results-tags-message-menu-dark.png",
+      "sha256": "d3da84bc1bb9c01efed2996ffbd296322dbc538279612c2b06fed2df93eedf0c",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-tags-message-menu-dark.png",
+      "prior_sha256": "d3da84bc1bb9c01efed2996ffbd296322dbc538279612c2b06fed2df93eedf0c"
+    },
+    {
+      "path": "after/android-results-tags-message-menu-light.png",
+      "sha256": "0481a48ba1b401ae9dd5218cc3baa808a5338a41369ff23937ce7f18e460a652",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-tags-message-menu-light.png",
+      "prior_sha256": "0481a48ba1b401ae9dd5218cc3baa808a5338a41369ff23937ce7f18e460a652"
+    },
+    {
+      "path": "after/android-results-tags-selection-actions-dark.png",
+      "sha256": "f2298e5e7837394b9402b4ff9e987bffb3429321afd07eaf0e80cbc3fef576a2",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-tags-selection-actions-light.png",
+      "sha256": "7c465b3ddbc16dc918665c57ab3d78b92328db0f48d70b1133426b394ca73019",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-tags-selection-dark.png",
+      "sha256": "700f996c531bb47c463fa0dbee138fee770df47d8cab7825453750c683f04076",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    },
+    {
+      "path": "after/android-results-tags-selection-light.png",
+      "sha256": "1819411a36ab2561b119a9df49a345d861cc813231b4cc838d06a6a91b0a1b16",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    },
+    {
+      "path": "after/android-results-types-list-dark.png",
+      "sha256": "b5fe9b47a60e51b7acf63caa724c9c00509af1a55b019fead6a7d4fda1913b96",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-types-list-dark.png",
+      "prior_sha256": "b5fe9b47a60e51b7acf63caa724c9c00509af1a55b019fead6a7d4fda1913b96"
+    },
+    {
+      "path": "after/android-results-types-list-light.png",
+      "sha256": "4fac61d8a0ccde7401a49060f78067427a0491cbd1a21d13d8b176e7e65cdff1",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-types-list-light.png",
+      "prior_sha256": "4fac61d8a0ccde7401a49060f78067427a0491cbd1a21d13d8b176e7e65cdff1"
+    },
+    {
+      "path": "after/android-results-types-message-menu-dark.png",
+      "sha256": "d3da84bc1bb9c01efed2996ffbd296322dbc538279612c2b06fed2df93eedf0c",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-types-message-menu-dark.png",
+      "prior_sha256": "d3da84bc1bb9c01efed2996ffbd296322dbc538279612c2b06fed2df93eedf0c"
+    },
+    {
+      "path": "after/android-results-types-message-menu-light.png",
+      "sha256": "0481a48ba1b401ae9dd5218cc3baa808a5338a41369ff23937ce7f18e460a652",
+      "objections": [],
+      "method": "Byte-identical to an original PNG directly inspected via Sandboxd view_image during the prior attempt",
+      "prior_run_id": 48928450290,
+      "prior_path": "after/android-results-types-message-menu-light.png",
+      "prior_sha256": "0481a48ba1b401ae9dd5218cc3baa808a5338a41369ff23937ce7f18e460a652"
+    },
+    {
+      "path": "after/android-results-types-selection-actions-dark.png",
+      "sha256": "f2298e5e7837394b9402b4ff9e987bffb3429321afd07eaf0e80cbc3fef576a2",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-types-selection-actions-light.png",
+      "sha256": "a3b734a7c395afe2d89f5549484ecde5edc712ff74f9e41f54bc17eee6ace0f6",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct light/dark appearance, readable action labels and popup boundaries; eligible batch menu is consistent with the selected originals."
+    },
+    {
+      "path": "after/android-results-types-selection-dark.png",
+      "sha256": "062106ad42a3b2079d67a5d5e24ae2d5cd2e6197a96a115efc325cb197384ba7",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    },
+    {
+      "path": "after/android-results-types-selection-light.png",
+      "sha256": "83a9ad840d003540c1d15da67c1fb973f13d77fab761230dd431c32d4d846e1a",
+      "objections": [],
+      "method": "Direct inspection of the successful run original PNG via Sandboxd view_image",
+      "observations": "Correct result context and two checked original rows; Cancel, selected count, Actions, Delete 2 and feedback footer fit without clipping."
+    }
+  ]
+}
