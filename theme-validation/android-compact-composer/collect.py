@@ -52,7 +52,7 @@ def tests(checkout):
     return {"totals": totals, "suites": suites, "issues": issues}
 
 before_tests, after_tests = tests("base"), tests("head")
-scenes = ("narrow-idle", "narrow-focused", "narrow-draft-focused", "narrow-draft-blurred", "wide-idle", "wide-focused")
+scenes = ("narrow-idle", "narrow-focused", "narrow-draft-focused", "narrow-draft-blurred", "narrow-draft-refocused", "wide-idle", "wide-focused")
 themes = ("light", "dark")
 images = []
 for phase, checkout in (("before", "base"), ("after", "head")):

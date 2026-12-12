@@ -51,7 +51,7 @@ receipt = {
     "candidate_overlay": "Only identical CompactComposerCaptureTest.kt added to src/test; production unchanged",
     "fixture_sha256": sha(fixture),
     "before_product": originals["before"], "after_product": originals["after"],
-    "expected_captures": {"before": 12, "after": 12, "paired": 12, "after_only": 0},
+    "expected_captures": {"before": 14, "after": 14, "paired": 14, "after_only": 0},
     "expected_fixture_methods": 3,
     "build_variant": "Debug", "release_signing_used": False,
 }
