@@ -41,6 +41,16 @@ harness=[{'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
     'boundary':'One serial iPhone Simulator, synthetic local fixture, no physical-device acceptance.'
 },indent=2)+'\n')
 PY
+  # Match the observed Xcode UI-test target before booting the Simulator or building Go.
+  test "$(uname -m)" = x86_64
+  simulator_sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+  simulator_platform=$(xcrun --sdk iphonesimulator --show-sdk-platform-path)
+  xcrun --sdk iphonesimulator swiftc -typecheck "$support/MessageResultScreenshots.swift" \
+    -sdk "$simulator_sdk" -target x86_64-apple-ios26.0-simulator -swift-version 6 \
+    -F "$simulator_platform/Developer/Library/Frameworks" \
+    -I "$simulator_platform/Developer/usr/lib" \
+    -module-name FerryUITests -module-alias Testing=_Testing_Unavailable \
+    2>&1 | tee "$output/harness-typecheck.log"
   sw_vers > "$output/runner.txt"
   uname -m >> "$output/runner.txt"
   xcodebuild -version >> "$output/runner.txt"

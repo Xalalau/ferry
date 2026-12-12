@@ -20,6 +20,8 @@ After 先运行完整 FerryTests，然后独立串行执行三个 UI 方法：
 
 Before 仅运行两个列表截图方法，不要求旧版本具备新增的菜单和选择操作。
 
+macOS 准备步骤首先使用实际 iPhone Simulator SDK、XCTest 框架与 Swift 6 目标，对完整外部测试辅助文件进行类型检查，然后才启动模拟器或构建测试服务器。这是提前执行的编译检查，不会替代完整应用构建或运行时断言。
+
 ## 证据与边界
 
 诊断清理使用 `@MainActor override func tearDown() async throws`，使 UI 调用和附件 helper 在 Swift 6 下保持同一 actor 隔离，遵循 [XCTest 生命周期指南](https://developer.apple.com/documentation/xctest/set-up-and-tear-down-state-in-your-tests)。

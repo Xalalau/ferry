@@ -246,14 +246,14 @@ import UIKit
     private func tap(_ element: XCUIElement, timeout: TimeInterval = 8) throws {
         try requireHittable(element, timeout: timeout)
         lastInteraction = ["kind": "native-element-tap", "identifier": element.identifier,
-                           "label": element.label, "frame": NSStringFromCGRect(element.frame)]
+                           "label": element.label, "frame": NSCoder.string(for: element.frame)]
         lastInteraction["hittable_before_tap"] = true
         element.tap()
     }
     private func openContextMenu(on element: XCUIElement) throws {
         try requireHittable(element)
         lastInteraction = ["kind": "native-context-menu-long-press", "identifier": element.identifier,
-                           "label": element.label, "frame": NSStringFromCGRect(element.frame)]
+                           "label": element.label, "frame": NSCoder.string(for: element.frame)]
         element.press(forDuration: 1)
     }
     private enum NativeMenuAction: String {
@@ -279,9 +279,9 @@ import UIKit
         let menuFrame = menu.frame, windowFrame = app.frame
         lastInteraction = ["kind": "single-native-menu-frame-tap", "selector_attribute": attribute,
                            "selector_value": action.rawValue, "identifier": item.identifier,
-                           "label": item.label, "item_frame": NSStringFromCGRect(itemFrame),
-                           "cell_frame": NSStringFromCGRect(cellFrame), "menu_frame": NSStringFromCGRect(menuFrame),
-                           "window_frame": NSStringFromCGRect(windowFrame), "ax_hittable": item.isHittable]
+                           "label": item.label, "item_frame": NSCoder.string(for: itemFrame),
+                           "cell_frame": NSCoder.string(for: cellFrame), "menu_frame": NSCoder.string(for: menuFrame),
+                           "window_frame": NSCoder.string(for: windowFrame), "ax_hittable": item.isHittable]
         for frame in [itemFrame, cellFrame, menuFrame, windowFrame] {
             guard frame.width > 0, frame.height > 0,
                   [frame.minX, frame.minY, frame.width, frame.height].allSatisfy({ $0.isFinite }) else {
