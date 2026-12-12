@@ -61,7 +61,14 @@ import UIKit
         try checkGeometry(in: app, wide: true, focused: true)
         try capture(theme + "-wide-draft-focused", in: app, wide: true, focused: true)
 
+        // A multiline editor and keyboard leave no visible message row in short landscape.
+        // Dismiss through the same real timeline gesture in portrait, then capture wide idle.
+        XCUIDevice.shared.orientation = .portrait
+        try wait("Portrait window for dismissal") { app.frame.height > app.frame.width }
         try blur(in: app)
+        try assertDraft(in: app)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        try wait("Landscape idle window") { app.frame.width > app.frame.height }
         try assertDraft(in: app)
         try checkGeometry(in: app, wide: true, focused: false)
         try capture(theme + "-wide-draft-idle", in: app, wide: true, focused: false)

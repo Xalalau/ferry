@@ -7,7 +7,7 @@ This fork-only helper builds the pinned production app and adds an external XCTe
 ## Frozen sources and environment
 
 - Before: unchanged `max1874/ferry` commit `ce377d0795f7665b83c8f5d5a668a06484d04855`.
-- After: `Xalalau/ferry` commit `41246ef5dd709625991d8990d36bd6957f067463`.
+- After: `Xalalau/ferry` commit `1304fa436644e20849ca13c8530a6db5f860456f`.
 - Runner: `macos-26-intel`, Xcode 26.6, one existing iPhone 17 Pro Simulator on iOS 26.5, Dynamic Type Large, standard contrast, English locale.
 - One native build/test invocation and one Simulator at a time. The shared workflow concurrency group is `ferry-ios-theme-validation`. No clean build command or DerivedData directory ending in `.noindex` is used.
 
@@ -40,3 +40,5 @@ These captures validate the production app on a Simulator. They do not certify p
 ## Infrastructure retry record
 
 Run `48979504514` passed native helper typechecking and Simulator startup, then failed downloading Go modules from `proxy.golang.org` with TCP timeouts before any product build or UI test. Run `48979510881` was canceled during Go setup, before native preparation or any product build. The helper now builds the local fixture before Simulator startup and uses `GOPROXY=https://proxy.golang.org|direct` so a proxy transport failure can fall back to the module source; module checksums remain enforced. Production source pins are unchanged. These attempts are not passing product evidence.
+
+Run `48981057924` passed the native build and all 216 unit methods and captured 12/14 scenes. Its final landscape blur searched for a lazy message row that was outside the small keyboard-reduced viewport. The helper now returns to portrait for the ordinary timeline dismissal, then rotates back for the final wide-idle screenshot; selectors and assertions remain strict. The partial captures also exposed text from the next line inside the compact editor's vertical padding. Product commit `1304fa436644e20849ca13c8530a6db5f860456f` clips only that idle narrow paint viewport without changing the native text layout or draft. The partial attempt is diagnostic evidence, not final acceptance.
