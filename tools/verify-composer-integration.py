@@ -4,10 +4,10 @@ repo='/tmp/ferry-composer'
 def w(*args):
     return subprocess.check_output(['/root/novidades.sh','macaco',*args],cwd=repo,text=True).strip()
 base='ce377d0795f7665b83c8f5d5a668a06484d04855'
-feature='1a00b17c211d63ee3d056784e1a8725af16044ef'
-integration='f77cfb18897acda1811ac5e9c480276f9b9c2cb3'
+feature='d492c6523ee2e99b7775d55b2ed1b7b2cce789a4'
+integration='77297c6aa00098bdc8c61e886aa0b5b128406790'
 previous='de76d32af5e707daa8d3dc535145874fa39276d1'
-sources={'web':'f63aa276ce872b7deee84d60d201de327ccd61da','android':'208f638ec3bf8e2de6471e7a146ac0ee4d856345','ios':'41246ef5dd709625991d8990d36bd6957f067463'}
+sources={'web':'f63aa276ce872b7deee84d60d201de327ccd61da','android':'208f638ec3bf8e2de6471e7a146ac0ee4d856345','ios':'1304fa436644e20849ca13c8530a6db5f860456f'}
 proofs={}
 for platform,paths in {'web':['internal','cmd','go.mod','go.sum','scripts'],'android':['android'],'ios':['ios']}.items():
     source=sources[platform]
@@ -17,7 +17,7 @@ for platform,paths in {'web':['internal','cmd','go.mod','go.sum','scripts'],'and
         assert w('rev-parse',feature+':'+path)==expected,platform+' feature '+path
         assert w('rev-parse',integration+':'+path)==expected,platform+' integration '+path
         trees[path]=expected
-    proofs[platform]={'validated_source':source,'trees_or_blobs':trees}
+    proofs[platform]={'source_commit':source,'trees_or_blobs':trees}
 for parent,child in [(base,feature),(feature,integration),(previous,integration),*( (s,feature) for s in sources.values())]:
     subprocess.run(['/root/novidades.sh','macaco','merge-base','--is-ancestor',parent,child],cwd=repo,check=True)
 assert w('diff','--name-only',feature,integration)=='compose.xala.yaml'

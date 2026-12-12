@@ -1,5 +1,7 @@
 # Web before and after
 
+English | [简体中文](README.zh-Hans.md)
+
 Before: upstream ce377d0795f7665b83c8f5d5a668a06484d04855. After: f63aa276ce872b7deee84d60d201de327ccd61da. See each role manifest.json for capture hashes and measured geometry.
 
 ## Light theme

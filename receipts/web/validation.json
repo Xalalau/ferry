@@ -1,0 +1,47 @@
+{
+  "result": "passed",
+  "source_commit": "f63aa276ce872b7deee84d60d201de327ccd61da",
+  "web_assets_tree": "f801f2e8236446425477d0c41afc59831296a64a",
+  "run_id": 48983172688,
+  "url": "https://github.com/Xalalau/ferry/actions/runs/48983172688",
+  "workflow_commit": "93c42e74323e4c95767693770a15a0e4e057d6c6",
+  "web_tests": {
+    "tests": 307,
+    "pass": 307,
+    "fail": 0,
+    "skipped": 0
+  },
+  "go_race": "passed",
+  "go_vet": "passed",
+  "repository_policy": "passed",
+  "focused_local_tests": 8,
+  "screenshot_pngs": 32,
+  "screenshot_before": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "images_and_binary_verified": true,
+  "wide_and_focused_geometry_identical": true,
+  "artifacts": [
+    {
+      "id": 16620667844,
+      "name": "compact-composer-web-f63aa27",
+      "github_reported_digest": "sha256:9a7d1becdebed4818cb7f01ab228965c96535c691ff1a241d84be2378e8797ba"
+    },
+    {
+      "id": 16620583449,
+      "name": "compact-composer-server-f63aa27",
+      "github_reported_digest": "sha256:d158b7ec941d95ad3d5edb02630eb6e1aadae910870a98561482cab59cae7c67"
+    }
+  ],
+  "downloaded_file_sha256": {
+    "ci-web-final/web-tests.tap": "a8b3c2726d97087f9df8e6fbe391d73c7e6e62b4ed03841eb1a13e7c35bce5cf",
+    "ci-web-final/source-commit.txt": "27796aa70f0ac5b2e690f27ea807a08f3b0efe7143d78f3d6223149fc247182d",
+    "ci-server-final/go-race.log": "da271ac8314b9f7895b710351e382f63a9883132a93dc93de43cad3ffe9d955f",
+    "ci-server-final/go-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-server-final/source-commit.txt": "27796aa70f0ac5b2e690f27ea807a08f3b0efe7143d78f3d6223149fc247182d",
+    "ci-server-final/repository.log": "217ed1748260ad09b1d9c88703b1e22ed2f0fe85318c022cef80cc73df243aa1"
+  },
+  "superseded_run": {
+    "id": 48980776210,
+    "result": "306 passed, 1 failed",
+    "reason": "Narrow focus expansion moved a reader outside the existing end zone. Corrected and covered, including refocus during a delayed send read."
+  }
+}

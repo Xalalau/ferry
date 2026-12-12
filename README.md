@@ -1,5 +1,7 @@
 # Compact composer — upstream comparison
 
+English | [简体中文](README.zh-Hans.md)
+
 Before is the actual upstream main at [ce377d0](https://github.com/max1874/ferry/commit/ce377d0795f7665b83c8f5d5a668a06484d04855). After is the new compact-composer implementation. Images are unedited captures of the production UI.
 
 ## Web evidence
@@ -36,10 +38,10 @@ The source-tree [integration proof](receipts/integration-equivalence.json) check
 - [Web source/build receipts](receipts/web)
 - [Image, frame and style comparison](web/comparison.json)
 - [Capture and verification scripts used in Sandboxd](tools)
-- [Full Web/server CI](https://github.com/Xalalau/ferry/actions/runs/48983172688) — in progress at this evidence checkpoint
+- [Full Web/server CI](https://github.com/Xalalau/ferry/actions/runs/48983172688) — passed 307 Web tests, Go race tests, go vet and repository checks
 
 The scripts retain the sandbox paths used for the captures. No production source was patched at runtime and no image was synthesized or retouched. Fixture messages are test-only messages in an isolated local server.
 
 ## Review observations
 
-Eight focused Web regressions passed, covering composer activation, resize, draft/selection/IME continuity, message following from the end zone and preserved older reading position when reopening during a delayed send receipt. The full CI is rerunning after these reading-position corrections. Pointer activation in the center and keyboard Tab are also covered. A separate Chromium touch probe found native touch adjustment can choose the neighboring expiry picker when tapping only 2 px inside the narrow field's upper-left corner. The same result occurs without the preview mask; center and edge-center taps activate the editor. The editor's DOM hit rectangle is unchanged.
+Eight focused Web regressions passed, covering composer activation, resize, draft/selection/IME continuity, message following from the end zone and preserved older reading position when reopening during a delayed send receipt. The complete Web/server CI also passed after these reading-position corrections. Pointer activation in the center and keyboard Tab are also covered. A separate Chromium touch probe found native touch adjustment can choose the neighboring expiry picker when tapping only 2 px inside the narrow field's upper-left corner. The same result occurs without the preview mask; center and edge-center taps activate the editor. The editor's DOM hit rectangle is unchanged.

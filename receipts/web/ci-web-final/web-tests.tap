@@ -1,0 +1,1919 @@
+TAP version 13
+# Subtest: blocks render in order with safe text, status indicators and Pi-like thinking disclosure
+ok 1 - blocks render in order with safe text, status indicators and Pi-like thinking disclosure
+  ---
+  duration_ms: 8.295372
+  type: 'test'
+  ...
+# Subtest: a manual open or close survives later snapshots; programmatic toggles do not count
+ok 2 - a manual open or close survives later snapshots; programmatic toggles do not count
+  ---
+  duration_ms: 2.482267
+  type: 'test'
+  ...
+# Subtest: activity summary keeps the work, not the final answer
+ok 3 - activity summary keeps the work, not the final answer
+  ---
+  duration_ms: 0.799379
+  type: 'test'
+  ...
+# Subtest: responses are validated before use
+ok 4 - responses are validated before use
+  ---
+  duration_ms: 0.966113
+  type: 'test'
+  ...
+# Subtest: merge keeps one bubble per working turn, pins only at the bottom, and moves activity to the reply
+ok 5 - merge keeps one bubble per working turn, pins only at the bottom, and moves activity to the reply
+  ---
+  duration_ms: 3.976251
+  type: 'test'
+  ...
+# Subtest: activity for a reply that never renders expires after about a minute
+ok 6 - activity for a reply that never renders expires after about a minute
+  ---
+  duration_ms: 1.242532
+  type: 'test'
+  ...
+# Subtest: the loop stops on leave, session loss and denial, and backs off on errors
+ok 7 - the loop stops on leave, session loss and denial, and backs off on errors
+  ---
+  duration_ms: 2.684572
+  type: 'test'
+  ...
+# Subtest: date groups keep all fourteen readable items with or without a blank line after each date
+ok 8 - date groups keep all fourteen readable items with or without a blank line after each date
+  ---
+  duration_ms: 2313.864817
+  type: 'test'
+  ...
+# Subtest: nested blocks, task lists, tables, strike, code, escapes and reference links use one GFM display
+ok 9 - nested blocks, task lists, tables, strike, code, escapes and reference links use one GFM display
+  ---
+  duration_ms: 261.268679
+  type: 'test'
+  ...
+# Subtest: raw HTML stays literal, unsafe destinations stay inactive and Markdown images never fetch
+ok 10 - raw HTML stays literal, unsafe destinations stay inactive and Markdown images never fetch
+  ---
+  duration_ms: 232.935456
+  type: 'test'
+  ...
+# Subtest: entities decode once after escapes, never as markup, and links validate the decoded destination
+ok 11 - entities decode once after escapes, never as markup, and links validate the decoded destination
+  ---
+  duration_ms: 215.639304
+  type: 'test'
+  ...
+# Subtest: overflow keeps the complete literal source without active links or preview traffic
+ok 12 - overflow keeps the complete literal source without active links or preview traffic
+  ---
+  duration_ms: 417.670281
+  type: 'test'
+  ...
+# Subtest: cards intersect visible safe links with original source tokens and preserve dismissal identity
+ok 13 - cards intersect visible safe links with original source tokens and preserve dismissal identity
+  ---
+  duration_ms: 174.894694
+  type: 'test'
+  ...
+# Subtest: right-click and keyboard disclose individual actions; dismissal and view changes restore the message
+ok 14 - right-click and keyboard disclose individual actions; dismissal and view changes restore the message
+  ---
+  duration_ms: 586.487658
+  type: 'test'
+  ...
+# Subtest: selection adds the checkbox on the sender's side without moving the bubbles at 1280px
+ok 15 - selection adds the checkbox on the sender's side without moving the bubbles at 1280px
+  ---
+  duration_ms: 574.277204
+  type: 'test'
+  ...
+# Subtest: selection adds the checkbox on the sender's side without moving the bubbles at 320px
+ok 16 - selection adds the checkbox on the sender's side without moving the bubbles at 320px
+  ---
+  duration_ms: 549.891492
+  type: 'test'
+  ...
+# Subtest: Escape keeps the composer; a peer recalling the focused row moves focus to Cancel
+ok 17 - Escape keeps the composer; a peer recalling the focused row moves focus to Cancel
+  ---
+  duration_ms: 2186.242483
+  type: 'test'
+  ...
+# Subtest: cancel sends nothing; partial failure retains just the failed selection for retry
+ok 18 - cancel sends nothing; partial failure retains just the failed selection for retry
+  ---
+  duration_ms: 2320.993143
+  type: 'test'
+  ...
+# Subtest: favorites stops after a failed write and retries the remainder
+ok 19 - favorites stops after a failed write and retries the remainder
+  ---
+  duration_ms: 656.921137
+  type: 'test'
+  ...
+# Subtest: favorites stops after a version change and retries the remainder
+ok 20 - favorites stops after a version change and retries the remainder
+  ---
+  duration_ms: 1950.674496
+  type: 'test'
+  ...
+# Subtest: Stop waits for the in-flight success and retries only the remainder
+ok 21 - Stop waits for the in-flight success and retries only the remainder
+  ---
+  duration_ms: 2023.53478
+  type: 'test'
+  ...
+# Subtest: Stop waits for the in-flight failure and retries only the remainder
+ok 22 - Stop waits for the in-flight failure and retries only the remainder
+  ---
+  duration_ms: 2164.246025
+  type: 'test'
+  ...
+# Subtest: a revoked device stops the confirmed queue
+ok 23 - a revoked device stops the confirmed queue
+  ---
+  duration_ms: 582.959542
+  type: 'test'
+  ...
+# Subtest: single-message confirmation starts on Cancel, restores focus and sends only after acceptance
+ok 24 - single-message confirmation starts on Cancel, restores focus and sends only after acceptance
+  ---
+  duration_ms: 578.568919
+  type: 'test'
+  ...
+# Subtest: a pending batch cannot authorize changed targets or a later visit to the timeline
+ok 25 - a pending batch cannot authorize changed targets or a later visit to the timeline
+  ---
+  duration_ms: 2128.159968
+  type: 'test'
+  ...
+# Subtest: session loss dismisses a pending decision without sending a DELETE
+ok 26 - session loss dismisses a pending decision without sending a DELETE
+  ---
+  duration_ms: 2187.779906
+  type: 'test'
+  ...
+# Subtest: commands only fill a draft; Send distinguishes a negotiated command from literal slash text
+ok 27 - commands only fill a draft; Send distinguishes a negotiated command from literal slash text
+  ---
+  duration_ms: 349.10798
+  type: 'test'
+  ...
+# Subtest: an uncertain turn is reconciled by GET with the same ID and is never submitted again
+ok 28 - an uncertain turn is reconciled by GET with the same ID and is never submitted again
+  ---
+  duration_ms: 260.207705
+  type: 'test'
+  ...
+# Subtest: composer drafts preserve exact text across reopen and isolate timeline, connection and origin
+ok 29 - composer drafts preserve exact text across reopen and isolate timeline, connection and origin
+  ---
+  duration_ms: 2.524959
+  type: 'test'
+  ...
+# Subtest: successful send clears only its captured revision; new typing and an ABA edit survive
+ok 30 - successful send clears only its captured revision; new typing and an ABA edit survive
+  ---
+  duration_ms: 0.266837
+  type: 'test'
+  ...
+# Subtest: failed or uncertain send does not clear text, and an old ACK cannot clear another connection
+ok 31 - failed or uncertain send does not clear text, and an old ACK cannot clear another connection
+  ---
+  duration_ms: 0.196649
+  type: 'test'
+  ...
+# Subtest: an acknowledged send and unchanged unload never erase or overwrite another tab’s newer draft
+ok 32 - an acknowledged send and unchanged unload never erase or overwrite another tab’s newer draft
+  ---
+  duration_ms: 0.181844
+  type: 'test'
+  ...
+# Subtest: lock/reconnect preserves in-memory text without importing another tab’s edit or saving an unlock grant
+ok 33 - lock/reconnect preserves in-memory text without importing another tab’s edit or saving an unlock grant
+  ---
+  duration_ms: 0.641879
+  type: 'test'
+  ...
+# Subtest: quota failures retain the full current text and retry explicitly before navigation
+ok 34 - quota failures retain the full current text and retry explicitly before navigation
+  ---
+  duration_ms: 0.265671
+  type: 'test'
+  ...
+# Subtest: the 1 MiB limit counts UTF-8 bytes and never truncates or evicts another draft
+ok 35 - the 1 MiB limit counts UTF-8 bytes and never truncates or evicts another draft
+  ---
+  duration_ms: 8.240776
+  type: 'test'
+  ...
+# Subtest: a failed confirmed-send removal warns about reappearance and retries without touching a newer tab record
+ok 36 - a failed confirmed-send removal warns about reappearance and retries without touching a newer tab record
+  ---
+  duration_ms: 0.269149
+  type: 'test'
+  ...
+# Subtest: retiring a confirmed connection removes only its own draft namespace
+ok 37 - retiring a confirmed connection removes only its own draft namespace
+  ---
+  duration_ms: 0.391041
+  type: 'test'
+  ...
+# Subtest: unreadable or malformed stored data is reported without deleting it
+ok 38 - unreadable or malformed stored data is reported without deleting it
+  ---
+  duration_ms: 0.330458
+  type: 'test'
+  ...
+# Subtest: internal/webui/confirmation-test.cjs
+ok 6 - internal/webui/confirmation-test.cjs
+  ---
+  duration_ms: 20.52141
+  type: 'test'
+  ...
+# Subtest: close failure on an empty attachment is retryable; refresh, reopen and double-click do not redownload successes
+ok 40 - close failure on an empty attachment is retryable; refresh, reopen and double-click do not redownload successes
+  ---
+  duration_ms: 1106.994306
+  type: 'test'
+  ...
+# Subtest: short/overlong bodies, revision races and local conflicts never replace the previous transcript
+ok 41 - short/overlong bodies, revision races and local conflicts never replace the previous transcript
+  ---
+  duration_ms: 821.939805
+  type: 'test'
+  ...
+# Subtest: marker and path conflicts are fail-closed, including an unrelated empty file with a valid marker
+ok 42 - marker and path conflicts are fail-closed, including an unrelated empty file with a valid marker
+  ---
+  duration_ms: 767.009451
+  type: 'test'
+  ...
+# Subtest: two histories share a parent, never a marked archive directory
+ok 43 - two histories share a parent, never a marked archive directory
+  ---
+  duration_ms: 651.074537
+  type: 'test'
+  ...
+# Subtest: an explicit cancel releases the lock; another tab cannot start or queue a duplicate run
+ok 44 - an explicit cancel releases the lock; another tab cannot start or queue a duplicate run
+  ---
+  duration_ms: 812.756703
+  type: 'test'
+  ...
+# Subtest: a close followed by a lost receipt recovers from local bytes; a different parent is an independent destination
+ok 45 - a close followed by a lost receipt recovers from local bytes; a different parent is an independent destination
+  ---
+  duration_ms: 1087.967603
+  type: 'test'
+  ...
+# Subtest: a file redirect is not followed and a storage-session change stops an in-flight retry
+ok 46 - a file redirect is not followed and a storage-session change stops an in-flight retry
+  ---
+  duration_ms: 658.800431
+  type: 'test'
+  ...
+# Subtest: the English transcript leaves unowned and receipted legacy files alone; attachment receipts still work
+ok 47 - the English transcript leaves unowned and receipted legacy files alone; attachment receipts still work
+  ---
+  duration_ms: 827.69575
+  type: 'test'
+  ...
+# Subtest: plain HTTP: prepared manifest downloads actual UTF-8 and original file bytes one click at a time
+ok 48 - plain HTTP: prepared manifest downloads actual UTF-8 and original file bytes one click at a time
+  ---
+  duration_ms: 981.896933
+  type: 'test'
+  ...
+# Subtest: ordinary HTTP ZIP handoff: one request and one download even on a double click
+ok 49 - ordinary HTTP ZIP handoff: one request and one download even on a double click
+  ---
+  duration_ms: 499.068324
+  type: 'test'
+  ...
+# Subtest: narrow screen: ZIP waits for preparation and file handoff, then replaces an idle list and its pending thumbnail
+ok 50 - narrow screen: ZIP waits for preparation and file handoff, then replaces an idle list and its pending thumbnail
+  ---
+  duration_ms: 557.896946
+  type: 'test'
+  ...
+# Subtest: cancelled ZIP navigation offers only the same ticket for an explicit manual handoff
+ok 51 - cancelled ZIP navigation offers only the same ticket for an explicit manual handoff
+  ---
+  duration_ms: 481.543941
+  type: 'test'
+  ...
+# Subtest: ZIP fails closed on old servers, unsafe tickets or session loss; no separate downloads are started
+ok 52 - ZIP fails closed on old servers, unsafe tickets or session loss; no separate downloads are started
+  ---
+  duration_ms: 1018.138954
+  type: 'test'
+  ...
+# Subtest: leaving Export or locking while ZIP JSON is pending cannot hand off a stale ticket
+ok 53 - leaving Export or locking while ZIP JSON is pending cannot hand off a stale ticket
+  ---
+  duration_ms: 489.091485
+  type: 'test'
+  ...
+# Subtest: eligible images show concurrent inline thumbnails; unsupported, file-presented and legacy oversized items stay metadata-only
+ok 54 - eligible images show concurrent inline thumbnails; unsupported, file-presented and legacy oversized items stay metadata-only
+  ---
+  duration_ms: 595.286075
+  type: 'test'
+  ...
+# Subtest: a missing or empty shared loader reports unavailable without reading an original
+    # Subtest: missing
+    ok 1 - missing
+      ---
+      duration_ms: 452.461037
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 2 - null
+      ---
+      duration_ms: 435.514477
+      type: 'test'
+      ...
+    1..2
+ok 55 - a missing or empty shared loader reports unavailable without reading an original
+  ---
+  duration_ms: 888.585111
+  type: 'test'
+  ...
+# Subtest: oversized, non-JPEG, excessive-dimension, corrupt and redirected thumbnails preserve their named downloads
+ok 56 - oversized, non-JPEG, excessive-dimension, corrupt and redirected thumbnails preserve their named downloads
+  ---
+  duration_ms: 506.962629
+  type: 'test'
+  ...
+# Subtest: a changing or oversized transcript is never offered partially; attachments page independently
+ok 57 - a changing or oversized transcript is never offered partially; attachments page independently
+  ---
+  duration_ms: 1516.984621
+  type: 'test'
+  ...
+# Subtest: a page change discards rendered thumbnails and manual links, not the complete transcript
+ok 58 - a page change discards rendered thumbnails and manual links, not the complete transcript
+  ---
+  duration_ms: 615.767524
+  type: 'test'
+  ...
+# Subtest: paging, closing, locking or replacing the identity aborts an automatically started thumbnail
+ok 59 - paging, closing, locking or replacing the identity aborts an automatically started thumbnail
+  ---
+  duration_ms: 804.775132
+  type: 'test'
+  ...
+# Subtest: folder permission failure offers explicit downloads; malformed manifest or ticket never navigates
+ok 60 - folder permission failure offers explicit downloads; malformed manifest or ticket never navigates
+  ---
+  duration_ms: 627.817464
+  type: 'test'
+  ...
+# Subtest: cancel, navigation and local lock discard pending preparation or ticket without handing off a download
+ok 61 - cancel, navigation and local lock discard pending preparation or ticket without handing off a download
+  ---
+  duration_ms: 656.461563
+  type: 'test'
+  ...
+# Subtest: reconnect validates all stored IDs and removes deleted off-timeline entries before read
+ok 62 - reconnect validates all stored IDs and removes deleted off-timeline entries before read
+  ---
+  duration_ms: 23.395005
+  type: 'test'
+  ...
+# Subtest: failed validation cannot display a stale disk thumbnail
+ok 63 - failed validation cannot display a stale disk thumbnail
+  ---
+  duration_ms: 1.619472
+  type: 'test'
+  ...
+# Subtest: a delayed fetch cannot repopulate a recalled thumbnail
+ok 64 - a delayed fetch cannot repopulate a recalled thumbnail
+  ---
+  duration_ms: 2.218752
+  type: 'test'
+  ...
+# Subtest: a recall winning during a disk write is removed after the commit
+ok 65 - a recall winning during a disk write is removed after the commit
+  ---
+  duration_ms: 5.942302
+  type: 'test'
+  ...
+# Subtest: a session replacement fences both disk reads and stale write completion
+ok 66 - a session replacement fences both disk reads and stale write completion
+  ---
+  duration_ms: 1.986185
+  type: 'test'
+  ...
+# Subtest: reads do not slide expiry and expired entries require a new bounded thumbnail
+ok 67 - reads do not slide expiry and expired entries require a new bounded thumbnail
+  ---
+  duration_ms: 3.012036
+  type: 'test'
+  ...
+# Subtest: missing capability never downloads an original as a thumbnail fallback
+ok 68 - missing capability never downloads an original as a thumbnail fallback
+  ---
+  duration_ms: 0.863517
+  type: 'test'
+  ...
+# Subtest: an unavailable thumbnail never broadcasts deletion of a live original
+ok 69 - an unavailable thumbnail never broadcasts deletion of a live original
+  ---
+  duration_ms: 1.292642
+  type: 'test'
+  ...
+# Subtest: an entry committed by another tab after inventory snapshot needs its own validation
+ok 70 - an entry committed by another tab after inventory snapshot needs its own validation
+  ---
+  duration_ms: 1.185297
+  type: 'test'
+  ...
+# Subtest: losing the server cache capability retires unvalidated stored bytes
+ok 71 - losing the server cache capability retires unvalidated stored bytes
+  ---
+  duration_ms: 2.561125
+  type: 'test'
+  ...
+# Subtest: rendered IDs remain covered after disk budget eviction
+ok 72 - rendered IDs remain covered after disk budget eviction
+  ---
+  duration_ms: 2.068816
+  type: 'test'
+  ...
+# Subtest: rendered thumbnails expire without invalidating their original message
+ok 73 - rendered thumbnails expire without invalidating their original message
+  ---
+  duration_ms: 1.950442
+  type: 'test'
+  ...
+# Subtest: validation preserves healthy caches owned by other device connections
+ok 74 - validation preserves healthy caches owned by other device connections
+  ---
+  duration_ms: 0.889647
+  type: 'test'
+  ...
+# Subtest: a shared validation header deadline releases readers and fences a late deletion reply
+ok 75 - a shared validation header deadline releases readers and fences a late deletion reply
+  ---
+  duration_ms: 2.687018
+  type: 'test'
+  ...
+# Subtest: the shared validation deadline includes a stalled JSON body
+ok 76 - the shared validation deadline includes a stalled JSON body
+  ---
+  duration_ms: 1.610913
+  type: 'test'
+  ...
+# Subtest: one cancelled reader frees the image queue while another keeps the shared validation
+ok 77 - one cancelled reader frees the image queue while another keeps the shared validation
+  ---
+  duration_ms: 1.4622
+  type: 'test'
+  ...
+# Subtest: pause, retirement and connection replacement abort validation without late admission
+ok 78 - pause, retirement and connection replacement abort validation without late admission
+  ---
+  duration_ms: 4.421809
+  type: 'test'
+  ...
+# Subtest: an unseen disk entry uses a bounded validation body after the inventory is ready
+ok 79 - an unseen disk entry uses a bounded validation body after the inventory is ready
+  ---
+  duration_ms: 1.215209
+  type: 'test'
+  ...
+# Subtest: a gallery-style thumbnail header stall releases the serial image queue at its deadline
+ok 80 - a gallery-style thumbnail header stall releases the serial image queue at its deadline
+  ---
+  duration_ms: 1.386161
+  type: 'test'
+  ...
+# Subtest: a thumbnail body deadline fences late bytes and session pause also aborts active thumbnail reads
+ok 81 - a thumbnail body deadline fences late bytes and session pause also aborts active thumbnail reads
+  ---
+  duration_ms: 2.793846
+  type: 'test'
+  ...
+# Subtest: image decode preserves successful results and synchronous decoder failures
+ok 82 - image decode preserves successful results and synchronous decoder failures
+  ---
+  duration_ms: 2.007671
+  type: 'test'
+  ...
+# Subtest: an already retired image owner never starts a decode
+ok 83 - an already retired image owner never starts a decode
+  ---
+  duration_ms: 1.536661
+  type: 'test'
+  ...
+# Subtest: retiring an unsettled decode releases the serial lane and observes its late failure
+ok 84 - retiring an unsettled decode releases the serial lane and observes its late failure
+  ---
+  duration_ms: 3.538427
+  type: 'test'
+  ...
+# Subtest: a stalled decode times out, releases the lane and ignores a late successful result
+ok 85 - a stalled decode times out, releases the lane and ignores a late successful result
+  ---
+  duration_ms: 10.613308
+  type: 'test'
+  ...
+# Subtest: a new gallery selection passes stalled strip reads and preserves completed thumbnails
+ok 86 - a new gallery selection passes stalled strip reads and preserves completed thumbnails
+  ---
+  duration_ms: 283.321205
+  type: 'test'
+  ...
+# Subtest: image slider is explicit, keeps the exact CAS base and reads a conflict without replaying it
+ok 87 - image slider is explicit, keeps the exact CAS base and reads a conflict without replaying it
+  ---
+  duration_ms: 5.610357
+  type: 'test'
+  ...
+# Subtest: unknown image-limit writes disable further changes until an explicit read
+ok 88 - unknown image-limit writes disable further changes until an explicit read
+  ---
+  duration_ms: 2.439818
+  type: 'test'
+  ...
+# Subtest: reopening Settings waits for its submitted image change and cannot paint another session
+ok 89 - reopening Settings waits for its submitted image change and cannot paint another session
+  ---
+  duration_ms: 1.872214
+  type: 'test'
+  ...
+# Subtest: unsupported servers and invalid values do not authorize image-setting writes
+ok 90 - unsupported servers and invalid values do not authorize image-setting writes
+  ---
+  duration_ms: 1.374637
+  type: 'test'
+  ...
+# Subtest: stored presentation is authoritative and only confirmed image downgrades produce a notice
+ok 91 - stored presentation is authoritative and only confirmed image downgrades produce a notice
+  ---
+  duration_ms: 0.802419
+  type: 'test'
+  ...
+# Subtest: preview work is serial, cancellation skips queued reads, and failures release the slot
+ok 92 - preview work is serial, cancellation skips queued reads, and failures release the slot
+  ---
+  duration_ms: 1.783777
+  type: 'test'
+  ...
+# Subtest: lazy token lifecycle, manual copy on LAN, separate confirmations and redaction
+ok 93 - lazy token lifecycle, manual copy on LAN, separate confirmations and redaction
+  ---
+  duration_ms: 1075.48807
+  type: 'test'
+  ...
+# Subtest: every device lists every token with its issuer and last use; only the issuer regenerates
+ok 94 - every device lists every token with its issuer and last use; only the issuer regenerates
+  ---
+  duration_ms: 478.945516
+  type: 'test'
+  ...
+# Subtest: a hidden tab discards late issuance; unknown writes require a list read, never a replay
+ok 95 - a hidden tab discards late issuance; unknown writes require a list read, never a replay
+  ---
+  duration_ms: 714.333063
+  type: 'test'
+  ...
+# Subtest: malformed lists cannot authorize writes, and locking clears an open reveal
+ok 96 - malformed lists cannot authorize writes, and locking clears an open reveal
+  ---
+  duration_ms: 574.726467
+  type: 'test'
+  ...
+# Subtest: fresh verifier gates every operation; cancel, navigation, changed verifier and identity invalidate late proofs
+ok 97 - fresh verifier gates every operation; cancel, navigation, changed verifier and identity invalidate late proofs
+  ---
+  duration_ms: 2177.85362
+  type: 'test'
+  ...
+# Subtest: AI compatibility and issuing its token are separate decisions; peers can revoke but cannot regenerate
+ok 98 - AI compatibility and issuing its token are separate decisions; peers can revoke but cannot regenerate
+  ---
+  duration_ms: 762.366553
+  type: 'test'
+  ...
+# Subtest: only literal validated providers get special handling; navigation and authorization use the exact token
+ok 99 - only literal validated providers get special handling; navigation and authorization use the exact token
+  ---
+  duration_ms: 2.366534
+  type: 'test'
+  ...
+# Subtest: limits token length, scan size, anchors, image dimensions and actual streamed bytes
+ok 100 - limits token length, scan size, anchors, image dimensions and actual streamed bytes
+  ---
+  duration_ms: 24.189452
+  type: 'test'
+  ...
+# Subtest: address-only fields are never information; one invalid field cannot erase a useful sibling
+ok 101 - address-only fields are never information; one invalid field cannot erase a useful sibling
+  ---
+  duration_ms: 0.713336
+  type: 'test'
+  ...
+# Subtest: dismissed provider cards stay dismissed for equivalent links without silencing distinct pages
+ok 102 - dismissed provider cards stay dismissed for equivalent links without silencing distinct pages
+  ---
+  duration_ms: 0.284003
+  type: 'test'
+  ...
+# Subtest: reopening Settings waits for a submitted preview change before reading or accepting another write
+ok 103 - reopening Settings waits for a submitted preview change before reading or accepting another write
+  ---
+  duration_ms: 4.416451
+  type: 'test'
+  ...
+# Subtest: an unknown write requires a fresh read and is never retried by toggling
+ok 104 - an unknown write requires a fresh read and is never retried by toggling
+  ---
+  duration_ms: 1.710095
+  type: 'test'
+  ...
+# Subtest: a late write from another session cannot overwrite the current preview setting
+ok 105 - a late write from another session cannot overwrite the current preview setting
+  ---
+  duration_ms: 5.848267
+  type: 'test'
+  ...
+# Subtest: the LAN HTTP worker agrees with PBKDF2-HMAC-SHA-256
+ok 106 - the LAN HTTP worker agrees with PBKDF2-HMAC-SHA-256
+  ---
+  duration_ms: 161.834624
+  type: 'test'
+  ...
+# Subtest: a saved lock keeps the iteration count it was made with
+ok 107 - a saved lock keeps the iteration count it was made with
+  ---
+  duration_ms: 9.174274
+  type: 'test'
+  ...
+# Subtest: date-separated source keeps non-1 paragraph lines and visible soft breaks without rewriting
+ok 108 - date-separated source keeps non-1 paragraph lines and visible soft breaks without rewriting
+  ---
+  duration_ms: 26.460573
+  type: 'test'
+  ...
+# Subtest: separating blank lines creates actual lists with the requested start numbers
+ok 109 - separating blank lines creates actual lists with the requested start numbers
+  ---
+  duration_ms: 2.994164
+  type: 'test'
+  ...
+# Subtest: CommonMark and GFM lexer handles nested blocks, tasks, tables, references and strike together
+ok 110 - CommonMark and GFM lexer handles nested blocks, tasks, tables, references and strike together
+  ---
+  duration_ms: 6.836567
+  type: 'test'
+  ...
+# Subtest: UTF-8 and token bounds preserve whole-source fallback; ordinary long messages still parse
+ok 111 - UTF-8 and token bounds preserve whole-source fallback; ordinary long messages still parse
+  ---
+  duration_ms: 29.353488
+  type: 'test'
+  ...
+# Subtest: nested parser work has a finite depth and malformed syntax stays representable
+ok 112 - nested parser work has a finite depth and malformed syntax stays representable
+  ---
+  duration_ms: 2.140969
+  type: 'test'
+  ...
+# Subtest: defaults: Agent replies on, everything else off; the section follows Writing and sending and keeps local choices
+ok 113 - defaults: Agent replies on, everything else off; the section follows Writing and sending and keeps local choices
+  ---
+  duration_ms: 774.104711
+  type: 'test'
+  ...
+# Subtest: an Agent reply notifies while another timeline is open; history, own messages and other devices’ prompts do not
+ok 114 - an Agent reply notifies while another timeline is open; history, own messages and other devices’ prompts do not
+  ---
+  duration_ms: 315.794337
+  type: 'test'
+  ...
+# Subtest: the viewed timeline never notifies; unfocused or hidden it does through its own feed; edits and recalls never; Settings → chat on click
+ok 115 - the viewed timeline never notifies; unfocused or hidden it does through its own feed; edits and recalls never; Settings → chat on click
+  ---
+  duration_ms: 483.760223
+  type: 'test'
+  ...
+# Subtest: a hidden tab stops reading the open feed unless a notification needs it
+ok 116 - a hidden tab stops reading the open feed unless a notification needs it
+  ---
+  duration_ms: 489.413532
+  type: 'test'
+  ...
+# Subtest: New messages: selected timelines only, files only, and never a recalled or own file
+ok 117 - New messages: selected timelines only, files only, and never a recalled or own file
+  ---
+  duration_ms: 309.34983
+  type: 'test'
+  ...
+# Subtest: preview is off by default; on it shows sender and 100 characters or the filename; a local lock hides it
+ok 118 - preview is off by default; on it shows sender and 100 characters or the filename; a local lock hides it
+  ---
+  duration_ms: 538.70689
+  type: 'test'
+  ...
+# Subtest: notification switches review unsaved attachments and retain the local text draft on return
+ok 119 - notification switches review unsaved attachments and retain the local text draft on return
+  ---
+  duration_ms: 633.972484
+  type: 'test'
+  ...
+# Subtest: lock and session loss close notifications and stop every read
+ok 120 - lock and session loss close notifications and stop every read
+  ---
+  duration_ms: 516.379418
+  type: 'test'
+  ...
+# Subtest: another focused tab viewing the timeline suppresses the notification until it looks away
+ok 121 - another focused tab viewing the timeline suppresses the notification until it looks away
+  ---
+  duration_ms: 501.501193
+  type: 'test'
+  ...
+# Subtest: permission is requested only by turning an option on or by the first Agent turn; a denial is shown, never nagged
+ok 122 - permission is requested only by turning an option on or by the first Agent turn; a denial is shown, never nagged
+  ---
+  duration_ms: 1101.139807
+  type: 'test'
+  ...
+# Subtest: without a secure context or the Notification API the options stay visible, disabled and explained
+ok 123 - without a secure context or the Notification API the options stay visible, disabled and explained
+  ---
+  duration_ms: 751.247649
+  type: 'test'
+  ...
+# Subtest: forwarding to Agent submits literal text, preserves drafts, and checks an ambiguous receipt without resending
+ok 124 - forwarding to Agent submits literal text, preserves drafts, and checks an ambiguous receipt without resending
+  ---
+  duration_ms: 642.769664
+  type: 'test'
+  ...
+# Subtest: timeline mute is offered before auto-cleanup only with New messages on and suppresses Agent replies too
+ok 125 - timeline mute is offered before auto-cleanup only with New messages on and suppresses Agent replies too
+  ---
+  duration_ms: 718.880078
+  type: 'test'
+  ...
+# Subtest: favorite pages retain older rows and exact continuation across live stars, late unstars, edits and recalls
+ok 126 - favorite pages retain older rows and exact continuation across live stars, late unstars, edits and recalls
+  ---
+  duration_ms: 10.158286
+  type: 'test'
+  ...
+# Subtest: a pending unstar cannot remove a newer star on the same search row
+ok 127 - a pending unstar cannot remove a newer star on the same search row
+  ---
+  duration_ms: 2.161375
+  type: 'test'
+  ...
+# Subtest: a compacted edit racing Favorites admission rejects the whole page and retries its original boundary
+ok 128 - a compacted edit racing Favorites admission rejects the whole page and retries its original boundary
+  ---
+  duration_ms: 1.671631
+  type: 'test'
+  ...
+# Subtest: an unlocated star inside page two keeps the reader and tail; only explicit continuation revisits the hole
+ok 129 - an unlocated star inside page two keeps the reader and tail; only explicit continuation revisits the hole
+  ---
+  duration_ms: 3.427429
+  type: 'test'
+  ...
+# Subtest: star changes during first read are retained; stale/malformed snapshots stop with retry, never loop
+ok 130 - star changes during first read are retained; stale/malformed snapshots stop with retry, never loop
+  ---
+  duration_ms: 1.224532
+  type: 'test'
+  ...
+# Subtest: favorites: only downward travel near the still-offscreen end starts quiet prefetch
+ok 131 - favorites: only downward travel near the still-offscreen end starts quiet prefetch
+  ---
+  duration_ms: 3.016596
+  type: 'test'
+  ...
+# Subtest: search: only downward travel near the still-offscreen end starts quiet prefetch
+ok 132 - search: only downward travel near the still-offscreen end starts quiet prefetch
+  ---
+  duration_ms: 1.796107
+  type: 'test'
+  ...
+# Subtest: keyboard travel and a root scrollbar drag use the same offscreen threshold
+ok 133 - keyboard travel and a root scrollbar drag use the same offscreen threshold
+  ---
+  duration_ms: 2.32547
+  type: 'test'
+  ...
+# Subtest: search uses 50 and explicit hit versions; a replacement, leave or lock defeats late pages and writes
+ok 134 - search uses 50 and explicit hit versions; a replacement, leave or lock defeats late pages and writes
+  ---
+  duration_ms: 1.700179
+  type: 'test'
+  ...
+# Subtest: a single latest page seeds four independent live marks; idle polls do not browse history
+ok 135 - a single latest page seeds four independent live marks; idle polls do not browse history
+  ---
+  duration_ms: 2.459407
+  type: 'test'
+  ...
+# Subtest: older and live replies may cross; only a live reply advances live marks
+ok 136 - older and live replies may cross; only a live reply advances live marks
+  ---
+  duration_ms: 0.527861
+  type: 'test'
+  ...
+# Subtest: invalid initial or non-progressing older pages fail without moving the boundary or mounting rows
+ok 137 - invalid initial or non-progressing older pages fail without moving the boundary or mounting rows
+  ---
+  duration_ms: 0.493139
+  type: 'test'
+  ...
+# Subtest: leaving a view supersedes its page; clearing cancels both reads but keeps all live marks
+ok 138 - leaving a view supersedes its page; clearing cancels both reads but keeps all live marks
+  ---
+  duration_ms: 3.760716
+  type: 'test'
+  ...
+# Subtest: locking or switching sessions while opening discards even a late successful reply
+ok 139 - locking or switching sessions while opening discards even a late successful reply
+  ---
+  duration_ms: 0.301359
+  type: 'test'
+  ...
+# Subtest: 10k edited old originals: floors only; ahead-of-creation overlap is bounded and released
+ok 140 - 10k edited old originals: floors only; ahead-of-creation overlap is bounded and released
+  ---
+  duration_ms: 7.893841
+  type: 'test'
+  ...
+# Subtest: overlapped unseen edit: re-read the same page once, never drop a stale member or advance past it
+ok 141 - overlapped unseen edit: re-read the same page once, never drop a stale member or advance past it
+  ---
+  duration_ms: 0.798775
+  type: 'test'
+  ...
+# Subtest: cancelled stale read cannot refetch into the next session
+ok 142 - cancelled stale read cannot refetch into the next session
+  ---
+  duration_ms: 0.233275
+  type: 'test'
+  ...
+# Subtest: approaching from above the 1.5-viewport band prefetches before the top, including fast input and native scrolling
+ok 143 - approaching from above the 1.5-viewport band prefetches before the top, including fast input and native scrolling
+  ---
+  duration_ms: 0.241165
+  type: 'test'
+  ...
+# Subtest: late prepend preserves the exact currently read offset, compensating only what the browser did not
+ok 144 - late prepend preserves the exact currently read offset, compensating only what the browser did not
+  ---
+  duration_ms: 0.601579
+  type: 'test'
+  ...
+# Subtest: legacy servers: no history probe, bounded forward pages only on demand until caught up
+ok 145 - legacy servers: no history probe, bounded forward pages only on demand until caught up
+  ---
+  duration_ms: 0.327077
+  type: 'test'
+  ...
+# Subtest: a confirmed forward clears the Delete retry label when it changes the selection
+ok 146 - a confirmed forward clears the Delete retry label when it changes the selection
+  ---
+  duration_ms: 766.738339
+  type: 'test'
+  ...
+# Subtest: clear reviews full server count, exact case and spacing, no Enter submission; cancel/late detail and conflict cannot authorize a write
+ok 147 - clear reviews full server count, exact case and spacing, no Enter submission; cancel/late detail and conflict cannot authorize a write
+  ---
+  duration_ms: 907.824983
+  type: 'test'
+  ...
+# Subtest: Remove reviews fresh detail on every attempt and stays visible but disabled in the Default manager
+ok 148 - Remove reviews fresh detail on every attempt and stays visible but disabled in the Default manager
+  ---
+  duration_ms: 781.373264
+  type: 'test'
+  ...
+# Subtest: peer removal during upload freezes the queue, recovers drafts and requires deliberate navigation (no replay)
+ok 149 - peer removal during upload freezes the queue, recovers drafts and requires deliberate navigation (no replay)
+  ---
+  duration_ms: 512.663568
+  type: 'test'
+  ...
+# Subtest: a removed deep link makes no content request; opening Default requires an explicit choice
+ok 150 - a removed deep link makes no content request; opening Default requires an explicit choice
+  ---
+  duration_ms: 489.446257
+  type: 'test'
+  ...
+# Subtest: malformed detail never arms a deletion; losing the device session disarms an already typed confirmation
+ok 151 - malformed detail never arms a deletion; losing the device session disarms an already typed confirmation
+  ---
+  duration_ms: 579.166592
+  type: 'test'
+  ...
+# Subtest: old server stays quiet in Default, missing named deep links fail closed (including absent capability and invalid selectors)
+ok 152 - old server stays quiet in Default, missing named deep links fail closed (including absent capability and invalid selectors)
+  ---
+  duration_ms: 616.236901
+  type: 'test'
+  ...
+# Subtest: startup restores the last confirmed timeline without changing another tab or loading Default content
+ok 153 - startup restores the last confirmed timeline without changing another tab or loading Default content
+  ---
+  duration_ms: 905.862172
+  type: 'test'
+  ...
+# Subtest: missing saved timeline falls back, while explicit missing links still require a choice
+ok 154 - missing saved timeline falls back, while explicit missing links still require a choice
+  ---
+  duration_ms: 522.094938
+  type: 'test'
+  ...
+# Subtest: permission arriving after cancellation cannot start or interfere with a later take
+ok 155 - permission arriving after cancellation cannot start or interfere with a later take
+  ---
+  duration_ms: 5.109391
+  type: 'test'
+  ...
+# Subtest: permission denial leaves the composer usable without creating a file
+ok 156 - permission denial leaves the composer usable without creating a file
+  ---
+  duration_ms: 1.299288
+  type: 'test'
+  ...
+# Subtest: ten-minute limit finalizes and stages exactly once; file has a playable declared type
+ok 157 - ten-minute limit finalizes and stages exactly once; file has a playable declared type
+  ---
+  duration_ms: 2.701294
+  type: 'test'
+  ...
+# Subtest: background during finalization, lost input and empty data never stage a file
+ok 158 - background during finalization, lost input and empty data never stage a file
+  ---
+  duration_ms: 3.007635
+  type: 'test'
+  ...
+# Subtest: HTTP fallback opens system picker only on tap, checks owner and file type
+ok 159 - HTTP fallback opens system picker only on tap, checks owner and file type
+  ---
+  duration_ms: 1.866299
+  type: 'test'
+  ...
+# Subtest: shared palette, startup colors and both design-reference tables match production definitions
+ok 160 - shared palette, startup colors and both design-reference tables match production definitions
+  ---
+  duration_ms: 6.778464
+  type: 'test'
+  ...
+# Subtest: Empty timelines keep the source guide and bottom composer across ordinary, Agent and mobile views
+ok 161 - Empty timelines keep the source guide and bottom composer across ordinary, Agent and mobile views
+  ---
+  duration_ms: 1791.488456
+  type: 'test'
+  ...
+# {"viewport":{"width":1280,"height":840},"theme":"light","ordinary":{"logo":{"x":682.71875,"y":295,"width":64,"height":64},"guide":{"x":528.09375,"y":373,"width":480.796875,"height":73.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"agent":{"logo":{"x":682.71875,"y":295,"width":64,"height":64},"guide":{"x":509.078125,"y":373,"width":518.84375,"height":21.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"commands":{"logo":{"x":682.71875,"y":295,"width":64,"height":64},"guide":{"x":509.078125,"y":373,"width":518.84375,"height":21.75},"composer":{"x":392.5,"y":772,"width":752,"height":60},"menu":{"x":398.5,"y":590,"width":740,"height":176}},"restored":{"logo":{"x":682.71875,"y":295,"width":64,"height":64},"guide":{"x":528.09375,"y":373,"width":480.796875,"height":73.75},"composer":{"x":392.5,"y":772,"width":752,"height":60}},"mobile":{"viewport":{"width":320,"height":840},"ordinary":{"logo":{"x":123.46875,"y":250,"width":44,"height":44},"guide":{"x":56,"y":308,"width":264,"height":95.5},"composer":{"x":64,"y":725,"width":248,"height":106}},"agent":{"logo":{"x":123.46875,"y":250,"width":44,"height":44},"guide":{"x":56,"y":308,"width":264,"height":65.25},"composer":{"x":64,"y":725,"width":248,"height":106}}}}
+# Subtest: ordinary messages, prompts and Agent answers share Markdown while editing, copying and export keep source
+ok 162 - ordinary messages, prompts and Agent answers share Markdown while editing, copying and export keep source
+  ---
+  duration_ms: 2232.83922
+  type: 'test'
+  ...
+# 2026/12/12 14:06:05 listening on 127.0.0.1:36987
+# 2026/12/12 14:06:05 open Ferry at http://127.0.0.1:36987 on this computer only; other devices need the server's LAN IP
+# Subtest: recall a selection once, preserve the rest on both clients
+ok 163 - recall a selection once, preserve the rest on both clients
+  ---
+  duration_ms: 3797.921168
+  type: 'test'
+  ...
+# 2026/12/12 14:06:09 listening on 127.0.0.1:38887
+# 2026/12/12 14:06:09 open Ferry at http://127.0.0.1:38887 on this computer only; other devices need the server's LAN IP
+# Subtest: Enter sends only after keyboard composition ends and without Alt
+ok 164 - Enter sends only after keyboard composition ends and without Alt
+  ---
+  duration_ms: 2364.620654
+  type: 'test'
+  ...
+# Subtest: composer drafts: reopen, per-timeline restore, explicit empty, rejected/uncertain sends and late ACK typing
+ok 165 - composer drafts: reopen, per-timeline restore, explicit empty, rejected/uncertain sends and late ACK typing
+  ---
+  duration_ms: 2339.809612
+  type: 'test'
+  ...
+# Subtest: composer drafts: Agent remains local until explicit Send, lock gates restore, and device identities stay separate
+ok 166 - composer drafts: Agent remains local until explicit Send, lock gates restore, and device identities stay separate
+  ---
+  duration_ms: 2178.613947
+  type: 'test'
+  ...
+# Subtest: composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments
+ok 167 - composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments
+  ---
+  duration_ms: 1307.368854
+  type: 'test'
+  ...
+# Subtest: narrow composer puts writing above tools while keeping the focused draft, selection and IME editor
+ok 168 - narrow composer puts writing above tools while keeping the focused draft, selection and IME editor
+  ---
+  duration_ms: 1173.023566
+  type: 'test'
+  ...
+# Subtest: available writing space reacts to the sidebar, visible controls and editor font size
+ok 169 - available writing space reacts to the sidebar, visible controls and editor font size
+  ---
+  duration_ms: 1896.978342
+  type: 'test'
+  ...
+# Subtest: only a narrow writing row folds at rest and reveals the unchanged editor on activation
+ok 170 - only a narrow writing row folds at rest and reveals the unchanged editor on activation
+  ---
+  duration_ms: 1068.138552
+  type: 'test'
+  ...
+# 2026/12/12 14:06:22 listening on 127.0.0.1:43803
+# 2026/12/12 14:06:22 open Ferry at http://127.0.0.1:43803 on this computer only; other devices need the server's LAN IP
+# Subtest: a dropped file waits for Send and arrives with its bytes
+ok 171 - a dropped file waits for Send and arrives with its bytes
+  ---
+  duration_ms: 3902.905181
+  type: 'test'
+  ...
+# 2026/12/12 14:06:26 listening on 127.0.0.1:36387
+# 2026/12/12 14:06:26 open Ferry at http://127.0.0.1:36387 on this computer only; other devices need the server's LAN IP
+# Subtest: picks and drops queue in order; a failed upload stays queued with the rest for retry
+ok 172 - picks and drops queue in order; a failed upload stays queued with the rest for retry
+  ---
+  duration_ms: 2340.326165
+  type: 'test'
+  ...
+# 2026/12/12 14:06:28 listening on 127.0.0.1:40461
+# 2026/12/12 14:06:28 open Ferry at http://127.0.0.1:40461 on this computer only; other devices need the server's LAN IP
+# Subtest: losing the session clears the queue, and a late upload cannot change the next one
+ok 173 - losing the session clears the queue, and a late upload cannot change the next one
+  ---
+  duration_ms: 2459.944474
+  type: 'test'
+  ...
+# 2026/12/12 14:06:31 listening on 127.0.0.1:36451
+# 2026/12/12 14:06:31 open Ferry at http://127.0.0.1:36451 on this computer only; other devices need the server's LAN IP
+# Subtest: long Paste asks or queues a .txt without sending and preserves Keep as text insertion
+ok 174 - long Paste asks or queues a .txt without sending and preserves Keep as text insertion
+  ---
+  duration_ms: 2259.533329
+  type: 'test'
+  ...
+# 2026/12/12 14:06:33 listening on 127.0.0.1:38341
+# 2026/12/12 14:06:33 open Ferry at http://127.0.0.1:38341 on this computer only; other devices need the server's LAN IP
+# Subtest: editing another device text preserves drafts and requires explicit conflict review
+ok 175 - editing another device text preserves drafts and requires explicit conflict review
+  ---
+  duration_ms: 5456.953153
+  type: 'test'
+  ...
+# 2026/12/12 14:06:38 listening on 127.0.0.1:35843
+# 2026/12/12 14:06:38 open Ferry at http://127.0.0.1:35843 on this computer only; other devices need the server's LAN IP
+# Subtest: a late edit reply cannot replace a newer edit and deletion preserves the unsent drafts
+ok 176 - a late edit reply cannot replace a newer edit and deletion preserves the unsent drafts
+  ---
+  duration_ms: 6575.281978
+  type: 'test'
+  ...
+# Subtest: history restores an older version only to the draft and publishes it as a new edit on Save
+ok 177 - history restores an older version only to the draft and publishes it as a new edit on Save
+  ---
+  duration_ms: 2124.216011
+  type: 'test'
+  ...
+# Subtest: a failed or late history read cannot replace a draft or publish a restored version
+ok 178 - a failed or late history read cannot replace a draft or publish a restored version
+  ---
+  duration_ms: 1091.366693
+  type: 'test'
+  ...
+# Subtest: Up finds the latest own text outside the mounted page, scopes it to this timeline, and Ctrl+Enter saves once
+ok 179 - Up finds the latest own text outside the mounted page, scopes it to this timeline, and Ctrl+Enter saves once
+  ---
+  duration_ms: 1318.094916
+  type: 'test'
+  ...
+# Subtest: Up respects typing, modifiers, IME and key repeat; a late lookup cannot steal a new draft or focus
+ok 180 - Up respects typing, modifiers, IME and key repeat; a late lookup cannot steal a new draft or focus
+  ---
+  duration_ms: 788.012373
+  type: 'test'
+  ...
+# Subtest: Ctrl+Enter preserves conflict review and invalid drafts; an empty-own timeline has no fallback to another device
+ok 181 - Ctrl+Enter preserves conflict review and invalid drafts; an empty-own timeline has no fallback to another device
+  ---
+  duration_ms: 3509.570768
+  type: 'test'
+  ...
+# Subtest: composer timer: menu, Custom and Change default dialogs, wire fields and reset rules
+ok 182 - composer timer: menu, Custom and Change default dialogs, wire fields and reset rules
+  ---
+  duration_ms: 6084.538819
+  type: 'test'
+  ...
+# Subtest: expiry badge in Search, Favorites and filter results; one shared minute ticker repaints every badge
+ok 183 - expiry badge in Search, Favorites and filter results; one shared minute ticker repaints every badge
+  ---
+  duration_ms: 1649.217102
+  type: 'test'
+  ...
+# Subtest: auto-cleanup: preview, destructive confirmation, PUT bound to the value read, 409 and the chat bar indicator
+ok 184 - auto-cleanup: preview, destructive confirmation, PUT bound to the value read, 409 and the chat bar indicator
+  ---
+  duration_ms: 2418.711899
+  type: 'test'
+  ...
+# Subtest: a browser without a folder picker downloads an English transcript and the original bytes from a real server
+ok 185 - a browser without a folder picker downloads an English transcript and the original bytes from a real server
+  ---
+  duration_ms: 1075.24774
+  type: 'test'
+  ...
+# Subtest: one ZIP download from Go, without folder access, manifest preparation or per-file requests
+ok 186 - one ZIP download from Go, without folder access, manifest preparation or per-file requests
+  ---
+  duration_ms: 1094.051825
+  type: 'test'
+  ...
+# Subtest: individual export shows cached thumbnails directly; Enter downloads exactly the chosen original
+ok 187 - individual export shows cached thumbnails directly; Enter downloads exactly the chosen original
+  ---
+  duration_ms: 856.362092
+  type: 'test'
+  ...
+# Subtest: inline thumbnails fetch only server previews on a cold cache and reuse them on reopening; explicit HEIC download stays original
+ok 188 - inline thumbnails fetch only server previews on a cold cache and reuse them on reopening; explicit HEIC download stays original
+  ---
+  duration_ms: 1084.143036
+  type: 'test'
+  ...
+# Subtest: file presentation and server pixel limits remain authoritative; closing cancels a cold thumbnail read
+ok 189 - file presentation and server pixel limits remain authoritative; closing cancels a cold thumbnail read
+  ---
+  duration_ms: 874.060461
+  type: 'test'
+  ...
+# Subtest: the shared thumbnail loader is exclusive; failure, null and scoped pending invalidation never read originals
+ok 190 - the shared thumbnail loader is exclusive; failure, null and scoped pending invalidation never read originals
+  ---
+  duration_ms: 1089.943609
+  type: 'test'
+  ...
+# Subtest: timeline and Export share persistent thumbnails; deletion after disk eviction invalidates only the second rendered row
+ok 191 - timeline and Export share persistent thumbnails; deletion after disk eviction invalidates only the second rendered row
+  ---
+  duration_ms: 877.373684
+  type: 'test'
+  ...
+# Subtest: paging retires a stalled decoder and skips every queued old-page thumbnail
+ok 192 - paging retires a stalled decoder and skips every queued old-page thumbnail
+  ---
+  duration_ms: 895.471544
+  type: 'test'
+  ...
+# Subtest: folder export is resumable: zero repeated downloads and one up-to-date transcript
+ok 193 - folder export is resumable: zero repeated downloads and one up-to-date transcript
+  ---
+  duration_ms: 1711.495317
+  type: 'test'
+  ...
+# Subtest: filtered group actions save, favorite and recall just those originals across browsers
+ok 194 - filtered group actions save, favorite and recall just those originals across browsers
+  ---
+  duration_ms: 4099.956362
+  type: 'test'
+  ...
+# Subtest: Search and Favorites show the original bytes in a filtered photo mosaic, not the rest of the send
+ok 195 - Search and Favorites show the original bytes in a filtered photo mosaic, not the rest of the send
+  ---
+  duration_ms: 3404.888232
+  type: 'test'
+  ...
+# Subtest: full-history search finds an old original and a filename without losing the draft
+ok 196 - full-history search finds an old original and a filename without losing the draft
+  ---
+  duration_ms: 1529.632962
+  type: 'test'
+  ...
+# Subtest: favorites synchronize across joined browsers and removing a star keeps the original attachment
+ok 197 - favorites synchronize across joined browsers and removing a star keeps the original attachment
+  ---
+  duration_ms: 3723.436542
+  type: 'test'
+  ...
+# Subtest: 10,000 messages: open only the latest 50, read older on demand and keep live updates
+ok 198 - 10,000 messages: open only the latest 50, read older on demand and keep live updates
+  ---
+  duration_ms: 6262.648688
+  type: 'test'
+  ...
+# Subtest: a mobile web reader can page chat and results by touch without reaching the list edge
+ok 199 - a mobile web reader can page chat and results by touch without reaching the list edge
+  ---
+  duration_ms: 4896.395921
+  type: 'test'
+  ...
+# Subtest: Favorites and Search retain source identity beside the shared profile name
+ok 200 - Favorites and Search retain source identity beside the shared profile name
+  ---
+  duration_ms: 2286.724494
+  type: 'test'
+  ...
+# Subtest: rendered thumbnails survive image-count pressure, persist across reload, and open only selected original
+ok 201 - rendered thumbnails survive image-count pressure, persist across reload, and open only selected original
+  ---
+  duration_ms: 2683.21656
+  type: 'test'
+  ...
+# Subtest: reconnecting removes persisted previews of an off-timeline original deleted while client was offline
+ok 202 - reconnecting removes persisted previews of an off-timeline original deleted while client was offline
+  ---
+  duration_ms: 1032.252406
+  type: 'test'
+  ...
+# Subtest: thumbnail failure preserves the original and an authoritative recall closes the explicit viewer
+ok 203 - thumbnail failure preserves the original and an authoritative recall closes the explicit viewer
+  ---
+  duration_ms: 2305.473041
+  type: 'test'
+  ...
+# Subtest: individual export reuses bounded thumbnails and revokes a preview after confirmed deletion
+ok 204 - individual export reuses bounded thumbnails and revokes a preview after confirmed deletion
+  ---
+  duration_ms: 849.582513
+  type: 'test'
+  ...
+# Subtest: a new client on an older server does not fetch originals for export hover previews
+ok 205 - a new client on an older server does not fetch originals for export hover previews
+  ---
+  duration_ms: 894.164851
+  type: 'test'
+  ...
+# Subtest: authoritative preview validation closes a Search or Favorites gallery and retires every local URL for the deleted original
+ok 206 - authoritative preview validation closes a Search or Favorites gallery and retires every local URL for the deleted original
+  ---
+  duration_ms: 1269.819758
+  type: 'test'
+  ...
+# Subtest: virtualizing a cached image retires a stalled decoder without blocking another rendered preview
+ok 207 - virtualizing a cached image retires a stalled decoder without blocking another rendered preview
+  ---
+  duration_ms: 1764.805059
+  type: 'test'
+  ...
+# Subtest: image setting uses task groups, explicit Save and shared CAS on desktop and mobile
+ok 208 - image setting uses task groups, explicit Save and shared CAS on desktop and mobile
+  ---
+  duration_ms: 1052.957852
+  type: 'test'
+  ...
+# Subtest: only large photos become files and a partial retry reports confirmed downgrades once
+ok 209 - only large photos become files and a partial retry reports confirmed downgrades once
+  ---
+  duration_ms: 1403.968582
+  type: 'test'
+  ...
+# Subtest: new images beyond the legacy limit preview; legacy or file presentation never bypasses eligibility
+ok 210 - new images beyond the legacy limit preview; legacy or file presentation never bypasses eligibility
+  ---
+  duration_ms: 3707.312459
+  type: 'test'
+  ...
+# Subtest: a lost upload receipt does not count a photo as a confirmed file
+ok 211 - a lost upload receipt does not count a photo as a confirmed file
+  ---
+  duration_ms: 809.946984
+  type: 'test'
+  ...
+# Subtest: older servers leave the new setting unavailable and do not receive an image-limit request
+ok 212 - older servers leave the new setting unavailable and do not receive an image-limit request
+  ---
+  duration_ms: 752.563252
+  type: 'test'
+  ...
+# Subtest: image reads are serial and mounted thumbnails stay when more images load
+ok 213 - image reads are serial and mounted thumbnails stay when more images load
+  ---
+  duration_ms: 1123.007854
+  type: 'test'
+  ...
+# Subtest: a timeline avatar opens its shared raster by keyboard and closes when its revision is removed
+ok 214 - a timeline avatar opens its shared raster by keyboard and closes when its revision is removed
+  ---
+  duration_ms: 3966.972185
+  type: 'test'
+  ...
+# Subtest: wheel and real touch pinch retain the viewer, clamp zoom and pan, reset on navigation and save originals
+ok 215 - wheel and real touch pinch retain the viewer, clamp zoom and pan, reset on navigation and save originals
+  ---
+  duration_ms: 1806.763871
+  type: 'test'
+  ...
+# Subtest: recalling a neighboring gallery image preserves the selected image zoom and pan
+ok 216 - recalling a neighboring gallery image preserves the selected image zoom and pan
+  ---
+  duration_ms: 1198.24134
+  type: 'test'
+  ...
+# Subtest: audio cards stay local and idle until Play; Chromium plays, pauses, seeks and saves originals
+ok 217 - audio cards stay local and idle until Play; Chromium plays, pauses, seeks and saves originals
+  ---
+  duration_ms: 18326.301106
+  type: 'test'
+  ...
+# Native playback: Harbor tone.wav
+# Harbor tone.wav HTTP 206; clock (s): 0.014 → 1.273; paused 1.283, right 1.483, left 1.283; original 640044 bytes saved
+# Native playback: Harbor recording.m4a
+# Harbor recording.m4a HTTP 206; clock (s): 0.024 → 1.294; paused 1.304, right 1.504, left 1.304; original 139239 bytes saved
+# Native playback: Harbor recording.mp3
+# Harbor recording.mp3 HTTP 206; clock (s): 0.022 → 1.283; paused 1.291, right 1.491, left 1.291; original 161037 bytes saved
+# Native playback: Harbor recording.flac
+# Harbor recording.flac HTTP 206; clock (s): 0.020 → 1.280; paused 1.287, right 1.487, left 1.287; original 112968 bytes saved
+# Native playback: Harbor recording.ogg
+# Harbor recording.ogg HTTP 206; clock (s): 0.019 → 1.284; paused 1.292, right 1.492, left 1.292; original 209986 bytes saved
+# Native playback: Harbor recording.weba
+# Harbor recording.weba HTTP 206; clock (s): 0.005 → 1.278; paused 1.286, right 1.486, left 1.286; original 215946 bytes saved
+# Native playback: Harbor recording.aac
+# Harbor recording.aac HTTP 206; clock (s): 0.022 → 1.280; paused 1.288, right 1.490, left 1.288; original 139354 bytes saved
+# Subtest: ticket and media failures visibly offer retry without breaking the file download
+ok 218 - ticket and media failures visibly offer retry without breaking the file download
+  ---
+  duration_ms: 3655.836284
+  type: 'test'
+  ...
+# Subtest: inline uploaded video: idle listings, native decode and controls, shared audio lifetime and original saves
+ok 219 - inline uploaded video: idle listings, native decode and controls, shared audio lifetime and original saves
+  ---
+  duration_ms: 6399.36923
+  type: 'test'
+  ...
+# ArrowRight: 0.518 → 0.718 s
+# ArrowLeft: 0.718 → 0.518 s
+# /home/runner/work/ferry/ferry/artifacts/web-video.noindex/video-playback.png
+# /home/runner/work/ferry/ferry/artifacts/web-video.noindex/video-mobile.png
+# 2026/12/12 14:08:38 listening on 127.0.0.1:43757
+# 2026/12/12 14:08:38 open Ferry at http://127.0.0.1:43757 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom stays hidden in an empty chat
+ok 220 - Jump to bottom stays hidden in an empty chat
+  ---
+  duration_ms: 355.504908
+  type: 'test'
+  ...
+# 2026/12/12 14:08:39 listening on 127.0.0.1:34021
+# 2026/12/12 14:08:39 open Ferry at http://127.0.0.1:34021 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom: desktop reader
+ok 221 - Jump to bottom: desktop reader
+  ---
+  duration_ms: 5688.262329
+  type: 'test'
+  ...
+# 2026/12/12 14:08:44 listening on 127.0.0.1:36091
+# 2026/12/12 14:08:44 open Ferry at http://127.0.0.1:36091 on this computer only; other devices need the server's LAN IP
+# Subtest: Jump to bottom: narrow touch reader
+ok 222 - Jump to bottom: narrow touch reader
+  ---
+  duration_ms: 6069.602365
+  type: 'test'
+  ...
+# 2026/12/12 14:08:50 listening on 127.0.0.1:42887
+# 2026/12/12 14:08:50 open Ferry at http://127.0.0.1:42887 on this computer only; other devices need the server's LAN IP
+# Subtest: Own send follows only from the newest message: desktop reader
+ok 223 - Own send follows only from the newest message: desktop reader
+  ---
+  duration_ms: 8353.978019
+  type: 'test'
+  ...
+# 2026/12/12 14:08:59 listening on 127.0.0.1:39739
+# 2026/12/12 14:08:59 open Ferry at http://127.0.0.1:39739 on this computer only; other devices need the server's LAN IP
+# Subtest: Own send follows only from the newest message: narrow touch reader
+ok 224 - Own send follows only from the newest message: narrow touch reader
+  ---
+  duration_ms: 8422.074984
+  type: 'test'
+  ...
+# Subtest: link previews stay off until explicit opt-in and retain one original link per token
+ok 225 - link previews stay off until explicit opt-in and retain one original link per token
+  ---
+  duration_ms: 3992.435637
+  type: 'test'
+  ...
+# Subtest: YouTube dependency warning preserves browser opt-in through pending writes and recovery
+ok 226 - YouTube dependency warning preserves browser opt-in through pending writes and recovery
+  ---
+  duration_ms: 1258.699232
+  type: 'test'
+  ...
+# Subtest: reply quote: keyboard row menu → review → literal leased prompt; peer edit and recall before Send block dispatch
+ok 227 - reply quote: keyboard row menu → review → literal leased prompt; peer edit and recall before Send block dispatch
+  ---
+  duration_ms: 6072.022543
+  type: 'test'
+  ...
+# Subtest: reply quote: a file group in the Agent timeline → Reply quotes the send; the connector still gets its first file
+ok 228 - reply quote: a file group in the Agent timeline → Reply quotes the send; the connector still gets its first file
+  ---
+  duration_ms: 3014.012697
+  type: 'test'
+  ...
+# Subtest: artifact-only result: replace and consume a grouped file keyboard without replacing the original
+ok 229 - artifact-only result: replace and consume a grouped file keyboard without replacing the original
+  ---
+  duration_ms: 8893.018328
+  type: 'test'
+  ...
+# Subtest: admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 1280px
+ok 230 - admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 1280px
+  ---
+  duration_ms: 3051.254303
+  type: 'test'
+  ...
+# Subtest: admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 390px
+ok 231 - admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 390px
+  ---
+  duration_ms: 3041.341149
+  type: 'test'
+  ...
+# Subtest: admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 320px
+ok 232 - admitted turn receipts: one quiet row, keyboard disclosure and visible exceptions at 320px
+  ---
+  duration_ms: 3102.869199
+  type: 'test'
+  ...
+# Subtest: Integrations: distinguish existing API tokens and provision, regenerate and revoke a generic AI token without server setup
+ok 233 - Integrations: distinguish existing API tokens and provision, regenerate and revoke a generic AI token without server setup
+  ---
+  duration_ms: 1181.527142
+  type: 'test'
+  ...
+# Subtest: Manage timelines protects Default and the bound Agent; disabling hides only Agent and clearing keeps its ID
+ok 234 - Manage timelines protects Default and the bound Agent; disabling hides only Agent and clearing keeps its ID
+  ---
+  duration_ms: 3384.820329
+  type: 'test'
+  ...
+# Subtest: Agent on desktop and phone Web: explicit turns, command, inline keyboard, one-shot click, literal Default
+ok 235 - Agent on desktop and phone Web: explicit turns, command, inline keyboard, one-shot click, literal Default
+  ---
+  duration_ms: 6123.807097
+  type: 'test'
+  ...
+# Subtest: Agent composer: completion, busy rejection and explicit /queue via Send and Enter
+ok 236 - Agent composer: completion, busy rejection and explicit /queue via Send and Enter
+  ---
+  duration_ms: 4679.359976
+  type: 'test'
+  ...
+# Subtest: a live Agent reply and a changed menu do not move a reader away from older messages
+ok 237 - a live Agent reply and a changed menu do not move a reader away from older messages
+  ---
+  duration_ms: 4412.98801
+  type: 'test'
+  ...
+# Subtest: media: picker and drop stay local; explicit Send leases exactly the ordered bytes and optional literal caption
+ok 238 - media: picker and drop stay local; explicit Send leases exactly the ordered bytes and optional literal caption
+  ---
+  duration_ms: 1407.846712
+  type: 'test'
+  ...
+# Subtest: media: legacy connector explicitly refuses; no covert upload, bare caption or job
+ok 239 - media: legacy connector explicitly refuses; no covert upload, bare caption or job
+  ---
+  duration_ms: 1076.542062
+  type: 'test'
+  ...
+# Subtest: media: definite partial rejection resumes only on Send; lost interaction ACK checks the same receipt without replay
+ok 240 - media: definite partial rejection resumes only on Send; lost interaction ACK checks the same receipt without replay
+  ---
+  duration_ms: 1593.603109
+  type: 'test'
+  ...
+# Subtest: media: ambiguous upload keeps the complete draft locked, never guesses an ID or submits a subset
+ok 241 - media: ambiguous upload keeps the complete draft locked, never guesses an ID or submits a subset
+  ---
+  duration_ms: 1299.585524
+  type: 'test'
+  ...
+# Subtest: Forward appears with another timeline, copies only to its chosen destination and keeps the current draft
+ok 242 - Forward appears with another timeline, copies only to its chosen destination and keeps the current draft
+  ---
+  duration_ms: 819.69757
+  type: 'test'
+  ...
+# Subtest: ordinary Markdown survives edit, quotes, Copy and Forward across all reading surfaces
+ok 243 - ordinary Markdown survives edit, quotes, Copy and Forward across all reading surfaces
+  ---
+  duration_ms: 1950.707753
+  type: 'test'
+  ...
+# Subtest: editing code, HTML and image URLs cannot bypass Markdown preview eligibility before Save
+ok 244 - editing code, HTML and image URLs cannot bypass Markdown preview eligibility before Save
+  ---
+  duration_ms: 1013.454409
+  type: 'test'
+  ...
+# Subtest: Go to message in the play bar returns to the playing message from scrolling, Settings and Favorites
+ok 245 - Go to message in the play bar returns to the playing message from scrolling, Settings and Favorites
+  ---
+  duration_ms: 4266.544789
+  type: 'test'
+  ...
+# Subtest: the play bar keeps playing across scrolling and views, controls it in both themes and goes when playback stops
+ok 246 - the play bar keeps playing across scrolling and views, controls it in both themes and goes when playback stops
+  ---
+  duration_ms: 9362.321397
+  type: 'test'
+  ...
+# Subtest: turning the play bar off in Settings hides it and leaves playback with its row
+ok 247 - turning the play bar off in Settings hides it and leaves playback with its row
+  ---
+  duration_ms: 3944.432025
+  type: 'test'
+  ...
+# Subtest: recalling the playing message ends playback wherever it is shown
+ok 248 - recalling the playing message ends playback wherever it is shown
+  ---
+  duration_ms: 4836.273824
+  type: 'test'
+  ...
+# Subtest: preview cancellation preserves its card; Save dismisses it across peers, reload and later edits
+ok 249 - preview cancellation preserves its card; Save dismisses it across peers, reload and later edits
+  ---
+  duration_ms: 2787.682591
+  type: 'test'
+  ...
+# Subtest: dismissing a repository preview hides equivalent tokens while a distinct page keeps its own preview
+ok 250 - dismissing a repository preview hides equivalent tokens while a distinct page keeps its own preview
+  ---
+  duration_ms: 1142.4546
+  type: 'test'
+  ...
+# Subtest: reply: context menu, composer preview and cancel, structured quote in both alignments, Search, and timeline switch
+ok 251 - reply: context menu, composer preview and cancel, structured quote in both alignments, Search, and timeline switch
+  ---
+  duration_ms: 4683.013965
+  type: 'test'
+  ...
+# Subtest: reply: jump to an original older than the loaded page; recalled original becomes unavailable
+ok 252 - reply: jump to an original older than the loaded page; recalled original becomes unavailable
+  ---
+  duration_ms: 2964.558585
+  type: 'test'
+  ...
+# Subtest: reply to a file group: group menu → preview → quote in both alignments → jump; a member reply stays single; the group dissolving makes it unavailable
+ok 253 - reply to a file group: group menu → preview → quote in both alignments → jump; a member reply stays single; the group dissolving makes it unavailable
+  ---
+  duration_ms: 4966.171904
+  type: 'test'
+  ...
+# Subtest: favorites: right-click and selection act on older result originals in conversation order
+ok 254 - favorites: right-click and selection act on older result originals in conversation order
+  ---
+  duration_ms: 1427.32516
+  type: 'test'
+  ...
+# Subtest: search: right-click and selection act on older result originals in conversation order
+ok 255 - search: right-click and selection act on older result originals in conversation order
+  ---
+  duration_ms: 1436.208886
+  type: 'test'
+  ...
+# Subtest: tags: right-click and selection act on older result originals in conversation order
+ok 256 - tags: right-click and selection act on older result originals in conversation order
+  ---
+  duration_ms: 1392.390314
+  type: 'test'
+  ...
+# Subtest: types: right-click and selection act on older result originals in conversation order
+ok 257 - types: right-click and selection act on older result originals in conversation order
+  ---
+  duration_ms: 1398.778666
+  type: 'test'
+  ...
+# Subtest: Favorites counts acknowledged removals even when every selected row leaves the view
+ok 258 - Favorites counts acknowledged removals even when every selected row leaves the view
+  ---
+  duration_ms: 1277.475711
+  type: 'test'
+  ...
+# Subtest: removing the matched tag reconciles result selection after the atomic acknowledgement
+ok 259 - removing the matched tag reconciles result selection after the atomic acknowledgement
+  ---
+  duration_ms: 1310.47886
+  type: 'test'
+  ...
+# Subtest: a new search retires a delete decision and an old row control cannot write through the hidden chat
+ok 260 - a new search retires a delete decision and an old row control cannot write through the hidden chat
+  ---
+  duration_ms: 1166.102733
+  type: 'test'
+  ...
+# Subtest: filtered Delete retry uses only failed originals and retains the results context
+ok 261 - filtered Delete retry uses only failed originals and retains the results context
+  ---
+  duration_ms: 1336.361146
+  type: 'test'
+  ...
+# Subtest: result Edit and Reply deliberately open the original while preserving the composer draft
+ok 262 - result Edit and Reply deliberately open the original while preserving the composer draft
+  ---
+  duration_ms: 1263.635427
+  type: 'test'
+  ...
+# Subtest: 320px result selection keeps keyboard and touch controls inside the viewport
+ok 263 - 320px result selection keeps keyboard and touch controls inside the viewport
+  ---
+  duration_ms: 1176.620174
+  type: 'test'
+  ...
+# Subtest: an individual Forward settles its acknowledged write after the source leaves Favorites
+ok 264 - an individual Forward settles its acknowledged write after the source leaves Favorites
+  ---
+  duration_ms: 1133.905605
+  type: 'test'
+  ...
+# Subtest: background stops a confirmed Delete after its current receipt and leaves remaining result IDs retryable
+ok 265 - background stops a confirmed Delete after its current receipt and leaves remaining result IDs retryable
+  ---
+  duration_ms: 1334.234343
+  type: 'test'
+  ...
+# Subtest: filter refresh ends selection and retires its context while keeping the query
+ok 266 - filter refresh ends selection and retires its context while keeping the query
+  ---
+  duration_ms: 1274.559275
+  type: 'test'
+  ...
+# Subtest: a result group selects only the represented matching files and never its hidden chat siblings
+ok 267 - a result group selects only the represented matching files and never its hidden chat siblings
+  ---
+  duration_ms: 737.683134
+  type: 'test'
+  ...
+# Subtest: selected menu copies literal sources in conversation order and keeps Edit in the individual context menu
+ok 268 - selected menu copies literal sources in conversation order and keeps Edit in the individual context menu
+  ---
+  duration_ms: 1042.357514
+  type: 'test'
+  ...
+# Subtest: a mixed selection forwards text, a file and a photo in order, keeping independent copies after source deletion
+ok 269 - a mixed selection forwards text, a file and a photo in order, keeping independent copies after source deletion
+  ---
+  duration_ms: 1120.642658
+  type: 'test'
+  ...
+# Subtest: favorite retry retains its removal direction and resends only unconfirmed originals
+ok 270 - favorite retry retains its removal direction and resends only unconfirmed originals
+  ---
+  duration_ms: 1121.760572
+  type: 'test'
+  ...
+# Subtest: selected Tags reports mixed state, applies and removes the exact selection without clearing it
+ok 271 - selected Tags reports mixed state, applies and removes the exact selection without clearing it
+  ---
+  duration_ms: 973.299714
+  type: 'test'
+  ...
+# Subtest: batch Forward stops after the in-flight receipt and continuing never repeats it
+ok 272 - batch Forward stops after the in-flight receipt and continuing never repeats it
+  ---
+  duration_ms: 1093.612661
+  type: 'test'
+  ...
+# Subtest: an ambiguous Forward stops the batch and cannot be retried by its send control
+ok 273 - an ambiguous Forward stops the batch and cannot be retried by its send control
+  ---
+  duration_ms: 974.015193
+  type: 'test'
+  ...
+# Subtest: 320px touch selection keeps count, cancel, Delete and a scrollable action menu reachable
+ok 274 - 320px touch selection keeps count, cancel, Delete and a scrollable action menu reachable
+  ---
+  duration_ms: 889.055239
+  type: 'test'
+  ...
+# Subtest: a favorite acknowledgement stays confirmed when a newer peer change already won
+ok 275 - a favorite acknowledgement stays confirmed when a newer peer change already won
+  ---
+  duration_ms: 889.310437
+  type: 'test'
+  ...
+# Subtest: file context forwarding keeps an ambiguous copy paused without repeating its write
+ok 276 - file context forwarding keeps an ambiguous copy paused without repeating its write
+  ---
+  duration_ms: 876.596377
+  type: 'test'
+  ...
+# Subtest: a server without the forwarding capability keeps text forwarding and omits files
+ok 277 - a server without the forwarding capability keeps text forwarding and omits files
+  ---
+  duration_ms: 1206.682471
+  type: 'test'
+  ...
+# Subtest: sender runs reuse a photo, retain the original device name, and regroup after deletion
+ok 278 - sender runs reuse a photo, retain the original device name, and regroup after deletion
+  ---
+  duration_ms: 5584.799531
+  type: 'test'
+  ...
+# 2026/12/12 14:11:24 listening on 127.0.0.1:43271
+# 2026/12/12 14:11:24 open Ferry at http://127.0.0.1:43271 on this computer only; other devices need the server's LAN IP
+# Subtest: desktop sidebar collapses to an icon rail, is remembered, and the narrow overlay leaves that choice alone
+ok 279 - desktop sidebar collapses to an icon rail, is remembered, and the narrow overlay leaves that choice alone
+  ---
+  duration_ms: 1422.196475
+  type: 'test'
+  ...
+# 2026/12/12 14:11:25 listening on 127.0.0.1:44801
+# 2026/12/12 14:11:25 open Ferry at http://127.0.0.1:44801 on this computer only; other devices need the server's LAN IP
+# Subtest: the privacy notice moves from the composer to Local and its compact icon
+ok 280 - the privacy notice moves from the composer to Local and its compact icon
+  ---
+  duration_ms: 977.547575
+  type: 'test'
+  ...
+# 2026/12/12 14:11:26 listening on 127.0.0.1:41713
+# 2026/12/12 14:11:26 open Ferry at http://127.0.0.1:41713 on this computer only; other devices need the server's LAN IP
+# Subtest: the narrow overlay covers the timeline without moving it, the draft or the selection
+ok 281 - the narrow overlay covers the timeline without moving it, the draft or the selection
+  ---
+  duration_ms: 2823.927459
+  type: 'test'
+  ...
+# 2026/12/12 14:11:29 listening on 127.0.0.1:43571
+# 2026/12/12 14:11:29 open Ferry at http://127.0.0.1:43571 on this computer only; other devices need the server's LAN IP
+# Subtest: the 320px rail has no horizontal overflow and short screens keep every sidebar control reachable
+ok 282 - the 320px rail has no horizontal overflow and short screens keep every sidebar control reachable
+  ---
+  duration_ms: 711.747513
+  type: 'test'
+  ...
+# 2026/12/12 14:11:30 listening on 127.0.0.1:36327
+# 2026/12/12 14:11:30 open Ferry at http://127.0.0.1:36327 on this computer only; other devices need the server's LAN IP
+# Subtest: Settings changes shared access only after Save or confirmed removal, while preserving the draft
+ok 283 - Settings changes shared access only after Save or confirmed removal, while preserving the draft
+  ---
+  duration_ms: 816.284557
+  type: 'test'
+  ...
+# 2026/12/12 14:11:31 listening on 127.0.0.1:46325
+# 2026/12/12 14:11:31 open Ferry at http://127.0.0.1:46325 on this computer only; other devices need the server's LAN IP
+# Subtest: a lost Settings write response requires a fresh read and is never replayed
+ok 284 - a lost Settings write response requires a fresh read and is never replayed
+  ---
+  duration_ms: 684.220383
+  type: 'test'
+  ...
+# 2026/12/12 14:11:31 listening on 127.0.0.1:36017
+# 2026/12/12 14:11:31 open Ferry at http://127.0.0.1:36017 on this computer only; other devices need the server's LAN IP
+# Subtest: the local lock works over HTTP, survives reopening, and keeps its password off the server
+ok 285 - the local lock works over HTTP, survives reopening, and keeps its password off the server
+  ---
+  duration_ms: 4453.734414
+  type: 'test'
+  ...
+# 2026/12/12 14:11:36 listening on 127.0.0.1:43161
+# 2026/12/12 14:11:36 open Ferry at http://127.0.0.1:43161 on this computer only; other devices need the server's LAN IP
+# Subtest: tab switches retain sends and pagehide guards stale responses before the next unlock
+ok 286 - tab switches retain sends and pagehide guards stale responses before the next unlock
+  ---
+  duration_ms: 5232.81136
+  type: 'test'
+  ...
+# 2026/12/12 14:11:41 listening on 127.0.0.1:38367
+# 2026/12/12 14:11:41 open Ferry at http://127.0.0.1:38367 on this computer only; other devices need the server's LAN IP
+# Subtest: local profiles autosave the latest edit, survive sync failures and expand their saved photo
+ok 287 - local profiles autosave the latest edit, survive sync failures and expand their saved photo
+  ---
+  duration_ms: 906.442053
+  type: 'test'
+  ...
+# Subtest: Tags page: add, edit, keep only here, delete and copy, with the exact copy and counts
+ok 288 - Tags page: add, edit, keep only here, delete and copy, with the exact copy and counts
+  ---
+  duration_ms: 4038.796766
+  type: 'test'
+  ...
+# Subtest: Tags submenu on a message and on a group: one atomic request per toggle, pills, +N, and a second device following
+ok 289 - Tags submenu on a message and on a group: one atomic request per toggle, pills, +N, and a second device following
+  ---
+  duration_ms: 8781.524487
+  type: 'test'
+  ...
+# Subtest: filter by tag, Search by tag, and pills in filter results, Search and Favorites
+ok 290 - filter by tag, Search by tag, and pills in filter results, Search and Favorites
+  ---
+  duration_ms: 10915.405456
+  type: 'test'
+  ...
+# Subtest: sync and resets: catalog changes from another device, one read for an unknown tag, timeline switch, removal and disconnect
+ok 291 - sync and resets: catalog changes from another device, one read for an unknown tag, timeline switch, removal and disconnect
+  ---
+  duration_ms: 27047.962405
+  type: 'test'
+  ...
+# Subtest: touch: a long press opens the menu, and the Tags submenu works by tap on a narrow screen
+ok 292 - touch: a long press opens the menu, and the Tags submenu works by tap on a narrow screen
+  ---
+  duration_ms: 2002.282253
+  type: 'test'
+  ...
+# Subtest: theme is resolved before the application script loads, including saved overrides
+ok 293 - theme is resolved before the application script loads, including saved overrides
+  ---
+  duration_ms: 1040.317639
+  type: 'test'
+  ...
+# Subtest: balanced themes preserve local choices and drafts with readable surfaces, focus and tag composites
+ok 294 - balanced themes preserve local choices and drafts with readable surfaces, focus and tag composites
+  ---
+  duration_ms: 5401.046267
+  type: 'test'
+  ...
+# [{"mode":"light","surfaces":{"canvas":"rgb(245, 245, 247)","navigation":"rgb(235, 236, 239)","composer":"rgb(255, 255, 255)","incoming":"rgb(255, 255, 255)","outgoing":"rgb(233, 237, 245)"},"minimumText":{"label":"\#messages article.is-current-device .message-text a","ratio":6.032592570859418,"color":"rgb(0, 87, 173)","background":[233,237,245,255]},"minimumAttachment":{"label":"\#choose-files small","ratio":5.394533092210202,"color":"rgb(83, 91, 103)","background":[226,228,233,255]},"minimumMenu":{"label":"\#select-messages","ratio":12.071242134129175,"color":"rgb(34, 37, 43)","background":[226,228,233,255]},"minimumTag":{"label":"\#select-messages / coral","ratio":4.77073290383409,"color":"rgb(191, 54, 12)","background":[255,232,225,255]},"minimumSettings":{"label":"\#device-preferences .appearance-preview figcaption","ratio":6.302607758286861,"color":"rgb(83, 91, 103)","background":[245,245,247,255]},"minimumDialog":{"label":"\#tag-scope-note","ratio":6.862546216424775,"color":"rgb(83, 91, 103)","background":[255,255,255,255]},"minimumFocus":{"label":"\#theme","ratio":7.078562499496731,"color":"rgb(0, 87, 173)","background":[255,255,255,255],"outlineWidth":2}},{"mode":"dark","surfaces":{"canvas":"rgb(24, 25, 28)","navigation":"rgb(19, 20, 22)","composer":"rgb(21, 22, 25)","incoming":"rgb(34, 36, 40)","outgoing":"rgb(41, 46, 57)"},"minimumText":{"label":"\#messages article.is-current-device .message-text a","ratio":6.9486526508281266,"color":"rgb(157, 187, 234)","background":[41,46,57,255]},"minimumAttachment":{"label":"\#choose-files small","ratio":6.407286150323468,"color":"rgb(184, 189, 199)","background":[52,54,60,255]},"minimumMenu":{"label":"\#select-messages","ratio":10.78097123209701,"color":"rgb(241, 242, 244)","background":[52,54,60,255]},"minimumTag":{"label":"\#select-messages / red","ratio":5.842371141626128,"color":"rgb(255, 138, 128)","background":[82,31,31,255]},"minimumSettings":{"label":"\#device-preferences .settings-scope","ratio":8.247042409831709,"color":"rgb(184, 189, 199)","background":[34,36,40,255]},"minimumDialog":{"label":"\#tag-scope-note","ratio":7.310274038800518,"color":"rgb(184, 189, 199)","background":[43,45,50,255]},"minimumFocus":{"label":"\#theme","ratio":7.942114158780668,"color":"rgb(157, 187, 234)","background":[34,36,40,255],"outlineWidth":2}}]
+# Subtest: compact filter matches action height and opens from its larger touch target
+ok 295 - compact filter matches action height and opens from its larger touch target
+  ---
+  duration_ms: 825.053478
+  type: 'test'
+  ...
+# Subtest: timeline filters browse scoped originals with actions and restore the normal chat
+ok 296 - timeline filters browse scoped originals with actions and restore the normal chat
+  ---
+  duration_ms: 5614.899428
+  type: 'test'
+  ...
+# Subtest: rows keep thumbnails while rendered and release them only with an exact-height DOM detach
+ok 297 - rows keep thumbnails while rendered and release them only with an exact-height DOM detach
+  ---
+  duration_ms: 366.366692
+  type: 'test'
+  ...
+# Subtest: large mosaics window individual cells, retain logical gallery order, and regroup original articles safely
+ok 298 - large mosaics window individual cells, retain logical gallery order, and regroup original articles safely
+  ---
+  duration_ms: 919.438821
+  type: 'test'
+  ...
+# Subtest: focus, drafts, checked rows, text selections and embedded media stay pinned; hidden views and reset cannot resurrect rows
+ok 299 - focus, drafts, checked rows, text selections and embedded media stay pinned; hidden views and reset cannot resurrect rows
+  ---
+  duration_ms: 359.48221
+  type: 'test'
+  ...
+# Subtest: viewport remeasurement preserves responsive row heights and removes stale placeholders after deletion
+ok 300 - viewport remeasurement preserves responsive row heights and removes stale placeholders after deletion
+  ---
+  duration_ms: 249.551884
+  type: 'test'
+  ...
+# Subtest: a file send shows its progress and can be cancelled; the rest stays queued for another Send
+ok 301 - a file send shows its progress and can be cancelled; the rest stays queued for another Send
+  ---
+  duration_ms: 1573.895927
+  type: 'test'
+  ...
+# Subtest: virtualized photo groups keep tag unions, exact ZIP/deletion scopes and a prepared reply through scrolling
+ok 302 - virtualized photo groups keep tag unions, exact ZIP/deletion scopes and a prepared reply through scrolling
+  ---
+  duration_ms: 6552.198532
+  type: 'test'
+  ...
+# Subtest: Stop stages a local recording; only Send publishes one playable audio attachment
+ok 303 - Stop stages a local recording; only Send publishes one playable audio attachment
+  ---
+  duration_ms: 12959.447409
+  type: 'test'
+  ...
+# Voice-2026-12-12T14-13-08-674Z.m4a: recorder audio/mp4;codecs=opus, served audio/mp4, 57419 bytes; local clock 0.009 → 0.420 s, duration 7.340979; peer clock 0.012 → 0.432 s, duration 7.340979, paused at 0.438 s
+# Completed native seeks: 0.365 → 0.438 → 0.365 s
+# Subtest: Leaving while permission is pending fences the stale stream; Discard ends the current tracks
+ok 304 - Leaving while permission is pending fences the stale stream; Discard ends the current tracks
+  ---
+  duration_ms: 3791.123683
+  type: 'test'
+  ...
+# Subtest: Denied permission and missing MediaRecorder leave ordinary composing available
+ok 305 - Denied permission and missing MediaRecorder leave ordinary composing available
+  ---
+  duration_ms: 2743.13538
+  type: 'test'
+  ...
+1..305
+# tests 307
+# suites 0
+# pass 307
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 501633.527117
