@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FERRY_SOURCE_COMMIT: cc0e46a4b9b5a684e216f0a7d052884c49e54aec
+  FERRY_SOURCE_COMMIT: 61a6b317017138796288a28dbf246aff407b5f9d
 
 jobs:
   server:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: cc0e46a4b9b5a684e216f0a7d052884c49e54aec
+          ref: 61a6b317017138796288a28dbf246aff407b5f9d
           persist-credentials: false
       - name: Verify pinned source
         env:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: filtered-actions-server-cc0e46a
+          name: filtered-actions-server-61a6b31
           path: ${{ runner.temp }}/evidence/
           if-no-files-found: error
           retention-days: 14
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: cc0e46a4b9b5a684e216f0a7d052884c49e54aec
+          ref: 61a6b317017138796288a28dbf246aff407b5f9d
           persist-credentials: false
       - name: Verify pinned source
         env:
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: filtered-actions-web-cc0e46a
+          name: filtered-actions-web-61a6b31
           path: ${{ runner.temp }}/evidence/
           if-no-files-found: error
           retention-days: 14
