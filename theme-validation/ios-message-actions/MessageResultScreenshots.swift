@@ -244,16 +244,20 @@ import UIKit
         XCTAssertEqual(app.textViews["message-input"].value as? String, draft)
     }
     private func tap(_ element: XCUIElement, timeout: TimeInterval = 8) throws {
-        try requireHittable(element, timeout: timeout)
+        try require(element, timeout: timeout)
+        guard element.isEnabled else { XCTFail("Disabled input target: \(element)"); throw Failure.disabled }
         lastInteraction = ["kind": "native-element-tap", "identifier": element.identifier,
                            "label": element.label, "frame": NSCoder.string(for: element.frame)]
-        lastInteraction["hittable_before_tap"] = true
+        lastInteraction["hittable_before_tap"] = element.isHittable
+        // XCTest can reveal an offscreen control before delivering its native tap.
         element.tap()
     }
     private func openContextMenu(on element: XCUIElement) throws {
-        try requireHittable(element)
+        try require(element)
+        guard element.isEnabled else { XCTFail("Disabled input target: \(element)"); throw Failure.disabled }
         lastInteraction = ["kind": "native-context-menu-long-press", "identifier": element.identifier,
-                           "label": element.label, "frame": NSCoder.string(for: element.frame)]
+                           "label": element.label, "frame": NSCoder.string(for: element.frame),
+                           "hittable_before_press": element.isHittable]
         element.press(forDuration: 1)
     }
     private enum NativeMenuAction: String {
@@ -327,7 +331,7 @@ import UIKit
         }
         try requireHittable(element)
     }
-    private enum Failure: Error { case missing, notHittable, remained, invalidFrame, invalidMenu }
+    private enum Failure: Error { case missing, disabled, notHittable, remained, invalidFrame, invalidMenu }
     private func require(_ element: XCUIElement, timeout: TimeInterval = 8) throws {
         guard element.waitForExistence(timeout: timeout) else { XCTFail("Missing element: \(element)"); throw Failure.missing }
     }
