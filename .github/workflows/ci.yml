@@ -66,6 +66,46 @@ jobs:
       - name: Android SDK 37
         id: sdk
         run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+      - name: Preview the actual composer and capture fixture first
+        id: preview_checks
+        working-directory: head/android
+        env:
+          FERRY_SCREENSHOTS: /tmp/ferry-compact-composer-head
+          FERRY_COMPACT_COMPOSER_BASELINE: '0'
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --tests com.max1874.ferry.ComposerLayoutTest --tests com.max1874.ferry.CompactComposerCaptureTest --no-daemon --no-configuration-cache --max-workers=2 --console=plain 2>&1 | tee "$RUNNER_TEMP/ferry-android-compact-composer-evidence/preview-gradle.log"
+      - name: Preserve preliminary original preview frames
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        env:
+          PREVIEW_OUTCOME: ${{ steps.preview_checks.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json,os,shutil,xml.etree.ElementTree as ET
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          out=root/"ferry-android-compact-composer-preview"
+          out.mkdir(exist_ok=True)
+          files=list(Path("/tmp/ferry-compact-composer-head").glob("android-compact-composer-*"))
+          for source in files: shutil.copy2(source,out/source.name)
+          shutil.copy2(root/"ferry-android-compact-composer-evidence/source-inputs.json",out/"source-inputs.json")
+          totals=dict(tests=0,failures=0,errors=0,skipped=0)
+          for source in Path("head/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"):
+              shutil.copy2(source,out/source.name)
+              suite=ET.parse(source).getroot()
+              for key in totals: totals[key]+=int(suite.get(key,0))
+          record=dict(status="preliminary; full suite and upstream pairing still required",source_commit=os.environ["HEAD_SHA"],step_outcome=os.environ["PREVIEW_OUTCOME"],tests=totals,original_png_count=len(list(out.glob("*.png"))))
+          (out/"preview-status.json").write_text(json.dumps(record,indent=2)+"\n")
+          print(json.dumps(record))
+          PY
+      - name: Upload preliminary preview for parallel visual review
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ferry-android-compact-composer-preview-${{ inputs.source_sha }}
+          path: ${{ runner.temp }}/ferry-android-compact-composer-preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Candidate unit and UI tests, lint, debug build and native captures
         id: head_checks
         working-directory: head/android

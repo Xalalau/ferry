@@ -1,5 +1,6 @@
 package com.max1874.ferry
 
+import android.graphics.BitmapFactory
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
@@ -203,6 +204,7 @@ class CompactComposerCaptureTest {
         compose.onNodeWithTag("composer-capture").saveUiScreenshot("$name.png")
         val directory = requireNotNull(uiScreenshotDirectory())
         val png = File(directory, "$name.png")
+        if (!baseline && scene == "narrow-draft-blurred") assertNoAdjacentDraftInk(png)
         val buttons = JSONObject()
         listOf("Add attachments", "Camera", "Record voice message", "Send").forEach { buttons.put(it, rect(action(it))) }
         val frame = compose.runOnIdle {
@@ -219,6 +221,28 @@ class CompactComposerCaptureTest {
                 .put("png_sha256", MessageDigest.getInstance("SHA-256").digest(png.readBytes()).joinToString("") { "%02x".format(it) })
         }
         File(directory, "$name-frame.json").writeText(frame.toString(2) + "\n")
+    }
+
+    private fun assertNoAdjacentDraftInk(png: File) {
+        val capture = compose.onNodeWithTag("composer-capture").fetchSemanticsNode().boundsInRoot
+        val region = compose.runOnIdle {
+            val e = editor()
+            val bounds = editorBounds()
+            val line = e.layout.getLineForOffset(e.selectionEnd.coerceIn(0, e.length()))
+            val lineBottom = bounds.top - capture.top + e.totalPaddingTop + e.layout.getLineBottom(line) - e.scrollY
+            intArrayOf((bounds.left - capture.left).toInt(), lineBottom.toInt(),
+                (bounds.right - capture.left).toInt(), (bounds.bottom - capture.top).toInt())
+        }
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(png.absolutePath))
+        try {
+            assertTrue("The fixture must inspect the space below the preview row", region[1] < region[3])
+            for (y in region[1] until region[3]) {
+                val background = bitmap.getPixel(region[0], y)
+                for (x in region[0] until region[2]) assertEquals(
+                    "Adjacent draft-line ink must not leak below the compact preview at ($x,$y)",
+                    background, bitmap.getPixel(x, y))
+            }
+        } finally { bitmap.recycle() }
     }
 
     private fun rect(r: Rect) = JSONObject().put("left", r.left).put("top", r.top).put("right", r.right).put("bottom", r.bottom)
