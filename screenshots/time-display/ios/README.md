@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-Hans.md)
 
+**Historical / superseded.** This gallery and its validation receipts describe the earlier server-default proposal. They do not validate the current local-only source. Any pending/rerun notes below are historical. See the [current 2026-12-13 review](../review-2026-12-13/README.md).
+
 Real production-app captures from iPhone 17 Pro / iOS 26.5 Simulator, connected to an actual loopback Ferry server. These four accepted pairs cover timeline and Devices in both themes. Settings and feature demonstrations are still being validated.
 
 Both versions use the same semantic fixture and viewport. Message instants and the Harbor laptop connection date are fixed UTC values; presence and free storage can vary with the runtime. PNG pixels are not retouched.

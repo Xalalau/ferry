@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-Hans.md)
 
+**Historical / superseded.** This gallery and its validation receipts describe the earlier server-default proposal. They do not validate the current local-only source. Any pending/rerun notes below are historical. See the [current 2026-12-13 review](../review-2026-12-13/README.md).
+
 Direct Chromium captures of independently built Ferry servers. Desktop and mobile viewports are Web evidence, not native application captures. No page markup, styles or pixels are replaced.
 
 Before is the pinned upstream using the OS timezone America/Sao_Paulo. After follows the server default UTC; New York examples explicitly enable the local override. Matching pairs use the same UTC data, theme and viewport.

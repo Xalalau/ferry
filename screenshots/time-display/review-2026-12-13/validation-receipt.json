@@ -1,0 +1,350 @@
+{
+  "review_date": "2026-12-13",
+  "environment": "Linux sandboxd",
+  "scope": "Local client display-time-zone override; UTC storage and transport unchanged.",
+  "status": "available_checks_passed",
+  "sources": {
+    "pr": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+    "main": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+    "android_main_tree": "11abf7196b5833bc9d662f71b20ed29f6ab04ff7",
+    "android_pr_tree": "e5e8c68fc62a5edce8770290b6cae8fd5329e663",
+    "android_scope": "Android evidence tests integrated main, which retains existing fork composer improvements. Time-zone implementation and focused tests match the PR."
+  },
+  "browser_runtime": {
+    "driver": "Playwright",
+    "driver_version": "1.65.2",
+    "browser": "Chromium",
+    "browser_version": "158.0.8127.107",
+    "FERRY_CHROMIUM": "/usr/bin/chromium",
+    "FERRY_BROWSER_DRIVER": "Temporary Playwright installation of the version above",
+    "shell_setup": "ulimit -c 0",
+    "path_note": "Temporary binary, driver and screenshot paths are represented by their purpose; command arguments and tool versions are retained."
+  },
+  "checks": [
+    {
+      "name": "Web time-display unit tests",
+      "status": "passed",
+      "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "working_tree_modified": false,
+      "command": "node --test internal/webui/time-zone.test.cjs",
+      "result": {
+        "tests": 5,
+        "passed": 5,
+        "failures": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "validation/web-time-display-unit.log"
+    },
+    {
+      "name": "Web mocked regressions",
+      "status": "passed",
+      "run_head_commit": "fed13c38917d11b29fbe968b3bd40044d2a10f23",
+      "run_working_tree_note": "Only scripts/web-time-zones.test.cjs had pending emulation/capture fixture changes; none of these four exercised tests use that file.",
+      "equivalent_final_source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "source_equivalence": "Production Web assets and all four exercised test files are identical to the final PR.",
+      "command": "node --test --test-concurrency=1 internal/webui/export.test.cjs internal/webui/integrations.test.cjs internal/webui/notifications.test.cjs internal/webui/timelines.test.cjs",
+      "result": {
+        "tests": 52,
+        "passed": 52,
+        "failures": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "validation/web-mocked-regressions.log"
+    },
+    {
+      "name": "Final Web screenshot capture",
+      "status": "passed",
+      "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "working_tree_modified": false,
+      "server_binary": "PR screenshot server in validation/binary-provenance.json",
+      "command": "node --test --test-concurrency=1 --test-name-pattern='existing responsive controls' scripts/web-time-zones.test.cjs",
+      "environment": {
+        "FERRY_BIN": "Clean PR binary recorded in binary-provenance.json",
+        "FERRY_SCREENSHOTS": "Temporary output directory; exact 12 PNGs are preserved under web/"
+      },
+      "result": {
+        "tests": 1,
+        "passed": 1,
+        "failures": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "validation/web-final-captures.log"
+    },
+    {
+      "name": "Final main Web time display and expiry integration",
+      "status": "passed",
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "working_tree_modified": false,
+      "server_binary": "Main integration test server in validation/binary-provenance.json",
+      "command": "node --test --test-concurrency=1 scripts/web-time-zones.test.cjs scripts/web-expiry.test.cjs",
+      "environment": {
+        "FERRY_BIN": "Clean main binary recorded in binary-provenance.json"
+      },
+      "result": {
+        "tests": 11,
+        "passed": 11,
+        "failures": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "time_zone_journeys": 8,
+        "expiry_journeys": 3,
+        "single_run": true
+      },
+      "log": "validation/main-web-time-display-and-expiry.log"
+    },
+    {
+      "name": "Android tests, lint and release assembly",
+      "status": "passed",
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "source_tree": "11abf7196b5833bc9d662f71b20ed29f6ab04ff7",
+      "tasks": [
+        ":app:testDebugUnitTest",
+        ":app:lintRelease",
+        ":app:assembleRelease"
+      ],
+      "tests": {
+        "tests": 397,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "focused_total": 21,
+        "focused": {
+          "TimeZoneTimelineTest": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "TimeZoneSettingsTest": {
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "TimeZoneViewModelTest": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "TimeDisplayTest": {
+            "tests": 10,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      "lint": {
+        "errors": 0,
+        "warnings": 43,
+        "time_display_or_settings_file_findings": 0,
+        "time_display_files_checked": [
+          "TimeDisplay.kt",
+          "TimeZoneSettings.kt"
+        ]
+      },
+      "receipt": "validation/ferry-android-validation.json",
+      "log": "validation/ferry-android-final-glibc.log",
+      "log_processing": "Machine-local repository and AAPT2 executable paths replaced with descriptive placeholders, and one trailing line-space removed; task output otherwise retained.",
+      "original_log_sha256": "e9a4644306114f93a6b98e14069890a9e70fa6248cbed4281acf10ae352a38c6"
+    },
+    {
+      "name": "Go test suite",
+      "status": "passed",
+      "exit_code": 0,
+      "source_commit": "fed13c38917d11b29fbe968b3bd40044d2a10f23",
+      "command": "TZ=Pacific/Kiritimati GOMAXPROCS=2 go test -p 2 -count=1 ./...",
+      "source_equivalence": {
+        "final_pr_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+        "final_main_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+        "check": "No differences in any *.go files, go.mod or go.sum between tested production commit and final PR/main.",
+        "internal_ferry_tree": "b229d94a9ce0a0aaacd1bf808a0be47d23e6b14e",
+        "go_mod_blob": "0daf6040a0eacddc3ff14253076dbe8477175d20"
+      },
+      "log": "validation/go-tests.log"
+    },
+    {
+      "name": "Go vet",
+      "status": "passed",
+      "exit_code": 0,
+      "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "command": "GOMAXPROCS=2 go vet -p 2 ./...",
+      "output": "empty",
+      "log": "validation/go-vet.log"
+    },
+    {
+      "name": "Shared theme palette",
+      "status": "passed",
+      "exit_code": 0,
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "commands": [
+        "node scripts/check-theme-palette.cjs",
+        "node --test scripts/theme-palette.test.cjs"
+      ],
+      "result": {
+        "tests": 1,
+        "passed": 1,
+        "failures": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "validation/theme-palette.log"
+    },
+    {
+      "name": "Repository policy",
+      "status": "passed",
+      "exit_code": 0,
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "repository_script": "scripts/check-repo.sh",
+      "execution_note": "Executed a faithful temporary copy replacing direct git calls with the mandatory /root/novidades.sh macaco wrapper. No policy checks removed.",
+      "warning": "xargs reports incompatible --max-args and --replace options; the script completes successfully.",
+      "log": "validation/repository-policy.log"
+    },
+    {
+      "name": "Final main source whitespace",
+      "status": "passed",
+      "exit_code": 0,
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "command": "/root/novidades.sh macaco diff --check 77297c6aa00098bdc8c61e886aa0b5b128406790 HEAD",
+      "output": "empty",
+      "log": "validation/source-diff-check.log"
+    },
+    {
+      "name": "Current iOS native validation",
+      "status": "unavailable",
+      "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "performed": "Static source and focused-test review",
+      "not_performed": [
+        "Xcode build",
+        "native simulator tests",
+        "updated iOS screenshots"
+      ],
+      "reason": "All work took place in Linux sandboxd; a native iOS toolchain was unavailable."
+    }
+  ],
+  "earlier_browser_run": "An earlier focused run hit a CDP time-zone emulation ownership conflict. The corrected final main run above passed all 11 journeys in one run. Earlier partial-run counts are not added to this total.",
+  "apk": {
+    "bytes": 10528379,
+    "sha256": "0db6d97de87ea1db33bfca12fd6c38633421f6f5897d87d71c8a95313aa88e7f",
+    "filename": "FerryDrop-main-d1212afa-release-review.apk",
+    "package": "com.max1874.ferry",
+    "version_code": 5,
+    "version_name": "1.0.3",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "compile_sdk": 37,
+    "debuggable": false,
+    "label": "FerryDrop",
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signer_count": 1,
+    "signer_dn": "CN=FerryDrop local review",
+    "signer_certificate_sha256": "eb6ea6b6a05164b0dd1e533b318d155c611f4c7bf5b9a419660242a56789585b",
+    "signing_identity": "Temporary local review identity",
+    "signature_verification_exit_code": 0,
+    "signature_schemes": {
+      "v2": true,
+      "v1": false,
+      "v3": false,
+      "v3_1": false,
+      "v3_2": false,
+      "v4": false
+    },
+    "alignment_verification": {
+      "exit_code": 0,
+      "alignment_bytes": 4,
+      "native_library_page_alignment_kib": 16,
+      "result": "Verification successful"
+    }
+  },
+  "apk_distribution": "Separate review artifact; binary and private download URL are not stored in this evidence branch.",
+  "screenshot_review": {
+    "web_samples": [
+      "web/light-desktop-system-default.png",
+      "web/dark-small-device-override.png"
+    ],
+    "android_samples": [
+      "android/android-timezone-system-light.png",
+      "android/android-timezone-device-dark.png",
+      "android/android-timezone-picker-light.png",
+      "android/android-timezone-timeline-new-york-dark.png"
+    ],
+    "finding": "Current local controls and effective-zone explanations are readable; inspected samples do not show horizontal overflow.",
+    "boundaries": "Synthetic browser/Compose fixtures; no physical-device acceptance is implied."
+  },
+  "validation_files": [
+    {
+      "path": "validation/binary-provenance.json",
+      "bytes": 1181,
+      "sha256": "1e60e3d24eb54ec9acae6e56753f72a4d8268efca791f6c7a9e1db5ee947752e"
+    },
+    {
+      "path": "validation/ferry-android-final-glibc.log",
+      "bytes": 5616,
+      "sha256": "5d8f80f2f72fae552862b9b06993ded64ab8ecb843f2b4f6b473c389a88d8f24"
+    },
+    {
+      "path": "validation/ferry-android-validation.json",
+      "bytes": 6728,
+      "sha256": "4ab5aeadef4a1b08916a6fb0f1f2c82d66cf4f69d39de9d799938f04148d92e1"
+    },
+    {
+      "path": "validation/go-tests.log",
+      "bytes": 806,
+      "sha256": "41be02cf473d16d48ecbfc7ee202faee69f3607929645c3564416664c470f23f"
+    },
+    {
+      "path": "validation/go-vet.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "validation/main-web-time-display-and-expiry.log",
+      "bytes": 1309,
+      "sha256": "b64193dcf568b99b2fdf5fb5f716fedcf8bc43f35cc6188be386f93311d908ab"
+    },
+    {
+      "path": "validation/repository-policy.log",
+      "bytes": 146,
+      "sha256": "217ed1748260ad09b1d9c88703b1e22ed2f0fe85318c022cef80cc73df243aa1"
+    },
+    {
+      "path": "validation/source-diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "validation/theme-palette.log",
+      "bytes": 315,
+      "sha256": "458ce8f3e5aff6b0a6ba9851331120c4f478bc4e6d2821354dcb6f34233ba372"
+    },
+    {
+      "path": "validation/web-final-captures.log",
+      "bytes": 202,
+      "sha256": "7aa80d9e3f4a2c5561a0896bef1810aee95ee30a58136042bddc5a9a5cd27732"
+    },
+    {
+      "path": "validation/web-mocked-regressions.log",
+      "bytes": 6120,
+      "sha256": "1d7d283736592fc67b57c1395c187fb84675361ac4fc9d85d88a19fd960db569"
+    },
+    {
+      "path": "validation/web-time-display-unit.log",
+      "bytes": 616,
+      "sha256": "afd39d06847f0b01db8efa5f158219a9543d429a84c500ce8cfe5db730654169"
+    }
+  ]
+}

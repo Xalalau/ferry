@@ -1,0 +1,10 @@
+{"status":"passed","commonRoles":16,"webExtraRoles":12,"materialRoles":48,"languages":2}
+✔ shared palette, startup colors and both design-reference tables match production definitions (19.102726ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.593185

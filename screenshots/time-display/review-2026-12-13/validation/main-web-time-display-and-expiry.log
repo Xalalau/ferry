@@ -1,0 +1,19 @@
+✔ composer timer: menu, Custom and Change default dialogs, wire fields and reset rules (10367.578309ms)
+✔ expiry badge in Search, Favorites and filter results; one shared minute ticker repaints every badge (4323.878456ms)
+✔ auto-cleanup: preview, destructive confirmation, PUT bound to the value read, 409 and the chat bar indicator (5040.788075ms)
+✔ default uses the OS zone, overrides stay on each browser and UTC transport is unchanged (3773.269593ms)
+✔ same-origin tabs repaint metadata while preserving the editor, draft, focus and selection (3464.012678ms)
+✔ local override persists and disabling it immediately restores the OS zone (3576.492326ms)
+✔ time display remains usable without a server time-zone capability or network connection (2607.301886ms)
+✔ time display uses the existing responsive controls in both themes (3557.361985ms)
+✔ following the OS refreshes on return and first enabling captures the current OS choice (2850.763075ms)
+✔ enabling a custom OS zone freezes that IANA choice across a relaunch in another OS zone (3895.109134ms)
+✔ saved aliases stay selected and unsupported choices are retained with an explicit OS fallback (3727.639145ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48946.527767

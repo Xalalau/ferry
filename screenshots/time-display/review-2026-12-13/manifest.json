@@ -1,0 +1,449 @@
+{
+  "review_date": "2026-12-13",
+  "pull_request": "https://github.com/max1874/ferry/pull/111",
+  "scope_review": "https://github.com/max1874/ferry/pull/111#issuecomment-7665543650",
+  "scope": "Local client override only; automatic display follows the OS time zone.",
+  "source_repository": "Xalalau/ferry",
+  "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+  "server_binary_source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+  "capture_fixture": "scripts/web-time-zones.test.cjs",
+  "renderer": {
+    "driver": "Playwright",
+    "driver_version": "1.65.2",
+    "browser_executable": "/usr/bin/chromium",
+    "browser": "Chromium",
+    "browser_version": "158.0.8127.107",
+    "platform": "Alpine Linux"
+  },
+  "fixture": {
+    "data": "synthetic",
+    "locale": "en-GB",
+    "os_time_zone": "America/Sao_Paulo"
+  },
+  "evidence_kind": "Current Web Settings and Android production Compose demonstrations; no upstream Before pairs or physical-device acceptance claims.",
+  "pixel_processing": "None. Original PNG bytes copied and SHA-256 verified. Android images capture their selected Compose UI node directly.",
+  "validation_receipt": "validation-receipt.json",
+  "android": {
+    "status": "tests_lint_and_apk_passed",
+    "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+    "source_tree": {
+      "path": "android",
+      "object_id": "11abf7196b5833bc9d662f71b20ed29f6ab04ff7"
+    },
+    "pr_android_tree": "e5e8c68fc62a5edce8770290b6cae8fd5329e663",
+    "source_scope": "The main integration retains existing fork composer changes; the PR time-zone implementation and tests are unchanged.",
+    "renderer": "Robolectric 4.18.1 Native Graphics, Android SDK 36 with production Compose UI",
+    "fixture": "Synthetic content and transport",
+    "capture_fixtures": [
+      "android/app/src/test/java/com/max1874/ferry/TimeZoneSettingsTest.kt",
+      "android/app/src/test/java/com/max1874/ferry/TimeZoneTimelineTest.kt"
+    ],
+    "limitations": "Component and screen rendering in Linux, not a physical-device or LAN end-to-end acceptance run.",
+    "validation_receipt": "validation/ferry-android-validation.json",
+    "apk": {
+      "filename": "FerryDrop-main-d1212afa-release-review.apk",
+      "sha256": "0db6d97de87ea1db33bfca12fd6c38633421f6f5897d87d71c8a95313aa88e7f",
+      "bytes": 10528379,
+      "stored_on_evidence_branch": false,
+      "signing_identity": "Temporary local review identity"
+    }
+  },
+  "ios": {
+    "status": "static_review_only",
+    "note": "No current native build, simulator tests, or screenshots were produced in this Linux sandboxd task."
+  },
+  "images": [
+    {
+      "path": "web/light-desktop-system-default.png",
+      "platform": "web",
+      "sha256": "025d1d013fd061aefc142c7cd0ac0b842d9135614cb7870e7f09b9faa05ee447",
+      "bytes": 118483,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/light-desktop-device-override.png",
+      "platform": "web",
+      "sha256": "8a253d29216da6207c10dee7620e7c6ca4bb639f1f64377c9adc1e46bbff74a5",
+      "bytes": 112274,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "light",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/light-mobile-system-default.png",
+      "platform": "web",
+      "sha256": "c21f2ca7a6db1722a233495e92c699e8c70fe99fe14fbcf9ab6ac107e3786aa7",
+      "bytes": 64921,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/light-mobile-device-override.png",
+      "platform": "web",
+      "sha256": "6eca00ce77c7dbd3430978f66f78f33e82211ddd12ff3b49a86b47b5c8064a13",
+      "bytes": 67500,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/light-small-system-default.png",
+      "platform": "web",
+      "sha256": "4116b88eaf2183bddc609b28f3e8d0864f4e2aebf286c01228822e7a736a4100",
+      "bytes": 55985,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "theme": "light",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/light-small-device-override.png",
+      "platform": "web",
+      "sha256": "47214b7fe19e960ff3486a1b11979d7761d31928eace5d0cc3549641fb65d7ed",
+      "bytes": 53683,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "theme": "light",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-desktop-system-default.png",
+      "platform": "web",
+      "sha256": "0c65c7b0175ebd63732f7002a95a7f95af37451d2ca9a40e4638f2e4c941cbac",
+      "bytes": 119601,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-desktop-device-override.png",
+      "platform": "web",
+      "sha256": "e29a65815c4dca19460c97b6a95e8256a2fbb59fb6a8326e5abe2ad325cdae83",
+      "bytes": 113562,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "theme": "dark",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-mobile-system-default.png",
+      "platform": "web",
+      "sha256": "ad423b223c31cffc46b21576408c0289e7b42973c996a7c0b5c70ed336eeae1d",
+      "bytes": 66263,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-mobile-device-override.png",
+      "platform": "web",
+      "sha256": "0e48ffb225104f6acc45647eaa3c5996c317af417f942c8261dae1087e8df02f",
+      "bytes": 68844,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-small-system-default.png",
+      "platform": "web",
+      "sha256": "a07341deefc3f150c0be8bc339c570f9e8caa3bffe151d4a8250931406bd8e39",
+      "bytes": 56891,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "theme": "dark",
+      "state": "system-default",
+      "custom_override": false,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": null,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "web/dark-small-device-override.png",
+      "platform": "web",
+      "sha256": "9acfa3b35771c7f7366140fb2aa3ea0c25bc2ab5306bc41093bd0989f3fc6399",
+      "bytes": 54339,
+      "viewport": {
+        "width": 320,
+        "height": 760
+      },
+      "theme": "dark",
+      "state": "device-override",
+      "custom_override": true,
+      "os_time_zone": "America/Sao_Paulo",
+      "selected_device_time_zone": "America/Sao_Paulo",
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "android/android-timezone-system-light.png",
+      "platform": "android",
+      "sha256": "118d490733a2dc72727f372ab0af988bd48e4819b2ba54957ce47ba0a501beaa",
+      "bytes": 65630,
+      "image_size": {
+        "width": 360,
+        "height": 900
+      },
+      "theme": "light",
+      "state": "system",
+      "capture_surface": "Settings dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "America/Sao_Paulo",
+      "custom_override": false,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "android/android-timezone-device-light.png",
+      "platform": "android",
+      "sha256": "83a33dba9e6b7d37a379cc6377cd50a3b9192f4d5ecad060000f435846123e9c",
+      "bytes": 66241,
+      "image_size": {
+        "width": 360,
+        "height": 900
+      },
+      "theme": "light",
+      "state": "device",
+      "capture_surface": "Settings dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "Asia/Kathmandu",
+      "custom_override": true,
+      "effective_time_zone": "Asia/Kathmandu"
+    },
+    {
+      "path": "android/android-timezone-picker-light.png",
+      "platform": "android",
+      "sha256": "f13fca8039e861ab80be2451f540e83bcbb14e515cfe0b8b062e52cd69eaec5a",
+      "bytes": 15816,
+      "image_size": {
+        "width": 338,
+        "height": 312
+      },
+      "theme": "light",
+      "state": "picker",
+      "capture_surface": "time-zone picker dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "America/Sao_Paulo",
+      "custom_override": true,
+      "effective_time_zone": "America/Sao_Paulo",
+      "search_query": "Kathmandu"
+    },
+    {
+      "path": "android/android-timezone-timeline-utc-light.png",
+      "platform": "android",
+      "sha256": "1f5fa4e0cddde1a8de944dd2aeeb7b92e8fe1a3af34ed3d29ef12f85de57f00d",
+      "bytes": 15397,
+      "image_size": {
+        "width": 360,
+        "height": 640
+      },
+      "theme": "light",
+      "state": "timeline-utc",
+      "capture_surface": "message-row surface",
+      "device_qualifiers": "w360dp-h640dp-mdpi",
+      "os_time_zone": "UTC",
+      "saved_device_time_zone": "America/New_York",
+      "custom_override": false,
+      "effective_time_zone": "UTC",
+      "unchanged_utc_instants": [
+        "2026-01-01T00:30:00Z",
+        "2026-03-08T07:00:00Z"
+      ]
+    },
+    {
+      "path": "android/android-timezone-timeline-new-york-light.png",
+      "platform": "android",
+      "sha256": "50bb7cc6002be2890e8c28cd34b456c77bdba5b47c57eb525a144270f9efeb3d",
+      "bytes": 15710,
+      "image_size": {
+        "width": 360,
+        "height": 640
+      },
+      "theme": "light",
+      "state": "timeline-new-york",
+      "capture_surface": "message-row surface",
+      "device_qualifiers": "w360dp-h640dp-mdpi",
+      "os_time_zone": "UTC",
+      "saved_device_time_zone": "America/New_York",
+      "custom_override": true,
+      "effective_time_zone": "America/New_York",
+      "unchanged_utc_instants": [
+        "2026-01-01T00:30:00Z",
+        "2026-03-08T07:00:00Z"
+      ]
+    },
+    {
+      "path": "android/android-timezone-system-dark.png",
+      "platform": "android",
+      "sha256": "9ee144a8d7de21689d525c1a4ecbb0eae598f2a8571cdc8be100fb144d9e666c",
+      "bytes": 65282,
+      "image_size": {
+        "width": 360,
+        "height": 900
+      },
+      "theme": "dark",
+      "state": "system",
+      "capture_surface": "Settings dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "America/Sao_Paulo",
+      "custom_override": false,
+      "effective_time_zone": "America/Sao_Paulo"
+    },
+    {
+      "path": "android/android-timezone-device-dark.png",
+      "platform": "android",
+      "sha256": "42ce3080b2373301bb3728c72bd7afc7d7ccf4aa6d5409d381e13a36846d6d9e",
+      "bytes": 65831,
+      "image_size": {
+        "width": 360,
+        "height": 900
+      },
+      "theme": "dark",
+      "state": "device",
+      "capture_surface": "Settings dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "Asia/Kathmandu",
+      "custom_override": true,
+      "effective_time_zone": "Asia/Kathmandu"
+    },
+    {
+      "path": "android/android-timezone-picker-dark.png",
+      "platform": "android",
+      "sha256": "c11a025f93fc37384748640d6d476033da1949c8e9a5162d9017e438e026916b",
+      "bytes": 15996,
+      "image_size": {
+        "width": 338,
+        "height": 312
+      },
+      "theme": "dark",
+      "state": "picker",
+      "capture_surface": "time-zone picker dialog",
+      "device_qualifiers": "w360dp-h900dp-mdpi",
+      "os_time_zone": "America/Sao_Paulo",
+      "saved_device_time_zone": "America/Sao_Paulo",
+      "custom_override": true,
+      "effective_time_zone": "America/Sao_Paulo",
+      "search_query": "Kathmandu"
+    },
+    {
+      "path": "android/android-timezone-timeline-utc-dark.png",
+      "platform": "android",
+      "sha256": "ab263d169586843dac45c2d1529f9c7a9cc009fbe3af2f63cdbdaf0da9199969",
+      "bytes": 15600,
+      "image_size": {
+        "width": 360,
+        "height": 640
+      },
+      "theme": "dark",
+      "state": "timeline-utc",
+      "capture_surface": "message-row surface",
+      "device_qualifiers": "w360dp-h640dp-mdpi",
+      "os_time_zone": "UTC",
+      "saved_device_time_zone": "America/New_York",
+      "custom_override": false,
+      "effective_time_zone": "UTC",
+      "unchanged_utc_instants": [
+        "2026-01-01T00:30:00Z",
+        "2026-03-08T07:00:00Z"
+      ]
+    },
+    {
+      "path": "android/android-timezone-timeline-new-york-dark.png",
+      "platform": "android",
+      "sha256": "9d5f42a3720eeed41b974aa51fc1c973bbff5ce88d044269d9b393dbd34f2342",
+      "bytes": 15924,
+      "image_size": {
+        "width": 360,
+        "height": 640
+      },
+      "theme": "dark",
+      "state": "timeline-new-york",
+      "capture_surface": "message-row surface",
+      "device_qualifiers": "w360dp-h640dp-mdpi",
+      "os_time_zone": "UTC",
+      "saved_device_time_zone": "America/New_York",
+      "custom_override": true,
+      "effective_time_zone": "America/New_York",
+      "unchanged_utc_instants": [
+        "2026-01-01T00:30:00Z",
+        "2026-03-08T07:00:00Z"
+      ]
+    }
+  ],
+  "main_source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+  "binary_provenance": "validation/binary-provenance.json"
+}

@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+**历史 / 已被取代。** 本图库及验证记录描述此前的服务器默认时区方案，不能验证当前仅本机源码。下方待完成或重跑备注均属历史。请查看 [2026-12-13 当前评审](../review-2026-12-13/README.zh-Hans.md)。
+
 生产 Compose 界面由 Robolectric SDK 36 Native Graphics 渲染，使用合成数据和传输。这不是物理设备或局域网端到端验收。对比与 Settings 为 360×900 dp，时间演示为 360×640 dp；picker 图像仅包含原生对话框表面。
 
 - Before: `ce377d0795f7665b83c8f5d5a668a06484d04855`

@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-Hans.md)
 
+**Historical / superseded.** This gallery and its validation receipts describe the earlier server-default proposal. They do not validate the current local-only source. Any pending/rerun notes below are historical. See the [current 2026-12-13 review](../review-2026-12-13/README.md).
+
 Production Compose UI rendered with Robolectric SDK 36 Native Graphics using synthetic data and transport. This is not physical-device or LAN end-to-end acceptance. Comparisons and Settings use 360×900 dp, timeline demonstrations use 360×640 dp, and picker images capture the native dialog surface.
 
 - Before: `ce377d0795f7665b83c8f5d5a668a06484d04855`

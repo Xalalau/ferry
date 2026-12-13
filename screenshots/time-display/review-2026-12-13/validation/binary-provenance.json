@@ -1,0 +1,35 @@
+{
+  "inspection": "go version -m; binary SHA-256 computed in sandboxd",
+  "binaries": [
+    {
+      "purpose": "PR screenshot server",
+      "module": "github.com/max1874/ferry",
+      "package": "github.com/max1874/ferry/cmd/ferry",
+      "source_commit": "60777d419b9fffd035dcbcda6d503051b9c8f6e6",
+      "source_time": "2026-12-13T09:10:02Z",
+      "working_tree_modified": false,
+      "toolchain": "go1.27.5",
+      "goos": "linux",
+      "goarch": "amd64",
+      "goamd64": "v1",
+      "cgo_enabled": true,
+      "bytes": 24500470,
+      "sha256": "5e2863059b5937c893590f45ddfdffb340395c33d2ff8a0f315eaa49710bfc85"
+    },
+    {
+      "purpose": "Main integration test server",
+      "module": "github.com/max1874/ferry",
+      "package": "github.com/max1874/ferry/cmd/ferry",
+      "source_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+      "source_time": "2026-12-13T09:10:02Z",
+      "working_tree_modified": false,
+      "toolchain": "go1.27.5",
+      "goos": "linux",
+      "goarch": "amd64",
+      "goamd64": "v1",
+      "cgo_enabled": true,
+      "bytes": 24500830,
+      "sha256": "420056d24d32db79c6faf1b60d4703ac8cb26a316da669639626cd3931e3782a"
+    }
+  ]
+}

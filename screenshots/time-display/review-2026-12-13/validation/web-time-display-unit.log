@@ -1,0 +1,13 @@
+✔ no override follows the current OS zone without changing UTC instants (98.352984ms)
+✔ custom IANA choice stays fixed until disabled, then follows the current OS zone (5.875747ms)
+✔ display formatting respects IANA daylight-saving transitions, midnight and non-hour offsets (9.368264ms)
+✔ unsupported choices use the current OS zone and supported aliases retain their identity (18.95023ms)
+✔ refresh updates the same timestamp element and tooltip without rewriting its instant (9.721759ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.733387

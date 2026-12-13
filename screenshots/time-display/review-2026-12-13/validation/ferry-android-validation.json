@@ -1,0 +1,212 @@
+{
+  "generated_at_utc": "2026-12-13T09:35:59.640811+00:00",
+  "status": "passed",
+  "source": {
+    "integrated_main_commit": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+    "android_tree": "11abf7196b5833bc9d662f71b20ed29f6ab04ff7",
+    "source_patch_sha256": "a8d70d1172968b0afd67be067d83245467897ec2353418ffece44497dfc033fb",
+    "patch_unchanged_after_build": true,
+    "android_tree_recomputed_from_actual_source": true,
+    "scope": "Integrated fork main Android subtree; includes the existing main composer changes in addition to PR111."
+  },
+  "build": {
+    "tasks": [
+      ":app:testDebugUnitTest",
+      ":app:lintRelease",
+      ":app:assembleRelease"
+    ],
+    "result": "BUILD SUCCESSFUL",
+    "duration": "7m 9s",
+    "gradle": "9.8.1",
+    "android_gradle_plugin": "9.4.1",
+    "command": "GradleWrapperMain --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=\"-Xmx1536m -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8\" -Pandroid.aapt2FromMavenOverride=<same-pinned-aapt2-with-glibc-loader> :app:testDebugUnitTest :app:lintRelease :app:assembleRelease",
+    "java": "Eclipse Temurin 21.0.13.1+2-LTS, glibc build",
+    "glibc": "Ubuntu GLIBC 2.39-0ubuntu8.8, extracted from verified Ubuntu Base 24.04.5",
+    "environment": {
+      "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=2",
+      "FERRY_SCREENSHOTS": "Enabled for actual production UI captures",
+      "LD_PRELOAD": "unset",
+      "LD_LIBRARY_PATH": "isolated Ubuntu glibc runtime"
+    },
+    "sdk_platform": 37,
+    "sdk_build_tools": "37.0.0",
+    "aapt2": "2.20-15978811; original pinned artifact with only executable interpreter path adapted",
+    "product_or_test_source_changes_for_environment": false,
+    "log": "ferry-android-final-glibc.log",
+    "notes": [
+      "libandroidx.graphics.path.so was packaged unstripped by the standard Gradle task.",
+      "Standard lintVital report/release tasks were skipped by Gradle after full lintRelease; unit tests had no skips."
+    ],
+    "temporary_signing_material_removed": true
+  },
+  "tests": {
+    "tests": 397,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "focused_total": 21,
+    "focused": {
+      "TimeZoneTimelineTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TimeZoneSettingsTest": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TimeZoneViewModelTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TimeDisplayTest": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "lint": {
+    "task": ":app:lintRelease",
+    "errors": 0,
+    "warnings": 43,
+    "warning_categories": {
+      "AndroidGradlePluginVersion": 1,
+      "AutoboxingStateCreation": 2,
+      "ExifInterface": 2,
+      "GradleDependency": 2,
+      "IconLauncherShape": 1,
+      "ModifierParameter": 1,
+      "OldTargetApi": 1,
+      "UnusedResources": 4,
+      "UseKtx": 28,
+      "ViewConstructor": 1
+    },
+    "time_display_or_settings_file_findings": 0,
+    "reports": [
+      "lint-results-release.html",
+      "lint-results-release.sarif"
+    ]
+  },
+  "apk": {
+    "bytes": 10528379,
+    "sha256": "0db6d97de87ea1db33bfca12fd6c38633421f6f5897d87d71c8a95313aa88e7f",
+    "filename": "FerryDrop-main-d1212afa-release-review.apk",
+    "package": "com.max1874.ferry",
+    "version_code": 5,
+    "version_name": "1.0.3",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "compile_sdk": 37,
+    "debuggable": false,
+    "label": "FerryDrop",
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signer_count": 1,
+    "signer_dn": "CN=FerryDrop local review",
+    "signer_certificate_sha256": "eb6ea6b6a05164b0dd1e533b318d155c611f4c7bf5b9a419660242a56789585b",
+    "signing_identity": "Temporary local review identity",
+    "signature_verification_exit_code": 0,
+    "signature_schemes": {
+      "v2": true,
+      "v1": false,
+      "v3": false,
+      "v3_1": false,
+      "v3_2": false,
+      "v4": false
+    },
+    "alignment_verification": {
+      "exit_code": 0,
+      "alignment_bytes": 4,
+      "native_library_page_alignment_kib": 16,
+      "result": "Verification successful"
+    }
+  },
+  "screenshots": {
+    "renderer": "Robolectric 4.18.1 Native Graphics, Android SDK 36",
+    "count": 10,
+    "files": [
+      {
+        "name": "android-timezone-device-dark.png",
+        "width": 360,
+        "height": 900,
+        "bytes": 65831,
+        "sha256": "42ce3080b2373301bb3728c72bd7afc7d7ccf4aa6d5409d381e13a36846d6d9e"
+      },
+      {
+        "name": "android-timezone-device-light.png",
+        "width": 360,
+        "height": 900,
+        "bytes": 66241,
+        "sha256": "83a33dba9e6b7d37a379cc6377cd50a3b9192f4d5ecad060000f435846123e9c"
+      },
+      {
+        "name": "android-timezone-picker-dark.png",
+        "width": 338,
+        "height": 312,
+        "bytes": 15996,
+        "sha256": "c11a025f93fc37384748640d6d476033da1949c8e9a5162d9017e438e026916b"
+      },
+      {
+        "name": "android-timezone-picker-light.png",
+        "width": 338,
+        "height": 312,
+        "bytes": 15816,
+        "sha256": "f13fca8039e861ab80be2451f540e83bcbb14e515cfe0b8b062e52cd69eaec5a"
+      },
+      {
+        "name": "android-timezone-system-dark.png",
+        "width": 360,
+        "height": 900,
+        "bytes": 65282,
+        "sha256": "9ee144a8d7de21689d525c1a4ecbb0eae598f2a8571cdc8be100fb144d9e666c"
+      },
+      {
+        "name": "android-timezone-system-light.png",
+        "width": 360,
+        "height": 900,
+        "bytes": 65630,
+        "sha256": "118d490733a2dc72727f372ab0af988bd48e4819b2ba54957ce47ba0a501beaa"
+      },
+      {
+        "name": "android-timezone-timeline-new-york-dark.png",
+        "width": 360,
+        "height": 640,
+        "bytes": 15924,
+        "sha256": "9d5f42a3720eeed41b974aa51fc1c973bbff5ce88d044269d9b393dbd34f2342"
+      },
+      {
+        "name": "android-timezone-timeline-new-york-light.png",
+        "width": 360,
+        "height": 640,
+        "bytes": 15710,
+        "sha256": "50bb7cc6002be2890e8c28cd34b456c77bdba5b47c57eb525a144270f9efeb3d"
+      },
+      {
+        "name": "android-timezone-timeline-utc-dark.png",
+        "width": 360,
+        "height": 640,
+        "bytes": 15600,
+        "sha256": "ab263d169586843dac45c2d1529f9c7a9cc009fbe3af2f63cdbdaf0da9199969"
+      },
+      {
+        "name": "android-timezone-timeline-utc-light.png",
+        "width": 360,
+        "height": 640,
+        "bytes": 15397,
+        "sha256": "1f5fa4e0cddde1a8de944dd2aeeb7b92e8fe1a3af34ed3d29ef12f85de57f00d"
+      }
+    ],
+    "physical_device_acceptance": false
+  }
+}
