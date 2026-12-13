@@ -1,5 +1,5 @@
 name: Ferry time display Server and Web
-run-name: Time display Server and Web · ${{ inputs.source_sha }}
+run-name: Time display ${{ inputs.mode }} validation · ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
@@ -8,12 +8,34 @@ on:
         description: Exact 40-character commit in Xalalau/ferry to validate
         required: true
         type: string
+      mode:
+        description: Full checks, or full Web with verified Go receipts from identical product source
+        required: true
+        type: choice
+        default: full
+        options:
+          - full
+          - web
+      go_receipt_run:
+        description: Web mode only - Actions run containing completed Go race and vet receipts
+        required: false
+        type: string
+      go_source_sha:
+        description: Web mode only - exact source SHA recorded in the Go receipt
+        required: false
+        type: string
+      go_receipt_attempt:
+        description: Web mode only - artifact run attempt
+        required: false
+        type: string
+        default: '1'
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: ferry-time-display-web-${{ inputs.source_sha }}
+  group: ferry-time-display-web-${{ inputs.mode }}-${{ inputs.source_sha }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +44,10 @@ jobs:
     timeout-minutes: 120
     env:
       FERRY_SOURCE_SHA: ${{ inputs.source_sha }}
+      FERRY_VALIDATION_MODE: ${{ inputs.mode }}
+      FERRY_GO_RECEIPT_RUN: ${{ inputs.go_receipt_run }}
+      FERRY_GO_SOURCE_SHA: ${{ inputs.go_source_sha }}
+      FERRY_GO_RECEIPT_ATTEMPT: ${{ inputs.go_receipt_attempt }}
       FERRY_UPSTREAM_BASE: ce377d0795f7665b83c8f5d5a668a06484d04855
       FERRY_WORKFLOW_SHA: ${{ github.workflow_sha }}
       FERRY_WORKFLOW_REF: ${{ github.workflow_ref }}
@@ -33,6 +59,11 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "A full lowercase commit SHA is required."; exit 1; }
+          if [[ "$FERRY_VALIDATION_MODE" == web ]]; then
+            [[ "$FERRY_GO_RECEIPT_RUN" =~ ^[0-9]+$ ]] || { echo "A Go receipt run is required."; exit 1; }
+            [[ "$FERRY_GO_RECEIPT_ATTEMPT" =~ ^[0-9]+$ ]] || { echo "A Go receipt attempt is required."; exit 1; }
+            [[ "$FERRY_GO_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "An exact Go receipt source is required."; exit 1; }
+          fi
           printf 'FERRY_EVIDENCE=%s/ferry-time-display-web\nFERRY_BIN=%s/ferry-time-display-test\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
       - name: Check out this isolated validation helper
         id: helper
@@ -55,6 +86,33 @@ jobs:
           FERRY_ACTUAL_SOURCE_SHA: ${{ steps.source.outputs.commit }}
           FERRY_HELPER_SHA: ${{ steps.helper.outputs.commit }}
         run: python3 ../validation-source/validation/timezones-web/validate.py prepare
+      - name: Download the selected Go validation receipt
+        if: inputs.mode == 'web'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          repository: Xalalau/ferry
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.go_receipt_run }}
+          name: ferry-time-display-web-${{ inputs.go_source_sha }}-${{ inputs.go_receipt_attempt }}
+          path: ${{ runner.temp }}/ferry-go-receipt
+          digest-mismatch: error
+      - name: Check out the exact source tested by the Go receipt
+        if: inputs.mode == 'web'
+        id: go_baseline
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: Xalalau/ferry
+          ref: ${{ inputs.go_source_sha }}
+          persist-credentials: false
+          path: go-baseline
+      - name: Verify Go receipts and prove product source equality
+        if: inputs.mode == 'web'
+        working-directory: candidate
+        env:
+          FERRY_GO_RECEIPT_DIRECTORY: ${{ runner.temp }}/ferry-go-receipt
+          FERRY_GO_BASELINE_DIRECTORY: ${{ github.workspace }}/go-baseline
+          FERRY_ACTUAL_GO_SOURCE_SHA: ${{ steps.go_baseline.outputs.commit }}
+        run: python3 ../validation-source/validation/timezones-web/validate.py check go-receipt python3 ../validation-source/validation/timezones-web/validate.py verify-go-receipt
       - name: Set up Go 1.26.3
         id: go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -73,6 +131,7 @@ jobs:
         run: |
           python3 ../validation-source/validation/timezones-web/validate.py check playwright-install npm install --no-save --no-package-lock playwright@1.65.2
           python3 ../validation-source/validation/timezones-web/validate.py check chromium-install npx playwright install --with-deps chromium
+          python3 ../validation-source/validation/timezones-web/validate.py check media-encoder-install sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run all Server and Web checks sequentially
         id: checks
         working-directory: candidate
