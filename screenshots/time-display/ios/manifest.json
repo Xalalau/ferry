@@ -1,0 +1,95 @@
+{
+  "complete": false,
+  "pending": "Settings comparison and feature demonstrations",
+  "renderer": "iPhone 17 Pro, iOS 26.5 Simulator; production app and real loopback server",
+  "frames": [
+    {
+      "file": "before/attachments/before-light-paired-timeline-utc.png",
+      "variant": "before",
+      "scene": "paired-timeline-utc",
+      "theme": "light",
+      "sha256": "571842a748a753c633d42b82b29c5665200f6641c1ae8a4a0105f193503f78b7",
+      "bytes": 201566,
+      "source": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+      "paired": true
+    },
+    {
+      "file": "before/attachments/before-light-paired-devices-utc.png",
+      "variant": "before",
+      "scene": "paired-devices-utc",
+      "theme": "light",
+      "sha256": "458f090c4f30740e8eb126e0d326df83c2f6389b94262e3fbaa8ddd54d0bf1ee",
+      "bytes": 233226,
+      "source": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+      "paired": true
+    },
+    {
+      "file": "before/attachments/before-dark-paired-timeline-utc.png",
+      "variant": "before",
+      "scene": "paired-timeline-utc",
+      "theme": "dark",
+      "sha256": "c5b5ee4e2dbe086dbcab8da26bd0891bffc7abbe62feb9ee5b88e19b003cfa4a",
+      "bytes": 167330,
+      "source": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+      "paired": true
+    },
+    {
+      "file": "before/attachments/before-dark-paired-devices-utc.png",
+      "variant": "before",
+      "scene": "paired-devices-utc",
+      "theme": "dark",
+      "sha256": "176e7bf3657d2969c2ec532db53a6d9713ff1fb4cced5a75fc3a56ed267902cf",
+      "bytes": 233289,
+      "source": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+      "paired": true
+    },
+    {
+      "file": "after/attachments/after-light-paired-timeline-utc.png",
+      "variant": "after",
+      "scene": "paired-timeline-utc",
+      "theme": "light",
+      "sha256": "571842a748a753c633d42b82b29c5665200f6641c1ae8a4a0105f193503f78b7",
+      "bytes": 201566,
+      "source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039917896",
+      "paired": true
+    },
+    {
+      "file": "after/attachments/after-light-paired-devices-utc.png",
+      "variant": "after",
+      "scene": "paired-devices-utc",
+      "theme": "light",
+      "sha256": "458f090c4f30740e8eb126e0d326df83c2f6389b94262e3fbaa8ddd54d0bf1ee",
+      "bytes": 233226,
+      "source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039917896",
+      "paired": true
+    },
+    {
+      "file": "after/attachments/after-dark-paired-timeline-utc.png",
+      "variant": "after",
+      "scene": "paired-timeline-utc",
+      "theme": "dark",
+      "sha256": "c5b5ee4e2dbe086dbcab8da26bd0891bffc7abbe62feb9ee5b88e19b003cfa4a",
+      "bytes": 167330,
+      "source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039917896",
+      "paired": true
+    },
+    {
+      "file": "after/attachments/after-dark-paired-devices-utc.png",
+      "variant": "after",
+      "scene": "paired-devices-utc",
+      "theme": "dark",
+      "sha256": "292c40dcffa9b20318aba8659dfbe2f5bf7d819986b64334b401125b836a9f36",
+      "bytes": 234156,
+      "source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+      "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039917896",
+      "paired": true
+    }
+  ]
+}

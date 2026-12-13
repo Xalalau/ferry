@@ -1,0 +1,33 @@
+✔ narrow composer puts writing above tools while keeping the focused draft, selection and IME editor (3924.051961ms)
+✔ available writing space reacts to the sidebar, visible controls and editor font size (4355.925715ms)
+✔ only a narrow writing row folds at rest and reveals the unchanged editor on activation (3189.978621ms)
+2026/12/12 23:30:05 listening on 127.0.0.1:35135
+2026/12/12 23:30:05 open Ferry at http://127.0.0.1:35135 on this computer only; other devices need the server's LAN IP
+✔ Jump to bottom stays hidden in an empty chat (1522.039818ms)
+2026/12/12 23:30:07 listening on 127.0.0.1:33631
+2026/12/12 23:30:07 open Ferry at http://127.0.0.1:33631 on this computer only; other devices need the server's LAN IP
+✔ Jump to bottom: desktop reader (7614.061598ms)
+2026/12/12 23:30:14 listening on 127.0.0.1:36067
+2026/12/12 23:30:14 open Ferry at http://127.0.0.1:36067 on this computer only; other devices need the server's LAN IP
+✔ Jump to bottom: narrow touch reader (8049.656064ms)
+2026/12/12 23:30:22 listening on 127.0.0.1:34811
+2026/12/12 23:30:22 open Ferry at http://127.0.0.1:34811 on this computer only; other devices need the server's LAN IP
+✔ Own send follows only from the newest message: desktop reader (12342.483487ms)
+2026/12/12 23:30:35 listening on 127.0.0.1:45713
+2026/12/12 23:30:35 open Ferry at http://127.0.0.1:45713 on this computer only; other devices need the server's LAN IP
+✔ Own send follows only from the newest message: narrow touch reader (14257.199814ms)
+✔ default and local scopes, live propagation and UTC transport keep drafts/focus intact (34889.348435ms)
+✔ a remote change leaves the open Settings draft and expected snapshot intact (18552.45127ms)
+✔ local override persists in this browser and disabling it follows the latest server default (20626.23271ms)
+✔ older and unavailable servers explain the fallback while local display remains usable (3727.680765ms)
+✔ time display uses the existing responsive controls in both themes (4561.477542ms)
+✔ enabling a custom OS zone freezes that IANA choice across an OS timezone change (4432.829205ms)
+✔ supported persisted aliases stay selected and unknown IANA choices retain an explicit UTC fallback (4784.357622ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149428.296552

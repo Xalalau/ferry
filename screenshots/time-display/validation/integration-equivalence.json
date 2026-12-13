@@ -1,0 +1,52 @@
+{
+  "checked_at": "2026-12-13T00:01:18.969235+00:00",
+  "feature_commit": "bca360e71cdd5f3c9040172468da592dd8c05dcd",
+  "candidate_commit": "16d29a7fdbd860875f944b7683128c7b6720d7f5",
+  "previous_fork_main": "77297c6aa00098bdc8c61e886aa0b5b128406790",
+  "status": "candidate, pending final publication gates",
+  "independent_history_preserved": true,
+  "fork_only_compose_blob": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c",
+  "feature_ios": {
+    "validated_source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+    "identical_trees": {
+      "ios": "a701c055e40b76f452ad2b687a49e5a611a5ff45"
+    }
+  },
+  "feature_android": {
+    "included_source": "0157eb7c1d4eb4161cd50bb835117a5ead3acbf6",
+    "component_validation_source": "00aa18020d9f8544052a0e21ab2d35f392b81cd0",
+    "component_validation_run": "https://github.com/Xalalau/ferry/actions/runs/49039516821",
+    "follow_up": "0157eb7 changes only three lines of compatibility copy, validated again in the combined Android Release.",
+    "identical_trees": {
+      "android": "843fd69ae749a4ecaea4f5a8a99076ace65b5ff6"
+    }
+  },
+  "server": {
+    "validated_source": "13568ed44ba4e9b229fbd9ad5fda0215a99041b6",
+    "identical_trees_or_blobs": {
+      "cmd": "d7e5f2ab9acc2743125860584738830d857617bd",
+      "internal/ferry": "f9c8048b0c05eba7ed18063ff2ead7b51a02bc85",
+      "go.mod": "0daf6040a0eacddc3ff14253076dbe8477175d20",
+      "go.sum": "794d15b3a941b5f174f62f30844514b0d8c085d8"
+    }
+  },
+  "web_capture": {
+    "captured_source": "13568ed44ba4e9b229fbd9ad5fda0215a99041b6",
+    "identical_assets": {
+      "internal/webui/assets": "6b89a020cbe3187c9452b17d46481f15e30adc29"
+    }
+  },
+  "ios_fork_integration": {
+    "timezone_validation_source": "f99a4342c944e62faf2d1c61eafbe28a92003a35",
+    "retained_composer_validation_source": "1304fa436644e20849ca13c8530a6db5f860456f",
+    "retained_composer_unit_run": "https://github.com/Xalalau/ferry/actions/runs/48986049794",
+    "retained_composer_ui_run": "https://github.com/Xalalau/ferry/actions/runs/48996542284",
+    "previous_main_files_preserved": {
+      "ios/Ferry/Ferry/ComposerLayout.swift": "10d2dcd8f918334c7d7637a196c3925a970d1d79",
+      "ios/Ferry/Ferry/MessageInput.swift": "217f85ffa83383344d71cda053cdb200afa3057f",
+      "ios/Ferry/Ferry/TimelineView.swift": "984e0e8c3bb40eb23675795cb19817f300a5e502",
+      "ios/Ferry/FerryTests/ComposerLayoutTests.swift": "474967425a0951e6fddb158ac2914f32f6acf053"
+    },
+    "limitation": "Separate validated timezone and composer sources are reused. This is not a claim of a new monolithic iOS test on the integrated candidate."
+  }
+}

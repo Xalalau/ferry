@@ -1,0 +1,12 @@
+{
+  "source": "22abf8ac5dfb938a010ef82865fbb8b0a95f2445",
+  "binary_sha256": "0fdc76402e74f3adfd4bc8e37bed990a98d53cda65dd3617dc8a3b12b743007e",
+  "command": "node --test --test-concurrency=1 scripts/web-time-zones.test.cjs scripts/web-composer-layout.test.cjs scripts/web-jump-to-bottom.test.cjs",
+  "renderer": "Patchright / Chromium, real packaged server",
+  "tests": 15,
+  "pass": 15,
+  "fail": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "log_sha256": "5f17461129e258c75980812cc9c3e874187f20258477512a1373b36e42bc987f"
+}

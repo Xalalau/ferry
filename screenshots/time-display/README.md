@@ -8,9 +8,9 @@ Real screenshots for [PR #111](https://github.com/max1874/ferry/pull/111). Befor
 | --- | ---: | ---: | --- |
 | Web | 24 | 14 | [Chromium desktop, mobile and narrow layouts](web/README.md) |
 | Android | 4 | 10 | [Production Compose, SDK 36 Native Graphics](android/README.md) |
-| iOS | Pending | Pending | Native Simulator evidence is being collected before Ready for review. |
+| iOS | 4 accepted; 2 pending | Pending | [Native Simulator timeline/Devices pairs](ios/README.md); Settings validation is in progress. |
 
-These 80 originals include both themes. The Web gallery covers Settings, timeline, favorites, search, tags and message-type filters. Native and browser renderers are labelled separately; an Android component render is not claimed as a physical-device or LAN acceptance test.
+These 88 originals include both themes. The Web gallery covers Settings, timeline, favorites, search, tags and message-type filters. Native and browser renderers are labelled separately; an Android component render is not claimed as a physical-device or LAN acceptance test.
 
 Matching comparisons use the same fixture, theme and viewport on both source versions. New controls and UTC/New York demonstrations are listed separately and never presented as an upstream Before image. PNG bytes are unretouched; manifests record source IDs, fixture and image hashes.
 

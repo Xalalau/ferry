@@ -1,0 +1,55 @@
+{
+  "run_url": "https://github.com/Xalalau/ferry/actions/runs/49039911329",
+  "source_sha": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "server_sha": "9c4289fbb9cfaf57b37be27fdf8d347e69e656cf",
+  "fixture_sha256": "2d69158807ba684a017409b7da2ec174f2965af08de84d531b5b04c983f810ad",
+  "source_integrity_passed": true,
+  "file_manifest_verified": true,
+  "frames": [
+    {
+      "path": "/tmp/ferry-timezone-ios-evidence/before/artifact/attachments/before-light-paired-timeline-utc.png",
+      "sha256": "571842a748a753c633d42b82b29c5665200f6641c1ae8a4a0105f193503f78b7",
+      "bytes": 201566,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "theme": "light",
+      "scene": "paired-timeline-utc"
+    },
+    {
+      "path": "/tmp/ferry-timezone-ios-evidence/before/artifact/attachments/before-light-paired-devices-utc.png",
+      "sha256": "458f090c4f30740e8eb126e0d326df83c2f6389b94262e3fbaa8ddd54d0bf1ee",
+      "bytes": 233226,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "theme": "light",
+      "scene": "paired-devices-utc"
+    },
+    {
+      "path": "/tmp/ferry-timezone-ios-evidence/before/artifact/attachments/before-dark-paired-timeline-utc.png",
+      "sha256": "c5b5ee4e2dbe086dbcab8da26bd0891bffc7abbe62feb9ee5b88e19b003cfa4a",
+      "bytes": 167330,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "theme": "dark",
+      "scene": "paired-timeline-utc"
+    },
+    {
+      "path": "/tmp/ferry-timezone-ios-evidence/before/artifact/attachments/before-dark-paired-devices-utc.png",
+      "sha256": "176e7bf3657d2969c2ec532db53a6d9713ff1fb4cced5a75fc3a56ed267902cf",
+      "bytes": 233289,
+      "pixels": [
+        1206,
+        2622
+      ],
+      "theme": "dark",
+      "scene": "paired-devices-utc"
+    }
+  ],
+  "scope": "These four native scenes were captured after their display assertions. The later Settings navigation failed, so the overall UI journeys and run remain failed. No later UTC storage audit is claimed for this run."
+}
