@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ActionMenuIconsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:37:41.014Z" hostname="sandbox" time="15.295">
+  <properties/>
+  <testcase name="aPartialFavoriteGroupOmitsWholeGroupReplyButKeepsIndividualReply" classname="com.max1874.ferry.ActionMenuIconsTest" time="11.703"/>
+  <testcase name="groupedFilesUseTheSameVisibleActionIcons" classname="com.max1874.ferry.ActionMenuIconsTest" time="0.266"/>
+  <testcase name="timelineActionsKeepIconsEvenWhenAnActionIsDisabled" classname="com.max1874.ferry.ActionMenuIconsTest" time="0.204"/>
+  <testcase name="messageActionsKeepTheirOrderCopyTextAndDeleteConfirmation" classname="com.max1874.ferry.ActionMenuIconsTest" time="0.571"/>
+  <testcase name="attachmentAndCameraMenusHaveIconsAndKeepTheirPickerCallbacks" classname="com.max1874.ferry.ActionMenuIconsTest" time="0.852"/>
+  <testcase name="aPartialSearchGroupOmitsWholeGroupReplyButKeepsIndividualReply" classname="com.max1874.ferry.ActionMenuIconsTest" time="0.786"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

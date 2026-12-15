@@ -1,0 +1,30 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "action": "leading",
+      "editor_focused": false,
+      "draft": "Send using the keyboard"
+    },
+    {
+      "step": 2,
+      "action": "Camera",
+      "editor_focused": false,
+      "draft": "Send using the keyboard"
+    },
+    {
+      "step": 3,
+      "action": "Record voice message",
+      "editor_focused": false,
+      "draft": "Send using the keyboard"
+    },
+    {
+      "step": 4,
+      "action": "Send",
+      "editor_focused": false,
+      "draft": "Send using the keyboard"
+    }
+  ],
+  "confirmed_sends": 1,
+  "final_draft": ""
+}

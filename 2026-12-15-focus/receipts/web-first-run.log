@@ -1,0 +1,83 @@
+go: downloading github.com/gen2brain/gav1d v0.4.1
+go: downloading github.com/gen2brain/h265 v0.3.1
+go: downloading golang.org/x/image v0.49.0
+go: downloading golang.org/x/sys v0.51.0
+go: downloading modernc.org/sqlite v1.57.0
+go: downloading modernc.org/libc v1.74.4
+go: downloading github.com/dustin/go-humanize v1.0.1
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/memory v1.11.0
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+{"status":"passed","commonRoles":16,"webExtraRoles":12,"materialRoles":48,"languages":2}
+✔ composer drafts preserve exact text across reopen and isolate timeline, connection and origin (10.627716ms)
+✔ successful send clears only its captured revision; new typing and an ABA edit survive (2.561087ms)
+✔ failed or uncertain send does not clear text, and an old ACK cannot clear another connection (0.818977ms)
+✔ an acknowledged send and unchanged unload never erase or overwrite another tab’s newer draft (0.832629ms)
+✔ lock/reconnect preserves in-memory text without importing another tab’s edit or saving an unlock grant (2.211855ms)
+✔ quota failures retain the full current text and retry explicitly before navigation (0.882771ms)
+✔ the 1 MiB limit counts UTF-8 bytes and never truncates or evicts another draft (15.037898ms)
+✔ a failed confirmed-send removal warns about reappearance and retries without touching a newer tab record (0.549927ms)
+✔ retiring a confirmed connection removes only its own draft namespace (1.080783ms)
+✔ unreadable or malformed stored data is reported without deleting it (0.912916ms)
+✔ shared palette, startup colors and both design-reference tables match production definitions (21.772781ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.277677
+✔ composer drafts: reopen, per-timeline restore, explicit empty, rejected/uncertain sends and late ACK typing (8468.329885ms)
+✔ composer drafts: Agent remains local until explicit Send, lock gates restore, and device identities stay separate (6235.557862ms)
+✖ composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments (8635.223138ms)
+✔ narrow composer puts writing above tools while keeping the focused draft, selection and IME editor (2935.114871ms)
+✔ available writing space reacts to the sidebar, visible controls and editor font size (3822.301504ms)
+✔ only an empty narrow writing row folds at rest and nonblank drafts keep the unchanged editor open (2418.256845ms)
+✖ background taps and Escape dismiss focus, folding only trimmed-empty drafts without modifying them (4035.890224ms)
+✔ the full control budget stays stable when the compact field gains the hidden Send width (2555.854837ms)
+✔ compact text sending survives held pointer activation and the keyboard path through Voice to Send (2837.143296ms)
+✔ every attachment entry preserves Send and leaves nonblank drafts expanded without sending (4574.006522ms)
+✔ compact placeholder restores ordinary, reply and Agent hints only when there is writing space (3318.217867ms)
+✔ Light and Dark show the space reclaimed by compact, expanded, attachment and wide composers (4738.726126ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56733.213092
+
+✖ failing tests:
+
+test at scripts/web-composer-drafts.test.cjs:122:1
+✖ composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments (8635.223138ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+    - waiting for locator('#composer-draft-status').filter({ hasText: 'could not be saved' }) to be visible
+  
+      at TestContext.<anonymous> (/root/ferry/scripts/web-composer-drafts.test.cjs:135:87) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for locator('#composer-draft-status').filter({ hasText: 'could not be saved' }) to be visible" ]
+  }
+
+test at scripts/web-composer-layout.test.cjs:264:1
+✖ background taps and Escape dismiss focus, folding only trimmed-empty drafts without modifying them (4035.890224ms)
+  AssertionError [ERR_ASSERTION]: An active composition also protects Escape when the key event omits IME metadata
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/root/ferry/scripts/web-composer-layout.test.cjs:318:10)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.FerryThemeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:09.742Z" hostname="sandbox" time="0.089">
+  <properties/>
+  <testcase name="queueTextIsMeasuredAfterItsAlphaFillIsComposited" classname="com.max1874.ferry.FerryThemeTest" time="0.076"/>
+  <testcase name="inputAndFocusOutlinesRemainVisibleAgainstBothSidesOfTheBoundary" classname="com.max1874.ferry.FerryThemeTest" time="0.001"/>
+  <testcase name="textLinksAndStatusMessagesRemainReadableOnEveryAppSurface" classname="com.max1874.ferry.FerryThemeTest" time="0.003"/>
+  <testcase name="navigationMessagesAndSelectionKeepDistinctSurfaces" classname="com.max1874.ferry.FerryThemeTest" time="0.0"/>
+  <testcase name="tagBadgesKeepContrastIndependentlyOfTheirParentSurface" classname="com.max1874.ferry.FerryThemeTest" time="0.008"/>
+  <testcase name="nativeFilledControlsAndErrorContainersKeepTheirPairedTextReadable" classname="com.max1874.ferry.FerryThemeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

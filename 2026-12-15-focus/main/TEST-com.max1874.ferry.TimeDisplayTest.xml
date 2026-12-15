@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.TimeDisplayTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:50.386Z" hostname="sandbox" time="0.045">
+  <properties/>
+  <testcase name="overrideSurvivesEncodingAndTurningItOffUsesTheCurrentOsZone" classname="com.max1874.ferry.TimeDisplayTest" time="0.008"/>
+  <testcase name="clockUsesZoneRulesAcrossBothDstTransitions" classname="com.max1874.ferry.TimeDisplayTest" time="0.003"/>
+  <testcase name="catalogueIncludesInternationalZonesAndSearchAcceptsWordsAndAccents" classname="com.max1874.ferry.TimeDisplayTest" time="0.013"/>
+  <testcase name="savedIdsRejectMalformedValuesButCanRepresentANewerIanaCatalogue" classname="com.max1874.ferry.TimeDisplayTest" time="0.001"/>
+  <testcase name="aNewerIanaPreferenceIsPreservedWithAnExplicitSystemFallback" classname="com.max1874.ferry.TimeDisplayTest" time="0.001"/>
+  <testcase name="datesRollOverInTheDisplayZoneIncludingQuarterHourOffsets" classname="com.max1874.ferry.TimeDisplayTest" time="0.014"/>
+  <testcase name="upgradingWithoutAnOverrideKeepsTheOperatingSystemZone" classname="com.max1874.ferry.TimeDisplayTest" time="0.004"/>
+  <testcase name="anUnchosenOverrideIsNotCapturedByUnrelatedPreferenceSaves" classname="com.max1874.ferry.TimeDisplayTest" time="0.0"/>
+  <testcase name="followingAndroidUsesEvenAnOsZoneOutsideThePickerCatalogue" classname="com.max1874.ferry.TimeDisplayTest" time="0.0"/>
+  <testcase name="aSavedSupportedAliasStaysSelectableOutsideTheCatalogueAndSearchResults" classname="com.max1874.ferry.TimeDisplayTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

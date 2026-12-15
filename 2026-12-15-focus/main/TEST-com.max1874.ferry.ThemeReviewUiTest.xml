@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ThemeReviewUiTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:49.161Z" hostname="sandbox" time="1.223">
+  <properties/>
+  <testcase name="messageActionsAndDeleteConfirmationUseTheCurrentTheme" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.236"/>
+  <testcase name="customTokenDialogAndItsScopeSelectorUseTheCurrentTheme" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.295"/>
+  <testcase name="messagesOfflineWarningAndQueuedErrorUseProductionSurfaces" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.103"/>
+  <testcase name="navigationSelectionAndDisabledManagementActionsRemainVisible" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.142"/>
+  <testcase name="exportOptionsKeepTheirRadioSemanticsAndDisabledConfirmation" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.104"/>
+  <testcase name="appearancePreviewMatchesTheThemeUsedBySettings" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.207"/>
+  <testcase name="settingsChoicesAndDisabledControlsUseProductionMenus" classname="com.max1874.ferry.ThemeReviewUiTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ComposerLayoutTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:37:59.097Z" hostname="sandbox" time="5.272">
+  <properties/>
+  <testcase name="compactExpandedQueuedAndWideStatesUseBothProductionThemes" classname="com.max1874.ferry.ComposerLayoutTest" time="0.539"/>
+  <testcase name="narrowPhonesGetAFullWidthLineAndWideWindowsKeepInlineInput" classname="com.max1874.ferry.ComposerLayoutTest" time="0.257"/>
+  <testcase name="emptyTimelineBackgroundTapDismissesFocusWithoutChangingTheDraft" classname="com.max1874.ferry.ComposerLayoutTest" time="0.54"/>
+  <testcase name="hidingSendReturnsItsWholeWidthToTheCollapsedEditor" classname="com.max1874.ferry.ComposerLayoutTest" time="0.156"/>
+  <testcase name="optionalExpiryUsesItsRealWidthAndControlsCanWrapBelowTheEditor" classname="com.max1874.ferry.ComposerLayoutTest" time="0.132"/>
+  <testcase name="hidingTheImeReleasesFocusButAnInitiallyHiddenKeyboardDoesNot" classname="com.max1874.ferry.ComposerLayoutTest" time="0.216"/>
+  <testcase name="fontScalingUsesNativeEditorMetricsRatherThanScreenWidthAlone" classname="com.max1874.ferry.ComposerLayoutTest" time="0.335"/>
+  <testcase name="sendPressSurvivesEditorBlurAndCancellationDoesNotSend" classname="com.max1874.ferry.ComposerLayoutTest" time="0.189"/>
+  <testcase name="blankDraftsFoldOnlyWithoutFocusAndNonblankDraftsStayExpanded" classname="com.max1874.ferry.ComposerLayoutTest" time="0.667"/>
+  <testcase name="wrappingKeepsTheDraftSelectionFocusAndImeComposition" classname="com.max1874.ferry.ComposerLayoutTest" time="0.171"/>
+  <testcase name="populatedTimelineBackgroundTapDismissesFocusAndKeepsMessageActions" classname="com.max1874.ferry.ComposerLayoutTest" time="0.399"/>
+  <testcase name="releasedWidthDoesNotReclassifyTheCompactBarAsWide" classname="com.max1874.ferry.ComposerLayoutTest" time="0.136"/>
+  <testcase name="keyboardFocusCanMoveFromTheEditorToSendAndActivateIt" classname="com.max1874.ferry.ComposerLayoutTest" time="0.209"/>
+  <testcase name="doubleSizeTextMovesAboveControlsBeforeItGetsSqueezed" classname="com.max1874.ferry.ComposerLayoutTest" time="0.27"/>
+  <testcase name="emptyComposerKeepsControlsDuringKeyboardTraversalUntilBackLeavesThem" classname="com.max1874.ferry.ComposerLayoutTest" time="0.151"/>
+  <testcase name="backDismissesActualFocusAndOnlyBlankDraftsFold" classname="com.max1874.ferry.ComposerLayoutTest" time="0.182"/>
+  <testcase name="pendingAttachmentsAndPreparationKeepSendAvailableWithoutEditing" classname="com.max1874.ferry.ComposerLayoutTest" time="0.315"/>
+  <testcase name="changingThemeKeepsTheDraftSelectionFocusAndImeComposition" classname="com.max1874.ferry.ComposerLayoutTest" time="0.127"/>
+  <testcase name="collapsedHintIsShortAndExpandedOrWideHintsKeepTheirContext" classname="com.max1874.ferry.ComposerLayoutTest" time="0.262"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

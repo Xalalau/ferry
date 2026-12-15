@@ -1,0 +1,17 @@
+✔ narrow composer puts writing above tools while keeping the focused draft, selection and IME editor (3408.946767ms)
+✔ available writing space reacts to the sidebar, visible controls and editor font size (3595.607973ms)
+✔ only an empty narrow writing row folds at rest and nonblank drafts keep the unchanged editor open (2488.858747ms)
+✔ background taps and Escape dismiss focus, folding only trimmed-empty drafts without modifying them (4522.939356ms)
+✔ the full control budget stays stable when the compact field gains the hidden Send width (2494.619816ms)
+✔ compact text sending survives held pointer activation and the keyboard path through Voice to Send (2850.564827ms)
+✔ every attachment entry preserves Send and leaves nonblank drafts expanded without sending (4712.810118ms)
+✔ compact placeholder restores ordinary, reply and Agent hints only when there is writing space (3213.180803ms)
+✔ Light and Dark show the space reclaimed by compact, expanded, attachment and wide composers (4959.9285ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33236.873836

@@ -1,0 +1,41 @@
+{
+  "pr110": "708a29369074420c6306f2f20499c7be6b70e739",
+  "main": "cab766637b51f8f609267e81faa8e34fe1cd886d",
+  "upstream_main": "bf7fff72874e7aac8078a123231931056b095bbc",
+  "main_parents": [
+    "9671627ec1ae84a875818c87a8382dfb09bdffc3",
+    "708a29369074420c6306f2f20499c7be6b70e739"
+  ],
+  "feature_android_tree": "6b48bf212c3bc7eccd9c04b334f49b23fe86be6c",
+  "main_android_tree": "43c4b5f3b06796cf5ecbb52b8c93b3c98ea66eee",
+  "capture_source": "708a29369074420c6306f2f20499c7be6b70e739",
+  "renderers": {
+    "web": "Chromium 158.0.8127.107 / Patchright 1.64.3 / Alpine Linux",
+    "android": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics"
+  },
+  "limits": [
+    "The PR and main full Android trees differ: main also contains the accepted time-display changes.",
+    "No iOS native build or native tests in Linux.",
+    "No physical-device install or keyboard acceptance."
+  ],
+  "changed_inputs": {
+    "android/app/src/main/AndroidManifest.xml": "15e5c03b7ccbb06caf4c9a6639424146b527bd6a0795b8799ba2e84cfd74751d",
+    "android/app/src/main/java/com/max1874/ferry/AdaptiveComposerLayout.kt": "480ec0f9e7213b2babc6135ba217eb419efec90e251a36d98a8932051d007400",
+    "android/app/src/main/java/com/max1874/ferry/FerryApp.kt": "7281519659d586d3b8c537e2c3d8a834988bdc489fce71bdcf3818f731a5d1a9",
+    "android/app/src/test/java/com/max1874/ferry/ComposerLayoutTest.kt": "8313caae97711735d48fb5fb340ddfbe2c8b78b9f556e0ed63a966fb147455ad",
+    "docs/composer-layout.md": "7be22405a4f62055260591751ac05d1c9cdd85953b896455d666d167e1203b1a",
+    "docs/composer-layout.zh-Hans.md": "b214f66bbbca23c27abf35e62bd5be4e625189dd1098be00fde718fee35e36e2",
+    "docs/design-system.md": "0a24f45615cca01a0bd46acc7472b16c37ab4a3ac0bc3425e1941549f2452015",
+    "docs/design-system.zh-Hans.md": "be88b91bdc469d6ee69da870b8a85357518474487f284d4a69cc5362cded344d",
+    "docs/product-core.md": "8b6ea14c77a9678e761f977aa6588cb0d21b61da1b63dca71cbf14f3cea1741f",
+    "docs/product-core.zh-Hans.md": "ec29ba3ab8d461cda7b13c7e91d2e4674fa166df0e4c800f6a4801b7bbd7417f",
+    "internal/webui/assets/composer-layout.js": "4fbd380b09f11577d9c5a3f70c6a88ef59fc90a07bf8525687dbf9a264d40b73",
+    "ios/Ferry/Ferry/ComposerLayout.swift": "2ddba414f1ca0981a1f7bc61129b47467206f2b21acea86cff8bfe8c541eff5f",
+    "ios/Ferry/Ferry/TimelineView.swift": "505f4bfaab09d5ea0050dc9733af482f8872db6c941b23b1156edcbdeddc0bd8",
+    "ios/Ferry/FerryTests/AdaptiveComposerTests.swift": "0d01315687e24cb7dd7bcbc39c9304a7b533c0e9c06f803e833d1986182a8a1c",
+    "ios/Ferry/FerryTests/ComposerLayoutTests.swift": "97cfa30a841e373e36094d881a06b9eef79d2318b433003665465c4d78954683",
+    "ios/Ferry/FerryUITests/ComposerUITests.swift": "a5bd141ff0b5620c3a7d79343bd0b3c95093907f67dab0855161c4d933ea345b",
+    "scripts/web-composer-drafts.test.cjs": "3cab94c7d971e8cad99feb11d56c6750085992a57825228d049a8eb5129c3471",
+    "scripts/web-composer-layout.test.cjs": "22fc8df43f1e50b7c67f86e8d4243d359f9de64da3db4d67a54438e635baefc4"
+  }
+}

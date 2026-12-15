@@ -1,0 +1,414 @@
+{
+  "README.md": {
+    "bytes": 6028,
+    "sha256": "a8af59dd0f3f196286b9519fec3eba23082cd227b6a6bb317006b01751e3fe83"
+  },
+  "README.zh-Hans.md": {
+    "bytes": 5664,
+    "sha256": "e9d64433856226d1f817e2a235f034c48c17550ab6ae872d4befa570dd6a79b5"
+  },
+  "android/android-composer-360.png": {
+    "bytes": 14338,
+    "sha256": "30bb70ae105e19ec50e8bd9980fb56cb2d82439816a8bcffc910666cfc58f09c"
+  },
+  "android/android-composer-800.png": {
+    "bytes": 15900,
+    "sha256": "20b229d241206852725967da06ce1082e2157769692ab4de8b1a8a74762db436"
+  },
+  "android/android-composer-attachment-dark.png": {
+    "bytes": 16693,
+    "sha256": "806178ee06c46d7cf54cdc0335ed53177f7fa4ad8736e7f232c66ef177048b13"
+  },
+  "android/android-composer-attachment-light.png": {
+    "bytes": 16590,
+    "sha256": "6b48fdd0eb3467bd44a4cc6b55736bc70ab8518ddea30fac612374d26dfbd271"
+  },
+  "android/android-composer-compact-dark.png": {
+    "bytes": 7724,
+    "sha256": "dc9d94fff901b33294b9f497cec485cd31b033329fd6670226b3d7d44da62cb2"
+  },
+  "android/android-composer-compact-light.png": {
+    "bytes": 7787,
+    "sha256": "0fef6114fce91b184fde4f28a90487f5a5bb0ed0a99da0611e9cc56b1f70bed8"
+  },
+  "android/android-composer-empty-keyboard.json": {
+    "bytes": 1358,
+    "sha256": "32669f1b6edb5e8a06975410fbaa93434997a73d783137465bc1c4883e548d62"
+  },
+  "android/android-composer-expanded-dark.png": {
+    "bytes": 11557,
+    "sha256": "4f8a2e7b771fb7048d8ce01273f1e3a5fc6dd9d0da7959b2f74cf1989cb60cf6"
+  },
+  "android/android-composer-expanded-light.png": {
+    "bytes": 11776,
+    "sha256": "6be9488c5467b3e50244008ff10baf1f90e27b35d6369b02e66d401d517321b0"
+  },
+  "android/android-composer-keyboard.json": {
+    "bytes": 589,
+    "sha256": "03703404546bd422a50f48e72dc267c00ee8bdb3ae2e4af94d8c6b4e7dd1ab16"
+  },
+  "android/android-composer-measurements.json": {
+    "bytes": 597,
+    "sha256": "90a79fa5a0cc9b8a7bcef8525b22c12ac852b3af5885b8b8e059bd6dd6cc3156"
+  },
+  "android/android-composer-unfocused-draft-dark.png": {
+    "bytes": 11469,
+    "sha256": "c0e20bab762917c5f2d56c9fbd05d65201ba36d9354da2f697a1d839a8440454"
+  },
+  "android/android-composer-unfocused-draft-light.png": {
+    "bytes": 11586,
+    "sha256": "bc20eafd0f27b346db2bb3ed89a22259260af56a88e02c76eb946b7a0ecaa37c"
+  },
+  "android/android-composer-wide-dark.png": {
+    "bytes": 11963,
+    "sha256": "68c609a74016d3227384fa307498797b5524f9b6f2b8191997eca3ce8bf51532"
+  },
+  "android/android-composer-wide-light.png": {
+    "bytes": 11996,
+    "sha256": "385db64f87ef6c96d6fcd4c4c499bbbfd21ba63b94743bb172c9203514cbf5f0"
+  },
+  "images.json": {
+    "bytes": 4662,
+    "sha256": "e1df7cb76f24dcf0603d77660025b9e9bd0b3b8ad831e1512afa3f0e7bdde52e"
+  },
+  "integration.json": {
+    "bytes": 2990,
+    "sha256": "73f83de5c66c3695c30a77016adc9efb6f1894019adcfbb13d690008eb47160f"
+  },
+  "main/TEST-com.max1874.ferry.ActionMenuIconsTest.xml": {
+    "bytes": 1165,
+    "sha256": "cd605a37118eeebc9302518527b90b4cef7c6ed14c3d5c7d368852179a3082e4"
+  },
+  "main/TEST-com.max1874.ferry.AgentCommandsTest.xml": {
+    "bytes": 450,
+    "sha256": "bc330421ae819d6a29ee1b7676783803242404b4b068ee713f535da889c475eb"
+  },
+  "main/TEST-com.max1874.ferry.AgentNotificationsTest.xml": {
+    "bytes": 723,
+    "sha256": "ed9ae1bbb9394ef06dfbb521383171e520679bf05f118f6d63edf9b5fc025d55"
+  },
+  "main/TEST-com.max1874.ferry.AgentProgressTest.xml": {
+    "bytes": 610,
+    "sha256": "08c4bf58404d2b625795f76a52b492c5b27783306ff24fc4914b717f358a9871"
+  },
+  "main/TEST-com.max1874.ferry.CameraFilesTest.xml": {
+    "bytes": 735,
+    "sha256": "b32b78ac14d2f2e084158d184dbbcfdce9e46bd756d5e0db6f834cc314802c60"
+  },
+  "main/TEST-com.max1874.ferry.ComposerDraftStoreTest.xml": {
+    "bytes": 950,
+    "sha256": "9890085c0faafb5065a0facad40a53c3c5fa38dc6a9b6e8f1ae224e29d7017a4"
+  },
+  "main/TEST-com.max1874.ferry.ComposerDraftViewModelTest.xml": {
+    "bytes": 2396,
+    "sha256": "360f2bb61e6be18a158ebec14278a0d19210cd6cacc6e75838045cf50f776865"
+  },
+  "main/TEST-com.max1874.ferry.ComposerLayoutTest.xml": {
+    "bytes": 3000,
+    "sha256": "91808f1569f2865c5fe63868814d33e743b5524f2194565abaf15e76b2ac837c"
+  },
+  "main/TEST-com.max1874.ferry.DroppedFileTest.xml": {
+    "bytes": 998,
+    "sha256": "864206ab18d122da92c198c7fba1e250798e330c6788647204fa6050828444c7"
+  },
+  "main/TEST-com.max1874.ferry.ExportManagerTest.xml": {
+    "bytes": 2945,
+    "sha256": "59e712c30e05fc14d32f38c96d5165dd321bdb9045030be836711b22f62dff61"
+  },
+  "main/TEST-com.max1874.ferry.FerryCipherTest.xml": {
+    "bytes": 541,
+    "sha256": "05b969e34f49b0706a003966f4eec079f0d6e2bfef63972a495b859776558aca"
+  },
+  "main/TEST-com.max1874.ferry.FerryClientTest.xml": {
+    "bytes": 3909,
+    "sha256": "565ff9abc6ab74e9d7f2c64967d638877c0710a5b595b42958ff6759c3e53e87"
+  },
+  "main/TEST-com.max1874.ferry.FerryComponentsUiTest.xml": {
+    "bytes": 630,
+    "sha256": "0d4a7eb13304b8a992e2d2c2160b54773e2833b93978d59a0ec31c4e32c67fb0"
+  },
+  "main/TEST-com.max1874.ferry.FerryJsonTest.xml": {
+    "bytes": 1199,
+    "sha256": "44b86fcf39ca4fef78c4f4e2657dff4c4634c50f4461ac83b49a0f84c1d9f40b"
+  },
+  "main/TEST-com.max1874.ferry.FerryThemeTest.xml": {
+    "bytes": 1128,
+    "sha256": "5db5812e82996425364cb346219b6a96debf1bbae69274d06c0b4213ecb350f0"
+  },
+  "main/TEST-com.max1874.ferry.FerryViewModelTest.xml": {
+    "bytes": 15888,
+    "sha256": "6df0a4db3bd5d85adb56f932c7dfe0a5e0265f150c1eb64d3ea8154f2ca88020"
+  },
+  "main/TEST-com.max1874.ferry.FileTransferTest.xml": {
+    "bytes": 733,
+    "sha256": "ae3774b01f6a83e3c69d6b65dc7a0ba202c61b7b4f4096819d47effadaee2c60"
+  },
+  "main/TEST-com.max1874.ferry.GalleryImageCacheTest.xml": {
+    "bytes": 623,
+    "sha256": "94aca2a35472732f2aae0b7546f2e37cb2acc10dfdadef708dc61d9eefede6eb"
+  },
+  "main/TEST-com.max1874.ferry.GalleryReadPriorityTest.xml": {
+    "bytes": 485,
+    "sha256": "2c22beb5044994e28f89ed81e035c4c1fc30c8094195cc7b5abefe4b20fad027"
+  },
+  "main/TEST-com.max1874.ferry.ImageLimitSettingsTest.xml": {
+    "bytes": 472,
+    "sha256": "ed619b3515f0c3ef0930e3417dd1a31815d320e3e727258560bdb253101e4557"
+  },
+  "main/TEST-com.max1874.ferry.ImagePreviewCacheTest.xml": {
+    "bytes": 1184,
+    "sha256": "a61143a1cd263982c7b5ad88fe98afd391a2516e5cdccc49d07a1324d8a1b673"
+  },
+  "main/TEST-com.max1874.ferry.ImageReadLaneTest.xml": {
+    "bytes": 884,
+    "sha256": "2bb32741d613c1879feeb5ad78256f5f12f5e3064de6bd55fd938a9f4677727f"
+  },
+  "main/TEST-com.max1874.ferry.ImageZoomTest.xml": {
+    "bytes": 579,
+    "sha256": "05df3fad6176dfe7d0651a73440863a8a37b027e1895f2acb2a966fadb7bdf19"
+  },
+  "main/TEST-com.max1874.ferry.InlinePreviewOrientationTest.xml": {
+    "bytes": 480,
+    "sha256": "98dfa718abda7c63496926bc78909100174941a487b65c6dccac840d8997e34d"
+  },
+  "main/TEST-com.max1874.ferry.IntegrationTokensTest.xml": {
+    "bytes": 740,
+    "sha256": "9c526335df9a1f2ea7e643d6461c6cfcc1424c9f57a6bd764f49c1ffb9d1a3db"
+  },
+  "main/TEST-com.max1874.ferry.JumpToLatestTest.xml": {
+    "bytes": 563,
+    "sha256": "04c61d32395a4502e442ea7edb30633ee2832a076d1c8e50382786f68627685d"
+  },
+  "main/TEST-com.max1874.ferry.LastTimelineTest.xml": {
+    "bytes": 1160,
+    "sha256": "d0a1ba294fe6eabe906a794637e2f106d952cd407932d271bf52f5259ab0376c"
+  },
+  "main/TEST-com.max1874.ferry.LocalLockTest.xml": {
+    "bytes": 443,
+    "sha256": "4a7098f783ec5b14a35f3bd77e48148a21589b24c78cb79ec13dc5ebd92676ec"
+  },
+  "main/TEST-com.max1874.ferry.MessageForwardTest.xml": {
+    "bytes": 463,
+    "sha256": "d208e5434dedb717a6a87d285cf76e28ecc133af087b81a63bbd506abd6b89e8"
+  },
+  "main/TEST-com.max1874.ferry.MessageMarkdownTest.xml": {
+    "bytes": 3238,
+    "sha256": "13a5f5aba1797c67b56a669f06c8e9a61d81912a3a668c074ca67a000011e933"
+  },
+  "main/TEST-com.max1874.ferry.NativeExpiryContractTest.xml": {
+    "bytes": 1137,
+    "sha256": "892b17fea32c179ebde4d0666566eebc002f35efb46441da15847ca2478d89ad"
+  },
+  "main/TEST-com.max1874.ferry.NativeFilterContractTest.xml": {
+    "bytes": 600,
+    "sha256": "670f0a7c9b23183fc2b1315b5334d5938e971928a7fd89813b4599fa1a6e9e2f"
+  },
+  "main/TEST-com.max1874.ferry.NativeTagsContractTest.xml": {
+    "bytes": 1611,
+    "sha256": "7176fcae112aff79c2703e23eeaf1e220c9c10c7a38f1204ae0a0777df130b11"
+  },
+  "main/TEST-com.max1874.ferry.NotificationsTest.xml": {
+    "bytes": 1866,
+    "sha256": "56f836b5f0080e9922091a50cce5d7579043c1571fdbdf9c3205a3771b188710"
+  },
+  "main/TEST-com.max1874.ferry.PhotoCropTest.xml": {
+    "bytes": 455,
+    "sha256": "903ab37e00937c41f6ece7050fa2048994230ab035da70d9c28b816638dcd574"
+  },
+  "main/TEST-com.max1874.ferry.PlaybackMediaTest.xml": {
+    "bytes": 1480,
+    "sha256": "2a151529400e22daaf017b82176b334d66e9a66953dee723e8fb056f06037b12"
+  },
+  "main/TEST-com.max1874.ferry.PreviewDismissalTest.xml": {
+    "bytes": 626,
+    "sha256": "f7fd65ba0552c1b0be623abda0fc5b5d72b684d1a5aafb1dbabd4f129d095f85"
+  },
+  "main/TEST-com.max1874.ferry.PreviewMemoryTest.xml": {
+    "bytes": 472,
+    "sha256": "97d3f53432dd4ce4fdbd8bb1476c81988d623172f2034db23bb8bd553e0b820c"
+  },
+  "main/TEST-com.max1874.ferry.RepliesTest.xml": {
+    "bytes": 871,
+    "sha256": "dc09d0e18d79548ccaa30d42db26a129c8843cd47f7b8dc9fb49841db848344c"
+  },
+  "main/TEST-com.max1874.ferry.ResultMessageActionsTest.xml": {
+    "bytes": 2848,
+    "sha256": "b78582aaa685ae6ee75f6388f4067654fc6b04f6d45c32f0ff7bfa2e8e023b9d"
+  },
+  "main/TEST-com.max1874.ferry.ResultMessageActionsUiTest.xml": {
+    "bytes": 1296,
+    "sha256": "d55d1beff17b1db0341e77019ca8c883f07cc9038c273f39d60d1d08405686d4"
+  },
+  "main/TEST-com.max1874.ferry.RowRecompositionTest.xml": {
+    "bytes": 446,
+    "sha256": "6f73730caff8cddfaecce74f050d22b002f25459f4e1e11f9b644534b9f96958"
+  },
+  "main/TEST-com.max1874.ferry.SelectionActionsUiTest.xml": {
+    "bytes": 875,
+    "sha256": "a82982e39d861cb05f9d9f270b5312d36d72f33cc9df9a38a6cb839f3955dbf3"
+  },
+  "main/TEST-com.max1874.ferry.SenderRunsTest.xml": {
+    "bytes": 455,
+    "sha256": "e09dc95c501933874588f740f98ba149f0b95a8a7ee432edbbfc6ec044796e21"
+  },
+  "main/TEST-com.max1874.ferry.ServerEndpointTest.xml": {
+    "bytes": 921,
+    "sha256": "b3d2c0f8b980c703d24d0b1c3eabef91ed42cac3606a7e0c393653c4d72ac357"
+  },
+  "main/TEST-com.max1874.ferry.SiteLinkTest.xml": {
+    "bytes": 943,
+    "sha256": "bfad850477b9c4001dbcab75bcf34e5b9d3f27ffc7d48369610b704ae332e83f"
+  },
+  "main/TEST-com.max1874.ferry.SystemDownloadsTest.xml": {
+    "bytes": 1461,
+    "sha256": "837b27bae5173ccbcf7164dc44a6e5456e09489178916f19f293cd8c62f4e7a1"
+  },
+  "main/TEST-com.max1874.ferry.TextHistoryTest.xml": {
+    "bytes": 466,
+    "sha256": "1a7e1c874632efcae3d79c8397c624ecdb4ae86d60f343bc2150d49f517a1f4f"
+  },
+  "main/TEST-com.max1874.ferry.ThemeReviewUiTest.xml": {
+    "bytes": 1280,
+    "sha256": "9c652f735eb6b9364905876d3d9998e530a990ef5d64c3b46414477dd7092145"
+  },
+  "main/TEST-com.max1874.ferry.TimeDisplayTest.xml": {
+    "bytes": 1705,
+    "sha256": "8f6031988cba08be62389e3d9d4e2c1dc9e7c92530e309fd9c52fe56dd9ea981"
+  },
+  "main/TEST-com.max1874.ferry.TimeZoneSettingsTest.xml": {
+    "bytes": 1166,
+    "sha256": "ac802414e18a598324e409de1e3f60af3f002e84f2c7c80a95dd9622019a533e"
+  },
+  "main/TEST-com.max1874.ferry.TimeZoneTimelineTest.xml": {
+    "bytes": 576,
+    "sha256": "6ee64eab4da1bfefa57d835f3653958193302d7d41cbeb8ec99a8a5d7a090862"
+  },
+  "main/TEST-com.max1874.ferry.TimeZoneViewModelTest.xml": {
+    "bytes": 1056,
+    "sha256": "0c845903303c7cbebe45924af6a9860bce8ce73fa31d3b7ebc59c5ebd1066249"
+  },
+  "main/TEST-com.max1874.ferry.TimelineMuteTest.xml": {
+    "bytes": 454,
+    "sha256": "449c7322a0ded28892bb9aa797ed5882305d25b59367b81e3ba4972fe2afbe54"
+  },
+  "main/TEST-com.max1874.ferry.TimelineRowsTest.xml": {
+    "bytes": 1063,
+    "sha256": "2d61970fb79ec2b8130798c901270ece83f2cf8389ced4b64069c328e326bda4"
+  },
+  "main/TEST-com.max1874.ferry.YouTubeThumbnailTest.xml": {
+    "bytes": 719,
+    "sha256": "48c3db4646cc076b3a85159b7f2eeb2ef32269382b84bd59d8e7eab459bb3b7e"
+  },
+  "main/apk-badging.txt": {
+    "bytes": 4845,
+    "sha256": "1f5d7c156f24d1f3068a1a75f8709b6dbb7e82eb6c36c72cbd2df0039f70633f"
+  },
+  "main/apk-manifest.txt": {
+    "bytes": 7916,
+    "sha256": "953b499076a5100ef6f6272695c9adf81ad5348a85bd49f5be3c291abe2a10d0"
+  },
+  "main/apk-signature.txt": {
+    "bytes": 1016,
+    "sha256": "284d206ce6522ff5533b8d14f34387cfc1c7b54f5c98a31cf5c35bb70914bc96"
+  },
+  "main/lint-results-release.xml": {
+    "bytes": 40477,
+    "sha256": "fa37c369390cf97d4db3fa4d663756978b38bfcecb48375a8ed9345c1a2841fe"
+  },
+  "main/receipt.json": {
+    "bytes": 18370,
+    "sha256": "34650ee2d0d0a62f7a9d7100b7bb6f72f9ac20aea54a3d42caf123ddd1015ec6"
+  },
+  "receipts/android-feature-final.log": {
+    "bytes": 3573,
+    "sha256": "0c860750282270efeafb172a379cf031cd716f42c6259ebc1228da43c51adfb0"
+  },
+  "receipts/android-feature-tests.xml": {
+    "bytes": 3002,
+    "sha256": "7a9793ab879656f3152d6426ae525c9cf27079955acba2604fc0786ea9da9c49"
+  },
+  "receipts/android-keyboard-diagnostic.xml": {
+    "bytes": 1386,
+    "sha256": "a8ddd5f2a1846a326e5083a988b00cc40e817339128460c5571709751ab6f5a2"
+  },
+  "receipts/android-main-final.log": {
+    "bytes": 16041,
+    "sha256": "c86112ca2a854e8436cd823c05c48baf5c8b357dea7a8d2284bcf1a9cee6a954"
+  },
+  "receipts/feature-inputs.json": {
+    "bytes": 2036,
+    "sha256": "febf6bd5746cc9150401eb9652fbccce47a28829eaa7c44e8d75b1f121c6c3e4"
+  },
+  "receipts/web-composer-final.log": {
+    "bytes": 1138,
+    "sha256": "ade03fcef502cebfa718780508f44a0e1afbc155350c7a32b44a808b8f608975"
+  },
+  "receipts/web-drafts-final.log": {
+    "bytes": 502,
+    "sha256": "6c77eee6930b0421d5fd9f89b3bdb0188af42a6a1c5d147d254335d1b7b84d5f"
+  },
+  "receipts/web-first-run.log": {
+    "bytes": 4861,
+    "sha256": "6d888a339b43faf57e5d21783bdcf6ee19de3b93448c7cb99d398214e07dd420"
+  },
+  "receipts/web-gallery-final.log": {
+    "bytes": 228,
+    "sha256": "a2628a361469d892a795e64fb1f582f06a72290d0715b60251d3e32fc3b09ed6"
+  },
+  "web/composer-dark-attachment.png": {
+    "bytes": 34471,
+    "sha256": "b3390fd29f8ea7326b8f468d9c8a2e24feed7c8e4c84bc600747d31577edea67"
+  },
+  "web/composer-dark-compact.png": {
+    "bytes": 30279,
+    "sha256": "e7f1e6e9b10511087aecff1faef473ef0f154621269e92406d7096dad72d295e"
+  },
+  "web/composer-dark-expanded.png": {
+    "bytes": 33099,
+    "sha256": "8c0d0a83594352ceb4b707b21a7089e1496d7716c2f2f542e8e8291a0d9da3ce"
+  },
+  "web/composer-dark-unfocused-draft.png": {
+    "bytes": 34115,
+    "sha256": "37e84e7471596392f296ccc2b06be6cd67cec1a36099802ef388193db5116ded"
+  },
+  "web/composer-dark-wide.png": {
+    "bytes": 45661,
+    "sha256": "0091defe752aebd32520e555e54033a56174bdc62c21beafb3317ba63abe86c2"
+  },
+  "web/composer-inline.png": {
+    "bytes": 58044,
+    "sha256": "1e9a376c3ccb81c44cd4301e613e354d4d5d01aa347e7cb7e76bf9fcedb7111d"
+  },
+  "web/composer-large-text.png": {
+    "bytes": 62620,
+    "sha256": "e1e5d74ac6e5b16d4ff48349675062d8b9811d0d4ed681bd6bf4885a9e14da0d"
+  },
+  "web/composer-light-attachment.png": {
+    "bytes": 33406,
+    "sha256": "cd2e91dce1f0e0ddabf7e99454d00203d5c19900f60298b64e8f49a9955f027b"
+  },
+  "web/composer-light-compact.png": {
+    "bytes": 29283,
+    "sha256": "4931e9803d9bef2cef5ee3c5ac231a74cb32650015d684fd26a43ba423dba09e"
+  },
+  "web/composer-light-expanded.png": {
+    "bytes": 31892,
+    "sha256": "63b12ab3edfed0f7f5e26080784b82aac049e27cd60c1fce1ac0df56f62a5afc"
+  },
+  "web/composer-light-unfocused-draft.png": {
+    "bytes": 32956,
+    "sha256": "3d48a272e7e9679bb03d62d68e0c40119301a8ed6ed735f3331626458ebcbcb4"
+  },
+  "web/composer-light-wide.png": {
+    "bytes": 44767,
+    "sha256": "c7c5c44713b496cf87b349c5a2315afd87441ff41afebe1bbbc3747c20f23346"
+  },
+  "web/composer-mobile.png": {
+    "bytes": 42728,
+    "sha256": "fe850680d413e8b72808b317bf927709d200c026d73519922db3a962da5f07fd"
+  },
+  "web/composer-space-metrics.json": {
+    "bytes": 19138,
+    "sha256": "3661eab411b39afb9d77e824c1750f03e4b97f4df2fe4f8affffc8cd0abf1078"
+  }
+}

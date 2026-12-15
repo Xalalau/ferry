@@ -1,0 +1,18 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Xalalau Ferry Review
+V2 Signer: certificate SHA-256 digest: 599d4c40db7be5448804f81b962482aeb7a04ac8ae64d84d23db67b886fc4e3d
+V2 Signer: certificate SHA-1 digest: 3cb971143a2c33b17d0976b78f50c3693772ec52
+V2 Signer: certificate MD5 digest: 7378df30a2e1bc3d143150723366c564
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 86caa7817c1ad85c3bfc10f03047394f0c6f2ef42a1395f412ecb2b716ceb21f
+V2 Signer: public key SHA-1 digest: 035f8e539bda073830b8976accb991ae1ddce81f
+V2 Signer: public key MD5 digest: 6b84234d6eb7867e20a6e19282a7df55

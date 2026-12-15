@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ComposerDraftViewModelTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:37:56.790Z" hostname="sandbox" time="2.286">
+  <properties/>
+  <testcase name="revokedColdStartRetiresOnlyTheLastAuthenticatedIdentity" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.065"/>
+  <testcase name="failedAndUncertainSendsRemainStoredWhileAcknowledgementsRespectLaterTyping" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.021"/>
+  <testcase name="aLocalLockDefersAllDraftReadsUntilUnlockAndValidatedIdentity" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="2.078"/>
+  <testcase name="storageFailuresKeepCurrentTextAndBlockTimelineLossUntilRetrySucceeds" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.034"/>
+  <testcase name="serverReplacementChecksDraftsHiddenInOtherTimelinesBeforeShowingTheExistingConfirmation" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.012"/>
+  <testcase name="clearingBeforeColdSessionRecoveryDoesNotResurrectTheOlderSavedDraft" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.008"/>
+  <testcase name="cancelledAndFailedReplacementKeepDraftsAndConfirmedReplacementRetiresOnlyOldConnection" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.01"/>
+  <testcase name="typingBeforeColdSessionRecoveryWinsOverTheOlderSavedDraft" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.005"/>
+  <testcase name="agentUnknownOutcomeKeepsItsTextAndReopeningNeverSubmitsIt" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.017"/>
+  <testcase name="processRecreationAndTimelineRoundTripsRestoreOnlyTextWithoutSending" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.017"/>
+  <testcase name="aFailedReadNeverOverwritesTheStoredValueWithAnAutomaticEmptyDraft" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.005"/>
+  <testcase name="aRevokedOlderCredentialCannotRetireDraftsOwnedByANewerProfile" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.003"/>
+  <testcase name="tokenRotationKeepsTheIdentityButOtherDevicesAndServersCannotRestoreIt" classname="com.max1874.ferry.ComposerDraftViewModelTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

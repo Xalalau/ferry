@@ -1,0 +1,152 @@
+{
+  "android/android-composer-360.png": {
+    "bytes": 14338,
+    "sha256": "30bb70ae105e19ec50e8bd9980fb56cb2d82439816a8bcffc910666cfc58f09c",
+    "width": 360,
+    "height": 202
+  },
+  "android/android-composer-800.png": {
+    "bytes": 15900,
+    "sha256": "20b229d241206852725967da06ce1082e2157769692ab4de8b1a8a74762db436",
+    "width": 800,
+    "height": 125
+  },
+  "android/android-composer-attachment-dark.png": {
+    "bytes": 16693,
+    "sha256": "806178ee06c46d7cf54cdc0335ed53177f7fa4ad8736e7f232c66ef177048b13",
+    "width": 360,
+    "height": 222
+  },
+  "android/android-composer-attachment-light.png": {
+    "bytes": 16590,
+    "sha256": "6b48fdd0eb3467bd44a4cc6b55736bc70ab8518ddea30fac612374d26dfbd271",
+    "width": 360,
+    "height": 222
+  },
+  "android/android-composer-compact-dark.png": {
+    "bytes": 7724,
+    "sha256": "dc9d94fff901b33294b9f497cec485cd31b033329fd6670226b3d7d44da62cb2",
+    "width": 360,
+    "height": 104
+  },
+  "android/android-composer-compact-light.png": {
+    "bytes": 7787,
+    "sha256": "0fef6114fce91b184fde4f28a90487f5a5bb0ed0a99da0611e9cc56b1f70bed8",
+    "width": 360,
+    "height": 104
+  },
+  "android/android-composer-expanded-dark.png": {
+    "bytes": 11557,
+    "sha256": "4f8a2e7b771fb7048d8ce01273f1e3a5fc6dd9d0da7959b2f74cf1989cb60cf6",
+    "width": 360,
+    "height": 181
+  },
+  "android/android-composer-expanded-light.png": {
+    "bytes": 11776,
+    "sha256": "6be9488c5467b3e50244008ff10baf1f90e27b35d6369b02e66d401d517321b0",
+    "width": 360,
+    "height": 181
+  },
+  "android/android-composer-unfocused-draft-dark.png": {
+    "bytes": 11469,
+    "sha256": "c0e20bab762917c5f2d56c9fbd05d65201ba36d9354da2f697a1d839a8440454",
+    "width": 360,
+    "height": 181
+  },
+  "android/android-composer-unfocused-draft-light.png": {
+    "bytes": 11586,
+    "sha256": "bc20eafd0f27b346db2bb3ed89a22259260af56a88e02c76eb946b7a0ecaa37c",
+    "width": 360,
+    "height": 181
+  },
+  "android/android-composer-wide-dark.png": {
+    "bytes": 11963,
+    "sha256": "68c609a74016d3227384fa307498797b5524f9b6f2b8191997eca3ce8bf51532",
+    "width": 800,
+    "height": 104
+  },
+  "android/android-composer-wide-light.png": {
+    "bytes": 11996,
+    "sha256": "385db64f87ef6c96d6fcd4c4c499bbbfd21ba63b94743bb172c9203514cbf5f0",
+    "width": 800,
+    "height": 104
+  },
+  "web/composer-dark-attachment.png": {
+    "bytes": 34471,
+    "sha256": "b3390fd29f8ea7326b8f468d9c8a2e24feed7c8e4c84bc600747d31577edea67",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-dark-compact.png": {
+    "bytes": 30279,
+    "sha256": "e7f1e6e9b10511087aecff1faef473ef0f154621269e92406d7096dad72d295e",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-dark-expanded.png": {
+    "bytes": 33099,
+    "sha256": "8c0d0a83594352ceb4b707b21a7089e1496d7716c2f2f542e8e8291a0d9da3ce",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-dark-unfocused-draft.png": {
+    "bytes": 34115,
+    "sha256": "37e84e7471596392f296ccc2b06be6cd67cec1a36099802ef388193db5116ded",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-dark-wide.png": {
+    "bytes": 45661,
+    "sha256": "0091defe752aebd32520e555e54033a56174bdc62c21beafb3317ba63abe86c2",
+    "width": 1280,
+    "height": 840
+  },
+  "web/composer-inline.png": {
+    "bytes": 58044,
+    "sha256": "1e9a376c3ccb81c44cd4301e613e354d4d5d01aa347e7cb7e76bf9fcedb7111d",
+    "width": 1280,
+    "height": 840
+  },
+  "web/composer-large-text.png": {
+    "bytes": 62620,
+    "sha256": "e1e5d74ac6e5b16d4ff48349675062d8b9811d0d4ed681bd6bf4885a9e14da0d",
+    "width": 900,
+    "height": 840
+  },
+  "web/composer-light-attachment.png": {
+    "bytes": 33406,
+    "sha256": "cd2e91dce1f0e0ddabf7e99454d00203d5c19900f60298b64e8f49a9955f027b",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-light-compact.png": {
+    "bytes": 29283,
+    "sha256": "4931e9803d9bef2cef5ee3c5ac231a74cb32650015d684fd26a43ba423dba09e",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-light-expanded.png": {
+    "bytes": 31892,
+    "sha256": "63b12ab3edfed0f7f5e26080784b82aac049e27cd60c1fce1ac0df56f62a5afc",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-light-unfocused-draft.png": {
+    "bytes": 32956,
+    "sha256": "3d48a272e7e9679bb03d62d68e0c40119301a8ed6ed735f3331626458ebcbcb4",
+    "width": 390,
+    "height": 840
+  },
+  "web/composer-light-wide.png": {
+    "bytes": 44767,
+    "sha256": "c7c5c44713b496cf87b349c5a2315afd87441ff41afebe1bbbc3747c20f23346",
+    "width": 1280,
+    "height": 840
+  },
+  "web/composer-mobile.png": {
+    "bytes": 42728,
+    "sha256": "fe850680d413e8b72808b317bf927709d200c026d73519922db3a962da5f07fd",
+    "width": 320,
+    "height": 840
+  }
+}

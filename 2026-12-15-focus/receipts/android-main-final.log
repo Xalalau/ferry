@@ -1,0 +1,200 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3
+Generating 3,072 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 365 days
+	for: CN=Xalalau Ferry Review
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.aapt2FromMavenOverride=/root/ferry-build/aapt2' is experimental.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:generateReleaseRFile UP-TO-DATE
+
+> Task :app:compileReleaseKotlin
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:533:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:615:157 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:769:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest
+> Task :app:generateReleaseLintReportModel
+> Task :app:compileDebugKotlin
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/DisplayOptions.kt:55:26 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/ExpiryUi.kt:118:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:533:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:615:157 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:769:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:196:44 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:1701:83 Unnecessary safe call on a non-null receiver of type 'ExportPanel'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2717:39 Cast is redundant.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2816:78 Unnecessary safe call on a non-null receiver of type 'QueuedFile'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2909:60 Unnecessary safe call on a non-null receiver of type 'LocalAiStatus'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:4452:87 Unnecessary safe call on a non-null receiver of type 'ChatSearch'.
+
+> Task :app:lintAnalyzeRelease
+
+> Task :app:compileDebugKotlin
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/DisplayOptions.kt:55:26 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/ExpiryUi.kt:118:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:533:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:615:157 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryApp.kt:769:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:196:44 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:1701:83 Unnecessary safe call on a non-null receiver of type 'ExportPanel'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2717:39 Cast is redundant.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2816:78 Unnecessary safe call on a non-null receiver of type 'QueuedFile'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:2909:60 Unnecessary safe call on a non-null receiver of type 'LocalAiStatus'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt:4452:87 Unnecessary safe call on a non-null receiver of type 'ChatSearch'.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/SelectionActions.kt:106:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///root/ferry/android/app/src/main/java/com/max1874/ferry/TagsScreen.kt:132:59 'fun rememberTooltipPositionProvider(spacingBetweenTooltipAndAnchor: Dp = ...): PopupPositionProvider' is deprecated. Deprecated in favor of rememberTooltipPositionProvider API that takes a preferred positioning. Please use rememberTooltipPositionProvider with TooltipAnchorPosition.Above if this same behavior is desired.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/ComposerLayoutTest.kt:76:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:301:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/FerryClientTest.kt:306:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'URL'.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:2265:27 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt:2270:18 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Unit'.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/ResultMessageActionsUiTest.kt:55:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/ThemeReviewUiTest.kt:44:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/TimeZoneSettingsTest.kt:35:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///root/ferry/android/app/src/test/java/com/max1874/ferry/TimeZoneTimelineTest.kt:33:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+
+> Task :app:testDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3
+
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :app:dexBuilderRelease
+> Task :app:desugarReleaseFileDependencies UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexRelease UP-TO-DATE
+> Task :app:mergeDexRelease
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseGlobalSynthetics UP-TO-DATE
+> Task :app:compileReleaseArtProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:compressReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease SKIPPED
+> Task :app:lintVitalRelease SKIPPED
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:optimizeReleaseResources
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:sdkReleaseDependencyData UP-TO-DATE
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleRelease
+
+> Task :app:lintReportRelease
+Wrote HTML report to file:///root/ferry/android/app/build/reports/lint-results-release.html
+Wrote SARIF report to file:///root/ferry/android/app/build/reports/lint-results-release.sarif
+
+> Task :app:lintRelease
+
+[Incubating] Problems report is available at: file:///root/ferry/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 58s
+79 actionable tasks: 23 executed, 56 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3
+{
+  "created_utc": "2026-12-15T14:40:33.824805+00:00",
+  "main": "cab766637b51f8f609267e81faa8e34fe1cd886d",
+  "branch": "main",
+  "upstream_main": "bf7fff72874e7aac8078a123231931056b095bbc",
+  "pr110": "708a29369074420c6306f2f20499c7be6b70e739",
+  "android_tree": "43c4b5f3b06796cf5ecbb52b8c93b3c98ea66eee",
+  "tests": {
+    "tests": 411,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "test_suites": 56,
+  "lint": {
+    "Warning": 42,
+    "Hint": 2
+  },
+  "apk": {
+    "filename": "FerryDrop-1.0.3-main-cab76663.apk",
+    "bytes": 10544787,
+    "sha256": "d75695b8636b53ab16fea0afd55f5aa628c5cb6b146e24ec2e570a0ca0e392a2",
+    "debuggable": false,
+    "signature_verified": true,
+    "aligned_16k": true,
+    "signing": "Temporary review certificate"
+  },
+  "limits": [
+    "No physical-device installation",
+    "No iOS build or native iOS test run in Linux"
+  ]
+}

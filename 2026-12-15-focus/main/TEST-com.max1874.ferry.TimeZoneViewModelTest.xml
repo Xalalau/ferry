@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.TimeZoneViewModelTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:51.607Z" hostname="sandbox" time="0.019">
+  <properties/>
+  <testcase name="connectingResumingAndChangingServersLeaveTheLocalChoiceAndDraftAlone" classname="com.max1874.ferry.TimeZoneViewModelTest" time="0.011"/>
+  <testcase name="firstActivationUsesTheCurrentOsZoneAndLaterActivationsKeepTheChoice" classname="com.max1874.ferry.TimeZoneViewModelTest" time="0.002"/>
+  <testcase name="anUnavailableNewChoiceCannotReplaceTheSavedPreference" classname="com.max1874.ferry.TimeZoneViewModelTest" time="0.002"/>
+  <testcase name="unavailableRestoredDeviceZoneDoesNotBlockOtherPreferences" classname="com.max1874.ferry.TimeZoneViewModelTest" time="0.002"/>
+  <testcase name="localPreferencesWorkBeforeConnectingAndSurviveRelaunch" classname="com.max1874.ferry.TimeZoneViewModelTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

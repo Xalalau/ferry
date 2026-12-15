@@ -1,0 +1,934 @@
+[
+  {
+    "theme": "light",
+    "compact": {
+      "text": {
+        "x": 165,
+        "y": 780,
+        "width": 162,
+        "height": 42,
+        "top": 780,
+        "right": 327,
+        "bottom": 822,
+        "left": 165
+      },
+      "row": {
+        "x": 73,
+        "y": 780,
+        "width": 300,
+        "height": 42,
+        "top": 780,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 771,
+        "width": 318,
+        "height": 60,
+        "top": 771,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 131,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Message",
+      "send": {
+        "visible": false,
+        "disabled": true,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-collapsed",
+      "overflow": false
+    },
+    "expanded": {
+      "text": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 42,
+        "top": 734,
+        "right": 373,
+        "bottom": 776,
+        "left": 73
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 725,
+        "width": 318,
+        "height": 106,
+        "top": 725,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 269,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": true,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-stacked",
+      "overflow": false
+    },
+    "unfocusedDraft": {
+      "text": {
+        "x": 73,
+        "y": 714,
+        "width": 300,
+        "height": 62,
+        "top": 714,
+        "right": 373,
+        "bottom": 776,
+        "left": 73
+      },
+      "row": {
+        "x": 73,
+        "y": 714,
+        "width": 300,
+        "height": 108,
+        "top": 714,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 705,
+        "width": 318,
+        "height": 126,
+        "top": 705,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 269,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": false,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-stacked",
+      "overflow": false,
+      "focused": false,
+      "draft": "A preserved draft\nwith another line"
+    },
+    "attachment": {
+      "text": {
+        "x": 165,
+        "y": 780,
+        "width": 116,
+        "height": 42,
+        "top": 780,
+        "right": 281,
+        "bottom": 822,
+        "left": 165
+      },
+      "row": {
+        "x": 73,
+        "y": 780,
+        "width": 300,
+        "height": 42,
+        "top": 780,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 714,
+        "width": 318,
+        "height": 117,
+        "top": 714,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 85,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Message",
+      "send": {
+        "visible": true,
+        "disabled": false,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-collapsed has-attachment",
+      "overflow": false
+    },
+    "wide": {
+      "text": {
+        "x": 498.5,
+        "y": 782,
+        "width": 540,
+        "height": 40,
+        "top": 782,
+        "right": 1038.5,
+        "bottom": 822,
+        "left": 498.5
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "composer": {
+        "x": 392.5,
+        "y": 772,
+        "width": 752,
+        "height": 60,
+        "top": 772,
+        "right": 1144.5,
+        "bottom": 832,
+        "left": 392.5
+      },
+      "usableWidth": 509,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 402.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 442.5,
+          "bottom": 822,
+          "left": 402.5
+        },
+        {
+          "id": "expiry-button",
+          "x": 450.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 490.5,
+          "bottom": 822,
+          "left": 450.5
+        },
+        {
+          "id": "voice-record",
+          "x": 1046.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 1086.5,
+          "bottom": 822,
+          "left": 1046.5
+        },
+        {
+          "id": "send",
+          "x": 1094.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 1134.5,
+          "bottom": 822,
+          "left": 1094.5
+        }
+      ],
+      "viewport": 1280,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": true,
+        "width": 40
+      },
+      "trailingGap": 8,
+      "sidebar": {
+        "expanded": "true",
+        "width": 257
+      },
+      "layout": "composer",
+      "overflow": false
+    },
+    "reclaimedInlinePixels": 46,
+    "reclaimedHeightPixels": 46
+  },
+  {
+    "theme": "dark",
+    "compact": {
+      "text": {
+        "x": 165,
+        "y": 780,
+        "width": 162,
+        "height": 42,
+        "top": 780,
+        "right": 327,
+        "bottom": 822,
+        "left": 165
+      },
+      "row": {
+        "x": 73,
+        "y": 780,
+        "width": 300,
+        "height": 42,
+        "top": 780,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 771,
+        "width": 318,
+        "height": 60,
+        "top": 771,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 131,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Message",
+      "send": {
+        "visible": false,
+        "disabled": true,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-collapsed",
+      "overflow": false
+    },
+    "expanded": {
+      "text": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 42,
+        "top": 734,
+        "right": 373,
+        "bottom": 776,
+        "left": 73
+      },
+      "row": {
+        "x": 73,
+        "y": 734,
+        "width": 300,
+        "height": 88,
+        "top": 734,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 725,
+        "width": 318,
+        "height": 106,
+        "top": 725,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 269,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": true,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-stacked",
+      "overflow": false
+    },
+    "unfocusedDraft": {
+      "text": {
+        "x": 73,
+        "y": 714,
+        "width": 300,
+        "height": 62,
+        "top": 714,
+        "right": 373,
+        "bottom": 776,
+        "left": 73
+      },
+      "row": {
+        "x": 73,
+        "y": 714,
+        "width": 300,
+        "height": 108,
+        "top": 714,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 705,
+        "width": 318,
+        "height": 126,
+        "top": 705,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 269,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": false,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-stacked",
+      "overflow": false,
+      "focused": false,
+      "draft": "A preserved draft\nwith another line"
+    },
+    "attachment": {
+      "text": {
+        "x": 165,
+        "y": 780,
+        "width": 116,
+        "height": 42,
+        "top": 780,
+        "right": 281,
+        "bottom": 822,
+        "left": 165
+      },
+      "row": {
+        "x": 73,
+        "y": 780,
+        "width": 300,
+        "height": 42,
+        "top": 780,
+        "right": 373,
+        "bottom": 822,
+        "left": 73
+      },
+      "composer": {
+        "x": 64,
+        "y": 714,
+        "width": 318,
+        "height": 117,
+        "top": 714,
+        "right": 382,
+        "bottom": 831,
+        "left": 64
+      },
+      "usableWidth": 85,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 73,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 115,
+          "bottom": 822,
+          "left": 73
+        },
+        {
+          "id": "expiry-button",
+          "x": 119,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 161,
+          "bottom": 822,
+          "left": 119
+        },
+        {
+          "id": "voice-record",
+          "x": 285,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 327,
+          "bottom": 822,
+          "left": 285
+        },
+        {
+          "id": "send",
+          "x": 331,
+          "y": 780,
+          "width": 42,
+          "height": 42,
+          "top": 780,
+          "right": 373,
+          "bottom": 822,
+          "left": 331
+        }
+      ],
+      "viewport": 390,
+      "placeholder": "Message",
+      "send": {
+        "visible": true,
+        "disabled": false,
+        "width": 42
+      },
+      "trailingGap": 4,
+      "sidebar": {
+        "expanded": "false",
+        "width": 56
+      },
+      "layout": "composer is-collapsed has-attachment",
+      "overflow": false
+    },
+    "wide": {
+      "text": {
+        "x": 498.5,
+        "y": 782,
+        "width": 540,
+        "height": 40,
+        "top": 782,
+        "right": 1038.5,
+        "bottom": 822,
+        "left": 498.5
+      },
+      "row": {
+        "x": 402.5,
+        "y": 782,
+        "width": 732,
+        "height": 40,
+        "top": 782,
+        "right": 1134.5,
+        "bottom": 822,
+        "left": 402.5
+      },
+      "composer": {
+        "x": 392.5,
+        "y": 772,
+        "width": 752,
+        "height": 60,
+        "top": 772,
+        "right": 1144.5,
+        "bottom": 832,
+        "left": 392.5
+      },
+      "usableWidth": 509,
+      "fontSize": 15,
+      "buttons": [
+        {
+          "id": "attach",
+          "x": 402.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 442.5,
+          "bottom": 822,
+          "left": 402.5
+        },
+        {
+          "id": "expiry-button",
+          "x": 450.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 490.5,
+          "bottom": 822,
+          "left": 450.5
+        },
+        {
+          "id": "voice-record",
+          "x": 1046.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 1086.5,
+          "bottom": 822,
+          "left": 1046.5
+        },
+        {
+          "id": "send",
+          "x": 1094.5,
+          "y": 782,
+          "width": 40,
+          "height": 40,
+          "top": 782,
+          "right": 1134.5,
+          "bottom": 822,
+          "left": 1094.5
+        }
+      ],
+      "viewport": 1280,
+      "placeholder": "Send to other devices",
+      "send": {
+        "visible": true,
+        "disabled": true,
+        "width": 40
+      },
+      "trailingGap": 8,
+      "sidebar": {
+        "expanded": "true",
+        "width": 257
+      },
+      "layout": "composer",
+      "overflow": false
+    },
+    "reclaimedInlinePixels": 46,
+    "reclaimedHeightPixels": 46
+  }
+]

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ResultMessageActionsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:44.851Z" hostname="sandbox" time="0.201">
+  <properties/>
+  <testcase name="forwardDoesNotUseAHiddenCopyAfterItsResultWasInvalidated" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.015"/>
+  <testcase name="removingAFailedFavoriteOrTagResultRetiresItsRetryWithoutInventingAnAck" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.039"/>
+  <testcase name="peerRetractionsCountAsDeletedWhileLeavingATagResultDoesNot" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.028"/>
+  <testcase name="aFavoriteAckAfterLeavingSearchSettlesItsWriteButCannotStartTheNextOne" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.005"/>
+  <testcase name="inFlightFavoriteAndTagAcksStillCountAfterAPeerRemovesTheirResult" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.01"/>
+  <testcase name="allFourContextsDeleteOriginalIdsAndRetryOnlyTheUnconfirmedVisibleRows" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.012"/>
+  <testcase name="ownTagRemovalCountsAcknowledgmentsAndStopKeepsOnlyTheRemainingVisibleBatch" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.02"/>
+  <testcase name="allFourContextsSelectOnlyTheirOriginalsAndReuseCopyForwardAndFavorites" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.013"/>
+  <testcase name="aTagRemovedFromResultsRetiresDeleteConfirmationAndCannotFallBackToItsChatCopy" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.006"/>
+  <testcase name="aQueuedSingleActionCannotStartAfterItsResultContextChanges" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.006"/>
+  <testcase name="aDeleteAckAfterChangingTypeFilterDoesNotTouchTheNewResultsOrSelection" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.004"/>
+  <testcase name="fileSelectionDisablesCopyAndGroupSelectionUsesOnlyItsCapturedMembers" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.005"/>
+  <testcase name="partialResultGroupsReplyOnlyToIndividualFilesAndRejectStaleWholeGroupCallbacks" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.014"/>
+  <testcase name="editsAndUnstarsPruneResultsEvenWhenChatStillContainsTheOriginal" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.009"/>
+  <testcase name="replyFromEveryResultContextExplicitlyRevealsTheOriginalAndKeepsTheDraft" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.009"/>
+  <testcase name="changingQueryOrTimelineRejectsCapturedActionsAndPreservesDraftAndQueue" classname="com.max1874.ferry.ResultMessageActionsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

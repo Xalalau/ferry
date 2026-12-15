@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ComposerLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:33:00.564Z" hostname="sandbox" time="8.832">
+  <properties/>
+  <testcase name="emptyComposerKeepsControlsDuringKeyboardTraversalUntilBackLeavesThem" classname="com.max1874.ferry.ComposerLayoutTest" time="7.989"/>
+  <system-out><![CDATA[EMPTY COMPOSER FOCUS TRACE: [{"step":1,"action":"leading","editor_focused":false,"draft":""},{"step":2,"action":"Camera","editor_focused":false,"draft":""},{"step":3,"action":"Record voice message","editor_focused":false,"draft":""},{"stage":"before_back","controls":{"Add attachments":false,"Camera":false,"Record voice message":true,"Send":false},"editor_focused":false,"host_focused":true,"native_focus":"androidx.compose.ui.platform.AndroidComposeView","root_focus_order":262144,"root_accessibility":1,"editor_bounds":"Rect.fromLTRB(18.0, 16.0, 342.0, 65.0)","max_lines":5},{"stage":"after_back","controls":{"Add attachments":false,"Camera":false,"Record voice message":false,"Send":false},"editor_focused":false,"host_focused":false,"native_focus":"com.android.internal.policy.DecorView","root_focus_order":262144,"root_accessibility":1,"editor_bounds":"Rect.fromLTRB(74.0, 16.0, 238.0, 65.0)","max_lines":1}]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

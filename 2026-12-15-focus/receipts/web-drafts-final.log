@@ -1,0 +1,11 @@
+✔ composer drafts: reopen, per-timeline restore, explicit empty, rejected/uncertain sends and late ACK typing (6837.325498ms)
+✔ composer drafts: Agent remains local until explicit Send, lock gates restore, and device identities stay separate (6125.7229ms)
+✔ composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments (5548.021643ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19448.670732

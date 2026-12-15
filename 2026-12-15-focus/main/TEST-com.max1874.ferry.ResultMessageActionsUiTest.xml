@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ResultMessageActionsUiTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-15T14:38:45.059Z" hostname="sandbox" time="3.519">
+  <properties/>
+  <testcase name="tagsLight" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.543"/>
+  <testcase name="favoritesLight" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.473"/>
+  <testcase name="favoritesDark" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.428"/>
+  <testcase name="tagsDark" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.351"/>
+  <testcase name="searchDark" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.462"/>
+  <testcase name="searchLight" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.443"/>
+  <testcase name="typesLight" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.318"/>
+  <testcase name="typesDark" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.323"/>
+  <testcase name="touchHoldOpensTheSameResultActionsWithoutStartingSelection" classname="com.max1874.ferry.ResultMessageActionsUiTest" time="0.17"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
