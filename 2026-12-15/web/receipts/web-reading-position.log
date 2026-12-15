@@ -1,0 +1,14 @@
+2026/12/15 10:57:30 listening on 127.0.0.1:35131
+2026/12/15 10:57:30 open Ferry at http://127.0.0.1:35131 on this computer only; other devices need the server's LAN IP
+✔ Own send follows only from the newest message: desktop reader (9749.062945ms)
+2026/12/15 10:57:40 listening on 127.0.0.1:40819
+2026/12/15 10:57:40 open Ferry at http://127.0.0.1:40819 on this computer only; other devices need the server's LAN IP
+✔ Own send follows only from the newest message: narrow touch reader (11152.412455ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21763.001757

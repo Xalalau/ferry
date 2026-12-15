@@ -1,0 +1,39 @@
+{
+  "authored_source_and_docs": "passed",
+  "original_raw_output_retained_verbatim": [
+    {
+      "path": "2026-12-15/android/receipts/android-build.log",
+      "sha256": "da39a95b84d8f4350c8aec458e6dd945fb857b861c51fdb79804fca366019c47"
+    },
+    {
+      "path": "2026-12-15/web/receipts/before-binary.txt",
+      "sha256": "25110a15b663c0855aef0146319ec613e43720a0fe533ed484b210a243b0d2df"
+    },
+    {
+      "path": "2026-12-15/web/receipts/web-composer-final.log",
+      "sha256": "003543930a8b1e9c9dbd79b8d9d9c7de90bda986daa68409d7d1371e7200f72a"
+    }
+  ],
+  "raw_output_findings": [
+    {
+      "path": "2026-12-15/android/receipts/android-build.log",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "path": "2026-12-15/web/receipts/before-binary.txt",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "path": "2026-12-15/web/receipts/web-composer-final.log",
+      "lines": [
+        23,
+        25
+      ]
+    }
+  ],
+  "reason": "Original command output contains four trailing-whitespace lines. Those bytes are preserved to retain the recorded source-log hashes; the authored source and documentation pass the check."
+}

@@ -1,0 +1,17 @@
+2026/12/15 10:57:17 listening on 127.0.0.1:41931
+2026/12/15 10:57:17 open Ferry at http://127.0.0.1:41931 on this computer only; other devices need the server's LAN IP
+✔ a dropped file waits for Send and arrives with its bytes (4789.418955ms)
+2026/12/15 10:57:22 listening on 127.0.0.1:46463
+2026/12/15 10:57:22 open Ferry at http://127.0.0.1:46463 on this computer only; other devices need the server's LAN IP
+✔ picks and drops queue in order; a failed upload stays queued with the rest for retry (3489.941351ms)
+2026/12/15 10:57:26 listening on 127.0.0.1:40103
+2026/12/15 10:57:26 open Ferry at http://127.0.0.1:40103 on this computer only; other devices need the server's LAN IP
+✔ long Paste asks or queues a .txt without sending and preserves Keep as text insertion (3724.510206ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12868.042014

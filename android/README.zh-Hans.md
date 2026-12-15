@@ -1,5 +1,7 @@
 # Android 紧凑输入区证据
 
+> **历史证据：2026-12-12。** 本图集早于 Send 可见性与 Message 占位文字的细化修改；测试和截图仅属于下文标明的源版本。当前变更见 [2026-12-15 审查](../2026-12-15/README.zh-Hans.md)。
+
 [English](README.md) | 简体中文
 
 **已接受源码：** [208f638ec3bf8e2de6471e7a146ac0ee4d856345](https://github.com/Xalalau/ferry/commit/208f638ec3bf8e2de6471e7a146ac0ee4d856345)。Android 树：6f32e832a7c2c4efa6fbce43542779a02243ca0e。

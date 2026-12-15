@@ -1,0 +1,61 @@
+{
+  "status": "fixture correction verified by real traversal and confirmed send",
+  "original_source_commit": "9be42016d27c806c6f053c60556697e27aed5650",
+  "original_result": {
+    "tests": 405,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failure": {
+    "test": "ComposerLayoutTest.keyboardFocusCanMoveFromTheEditorToSendAndActivateIt",
+    "assertion": "Native EditText hasFocus() must be false after the first injected Tab.",
+    "line": 414
+  },
+  "primary_source": {
+    "artifact": "androidx.compose.ui:ui:1.12.1 sources",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui/1.12.1/ui-1.12.1-sources.jar",
+    "files": [
+      "androidMain/androidx/compose/ui/platform/AndroidComposeView.android.kt",
+      "commonMain/androidx/compose/ui/input/InputModeManager.kt"
+    ]
+  },
+  "verified_mechanism": [
+    "AndroidComposeView.sendKeyEvent, used by the Compose test framework, routes through the focus owner, whereas Android dispatchKeyEvent contains native View interoperability handling.",
+    "InputMode.Keyboard is the mode associated with a physical hardware key. The fixture previously requested native editor focus but did not explicitly enter keyboard mode."
+  ],
+  "correction": "Request keyboard input mode before traversing with Tab, restore focus to the native editor, retain focus/visibility checks, assert unchanged native text and model draft, then confirm Enter produces exactly one service send and clears the draft.",
+  "production_changes_for_failure": false,
+  "final_source_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "trace": {
+    "steps": [
+      {
+        "step": 1,
+        "action": "leading",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 2,
+        "action": "Camera",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 3,
+        "action": "Record voice message",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 4,
+        "action": "Send",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      }
+    ],
+    "confirmed_sends": 1,
+    "final_draft": ""
+  },
+  "observed_result": "All four Tab steps release native editor focus and preserve editor/model text; Camera, voice and Send are reached in order; Enter confirms one service write and clears the draft."
+}

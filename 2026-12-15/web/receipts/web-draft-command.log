@@ -1,0 +1,13 @@
+✔ commands only fill a draft; Send distinguishes a negotiated command from literal slash text (921.543941ms)
+✔ an uncertain turn is reconciled by GET with the same ID and is never submitted again (749.696733ms)
+✔ composer drafts: reopen, per-timeline restore, explicit empty, rejected/uncertain sends and late ACK typing (6268.850876ms)
+✔ composer drafts: Agent remains local until explicit Send, lock gates restore, and device identities stay separate (5870.943246ms)
+✔ composer drafts: quota failure is visible, blocks switching, and retries without serializing attachments (3680.068996ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19131.327292

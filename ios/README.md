@@ -1,5 +1,7 @@
 # iOS compact composer: upstream / proposed comparison
 
+> **Historical evidence — 2026-12-12.** This gallery predates the Send visibility and Message placeholder refinement. Its tests and screenshots belong to the source revisions below. See the [2026-12-15 review](../2026-12-15/README.md) for the current change.
+
 [简体中文](README.zh-Hans.md)
 
 The gallery contains **28 native comparison screenshots**: seven states in Light and Dark for each application source. Before is unchanged upstream. After collapses the narrow idle composer into one control row, then restores its existing writing area when focused. The existing wide layout, palette, controls, typography and borders remain the reference.

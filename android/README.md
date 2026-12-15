@@ -1,5 +1,7 @@
 # Android compact composer evidence
 
+> **Historical evidence — 2026-12-12.** This gallery predates the Send visibility and Message placeholder refinement. Its tests and screenshots belong to the source revisions below. See the [2026-12-15 review](../2026-12-15/README.md) for the current change.
+
 English | [简体中文](README.zh-Hans.md)
 
 **Accepted source:** [208f638ec3bf8e2de6471e7a146ac0ee4d856345](https://github.com/Xalalau/ferry/commit/208f638ec3bf8e2de6471e7a146ac0ee4d856345). Android tree: 6f32e832a7c2c4efa6fbce43542779a02243ca0e.

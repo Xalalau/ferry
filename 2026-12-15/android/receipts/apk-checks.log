@@ -1,0 +1,28 @@
+package: name='com.max1874.ferry' versionCode='5' versionName='1.0.3' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'26'
+targetSdkVersion:'35'
+application-label:'FerryDrop'
+apkanalyzer manifest debuggable: false
+zipalign -c -P 16 -v 4: Verification successful
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=FerryDrop sandbox review, OU=Review build, O=Ferry review, C=BR
+V2 Signer: certificate SHA-256 digest: 0d44e94a13469014a1baa673152078b9026ae9f0ea565e33f30520588314b2c2
+V2 Signer: certificate SHA-1 digest: cea9ee48570e064a48338f39245873e7fbb2aae3
+V2 Signer: certificate MD5 digest: 51bddbdf0326fc272a648e197c7e14f3
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 8702c14fb48e83f5ee63d76b78ffdf72310b843217e5e7080771ceba9d0432a0
+V2 Signer: public key SHA-1 digest: ebbdbc9075e4ba59117beabe1fed803d8efd21ca
+V2 Signer: public key MD5 digest: 562c2d9cdf28cc0509eb124c1ec49f82
+
+APK SHA256: c87d4817ca12c979c6cd6fad3d02884e850b70dd6faeb42d1da22f2529048fba
+APK bytes: 10544763

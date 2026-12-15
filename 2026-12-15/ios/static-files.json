@@ -1,0 +1,49 @@
+{
+  "sandbox_id": "sbx-40322a57771b7cac3b735e1d",
+  "base_commit": "d492c6523ee2e99b7775d55b2ed1b7b2cce789a4",
+  "native_execution": "not performed: Linux has no Xcode or Swift compiler",
+  "files": [
+    {
+      "path": "ios/Ferry/Ferry/ComposerLayout.swift",
+      "sha256": "06e82ef974906275121a067526a81c328133371a5ff816f01f1f5ffc97ce7eb6",
+      "trailing_whitespace_lines": [],
+      "test_methods": 0
+    },
+    {
+      "path": "ios/Ferry/Ferry/MessageInput.swift",
+      "sha256": "491addb7af581565c656324d8db3bd2d0ef28a6171155bdb59ca976276566ec1",
+      "trailing_whitespace_lines": [],
+      "test_methods": 0
+    },
+    {
+      "path": "ios/Ferry/Ferry/TimelineView.swift",
+      "sha256": "065ec52ce328438b965bac7f4e8c162cc85eb271a1008720ec53e16a8b517b20",
+      "trailing_whitespace_lines": [],
+      "test_methods": 0
+    },
+    {
+      "path": "ios/Ferry/FerryTests/ComposerLayoutTests.swift",
+      "sha256": "5f02d7d7b43373752e6558baf7f023177bfe47fa31c57343b6662d050decc62b",
+      "trailing_whitespace_lines": [],
+      "test_methods": 10
+    },
+    {
+      "path": "ios/Ferry/FerryTests/AdaptiveComposerTests.swift",
+      "sha256": "7bcb882ad3387876d41af5c898e9ad203e00e6d521b60de71c71f36e122da6e4",
+      "trailing_whitespace_lines": [],
+      "test_methods": 2
+    },
+    {
+      "path": "ios/Ferry/FerryUITests/ComposerUITests.swift",
+      "sha256": "dea332b3debdd3c516729a2da6e236b1ffe2e91f8851e42e6b05acf743f25975",
+      "trailing_whitespace_lines": [],
+      "test_methods": 1
+    },
+    {
+      "path": "ios/Ferry/FerryUITests/Info.plist",
+      "sha256": "252b75d7c1d817a5c3b0f509a8791fb552a47b08fb278cb92ba74a7e375683f8",
+      "trailing_whitespace_lines": [],
+      "test_methods": 0
+    }
+  ]
+}

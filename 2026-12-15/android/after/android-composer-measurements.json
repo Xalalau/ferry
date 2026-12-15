@@ -1,0 +1,32 @@
+[
+  {
+    "theme": "light",
+    "viewport_dp": 360,
+    "compact_editor_px": 116,
+    "attachment_editor_px": 68,
+    "reclaimed_px": 48,
+    "compact": {
+      "font_size_px": 18,
+      "font_scale": 1,
+      "min_lines": 1,
+      "max_lines": 1,
+      "text": "",
+      "focused": false
+    }
+  },
+  {
+    "theme": "dark",
+    "viewport_dp": 360,
+    "compact_editor_px": 116,
+    "attachment_editor_px": 68,
+    "reclaimed_px": 48,
+    "compact": {
+      "font_size_px": 18,
+      "font_scale": 1,
+      "min_lines": 1,
+      "max_lines": 1,
+      "text": "",
+      "focused": false
+    }
+  }
+]

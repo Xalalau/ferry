@@ -1,0 +1,90 @@
+{
+  "source_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics",
+  "images": [
+    {
+      "path": "before/android-compact-composer-narrow-idle-dark.png",
+      "bytes": 10186,
+      "sha256": "76fe986f0ffd8dae75970278751f89e3082e69b35aca70b166a4cc48e27d6073",
+      "width_px": 360,
+      "height_px": 160
+    },
+    {
+      "path": "before/android-compact-composer-narrow-idle-light.png",
+      "bytes": 10158,
+      "sha256": "6bf66581b2114232f0fe83edbfd1c54afc5f7b1a7653675e0420f19e408eb658",
+      "width_px": 360,
+      "height_px": 160
+    },
+    {
+      "path": "after/android-composer-attachment-dark.png",
+      "bytes": 16693,
+      "sha256": "806178ee06c46d7cf54cdc0335ed53177f7fa4ad8736e7f232c66ef177048b13",
+      "width_px": 360,
+      "height_px": 222
+    },
+    {
+      "path": "after/android-composer-attachment-light.png",
+      "bytes": 16590,
+      "sha256": "6b48fdd0eb3467bd44a4cc6b55736bc70ab8518ddea30fac612374d26dfbd271",
+      "width_px": 360,
+      "height_px": 222
+    },
+    {
+      "path": "after/android-composer-compact-dark.png",
+      "bytes": 7724,
+      "sha256": "dc9d94fff901b33294b9f497cec485cd31b033329fd6670226b3d7d44da62cb2",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "path": "after/android-composer-compact-draft-dark.png",
+      "bytes": 7465,
+      "sha256": "e40d5e4fc1a6c4202caaed76e438fcb91b8a16f87b284c025afd4a95e1e585f7",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "path": "after/android-composer-compact-draft-light.png",
+      "bytes": 7506,
+      "sha256": "2abfb207dfc7e323ab64bc25e4992b8220db93f1a97bf2da559a4fe022fbde9f",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "path": "after/android-composer-compact-light.png",
+      "bytes": 7787,
+      "sha256": "0fef6114fce91b184fde4f28a90487f5a5bb0ed0a99da0611e9cc56b1f70bed8",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "path": "after/android-composer-expanded-dark.png",
+      "bytes": 11557,
+      "sha256": "4f8a2e7b771fb7048d8ce01273f1e3a5fc6dd9d0da7959b2f74cf1989cb60cf6",
+      "width_px": 360,
+      "height_px": 181
+    },
+    {
+      "path": "after/android-composer-expanded-light.png",
+      "bytes": 11776,
+      "sha256": "6be9488c5467b3e50244008ff10baf1f90e27b35d6369b02e66d401d517321b0",
+      "width_px": 360,
+      "height_px": 181
+    },
+    {
+      "path": "after/android-composer-wide-dark.png",
+      "bytes": 11963,
+      "sha256": "68c609a74016d3227384fa307498797b5524f9b6f2b8191997eca3ce8bf51532",
+      "width_px": 800,
+      "height_px": 104
+    },
+    {
+      "path": "after/android-composer-wide-light.png",
+      "bytes": 11996,
+      "sha256": "385db64f87ef6c96d6fcd4c4c499bbbfd21ba63b94743bb172c9203514cbf5f0",
+      "width_px": 800,
+      "height_px": 104
+    }
+  ]
+}

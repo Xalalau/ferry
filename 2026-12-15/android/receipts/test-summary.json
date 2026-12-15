@@ -1,0 +1,83 @@
+{
+  "source_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "android_tree": "76a97042a5d740a6107142c5fbe8979df49b86f8",
+  "totals": {
+    "tests": 405,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "composer": [
+    {
+      "name": "compactExpandedQueuedAndWideStatesUseBothProductionThemes",
+      "passed": true
+    },
+    {
+      "name": "narrowPhonesGetAFullWidthLineAndWideWindowsKeepInlineInput",
+      "passed": true
+    },
+    {
+      "name": "hidingSendReturnsItsWholeWidthToTheCollapsedEditor",
+      "passed": true
+    },
+    {
+      "name": "optionalExpiryUsesItsRealWidthAndControlsCanWrapBelowTheEditor",
+      "passed": true
+    },
+    {
+      "name": "fontScalingUsesNativeEditorMetricsRatherThanScreenWidthAlone",
+      "passed": true
+    },
+    {
+      "name": "sendPressSurvivesEditorBlurAndCancellationDoesNotSend",
+      "passed": true
+    },
+    {
+      "name": "wrappingKeepsTheDraftSelectionFocusAndImeComposition",
+      "passed": true
+    },
+    {
+      "name": "releasedWidthDoesNotReclassifyTheCompactBarAsWide",
+      "passed": true
+    },
+    {
+      "name": "keyboardFocusCanMoveFromTheEditorToSendAndActivateIt",
+      "passed": true
+    },
+    {
+      "name": "doubleSizeTextMovesAboveControlsBeforeItGetsSqueezed",
+      "passed": true
+    },
+    {
+      "name": "pendingAttachmentsAndPreparationKeepSendAvailableWithoutEditing",
+      "passed": true
+    },
+    {
+      "name": "changingThemeKeepsTheDraftSelectionFocusAndImeComposition",
+      "passed": true
+    },
+    {
+      "name": "collapsedHintIsShortAndExpandedOrWideHintsKeepTheirContext",
+      "passed": true
+    }
+  ],
+  "camera_lifecycle": [
+    {
+      "name": "confirmedPhotoWaitsForForegroundAndExplicitSendRetriesOnlyTheImmutableSnapshot",
+      "passed": true
+    },
+    {
+      "name": "cameraReturnKeepsOpeningLockAcrossPauseAndRebindAndQueuesOnlyAfterUnlock",
+      "passed": true
+    },
+    {
+      "name": "canceledLateAndInterruptedCameraRequestsCannotConsumeOrClearTheNextTicket",
+      "passed": true
+    },
+    {
+      "name": "acceptedCameraPreparationCanBeCanceledBeforeTheSnapshotIsQueued",
+      "passed": true
+    }
+  ],
+  "limitation": "JVM/Robolectric integration with production UI/native EditText and FakeService confirms interaction and model/service writes; it is not a physical-device or end-to-end LAN acceptance."
+}

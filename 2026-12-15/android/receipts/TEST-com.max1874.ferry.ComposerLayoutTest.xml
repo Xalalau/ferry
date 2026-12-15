@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ComposerLayoutTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-15T11:19:10.466Z" hostname="sandbox" time="16.921">
+  <properties/>
+  <testcase name="compactExpandedQueuedAndWideStatesUseBothProductionThemes" classname="com.max1874.ferry.ComposerLayoutTest" time="12.656"/>
+  <testcase name="narrowPhonesGetAFullWidthLineAndWideWindowsKeepInlineInput" classname="com.max1874.ferry.ComposerLayoutTest" time="0.456"/>
+  <testcase name="hidingSendReturnsItsWholeWidthToTheCollapsedEditor" classname="com.max1874.ferry.ComposerLayoutTest" time="0.197"/>
+  <testcase name="optionalExpiryUsesItsRealWidthAndControlsCanWrapBelowTheEditor" classname="com.max1874.ferry.ComposerLayoutTest" time="0.165"/>
+  <testcase name="fontScalingUsesNativeEditorMetricsRatherThanScreenWidthAlone" classname="com.max1874.ferry.ComposerLayoutTest" time="0.335"/>
+  <testcase name="sendPressSurvivesEditorBlurAndCancellationDoesNotSend" classname="com.max1874.ferry.ComposerLayoutTest" time="0.372"/>
+  <testcase name="wrappingKeepsTheDraftSelectionFocusAndImeComposition" classname="com.max1874.ferry.ComposerLayoutTest" time="0.202"/>
+  <testcase name="releasedWidthDoesNotReclassifyTheCompactBarAsWide" classname="com.max1874.ferry.ComposerLayoutTest" time="0.17"/>
+  <testcase name="keyboardFocusCanMoveFromTheEditorToSendAndActivateIt" classname="com.max1874.ferry.ComposerLayoutTest" time="0.284"/>
+  <testcase name="doubleSizeTextMovesAboveControlsBeforeItGetsSqueezed" classname="com.max1874.ferry.ComposerLayoutTest" time="0.33"/>
+  <testcase name="pendingAttachmentsAndPreparationKeepSendAvailableWithoutEditing" classname="com.max1874.ferry.ComposerLayoutTest" time="0.43"/>
+  <testcase name="changingThemeKeepsTheDraftSelectionFocusAndImeComposition" classname="com.max1874.ferry.ComposerLayoutTest" time="0.221"/>
+  <testcase name="collapsedHintIsShortAndExpandedOrWideHintsKeepTheirContext" classname="com.max1874.ferry.ComposerLayoutTest" time="0.307"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

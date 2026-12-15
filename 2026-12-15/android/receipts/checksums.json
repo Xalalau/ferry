@@ -1,0 +1,82 @@
+[
+  {
+    "path": "TEST-com.max1874.ferry.ComposerLayoutTest.xml",
+    "bytes": 2134,
+    "sha256": "1b44a8698f87f50dd3aca158114af80b306b7fc94bcdd5efd798256883478f3f"
+  },
+  {
+    "path": "TEST-com.max1874.ferry.FerryViewModelTest.xml",
+    "bytes": 15889,
+    "sha256": "9d57d04fc762e8a6d7b5cb6c42f217f8744f135126cee074a291171d96ffd321"
+  },
+  {
+    "path": "android-build-summary.log",
+    "bytes": 816,
+    "sha256": "ab16fd82badfd3b6ae1d4070b6e0761dc333f304cd6c8993299475636cd9b1fa"
+  },
+  {
+    "path": "android-build.log",
+    "bytes": 9546,
+    "sha256": "da39a95b84d8f4350c8aec458e6dd945fb857b861c51fdb79804fca366019c47"
+  },
+  {
+    "path": "android-composer-keyboard.json",
+    "bytes": 589,
+    "sha256": "03703404546bd422a50f48e72dc267c00ee8bdb3ae2e4af94d8c6b4e7dd1ab16"
+  },
+  {
+    "path": "android-final-validation.json",
+    "bytes": 16751,
+    "sha256": "ed48bf6d689f1eb403be85e6ccd8fae74be4ad3fb267f6a7171e3d65980eb826"
+  },
+  {
+    "path": "apk-alignment.log",
+    "bytes": 7196,
+    "sha256": "896551164db0a700e4a2de01821483948a327f4021b86011e05070f23b1e1cdd"
+  },
+  {
+    "path": "apk-checks.log",
+    "bytes": 1552,
+    "sha256": "74e6195bbde071cb2056bdc7cc98d0fae6dd9860a24fd978f0d601f3d548589a"
+  },
+  {
+    "path": "apk-debuggable.log",
+    "bytes": 62,
+    "sha256": "475928387dbaadf3fd1593ae121fd8ccabe368b96a04eab5bd3286e66df13b01"
+  },
+  {
+    "path": "apk-metadata.log",
+    "bytes": 4845,
+    "sha256": "1f5d7c156f24d1f3068a1a75f8709b6dbb7e82eb6c36c72cbd2df0039f70633f"
+  },
+  {
+    "path": "apk-signature.log",
+    "bytes": 1115,
+    "sha256": "44f22eff51ce24c6b299933a86803b69cf48d56420505b2f6ee38c89df2c4069"
+  },
+  {
+    "path": "keyboard-diagnostic.json",
+    "bytes": 2458,
+    "sha256": "7a17bf924343701943e6c5651a211bfa32dcd36874c84370f2f79cbeff592f83"
+  },
+  {
+    "path": "lint-results-release.xml",
+    "bytes": 40697,
+    "sha256": "b3a0f585d99194c0851da03ebcef3d0b97af5d05d7e3e1c2a20983cee168ed3d"
+  },
+  {
+    "path": "lint-summary.json",
+    "bytes": 13886,
+    "sha256": "366ccea6f26e8d547b78053c6700d6b5c8afbd636d01f8d0bed1a7e1fa7881fc"
+  },
+  {
+    "path": "source-inputs.json",
+    "bytes": 54943,
+    "sha256": "da386ccfe0922623ee29e9ab3000e6a97ffe4676809d3eb130ec43cdc361162e"
+  },
+  {
+    "path": "test-summary.json",
+    "bytes": 2362,
+    "sha256": "78e07e22089da8783d8975c7e72db5fcb0408260f7517fa8094c87845bec111c"
+  }
+]

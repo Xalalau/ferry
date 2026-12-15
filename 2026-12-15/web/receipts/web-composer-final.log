@@ -1,0 +1,35 @@
+✔ narrow composer puts writing above tools while keeping the focused draft, selection and IME editor (2941.273526ms)
+✔ available writing space reacts to the sidebar, visible controls and editor font size (3705.840906ms)
+✔ only a narrow writing row folds at rest and reveals the unchanged editor on activation (2409.879785ms)
+✔ the full control budget stays stable when the compact field gains the hidden Send width (2676.307035ms)
+✖ compact text sending survives held pointer activation and the keyboard path through Voice to Send (2447.715742ms)
+✔ every attachment entry reveals Send in the compact bar without sending or replacing its draft (4997.336178ms)
+✔ compact placeholder restores ordinary, reply and Agent hints only when there is writing space (3351.074668ms)
+✔ Light and Dark show the space reclaimed by compact, expanded, attachment and wide composers (4760.525699ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28068.205076
+
+✖ failing tests:
+
+test at scripts/web-composer-layout.test.cjs:301:1
+✖ compact text sending survives held pointer activation and the keyboard path through Voice to Send (2447.715742ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/root/ferry-pr110/scripts/web-composer-layout.test.cjs:343:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

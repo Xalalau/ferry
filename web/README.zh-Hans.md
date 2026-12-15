@@ -1,5 +1,7 @@
 # Web 前后对比
 
+> **历史证据：2026-12-12。** 本图集早于 Send 可见性与 Message 占位文字的细化修改；测试和截图仅属于下文标明的源版本。当前变更见 [2026-12-15 审查](../2026-12-15/README.zh-Hans.md)。
+
 [English](README.md) | 简体中文
 
 Before 为上游 ce377d0795f7665b83c8f5d5a668a06484d04855，After 为 f63aa276ce872b7deee84d60d201de327ccd61da。各目录中的 manifest.json 记录原始图片摘要及测量到的几何信息。

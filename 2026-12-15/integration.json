@@ -1,0 +1,182 @@
+{
+  "feature_commit": "4f20a83d24e1f2431dc0c18f1fadb602a4c037d6",
+  "main_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "previous_main": "d1212afa340fb9363f3edbf457d33d6cfcdaafe0",
+  "parents": [
+    "9be42016d27c806c6f053c60556697e27aed5650",
+    "4f20a83d24e1f2431dc0c18f1fadb602a4c037d6"
+  ],
+  "ancestry_preserved": {
+    "d1212afa340fb9363f3edbf457d33d6cfcdaafe0": true,
+    "4278c79ddddf3f05d2e917be3ca496e9a1c6430e": true,
+    "4f20a83d24e1f2431dc0c18f1fadb602a4c037d6": true
+  },
+  "fork_config_unchanged": {
+    "path": "compose.xala.yaml",
+    "blob": "8ac3d3e19085ddbacb1023fc64cbf06d48b5d58c"
+  },
+  "same_changed_file_set": true,
+  "changed_files": [
+    "android/app/src/main/java/com/max1874/ferry/AdaptiveComposerLayout.kt",
+    "android/app/src/main/java/com/max1874/ferry/CameraCapture.kt",
+    "android/app/src/main/java/com/max1874/ferry/FerryApp.kt",
+    "android/app/src/main/java/com/max1874/ferry/FerryViewModel.kt",
+    "android/app/src/main/java/com/max1874/ferry/MessageInput.kt",
+    "android/app/src/test/java/com/max1874/ferry/ComposerLayoutTest.kt",
+    "android/app/src/test/java/com/max1874/ferry/FerryViewModelTest.kt",
+    "docs/composer-layout.md",
+    "docs/composer-layout.zh-Hans.md",
+    "docs/design-system.md",
+    "docs/design-system.zh-Hans.md",
+    "docs/product-core.md",
+    "docs/product-core.zh-Hans.md",
+    "internal/webui/assets/app.css",
+    "internal/webui/assets/composer-layout.js",
+    "internal/webui/assets/timeline-interactions.js",
+    "ios/Ferry/Ferry/ComposerLayout.swift",
+    "ios/Ferry/Ferry/MessageInput.swift",
+    "ios/Ferry/Ferry/TimelineView.swift",
+    "ios/Ferry/FerryTests/AdaptiveComposerTests.swift",
+    "ios/Ferry/FerryTests/ComposerLayoutTests.swift",
+    "ios/Ferry/FerryUITests/ComposerUITests.swift",
+    "ios/Ferry/FerryUITests/Info.plist",
+    "scripts/capture-composer-before.cjs",
+    "scripts/web-composer-layout.test.cjs"
+  ],
+  "web": {
+    "validated_asset_count": 78,
+    "validated_assets_sha256": "810afb43724cf53776a87c9faa1209e904fdb429118a4250e8ad9f6ffd3fc71f",
+    "all_validated_assets_match_feature_commit": true,
+    "built_before_commit": true,
+    "original_build_receipt": "web/receipts/web-after-source.json",
+    "feature_commit": "4f20a83d24e1f2431dc0c18f1fadb602a4c037d6"
+  },
+  "validated_file_comparison": [
+    {
+      "path": "internal/webui/assets/app.css",
+      "validated_sha256": "2984b69f645710868946360e0ba978ad74cedc41e4f0056aca34da9fb0b14a0d",
+      "main_sha256": "2984b69f645710868946360e0ba978ad74cedc41e4f0056aca34da9fb0b14a0d",
+      "identical_on_main": true
+    },
+    {
+      "path": "internal/webui/assets/composer-layout.js",
+      "validated_sha256": "7b88f94c1903b45db02ff0b2b0c9264289a0cd67c7c1b50a948e2c8dafe43cda",
+      "main_sha256": "7b88f94c1903b45db02ff0b2b0c9264289a0cd67c7c1b50a948e2c8dafe43cda",
+      "identical_on_main": true
+    },
+    {
+      "path": "internal/webui/assets/timeline-interactions.js",
+      "validated_sha256": "cb6ce192d70f62af3b85a6f17e56936dce9b83368c6ebdb9813aaeaa5d87d4c7",
+      "main_sha256": "cb6ce192d70f62af3b85a6f17e56936dce9b83368c6ebdb9813aaeaa5d87d4c7",
+      "identical_on_main": true
+    },
+    {
+      "path": "scripts/web-composer-layout.test.cjs",
+      "validated_sha256": "9ace0ea16bde47004810060af3259bf2ae6ceddf81084faea7f027753e35bc6a",
+      "main_sha256": "9ace0ea16bde47004810060af3259bf2ae6ceddf81084faea7f027753e35bc6a",
+      "identical_on_main": true
+    },
+    {
+      "path": "scripts/capture-composer-before.cjs",
+      "validated_sha256": "5f7d7e904c379c6abe3ff6adfe98c776a0b4b507d5e59403beed4b9f3acdc190",
+      "main_sha256": "5f7d7e904c379c6abe3ff6adfe98c776a0b4b507d5e59403beed4b9f3acdc190",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/ComposerLayout.swift",
+      "validated_sha256": "06e82ef974906275121a067526a81c328133371a5ff816f01f1f5ffc97ce7eb6",
+      "main_sha256": "06e82ef974906275121a067526a81c328133371a5ff816f01f1f5ffc97ce7eb6",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/MessageInput.swift",
+      "validated_sha256": "491addb7af581565c656324d8db3bd2d0ef28a6171155bdb59ca976276566ec1",
+      "main_sha256": "491addb7af581565c656324d8db3bd2d0ef28a6171155bdb59ca976276566ec1",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/Ferry/TimelineView.swift",
+      "validated_sha256": "065ec52ce328438b965bac7f4e8c162cc85eb271a1008720ec53e16a8b517b20",
+      "main_sha256": "065ec52ce328438b965bac7f4e8c162cc85eb271a1008720ec53e16a8b517b20",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/FerryTests/ComposerLayoutTests.swift",
+      "validated_sha256": "5f02d7d7b43373752e6558baf7f023177bfe47fa31c57343b6662d050decc62b",
+      "main_sha256": "5f02d7d7b43373752e6558baf7f023177bfe47fa31c57343b6662d050decc62b",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/FerryTests/AdaptiveComposerTests.swift",
+      "validated_sha256": "7bcb882ad3387876d41af5c898e9ad203e00e6d521b60de71c71f36e122da6e4",
+      "main_sha256": "7bcb882ad3387876d41af5c898e9ad203e00e6d521b60de71c71f36e122da6e4",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/FerryUITests/ComposerUITests.swift",
+      "validated_sha256": "dea332b3debdd3c516729a2da6e236b1ffe2e91f8851e42e6b05acf743f25975",
+      "main_sha256": "dea332b3debdd3c516729a2da6e236b1ffe2e91f8851e42e6b05acf743f25975",
+      "identical_on_main": true
+    },
+    {
+      "path": "ios/Ferry/FerryUITests/Info.plist",
+      "validated_sha256": "252b75d7c1d817a5c3b0f509a8791fb552a47b08fb278cb92ba74a7e375683f8",
+      "main_sha256": "252b75d7c1d817a5c3b0f509a8791fb552a47b08fb278cb92ba74a7e375683f8",
+      "identical_on_main": true
+    }
+  ],
+  "android": {
+    "source_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+    "tree": "76a97042a5d740a6107142c5fbe8979df49b86f8",
+    "source_manifest": "android/receipts/source-inputs.json",
+    "runtime_gate": "passed",
+    "source_manifest_sha256": "da386ccfe0922623ee29e9ab3000e6a97ffe4676809d3eb130ec43cdc361162e",
+    "verified_source_count": 194,
+    "tests": {
+      "tests": 405,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Error": 0,
+      "Fatal": 0,
+      "Warning": 42,
+      "Hint": 2
+    },
+    "build_result": "BUILD SUCCESSFUL",
+    "receipt": "android/receipts/android-final-validation.json",
+    "receipt_sha256": "ed48bf6d689f1eb403be85e6ccd8fae74be4ad3fb267f6a7171e3d65980eb826",
+    "apk_sha256": "c87d4817ca12c979c6cd6fad3d02884e850b70dd6faeb42d1da22f2529048fba",
+    "signature_verified": true,
+    "alignment_verified": true,
+    "debuggable": false
+  },
+  "ios": {
+    "native_execution": false,
+    "static_files_match_feature": true,
+    "independent_static_reviews": 2
+  },
+  "review_resolutions": [
+    {
+      "issue": "Keep Send visible through keyboard/pointer activation",
+      "resolution": "Control focus/press preserves expansion; Web journey and Android native Tab/Enter journey passed; iOS runtime unexecuted"
+    },
+    {
+      "issue": "Delayed CSS visibility prevented immediate attachment focus under reduced motion",
+      "resolution": "Send visibility transition disabled; synchronous image-paste focus assertion passed"
+    },
+    {
+      "issue": "Separate Android Retry target height",
+      "resolution": "Inline layout includes trailingHeight including Retry"
+    },
+    {
+      "issue": "Accepted Android camera output absent from preparing attachment state",
+      "resolution": "Canonical PendingCamera(ticket, preparing) phase; accepted output exposes preparation until queue/cancel; Android ViewModel lifecycle tests passed"
+    },
+    {
+      "issue": "Compose keyboard fixture remained in touch mode when injecting Tab",
+      "resolution": "Model the Android hardware-key input-mode transition before traversal; keep native-focus, unchanged-draft and exactly-one-send assertions. Final complete suite passed 405/405."
+    }
+  ]
+}

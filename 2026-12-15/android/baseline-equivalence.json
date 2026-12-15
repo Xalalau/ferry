@@ -1,0 +1,90 @@
+{
+  "kind": "source-reviewed fixture equivalence; final empty-idle pairs rendered and checked",
+  "baseline_sha": "ce377d0795f7665b83c8f5d5a668a06484d04855",
+  "baseline_renderer": "Robolectric 4.18.1 / Android SDK 36 / Native Graphics / production Compose Composer with native EditText",
+  "baseline_run": {
+    "id": 48982512378,
+    "url": "https://github.com/Xalalau/ferry/actions/runs/48982512378",
+    "workflow_sha": "b16537f36a67e8426266439710b4779dbd95939c",
+    "attempt": 1
+  },
+  "baseline_fixture_sha256": "5cf767f000ef576d6a06e7b8f5a9c0ef175fe128544523be878c841703c8ffc7",
+  "candidate_fixture": "android/app/src/test/java/com/max1874/ferry/ComposerLayoutTest.kt::compactExpandedQueuedAndWideStatesUseBothProductionThemes",
+  "matching_inputs": {
+    "host_qualifiers": "w1000dp-h1400dp-mdpi",
+    "composer_width_dp": 360,
+    "sdk": 36,
+    "font_scale": 1,
+    "text": "",
+    "focus": false,
+    "theme": "FerryTheme explicit Light and Dark",
+    "state": "connected, sessionInfoLoaded, timelinePage.before=0, deviceName Pixel, currentDevice pixel/Pixel/ANDROID/2026-12-12T12:00:00Z, no files/reply/preparation, default display options",
+    "container": "Box.width(360.dp).background(MaterialTheme.colorScheme.background) containing production Composer; testTag differs only in test selector"
+  },
+  "intended_changed_outputs": [
+    "inactive narrow placement",
+    "Send visibility and reclaimed width",
+    "collapsed placeholder Message"
+  ],
+  "not_equated": [
+    "old and new draft scenes",
+    "old APK or old candidate tests with new source",
+    "physical-device acceptance"
+  ],
+  "pairs": [
+    {
+      "theme": "light",
+      "before_path": "before/android-compact-composer-narrow-idle-light.png",
+      "before_sha256": "6bf66581b2114232f0fe83edbfd1c54afc5f7b1a7653675e0420f19e408eb658",
+      "before_png_size": [
+        360,
+        160
+      ],
+      "before_frame_receipt": "../../android/before/android-compact-composer-narrow-idle-light-frame.json",
+      "after_filename": "android-composer-compact-light.png",
+      "after_path": "after/android-composer-compact-light.png",
+      "after_sha256": "0fef6114fce91b184fde4f28a90487f5a5bb0ed0a99da0611e9cc56b1f70bed8",
+      "after_png_size": [
+        360,
+        104
+      ],
+      "captured_component_height_saved_px": 56
+    },
+    {
+      "theme": "dark",
+      "before_path": "before/android-compact-composer-narrow-idle-dark.png",
+      "before_sha256": "76fe986f0ffd8dae75970278751f89e3082e69b35aca70b166a4cc48e27d6073",
+      "before_png_size": [
+        360,
+        160
+      ],
+      "before_frame_receipt": "../../android/before/android-compact-composer-narrow-idle-dark-frame.json",
+      "after_filename": "android-composer-compact-dark.png",
+      "after_path": "after/android-composer-compact-dark.png",
+      "after_sha256": "dc9d94fff901b33294b9f497cec485cd31b033329fd6670226b3d7d44da62cb2",
+      "after_png_size": [
+        360,
+        104
+      ],
+      "captured_component_height_saved_px": 56
+    }
+  ],
+  "post_render_checks": [
+    "candidate font_size_px against original 18",
+    "candidate font_scale=1, text empty, focus=false",
+    "candidate width=360; original checksum unchanged",
+    "new source commit and Android tree recorded independently"
+  ],
+  "candidate_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "candidate_android_tree": "76a97042a5d740a6107142c5fbe8979df49b86f8",
+  "post_render_result": {
+    "before_original_checksums_unchanged": true,
+    "both_themes_same_native_width": 360,
+    "component_capture_height_before_px": 160,
+    "component_capture_height_after_px": 104,
+    "component_capture_height_saved_px": 56,
+    "scope": "Only matching empty-idle pairs; component captures include footer and are not full-screen or physical-device evidence",
+    "metrics": "after/android-composer-measurements.json",
+    "images": "images.json"
+  }
+}

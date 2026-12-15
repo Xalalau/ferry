@@ -1,0 +1,398 @@
+{
+  "parentCommit": "d492c6523ee2e99b7775d55b2ed1b7b2cce789a4",
+  "sourceState": "uncommitted Web candidate; exact assets listed",
+  "assetsSha256": "810afb43724cf53776a87c9faa1209e904fdb429118a4250e8ad9f6ffd3fc71f",
+  "binarySha256": "9916bfd15a0fc46916925fd389a38842da3050e80741b16290e8b2a87328f0af",
+  "assets": [
+    {
+      "path": "internal/webui/assets/access-settings.js",
+      "bytes": 6666,
+      "sha256": "0a8e19d3564cbbd17db8c851d63c9d0c827956a307952d6545d6cf0b2582ef72"
+    },
+    {
+      "path": "internal/webui/assets/agent-progress.css",
+      "bytes": 2914,
+      "sha256": "7b12f2f7649a65008dbe26f7f99f3cdf82a936c07f435ff419dd754544bbdce1"
+    },
+    {
+      "path": "internal/webui/assets/agent-progress.js",
+      "bytes": 12168,
+      "sha256": "2e62b9dc551c682031a26b6ef1f088a5fce24d8afc6fcb94424ef62bd420bd32"
+    },
+    {
+      "path": "internal/webui/assets/agent-rich.css",
+      "bytes": 2563,
+      "sha256": "cba5c140b6c750bfb96269b64502ccf4190a21b59ee9660182d40a7ddd5da086"
+    },
+    {
+      "path": "internal/webui/assets/agent-rich.js",
+      "bytes": 9687,
+      "sha256": "2f87b985bf811a8b3b6e23e199409f2d2b7fae0ec1ae365aee4071d90f69a728"
+    },
+    {
+      "path": "internal/webui/assets/app.css",
+      "bytes": 80397,
+      "sha256": "2984b69f645710868946360e0ba978ad74cedc41e4f0056aca34da9fb0b14a0d"
+    },
+    {
+      "path": "internal/webui/assets/app.js",
+      "bytes": 194137,
+      "sha256": "05db0c570aa22ce44a18e0076506248ff2fadece1ff39ddffd675844d59657c9"
+    },
+    {
+      "path": "internal/webui/assets/auto-cleanup.js",
+      "bytes": 9271,
+      "sha256": "7ea32ce587192d274b991beaeb53a00c0a784e1cea9f057fcde4ca22d3aa7f68"
+    },
+    {
+      "path": "internal/webui/assets/chat-menu.js",
+      "bytes": 3983,
+      "sha256": "a6bb51a49a41f98797ad805e08a41608155ef469c0dadf7c7e3f8ac11a22b03c"
+    },
+    {
+      "path": "internal/webui/assets/composer-draft.js",
+      "bytes": 5113,
+      "sha256": "145214c4b046bc0c21e2b65d20e394fdeb7253b8407bbaed313843168ae36999"
+    },
+    {
+      "path": "internal/webui/assets/composer-layout.js",
+      "bytes": 4639,
+      "sha256": "7b88f94c1903b45db02ff0b2b0c9264289a0cd67c7c1b50a948e2c8dafe43cda"
+    },
+    {
+      "path": "internal/webui/assets/confirmation.js",
+      "bytes": 2064,
+      "sha256": "d1b10cdf0199f98604ec54981bbec19d7059c41fa71a9e3e3eaf2188bdcb37cd"
+    },
+    {
+      "path": "internal/webui/assets/current-edits.js",
+      "bytes": 2710,
+      "sha256": "139ac6cfed39d9745c0b2561dbbf697764e29cab737a99a30c37c0d593b98d2e"
+    },
+    {
+      "path": "internal/webui/assets/device-presence.js",
+      "bytes": 1680,
+      "sha256": "9e86978979354abe36385d5b9a030aabec8c8aeb2843e42aa184e2e0594a1d51"
+    },
+    {
+      "path": "internal/webui/assets/expiry.css",
+      "bytes": 3602,
+      "sha256": "9e8ccbb50096978c6ad54afd7751c9bab025f2be6ee18788df7c46c3e90ac1ee"
+    },
+    {
+      "path": "internal/webui/assets/expiry.js",
+      "bytes": 13228,
+      "sha256": "4d83fc926d0c25a60685743d89d0ca5658b6f091971cbbeff50dbb6442def073"
+    },
+    {
+      "path": "internal/webui/assets/export.js",
+      "bytes": 39827,
+      "sha256": "47e84af8e55407e4032c093c8ad531728e45c9518eeb24d5bc9eee35cbe47e0a"
+    },
+    {
+      "path": "internal/webui/assets/favorites.js",
+      "bytes": 16256,
+      "sha256": "e0fe5322299571229f49e093e229016455b481b8ce1b909f8ca4d7f2a7c4ce32"
+    },
+    {
+      "path": "internal/webui/assets/ferry-icon-256.png",
+      "bytes": 66268,
+      "sha256": "4499c67e007bdc43c49e2270b4ac08e3108a415abe5510c49ffafdf64f0df124"
+    },
+    {
+      "path": "internal/webui/assets/ferry-icon-64.png",
+      "bytes": 4167,
+      "sha256": "955ccc1cd11bbdad9f4cae8925fb5e6205ced0d67b1c0d126dfe3597c745260d"
+    },
+    {
+      "path": "internal/webui/assets/file-batches.js",
+      "bytes": 9281,
+      "sha256": "22a48245ff44257bf47b83768e2749f156c0f3ac43757a70f9aab08976fde92f"
+    },
+    {
+      "path": "internal/webui/assets/file-limit-settings.js",
+      "bytes": 8252,
+      "sha256": "f37d47db24e257b572f6b75472692db396ad350e1325eb32f547fd42344f4f3b"
+    },
+    {
+      "path": "internal/webui/assets/file-limit.js",
+      "bytes": 233,
+      "sha256": "2e422a82c98e96482ec8516964019695d117fa7f8814adbea23d1913724cd52d"
+    },
+    {
+      "path": "internal/webui/assets/group-actions.js",
+      "bytes": 10230,
+      "sha256": "8dedcc25de76136d5abe336ba08daec25ea2090de47fe35a2b7752d9949dbe79"
+    },
+    {
+      "path": "internal/webui/assets/image-cache.js",
+      "bytes": 14769,
+      "sha256": "c111b9b809e6b63c6b3908f58539b6e31d9bf4b8644db3e4c8ccade5f3291427"
+    },
+    {
+      "path": "internal/webui/assets/image-gallery.js",
+      "bytes": 8275,
+      "sha256": "56555e6ce8fb426d08d69315cf7805a6f60d0dd547b88735b342c9897d351b32"
+    },
+    {
+      "path": "internal/webui/assets/image-limit-settings.js",
+      "bytes": 5730,
+      "sha256": "d210eda032d2afeb326348007e7fe0d3e68699d46fb50923e7701b9541d1c0d3"
+    },
+    {
+      "path": "internal/webui/assets/image-limit.js",
+      "bytes": 3202,
+      "sha256": "b712c496647fdfe405f76728f92c6f37dce2f385be5ee3c2b7ad12b915c0da69"
+    },
+    {
+      "path": "internal/webui/assets/image-zoom.js",
+      "bytes": 5430,
+      "sha256": "a0c20387a7e54a7614543ac28e727ceb36a2461d8dde37a8d273a1b9e278317d"
+    },
+    {
+      "path": "internal/webui/assets/index.html",
+      "bytes": 80673,
+      "sha256": "84d85574f1607f4da41be35cf0426e0d81263f2ceebfc8c834ba46e877fdb013"
+    },
+    {
+      "path": "internal/webui/assets/integrations.js",
+      "bytes": 20033,
+      "sha256": "2511db3903253f0fa35edd3e1872fa58d4d9044af1ecdffdee382c08cd6ea909"
+    },
+    {
+      "path": "internal/webui/assets/link-preview-settings.js",
+      "bytes": 3669,
+      "sha256": "7c0e11fcd6dcc6613b5144eb79f22d98d07dd0ddfdbc1059b86a8b00f7c860cf"
+    },
+    {
+      "path": "internal/webui/assets/link-preview.js",
+      "bytes": 7640,
+      "sha256": "5d416273d2b5d947c02ad38993fa6fec93d72b084f2dec6ba8fb5a1c652a402a"
+    },
+    {
+      "path": "internal/webui/assets/local-ai.js",
+      "bytes": 7514,
+      "sha256": "31ae9fde892552a3be9c532a1570d535db367513b3c32f445e49439c815dc349"
+    },
+    {
+      "path": "internal/webui/assets/local-gate.js",
+      "bytes": 6175,
+      "sha256": "ca5964b82fb1eda334a17183f58241286ae9cd9f801312884dfaa28b03732514"
+    },
+    {
+      "path": "internal/webui/assets/local-lock.js",
+      "bytes": 4984,
+      "sha256": "d3af71de22f07bc10fb92f4deeaab22540fe49ecec4ce8b01ab032b936debe11"
+    },
+    {
+      "path": "internal/webui/assets/lock-worker.js",
+      "bytes": 4179,
+      "sha256": "0aec29964f30b318b48a868ab3072655fbc2d60e92f73257b9b1e03e4610ee7a"
+    },
+    {
+      "path": "internal/webui/assets/marked-v18.4.0.LICENSE.txt",
+      "bytes": 2942,
+      "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+    },
+    {
+      "path": "internal/webui/assets/marked-v18.4.0.NOTICE.txt",
+      "bytes": 513,
+      "sha256": "42fd8f8760fde355f72773b4833b6c6a092b7ef5c9c7aa8b1586bdd6cf783eb4"
+    },
+    {
+      "path": "internal/webui/assets/marked-v18.4.0.umd.js",
+      "bytes": 57464,
+      "sha256": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc"
+    },
+    {
+      "path": "internal/webui/assets/media-preview.js",
+      "bytes": 15207,
+      "sha256": "e8c6005d3e16e20a1d15f753bce1e6596c7161954c70a3be6460b18b76b7c435"
+    },
+    {
+      "path": "internal/webui/assets/message-context.js",
+      "bytes": 7120,
+      "sha256": "c0108a7d3104e986de91b365264ad17a87bd25b94d27ef39ad91f831b3c32ec4"
+    },
+    {
+      "path": "internal/webui/assets/message-edit-history.js",
+      "bytes": 4913,
+      "sha256": "3cf6c3a2afbd3a79793094c92c134e3bae77881d9d001b1d30adce6810960100"
+    },
+    {
+      "path": "internal/webui/assets/message-forward.js",
+      "bytes": 14274,
+      "sha256": "0e74eed63e7e5d8d02a8eaada439b62746d855dd420e9fd3be0f863132383c4b"
+    },
+    {
+      "path": "internal/webui/assets/message-results.js",
+      "bytes": 3270,
+      "sha256": "2137b527529bcf6dbad359a0d1d7488493c7cfac739485fdd1190f7e110f1d83"
+    },
+    {
+      "path": "internal/webui/assets/notifications.js",
+      "bytes": 19002,
+      "sha256": "dd29a6d0d7f9b7dc3977650ed5f186c5b19ffaf4aa583a2243b0757ce4c3fa6c"
+    },
+    {
+      "path": "internal/webui/assets/photo-crop.js",
+      "bytes": 7629,
+      "sha256": "76232d078c95be619cab4e35a3beef7f661f79c2887f92003672fedf9396628a"
+    },
+    {
+      "path": "internal/webui/assets/preferences.js",
+      "bytes": 3628,
+      "sha256": "49e1800096ec891c5b4bd72c4809b1ebf1e9a8ef874ecdf21aafb13c0de39202"
+    },
+    {
+      "path": "internal/webui/assets/preview-bytes.js",
+      "bytes": 836,
+      "sha256": "0c906593532cfe6708ffcd5052581c2dee30ad0d6e489e81dec4f76d6ae89918"
+    },
+    {
+      "path": "internal/webui/assets/profile-settings.js",
+      "bytes": 15849,
+      "sha256": "ee18f28d46a4f2697690a4b8b9cec55c266c1a41488da6097910a434a0f09f9e"
+    },
+    {
+      "path": "internal/webui/assets/qrcodegen-LICENSE.txt",
+      "bytes": 1373,
+      "sha256": "1a2e6a0fbddc07e5c6f22cab24d013b1acd08563b95976134f66761177f4e0a3"
+    },
+    {
+      "path": "internal/webui/assets/qrcodegen-v1.8.0-es6.js",
+      "bytes": 45336,
+      "sha256": "6a1116192ed1dd67fa1bf31e77f5817103d71c23bbac24c382e698b7668bdd01"
+    },
+    {
+      "path": "internal/webui/assets/raster-header.js",
+      "bytes": 851,
+      "sha256": "139b1dcfa34747d9b1d0e9787e004efbc7e7e2dd6e9fc6ba2f731a94d3daf101"
+    },
+    {
+      "path": "internal/webui/assets/reply-quote.js",
+      "bytes": 6825,
+      "sha256": "5ab1aaf38189a698cb247c7c8ca7408234f1b883ed0efcb82e5b09666f33f14c"
+    },
+    {
+      "path": "internal/webui/assets/result-pages.js",
+      "bytes": 4245,
+      "sha256": "2dd44730181bb9ee16fa336495f108481173cb7999cdc458bfe8ea796ad8d0e6"
+    },
+    {
+      "path": "internal/webui/assets/search.js",
+      "bytes": 6181,
+      "sha256": "b715e39892c94e167ed7703b8ca4e5650488b48814749d3041d3d84bfe715a57"
+    },
+    {
+      "path": "internal/webui/assets/selection-actions.js",
+      "bytes": 12094,
+      "sha256": "cfb9e5b1ebe9317df2557608936e745e24041a192cbcc6c472490d5994e41ba2"
+    },
+    {
+      "path": "internal/webui/assets/sender-runs.js",
+      "bytes": 8201,
+      "sha256": "b6927fdcce3714f61ee1b2659006b7c7ea3ccdde423d92710058ffdbf254f60e"
+    },
+    {
+      "path": "internal/webui/assets/server-storage.css",
+      "bytes": 3963,
+      "sha256": "8bde15bfe08cb5f055a013e2de07134fb81688dfb46c32e6fbfa75dc1780fd0a"
+    },
+    {
+      "path": "internal/webui/assets/server-storage.js",
+      "bytes": 7137,
+      "sha256": "6d59b87c0851dd69debe69d43827ed7ed72e062929c4e1c8fc47701bc39a8ce7"
+    },
+    {
+      "path": "internal/webui/assets/settings-layout.css",
+      "bytes": 8599,
+      "sha256": "95ccc478ac1d8aa5b91d9d5d4277d1ccfd33587753e46ad18a765377222f71e5"
+    },
+    {
+      "path": "internal/webui/assets/settings.css",
+      "bytes": 6843,
+      "sha256": "6f7bd14540e8bc43382511fb941ea20e7391403f2804b6648d788e1fa603487c"
+    },
+    {
+      "path": "internal/webui/assets/site-preview.js",
+      "bytes": 10826,
+      "sha256": "3b3c8f77d51a01c80167e6c651c5988a31f16f262339ddd64c2ce455aba55eb2"
+    },
+    {
+      "path": "internal/webui/assets/tabler-icons-LICENSE.txt",
+      "bytes": 1126,
+      "sha256": "b0a7ebe0f4219b288912315732ee8073598a1f141cf9bc3035a6ff60625f1f28"
+    },
+    {
+      "path": "internal/webui/assets/tags.js",
+      "bytes": 42353,
+      "sha256": "05559a0285654cd715ec44388bd40f3f5faea84d1df802cc4dbdb5c6aad51ee4"
+    },
+    {
+      "path": "internal/webui/assets/theme-boot.js",
+      "bytes": 919,
+      "sha256": "5ea9b772d578abe5474f66c5c08dd80ec031976c79290f1e50e1b1da4515a924"
+    },
+    {
+      "path": "internal/webui/assets/theme.css",
+      "bytes": 2309,
+      "sha256": "a551f83a5c26c671c6b322379916c8b37a59f04dc3d9b6e4db9ba9820ab79f7f"
+    },
+    {
+      "path": "internal/webui/assets/timeline-example.css",
+      "bytes": 1077,
+      "sha256": "75483fc6359efeeb9e685e67deabaf8d4a13c14c698c88121c36a2ccea4da1e8"
+    },
+    {
+      "path": "internal/webui/assets/timeline-example.js",
+      "bytes": 2514,
+      "sha256": "094bcf52418d6b82894b96bb28dca6e969306a45f0b05a9c4fa58d8a17215552"
+    },
+    {
+      "path": "internal/webui/assets/timeline-filter.js",
+      "bytes": 9900,
+      "sha256": "47f8d40610b71a3f0e87d2625dec5aef31dec1bfe48440075bb6ba00b42cb15f"
+    },
+    {
+      "path": "internal/webui/assets/timeline-interactions.js",
+      "bytes": 23973,
+      "sha256": "cb6ce192d70f62af3b85a6f17e56936dce9b83368c6ebdb9813aaeaa5d87d4c7"
+    },
+    {
+      "path": "internal/webui/assets/timeline-pager.js",
+      "bytes": 7721,
+      "sha256": "c4c62fe8cd1be5ec49f7d7a47b5bdf78a393f20822386fe01e21a6d69dc5bebc"
+    },
+    {
+      "path": "internal/webui/assets/timeline-virtualizer.js",
+      "bytes": 9582,
+      "sha256": "a2c1f098a7edd03680919e2b3b70bb78924c4e45a8db5cb1c54df0eec69bcf0e"
+    },
+    {
+      "path": "internal/webui/assets/timelines.js",
+      "bytes": 26498,
+      "sha256": "4161849893a78a7520c2675e723dabd1adf6d61773ea36a81004f87ea905d524"
+    },
+    {
+      "path": "internal/webui/assets/transfer.js",
+      "bytes": 2979,
+      "sha256": "ef40426bd5d94e84dea847018d66f98c4d64939c39ebde1b8413560a5f6303bf"
+    },
+    {
+      "path": "internal/webui/assets/turn-activity.css",
+      "bytes": 2358,
+      "sha256": "349b01e960715964b4e98a0ec15d9faf013e1219e25b39ce4391e7675b3005c7"
+    },
+    {
+      "path": "internal/webui/assets/turn-activity.js",
+      "bytes": 7635,
+      "sha256": "5a1f4283776b18b36ae41394187b3af2ffd1e5de35e879b06fdc9dd150cc2c2e"
+    },
+    {
+      "path": "internal/webui/assets/voice-recorder.js",
+      "bytes": 6017,
+      "sha256": "9d9df6333fb29b69080fc86c83ed41f30c3ee0a96ddf013a5eb0fdce5c129e9d"
+    }
+  ]
+}

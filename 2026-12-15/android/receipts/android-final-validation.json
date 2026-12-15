@@ -1,0 +1,637 @@
+{
+  "source": {
+    "commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+    "android_tree": "76a97042a5d740a6107142c5fbe8979df49b86f8",
+    "integration": "main",
+    "manifest_sha256": "da386ccfe0922623ee29e9ab3000e6a97ffe4676809d3eb130ec43cdc361162e",
+    "verified_source_files": 194,
+    "verified_after_build": true
+  },
+  "environment": {
+    "ubuntu": "24.04.3",
+    "ubuntu_sha256": "6bc2cde3930ad088b3bb46fa45279e96d25bc3810f209850ecbe4722711874f9",
+    "jdk": "Temurin 21.0.13.1+2",
+    "jdk_sha256": "bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e",
+    "android_commandlinetools": "20.0 / commandlinetools-linux-14742923_latest.zip",
+    "android_commandlinetools_sha1": "48833c34b761c10cb20bcd16582129395d121b27",
+    "platform": "android-37.0 revision 2",
+    "build_tools": "37.0.0",
+    "agp": "9.4.1",
+    "aapt2": "9.4.1-15978811",
+    "aapt2_archive_sha1": "6ad07b566daaefa1c2721255637ec137c93580a6",
+    "aapt2_binary_sha256": "7f0587c898f8401986b9c32385fb25d1ecea1e9007907376215f30f99c4894a9",
+    "platform_tools": "37.0.3"
+  },
+  "command": "./gradlew --no-daemon --max-workers=1 -Pandroid.aapt2FromMavenOverride=<verified same-pinned aapt2> :app:testDebugUnitTest :app:lintRelease :app:assembleRelease",
+  "java_tool_options": "-XX:ActiveProcessorCount=2",
+  "renderer": "Robolectric 4.18.1 / SDK 36 / Native Graphics / production Composer and native EditText / w1000dp-h1400dp-mdpi",
+  "tests": {
+    "totals": {
+      "tests": 405,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "composer": {
+      "suite": "com.max1874.ferry.ComposerLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "suite": "com.max1874.ferry.ActionMenuIconsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.AgentCommandsTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.AgentNotificationsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.AgentProgressTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.CameraFilesTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ComposerDraftStoreTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ComposerDraftViewModelTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ComposerLayoutTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.DroppedFileTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ExportManagerTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryCipherTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryClientTest",
+        "tests": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryComponentsUiTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryJsonTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryThemeTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FerryViewModelTest",
+        "tests": 108,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.FileTransferTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.GalleryImageCacheTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.GalleryReadPriorityTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ImageLimitSettingsTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ImagePreviewCacheTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ImageReadLaneTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ImageZoomTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.InlinePreviewOrientationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.IntegrationTokensTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.JumpToLatestTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.LastTimelineTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.LocalLockTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.MessageForwardTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.MessageMarkdownTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.NativeExpiryContractTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.NativeFilterContractTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.NativeTagsContractTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.NotificationsTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.PhotoCropTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.PlaybackMediaTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.PreviewDismissalTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.PreviewMemoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.RepliesTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ResultMessageActionsTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ResultMessageActionsUiTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.RowRecompositionTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.SelectionActionsUiTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.SenderRunsTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ServerEndpointTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.SiteLinkTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.SystemDownloadsTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TextHistoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.ThemeReviewUiTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimeDisplayTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimeZoneSettingsTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimeZoneTimelineTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimeZoneViewModelTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimelineMuteTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.TimelineRowsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.max1874.ferry.YouTubeThumbnailTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "lint": {
+    "severities": {
+      "Error": 0,
+      "Fatal": 0,
+      "Warning": 42,
+      "Hint": 2
+    },
+    "issue_counts": {
+      "ExifInterface": 2,
+      "OldTargetApi": 1,
+      "AndroidGradlePluginVersion": 1,
+      "GradleDependency": 2,
+      "NewerVersionAvailable": 1,
+      "ModifierParameter": 1,
+      "AutoboxingStateCreation": 2,
+      "UnusedResources": 4,
+      "IconLauncherShape": 1,
+      "ViewConstructor": 1,
+      "UseKtx": 28
+    }
+  },
+  "apk": {
+    "path": "FerryDrop-1.0.3-compact-composer-2026-12-15.apk",
+    "bytes": 10544763,
+    "sha256": "c87d4817ca12c979c6cd6fad3d02884e850b70dd6faeb42d1da22f2529048fba",
+    "metadata": {
+      "name": "com.max1874.ferry",
+      "versionCode": "5",
+      "versionName": "1.0.3",
+      "platformBuildVersionName": "17",
+      "platformBuildVersionCode": "37",
+      "compileSdkVersion": "37",
+      "compileSdkVersionCodename": "17",
+      "debuggable": false,
+      "min_sdk": 26,
+      "target_sdk": 35
+    },
+    "signer_sha256": "0d44e94a13469014a1baa673152078b9026ae9f0ea565e33f30520588314b2c2",
+    "signature_schemes": {
+      "v1 scheme (JAR signing)": false,
+      "v2 scheme (APK Signature Scheme v2)": true,
+      "v3 scheme (APK Signature Scheme v3)": false,
+      "v3.1 scheme (APK Signature Scheme v3.1)": false,
+      "v3.2 scheme (APK Signature Scheme v3.2)": false,
+      "v4 scheme (APK Signature Scheme v4)": false
+    },
+    "alignment_verified": true,
+    "review_signing": true
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/android-composer-compact-light.png",
+      "bytes": 7787,
+      "sha256": "0fef6114fce91b184fde4f28a90487f5a5bb0ed0a99da0611e9cc56b1f70bed8",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "file": "screenshots/android-composer-compact-draft-light.png",
+      "bytes": 7506,
+      "sha256": "2abfb207dfc7e323ab64bc25e4992b8220db93f1a97bf2da559a4fe022fbde9f",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "file": "screenshots/android-composer-expanded-light.png",
+      "bytes": 11776,
+      "sha256": "6be9488c5467b3e50244008ff10baf1f90e27b35d6369b02e66d401d517321b0",
+      "width_px": 360,
+      "height_px": 181
+    },
+    {
+      "file": "screenshots/android-composer-attachment-light.png",
+      "bytes": 16590,
+      "sha256": "6b48fdd0eb3467bd44a4cc6b55736bc70ab8518ddea30fac612374d26dfbd271",
+      "width_px": 360,
+      "height_px": 222
+    },
+    {
+      "file": "screenshots/android-composer-wide-light.png",
+      "bytes": 11996,
+      "sha256": "385db64f87ef6c96d6fcd4c4c499bbbfd21ba63b94743bb172c9203514cbf5f0",
+      "width_px": 800,
+      "height_px": 104
+    },
+    {
+      "file": "screenshots/android-composer-compact-dark.png",
+      "bytes": 7724,
+      "sha256": "dc9d94fff901b33294b9f497cec485cd31b033329fd6670226b3d7d44da62cb2",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "file": "screenshots/android-composer-compact-draft-dark.png",
+      "bytes": 7465,
+      "sha256": "e40d5e4fc1a6c4202caaed76e438fcb91b8a16f87b284c025afd4a95e1e585f7",
+      "width_px": 360,
+      "height_px": 104
+    },
+    {
+      "file": "screenshots/android-composer-expanded-dark.png",
+      "bytes": 11557,
+      "sha256": "4f8a2e7b771fb7048d8ce01273f1e3a5fc6dd9d0da7959b2f74cf1989cb60cf6",
+      "width_px": 360,
+      "height_px": 181
+    },
+    {
+      "file": "screenshots/android-composer-attachment-dark.png",
+      "bytes": 16693,
+      "sha256": "806178ee06c46d7cf54cdc0335ed53177f7fa4ad8736e7f232c66ef177048b13",
+      "width_px": 360,
+      "height_px": 222
+    },
+    {
+      "file": "screenshots/android-composer-wide-dark.png",
+      "bytes": 11963,
+      "sha256": "68c609a74016d3227384fa307498797b5524f9b6f2b8191997eca3ce8bf51532",
+      "width_px": 800,
+      "height_px": 104
+    }
+  ],
+  "composer_measurements": [
+    {
+      "theme": "light",
+      "viewport_dp": 360,
+      "compact_editor_px": 116,
+      "attachment_editor_px": 68,
+      "reclaimed_px": 48,
+      "compact": {
+        "font_size_px": 18,
+        "font_scale": 1,
+        "min_lines": 1,
+        "max_lines": 1,
+        "text": "",
+        "focused": false
+      }
+    },
+    {
+      "theme": "dark",
+      "viewport_dp": 360,
+      "compact_editor_px": 116,
+      "attachment_editor_px": 68,
+      "reclaimed_px": 48,
+      "compact": {
+        "font_size_px": 18,
+        "font_scale": 1,
+        "min_lines": 1,
+        "max_lines": 1,
+        "text": "",
+        "focused": false
+      }
+    }
+  ],
+  "log": "android-build.log",
+  "packaging_notice": "AGP packaged libandroidx.graphics.path.so as supplied after it could not strip symbols. The release APK debuggable flag and APK alignment are independently verified.",
+  "private_signing_material_removed": true,
+  "build_result": {
+    "status": "BUILD SUCCESSFUL",
+    "exit_code": 0,
+    "duration": "9m 2s",
+    "actionable_tasks": 79,
+    "executed_tasks": 52,
+    "up_to_date_tasks": 27,
+    "job": "job_c8ddd354ae1f414e9c54482dc476e9a3"
+  },
+  "limitations": [
+    "The APK uses a temporary review signing identity, not the project distribution key.",
+    "Robolectric Native Graphics captures and JVM/integration tests do not establish physical-device or end-to-end LAN acceptance.",
+    "At 360dp with an attachment, the native 68px field clips the Message hint to Mess; the underlying hint remains Message. Without Send, the 116px field shows the complete hint."
+  ],
+  "keyboard_trace": {
+    "steps": [
+      {
+        "step": 1,
+        "action": "leading",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 2,
+        "action": "Camera",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 3,
+        "action": "Record voice message",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      },
+      {
+        "step": 4,
+        "action": "Send",
+        "editor_focused": false,
+        "draft": "Send using the keyboard"
+      }
+    ],
+    "confirmed_sends": 1,
+    "final_draft": ""
+  }
+}

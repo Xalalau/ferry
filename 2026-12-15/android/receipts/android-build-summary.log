@@ -1,0 +1,13 @@
+Source: 44a6d65211e77ddb7fd670b84a3da77fa3a18732
+Android tree: 76a97042a5d740a6107142c5fbe8979df49b86f8
+Command: ./gradlew --no-daemon --max-workers=1 -Pandroid.aapt2FromMavenOverride=<verified same-pinned aapt2> :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2
+WARNING: The option setting 'android.aapt2FromMavenOverride=/root/ferry-build-env/aapt2' is experimental.
+> Task :app:testDebugUnitTest
+> Task :app:lintRelease
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+> Task :app:assembleRelease
+BUILD SUCCESSFUL in 9m 2s
+79 actionable tasks: 52 executed, 27 up-to-date
+JUnit: 405 tests, 0 failures, 0 errors, 0 skipped.
+Lint: 0 errors, 0 fatal, 42 warnings, 2 hints.

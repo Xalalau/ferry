@@ -1,0 +1,508 @@
+{
+  "source_commit": "44a6d65211e77ddb7fd670b84a3da77fa3a18732",
+  "severities": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 42,
+    "Hint": 2
+  },
+  "issue_counts": {
+    "ExifInterface": 2,
+    "OldTargetApi": 1,
+    "AndroidGradlePluginVersion": 1,
+    "GradleDependency": 2,
+    "NewerVersionAvailable": 1,
+    "ModifierParameter": 1,
+    "AutoboxingStateCreation": 2,
+    "UnusedResources": 4,
+    "IconLauncherShape": 1,
+    "ViewConstructor": 1,
+    "UseKtx": 28
+  },
+  "findings": [
+    {
+      "id": "ExifInterface",
+      "severity": "Warning",
+      "message": "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ProfilePhoto.kt",
+          "line": "9"
+        }
+      ]
+    },
+    {
+      "id": "ExifInterface",
+      "severity": "Warning",
+      "message": "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ProfilePhoto.kt",
+          "line": "79"
+        }
+      ]
+    },
+    {
+      "id": "OldTargetApi",
+      "severity": "Warning",
+      "message": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": "27"
+        }
+      ]
+    },
+    {
+      "id": "AndroidGradlePluginVersion",
+      "severity": "Warning",
+      "message": "A newer version of Gradle than 9.8.1 is available: 9.9.4",
+      "locations": [
+        {
+          "file": "android/gradle/wrapper/gradle-wrapper.properties",
+          "line": "4"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.11.0 is available: 2.11.1",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": "91"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.11.0 is available: 2.11.1",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": "92"
+        }
+      ]
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "severity": "Warning",
+      "message": "A newer version of org.json:json than 20260814 is available: 20261213",
+      "locations": [
+        {
+          "file": "android/app/build.gradle.kts",
+          "line": "112"
+        }
+      ]
+    },
+    {
+      "id": "ModifierParameter",
+      "severity": "Warning",
+      "message": "Optional Modifier parameter should have a default value of `Modifier`",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/LocalLockScreen.kt",
+          "line": "36"
+        }
+      ]
+    },
+    {
+      "id": "AutoboxingStateCreation",
+      "severity": "Hint",
+      "message": "Prefer `mutableIntStateOf` instead of `mutableStateOf`",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/FerryApp.kt",
+          "line": "323"
+        }
+      ]
+    },
+    {
+      "id": "AutoboxingStateCreation",
+      "severity": "Hint",
+      "message": "Prefer `mutableIntStateOf` instead of `mutableStateOf`",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/FerryApp.kt",
+          "line": "361"
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.raw.autolink_java_license` appears to be unused",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/raw/autolink_java_license.txt",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.raw.commonmark_java_license` appears to be unused",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/raw/commonmark_java_license.txt",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.raw.record_android_license` appears to be unused",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/raw/record_android_license.txt",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "UnusedResources",
+      "severity": "Warning",
+      "message": "The resource `R.raw.tabler_icons_license` appears to be unused",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/raw/tabler_icons_license.txt",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "IconLauncherShape",
+      "severity": "Warning",
+      "message": "Launcher icon used as round icon did not have a circular shape",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/drawable-nodpi/ferry_icon.png",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "ViewConstructor",
+      "severity": "Warning",
+      "message": "Custom view `PasteEditor` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/MessageInput.kt",
+          "line": "49"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ContentStore.kt",
+          "line": "72"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ContentStore.kt",
+          "line": "92"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ContentStore.kt",
+          "line": "96"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ContentStore.kt",
+          "line": "107"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ContentStore.kt",
+          "line": "111"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "29"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "35"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "94"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "103"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "106"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/CredentialStore.kt",
+          "line": "109"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ExportDialog.kt",
+          "line": "34"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `ViewGroup.isEmpty` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/MainActivity.kt",
+          "line": "114"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `Canvas.withClip` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/MessageInput.kt",
+          "line": "63"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX function `createBitmap` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/PhotoCrop.kt",
+          "line": "82"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX function `createBitmap` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/ProfilePhoto.kt",
+          "line": "54"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "29"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "34"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "36"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "41"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "61"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "93"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "97"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "102"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SafExport.kt",
+          "line": "106"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SystemDownloads.kt",
+          "line": "166"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SystemDownloads.kt",
+          "line": "175"
+        }
+      ]
+    },
+    {
+      "id": "UseKtx",
+      "severity": "Warning",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/com/max1874/ferry/SystemDownloads.kt",
+          "line": "216"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Web before and after
 
+> **Historical evidence — 2026-12-12.** This gallery predates the Send visibility and Message placeholder refinement. Its tests and screenshots belong to the source revisions below. See the [2026-12-15 review](../2026-12-15/README.md) for the current change.
+
 English | [简体中文](README.zh-Hans.md)
 
 Before: upstream ce377d0795f7665b83c8f5d5a668a06484d04855. After: f63aa276ce872b7deee84d60d201de327ccd61da. See each role manifest.json for capture hashes and measured geometry.

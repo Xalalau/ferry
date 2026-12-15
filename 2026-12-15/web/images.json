@@ -1,0 +1,62 @@
+[
+  {
+    "path": "2026-12-15/web/after/composer-dark-attachment.png",
+    "bytes": 34237,
+    "sha256": "c13ffe752a49d6c7d1b8fb314d3e0e854e61f4ee669c2c96e0a8bda1bc46733d"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-dark-compact.png",
+    "bytes": 30037,
+    "sha256": "0282a710f3c5d8ba44effa43ce3ea6f86c5105438eca1a02b9a84e6c730f1310"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-dark-expanded.png",
+    "bytes": 32853,
+    "sha256": "26805f31a892e7f1267927d3bf17c7f7508a2e1c92db0caf5f6223e5cdc56f98"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-dark-wide.png",
+    "bytes": 45367,
+    "sha256": "ed34d1ece86f2ebf25823dacc26bc373796fbfb0ea7e66b0cea7c189b2fc9f52"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-light-attachment.png",
+    "bytes": 33066,
+    "sha256": "edf8f76fac8fa6bed77034e2d7d383e049430e366ef5eca0bcc407fe5ccfc6e9"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-light-compact.png",
+    "bytes": 28975,
+    "sha256": "2607d9e45d3ae9309cbc78a4614cedb7a046c14697bf10f98914f819ee51cdfd"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-light-expanded.png",
+    "bytes": 31605,
+    "sha256": "f07d9a61cca3b3a09b6091b225e7f0dfaccdd14afd99d13a2f2af66757560a3b"
+  },
+  {
+    "path": "2026-12-15/web/after/composer-light-wide.png",
+    "bytes": 44468,
+    "sha256": "638a659316a669cb49e412f68a12717a48c17d5fe220c1e33c2eeff382ce7e05"
+  },
+  {
+    "path": "2026-12-15/web/before/composer-dark-resting-narrow.png",
+    "bytes": 32451,
+    "sha256": "ba5efb957778e344571c0463226ffa711dda5408820a0148df842df0922c60e8"
+  },
+  {
+    "path": "2026-12-15/web/before/composer-dark-wide.png",
+    "bytes": 45447,
+    "sha256": "5396696fa9c1b5d8fdd994bdc9f72b5a5b0111cb2f45824d7b5e1ac827c4a355"
+  },
+  {
+    "path": "2026-12-15/web/before/composer-light-resting-narrow.png",
+    "bytes": 31085,
+    "sha256": "ae5306d237717f34251279ed41b55f77b5afad56ae3518c3668ad758f0425f18"
+  },
+  {
+    "path": "2026-12-15/web/before/composer-light-wide.png",
+    "bytes": 44550,
+    "sha256": "186925ba6c8bb921e07b32bc84d761381a5fa5ef354473e8aab7ecdd43c48489"
+  }
+]
