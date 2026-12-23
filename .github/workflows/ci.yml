@@ -13,12 +13,16 @@ on:
         description: Published commit on the fork to verify
         required: true
         type: string
+      release_run:
+        description: Optional fork Release run with an APK built from the given commit
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
   ios:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 35
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -41,7 +45,7 @@ jobs:
           set -eo pipefail
           xcodebuild test -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests -parallel-testing-enabled NO \
+            -only-testing:FerryTests -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
             -derivedDataPath "$RUNNER_TEMP/FerryDerivedData" \
             | tee "$RUNNER_TEMP/tests.log" | grep -E 'warning:|error:|failed|passed|Executed|SUCCEEDED|Testing started'
       - name: Verify embedded Share Extension
@@ -53,6 +57,9 @@ jobs:
 
   android:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'android'
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -85,7 +92,17 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+      - name: Fetch the signed APK built for this exact source
+        if: inputs.release_run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ferry-release-${{ inputs.source }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
+          path: release
       - name: Share originals from a separate package and verify both timelines
+        env:
+          RELEASE_RUN: ${{ inputs.release_run }}
         run: bash harness/share-validation/run.sh
       - name: Emulator diagnostics
         if: failure()
@@ -101,7 +118,7 @@ jobs:
 
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer

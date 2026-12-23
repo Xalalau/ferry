@@ -18,12 +18,24 @@ trap 'kill "$emulator" 2>/dev/null || true' EXIT
 timeout 90 adb wait-for-device
 cd "$GITHUB_WORKSPACE/source"
 go build -o /tmp/ferry ./cmd/ferry
-(cd android && ./gradlew :app:assembleDebug --no-daemon --max-workers=2)
+if [[ -n "${RELEASE_RUN:-}" ]]; then
+    cd "$GITHUB_WORKSPACE/release"
+    sha256sum -c SHA256SUMS
+    apks=("$PWD"/*.apk)
+    [[ ${#apks[@]} == 1 ]]
+    apk="${apks[0]}"
+    "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" \
+      | grep -F 'Signer #1 certificate SHA-256 digest: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7'
+    sha256sum "$apk"
+else
+    (cd android && ./gradlew :app:assembleDebug --no-daemon --max-workers=2)
+    apk="$GITHUB_WORKSPACE/source/android/app/build/outputs/apk/debug/app-debug.apk"
+fi
 cd "$GITHUB_WORKSPACE/harness/share-validation"
 for i in {1..100}; do [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]] && break; sleep 2; done
 adb shell input keyevent 82
 for key in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$key" 0; done
-adb install "$GITHUB_WORKSPACE/source/android/app/build/outputs/apk/debug/app-debug.apk"
+adb install "$apk"
 (cd sender && bash build.sh)
 /tmp/ferry -data-dir /tmp/ferry-share-data >/tmp/server.log 2>&1 &
 server=$!
