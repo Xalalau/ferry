@@ -11,7 +11,8 @@ import Observation
     private(set) var timelines: [TimelineInfo] = []
     var selection: String?
     private(set) var queue: ShareQueue?
-    private(set) var attempted = false
+    private var destination: TimelineInfo?
+    var attempted: Bool { destination != nil }
     private(set) var error: String?
     private(set) var progress: UploadProgress?
     private var client: ShareClient?
@@ -67,9 +68,9 @@ import Observation
 
     func send() {
         guard !busy, let client, let selected = timelines.first(where: { $0.id == selection }),
-              queue?.isEmpty == false else { return }
+              destination == nil || destination == selected, queue?.isEmpty == false else { return }
         error = nil
-        attempted = true
+        destination = selected
         work = Task {
             defer { work = nil; progress = nil }
             var pendingReceipt = false
@@ -87,14 +88,14 @@ import Observation
                     let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file, validate: client.validate) {
                         [weak self] sent, total in
                         Task { @MainActor in
-                            guard let self, progress?.file == file.id else { return }
-                            progress?.record(sent: sent, of: total)
+                            guard let self, self.progress?.file == file.id else { return }
+                            self.progress?.record(sent: sent, of: total)
                         }
                     }
                     try queue?.confirm(receipt)
                     pendingReceipt = false
                 }
-                if queue?.downgraded == 0 { finish(true) }
+                if let queue, queue.downgraded == 0, !queue.expiryIgnored { finish(true) }
             } catch {
                 self.error = (Task.isCancelled ? "Send interrupted." : error.localizedDescription)
                     + (pendingReceipt ? " Check the timeline before retrying. This item may have arrived." : "")

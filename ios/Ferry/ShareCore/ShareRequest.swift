@@ -43,20 +43,25 @@ enum ShareRequest {
 
     private static func readText(_ provider: NSItemProvider, link: Bool) async throws -> String {
         let type = link ? UTType.url : UTType.plainText
-        return try await withCheckedThrowingContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: type.identifier, options: nil) { @Sendable item, error in
-                continuation.resume(with: Result {
-                    if let error { throw error }
-                    let value = (item as? String) ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
-                    if !link, let value { return value }
-                    if link, let url = (item as? URL) ?? value.flatMap({ URL(string: $0) }),
-                       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host != nil {
-                        return url.absoluteString
-                    }
-                    throw TransferIssue("This text or web link could not be read.")
-                })
+        let job = ProviderLoad<String>()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard job.install(continuation) else { return }
+                provider.loadItem(forTypeIdentifier: type.identifier, options: nil) { @Sendable item, error in
+                    job.complete(Result {
+                        try job.check()
+                        if let error { throw error }
+                        let value = (item as? String) ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
+                        if !link, let value { return value }
+                        if link, let url = (item as? URL) ?? value.flatMap({ URL(string: $0) }),
+                           let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host != nil {
+                            return url.absoluteString
+                        }
+                        throw TransferIssue("This text or web link could not be read.")
+                    })
+                }
             }
-        }
+        } onCancel: { job.cancel() }
     }
 }
 
@@ -67,11 +72,14 @@ struct ShareQueue {
     private(set) var text: String?
     private var receipts: Set<String> = []
     var confirmed: Int { receipts.count }
+    private let expiresIn: Int?
+    private(set) var expiryIgnored = false
     private(set) var downgraded = 0
     private(set) var bytesSent: Int64 = 0
     var isEmpty: Bool { files.isEmpty && text == nil }
 
     init(_ request: ShareRequest, expiresIn: Int?) {
+        self.expiresIn = expiresIn
         switch request {
         case .text(let value): text = value
         case .files(let selection):
@@ -101,6 +109,7 @@ struct ShareQueue {
         } else {
             throw FerryClientError.invalidResponse
         }
+        if expiresIn != nil, MessageExpiry.instant(receipt.expires_at) == nil { expiryIgnored = true }
         receipts.insert(receipt.id)
     }
 }
@@ -112,6 +121,7 @@ nonisolated struct ShareReceipt: Decodable {
     let kind: String
     let text: String?
     let file: File?
+    let expires_at: String?
 }
 
 struct ShareClient: FileUploading {

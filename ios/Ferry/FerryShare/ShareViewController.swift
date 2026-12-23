@@ -9,7 +9,11 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         guard let context = extensionContext else { return }
-        let providers = context.inputItems.compactMap { $0 as? NSExtensionItem }.flatMap { $0.attachments ?? [] }
+        let items = context.inputItems.compactMap { $0 as? NSExtensionItem }
+        var providers = items.flatMap { $0.attachments ?? [] }
+        if providers.isEmpty, items.count == 1, let text = items.first?.attributedContentText?.string {
+            providers = [NSItemProvider(object: text as NSString)]
+        }
         let model = ShareModel(providers: providers) { [weak self] sent in self?.finish(sent) }
         self.model = model
         let host = UIHostingController(rootView: ShareView(model: model))
@@ -96,6 +100,9 @@ private struct ShareView: View {
                     }
                     if queue.confirmed > 0 {
                         Text("Sent: \(queue.confirmed)")
+                    }
+                    if queue.expiryIgnored {
+                        Text(verbatim: MessageExpiry.ignored).foregroundStyle(FerryTheme.warningText)
                     }
                     if queue.downgraded > 0 {
                         Text("Photos sent as files: \(queue.downgraded). To keep larger photos as images, change Maximum image size in Settings → Timeline & sending.")

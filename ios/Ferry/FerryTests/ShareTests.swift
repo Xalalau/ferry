@@ -36,6 +36,10 @@ import XCTest
         XCTAssertEqual(model.queue?.confirmed, 1)
         XCTAssertEqual(model.queue?.files.map(\.name), ["camera.png"])
         XCTAssertEqual(ShareProtocol.posts.count, 2)
+        model.selection = "default"
+        model.send()
+        XCTAssertNil(model.work, "A partial send must keep its destination")
+        model.selection = ShareProtocol.destination
         model.send()
         await model.work?.value
         XCTAssertTrue(completed)
@@ -95,6 +99,24 @@ import XCTest
         await model.work?.value
         XCTAssertNotNil(model.error)
         XCTAssertTrue(ShareProtocol.posts.isEmpty)
+    }
+
+    func testSharedTextPreservesWhitespaceAndWarnsAboutUnconfirmedExpiry() async throws {
+        let settings = try TransferFile()
+        let value = "  receipt  "
+        let provider = NSItemProvider(object: value as NSString)
+        let model = try share([provider], settings: settings) { _ in XCTFail("Keep the expiry warning visible") }
+        defer { model.stop(); withExtendedLifetime(settings) {} }
+        model.start()
+        await model.work?.value
+        XCTAssertEqual(model.queue?.text, value)
+        model.selection = "default"
+        model.send()
+        await model.work?.value
+        XCTAssertNil(model.error)
+        XCTAssertEqual(model.queue?.isEmpty, true)
+        XCTAssertEqual(model.queue?.expiryIgnored, true)
+        XCTAssertEqual(ShareProtocol.posts.map(\.url?.path), ["/api/v1/messages/text"])
     }
 
     func testBatchLimitsAndTextBoundaries() async throws {
@@ -160,13 +182,19 @@ private final class ShareProtocol: URLProtocol, @unchecked Sendable {
             {"timelines":[{"id":"default","name":"Default"},{"id":"\(Self.destination)","name":"Receipts"},
                 {"id":"\(Self.agent)","name":"Agent","protected":true}]}
             """
+        case "/api/v1/messages/text":
+            Self.posts.append(request)
+            status = 201
+            body = """
+            {"id":"\(Self.destination)","kind":"text","sequence":1,"text":"  receipt  "}
+            """
         default:
             Self.posts.append(request)
             let n = Self.posts.count
             status = n == 2 ? 503 : 201
             let id = String(repeating: String(n), count: 32)
             body = """
-            {"id":"\(id)","kind":"file","sequence":\(n),"file":{"size":\(n == 1 ? 2 : 3)}}
+            {"id":"\(id)","kind":"file","sequence":\(n),"expires_at":"2031-01-01T00:00:00Z","file":{"size":\(n == 1 ? 2 : 3)}}
             """
         }
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
