@@ -19,7 +19,7 @@
 
 1. **CI 构建候选。** 用 `gh workflow run ci.yml --ref main` 在 `main` 上手动启动 CI。它的 `image` job 会一次构建两个架构，检查本地 registry 和 OCI 归档里是同一个索引摘要，通过 `compose.yaml` 分别启动两个架构，让设备、文字、文件和密码挺过一次重启，并把源码构建的部署切换到镜像而不丢数据。它上传 `ferry-candidate`：OCI 归档、部署包、`candidate.json`（提交、ref、run、摘要、平台）和 `SHA256SUMS`。
 2. **版本文件已经写好版本号。** `compose.yaml` 和 `.env.example` 默认使用 `ghcr.io/max1874/ferry:<version>`，`scripts/check-repo.sh` 保证两者一致。选定候选之前，先用一个提交更新两者并加入发布说明。
-3. **在下方清单里记录验收证据**，并取得 Max 的明确发布授权。
+3. **在下方发布记录里记录验收证据**；合入 `main` 本身就是发版授权。
 4. **运行 workflow**，传入版本号和 `main` 上成功的 CI run：
 
    ```bash
@@ -29,7 +29,7 @@
    以下条件任一不满足，workflow 就会拒绝继续：该 run 是 `main` 上成功的 `CI` run（手动启动的，或 2026-09-15 之前由推送触发的）；它的提交仍在 `main` 上；该版本还没有 Release 或标签；产物校验值和摘要与记录一致；部署包指向所请求的镜像。它不重新构建，直接推送归档里的镜像并保留摘要，然后重新读取 registry 里的摘要。该版本已经以不同摘要存在时拒绝，不会覆盖；摘要相同则允许重跑继续。
 5. **仅首次发布：把包设为公开。** GitHub 新建的容器包默认是私有的。这时 workflow 会在匿名拉取一步失败，并给出包设置页的链接。把包设为 Public 后重跑 workflow。
 6. **匿名拉取。** workflow 使用空的 Docker 客户端配置，按标签拉取两个架构，确认都解析到发布的摘要，并在每个架构上跑一遍容器旅程。
-7. **Release 草稿。** workflow 在候选提交上创建 `v<version>` 的 Release 草稿，附带 Compose 下载包、链接到中文说明的英文正文、镜像摘要和 CI run。发布之前附加已验收的 Android APK。发布草稿需要 Max 明确授权（可以授权代理代为发布），同时创建标签。
+7. **Release 草稿。** workflow 在候选提交上创建 `v<version>` 的 Release 草稿，附带 Compose 下载包、链接到中文说明的英文正文、镜像摘要和 CI run。发布之前附加已验收的 Android APK。发布草稿会创建标签。`main` 每次合入都按此发布，不再另行请求批准（Decided，Max，2026-12-19，见 `AGENTS.md`）。
 8. **把 README 指向新版本。** 发布之后，先确认镜像能匿名拉取、Compose 下载地址能访问，再修改中英文 README 里的版本号：下载命令、快速开始里提到的镜像，以及配置项表里 `FERRY_IMAGE` 的默认值。在此之前 README 继续指向上一个版本，绝不指向尚未发布的下载。
 9. **发布之后**，更新 `SECURITY.md`、`CONTRIBUTING.md` 及其中文版里关于受支持版本的表述。
 
@@ -97,6 +97,21 @@
 - **实测（2026-12-07）**：用发版分支构建的 Server 打开 v1.0.6 Server 写入的数据目录：32 条消息都在，1.0.6 上删除的消息仍不存在，文件下载逐字节一致。用 v1.0.6 构建的 FerryDrop iOS（即 App Store 1.0.2）在 iOS 模拟器中加入并收发文字；在其上覆盖安装 1.0.3 (4) 后保持连接，显示 Markdown 和发送者名字，并与 agent Chrome 中的 Web 互发文字和文件。
 - **实测（2026-12-07）**：`FerryDrop-1.0.3-5.apk`（SHA-256 `7d6a67333ac84091cbde05508df130f25b526856efc4aafa5385c64c83bf416f`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.2 (4) 相同）在真机 Android 上覆盖安装到 1.0.2 (4) 之上，保留了数据，连接发版分支的局域网 Server，收发文字，并把 Web 发来的文件逐字节一致地保存到 Downloads/Ferry。从手机拉回的 APK 和发布的下载与它逐字节一致。
 - **实测（2026-12-07）**：维护者自己的部署在 `scripts/ferry-data.sh` 备份后，从本地构建的 `36703f0` 换到 `ghcr.io/max1874/ferry:1.0.7`，沿用同一个数据卷；容器报告 revision `fc1e934a`，升级前后都是 34 条消息、13 台设备、23 个文件，现在位于 Default 时间线。App Review 演示服务器以同样方式从 1.0.6 升到 1.0.7。
+
+## 1.0.8 记录
+
+- **实测（2026-12-18）**：`v1.0.8` 指向 `c6d1474760f29015f6b3412ca37146df292151c1`，由 agent 在 Max 明确授权（“发版吧”，全平台，Server 先）后发布。[CI 50084608279](https://github.com/max1874/ferry/actions/runs/50084608279) 第四次尝试六个 job 全部通过：前三次 iOS job 因为分不到托管的 `macos-26` runner（“capacity constraints”）被取消，几次之间代码没有变化。[Release 50106386467](https://github.com/max1874/ferry/actions/runs/50106386467) 以 `sha256:d4dcb8772c0854914cd6274bcc92c2f4401df8a387f1d4f4d1bdd77398dc9714` 发布候选；registry 列出 `linux/amd64` 和 `linux/arm64`，Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.8`。
+- **实测（2026-12-17）**：用发版分支构建的 Server 打开 v1.0.7 Server 写入的数据目录：文字、图片和文件都在，1.0.7 上删除的消息仍不存在，两个文件下载逐字节一致，图片生成了服务端缩略图。用 v1.0.7 构建的 FerryDrop iOS（即 App Store 1.0.3）在 iOS 模拟器中加入，显示历史并发送文字，Web 收到；在其上覆盖安装 1.0.4 (5) 后重启仍保持连接，经服务端缩略图显示图片并能发送文字。
+- **实测（2026-12-17）**：`FerryDrop-1.0.4-6.apk`（SHA-256 `7dc4053a85be1bbe96d9586c1171e6003523e8ea56a9543913e8d564b1baf610`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.3 (5) 相同）；发布的下载与它逐字节一致。**Decided（Max，2026-12-17）**：这个 APK 只凭 CI（构建和单元测试）发布，没有做真机检查。
+- **实测（2026-12-18）**：FerryDrop iOS 1.0.4 (5) 在没有演示服务器的情况下提交 App Review；这次发布没有升级维护者自己的部署和审核演示服务器。
+- **实测（2026-12-19）**：维护者自己的部署还在 1.0.7 时，装了 FerryDrop iOS 1.0.4 的手机把时间线上所有图片都显示成文件卡片，因为 1.0.4 只读服务端缩略图，而 1.0.7 不提供。升级前，1.0.7 和 1.0.8 部署包里的 `scripts/ferry-data.sh backup` 拒绝了这个数据卷（"unexpected archive entry: ./blobs/<id>.preview.jpg"）：它只接受 `.blob` 文件，而 Server 从 1.0.7 起还会把 HEIC 渲染图、从 1.0.8 起还会把缩略图写进 `blobs/`。把脚本改成接受 Server 在那里拥有的文件名后，备份成功，部署在同一个数据卷上换到 `ghcr.io/max1874/ferry:1.0.8`；容器报告 revision `c6d14747`，升级前后都是 50 条消息、15 个设备、38 个文件。在带有修复后脚本的版本发布之前，看过 HEIC 或缩略图的部署者无法用部署包自带的脚本备份。
+
+## 1.0.9 记录
+
+- **实测（2026-12-19）**：`v1.0.9` 指向 `0c76c4549d51af56b3618940c50f53ebf04606bf`，是“每次合入即发版”规则（#118）下发布的第一个版本，包含 #115、#116 和 #117。[CI 50503970669](https://github.com/max1874/ferry/actions/runs/50503970669) 六个 job 全部通过；[release 50505076880](https://github.com/max1874/ferry/actions/runs/50505076880) 以 `sha256:f5f93b6e3dba3132b4e41c1cbc63f7747968dbfb7c94f7529bf65f11d2b9b662` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.9`。
+- **实测（2026-12-19）**：`FerryDrop-1.0.5-7.apk`（SHA-256 `a4a4b21d43911561903bee46f027758d763ac49e9d9dfe6b1214e4a4edd1171c`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.4 (6) 相同）从发布提交构建；已发布的下载与它逐字节一致。只经过 CI 检查，没有装到手机上验证。
+- **实测（2026-12-19）**：FerryDrop iOS 1.0.5 (6) 从发布提交构建并提交审核（`WAITING_FOR_REVIEW`，过审自动上架），审核备注部署 1.0.9 的 Compose 部署包。前两次上传因这台机器网络上的上传工具 TLS 错误，安装包没有到达 App Store Connect；第三次上传同一个已校验的安装包成功。
+- **实测（2026-12-19）**：维护者自己的部署用 1.0.9 的脚本备份后，在同一个数据卷上从 1.0.8 换到 `ghcr.io/max1874/ferry:1.0.9`，容器报告 revision `0c76c454`。设备仍是 15 台；消息从 61 条变成 64 条、存储文件从 49 个变成 52 个，差额是备份和切换之间发送的三个文件。首次启动时，一次性任务 `image_previews_profiled` 删除了旧版本写下的 18 个缩略图和 14 个 HEIC 渲染图。在那台主机上拉镜像时，`ghcr.io` 多次返回 `EOF` 后才成功。
 
 ## 1.0.0 之后
 
