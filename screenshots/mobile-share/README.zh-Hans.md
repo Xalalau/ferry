@@ -17,3 +17,13 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 FERRY_SCREENSHOTS=/tmp/share-final ./gradlew :app:testDebugUnitTest --tests '*ShareScreenTest' --tests '*IncomingShareTest' --tests '*ShareViewModelTest'
 ```
+
+## Android 模拟器 · API 35
+
+[另一个应用](https://github.com/Xalalau/ferry/actions/runs/51211745837)向 FerryDrop 临时授予了读取模拟凭证和照片的权限。取消后两条时间线均为空。测试从 Receipts 下载 PDF，从 Default 下载 PNG，并与原件[逐字节比对](tests/android-emulator.txt)。服务器在测试环境本地运行，源代码版本为 [3e4e7328](https://github.com/Xalalau/ferry/commit/3e4e7328600c67dec06d2652d2125c27857edc73)。
+
+| 选择目标 | 凭证 | 照片 |
+| --- | --- | --- |
+| ![尚未选择目标](emulator/01-choose.png) | ![凭证发送到 Receipts](emulator/02-approve-pdf.png) | ![照片发送到 Default](emulator/02-approve-photo.png) |
+
+[凭证发送确认](emulator/03-confirmed-pdf.png) · [照片发送确认](emulator/03-confirmed-photo.png)

@@ -17,3 +17,13 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 FERRY_SCREENSHOTS=/tmp/share-final ./gradlew :app:testDebugUnitTest --tests '*ShareScreenTest' --tests '*IncomingShareTest' --tests '*ShareViewModelTest'
 ```
+
+## Android emulator · API 35
+
+A [separate sender app](https://github.com/Xalalau/ferry/actions/runs/51211745837) gave FerryDrop temporary read access to a synthetic receipt and photo. Cancel left both timelines empty. The test downloaded the PDF from Receipts and the PNG from Default and [verified the original bytes](tests/android-emulator.txt). The server ran locally on the runner. This run used commit [3e4e7328](https://github.com/Xalalau/ferry/commit/3e4e7328600c67dec06d2652d2125c27857edc73).
+
+| Choose | Receipt | Photo |
+| --- | --- | --- |
+| ![Review without a destination](emulator/01-choose.png) | ![Receipt to Receipts](emulator/02-approve-pdf.png) | ![Photo to Default](emulator/02-approve-photo.png) |
+
+[Receipt confirmation](emulator/03-confirmed-pdf.png) · [Photo confirmation](emulator/03-confirmed-photo.png)
