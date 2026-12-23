@@ -6,15 +6,20 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
 sdkmanager 'emulator' 'system-images;android-35;google_apis;x86_64'
+export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+adb start-server
 echo no | avdmanager create avd -n sharetest -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
-"$emu" -avd sharetest -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 2560 >/tmp/emulator.log 2>&1 &
+"$emu" -list-avds | grep -Fx sharetest
+"$emu" -avd sharetest -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 2 -memory 2560 >/tmp/emulator.log 2>&1 &
 emulator=$!
 trap 'kill "$emulator" 2>/dev/null || true' EXIT
+timeout 90 adb wait-for-device
 cd "$GITHUB_WORKSPACE/source"
 go build -o /tmp/ferry ./cmd/ferry
 (cd android && ./gradlew :app:assembleDebug --no-daemon --max-workers=2)
 cd "$GITHUB_WORKSPACE/harness/share-validation"
-timeout 90 adb wait-for-device
 for i in {1..100}; do [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]] && break; sleep 2; done
 adb shell input keyevent 82
 for key in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$key" 0; done
@@ -22,6 +27,6 @@ adb install "$GITHUB_WORKSPACE/source/android/app/build/outputs/apk/debug/app-de
 (cd sender && bash build.sh)
 /tmp/ferry -data-dir /tmp/ferry-share-data >/tmp/server.log 2>&1 &
 server=$!
-trap 'kill "$emulator" "$server" 2>/dev/null || true' EXIT
+trap 'timeout 5 adb logcat -d -s AndroidRuntime:E | tail -50 || true; kill "$emulator" "$server" 2>/dev/null || true' EXIT
 for i in {1..20}; do curl -fsS http://127.0.0.1:8080/ -o /dev/null && break; sleep 1; done
 python3 -u journey.py 2>&1 | tee /tmp/share-evidence/android.log
