@@ -4,6 +4,7 @@ import Observation
 @MainActor @Observable final class ShareModel {
     private let providers: [NSItemProvider]
     private let session: URLSession
+    private let store: ShareConnectionStore
     let finish: (Bool) -> Void
     private(set) var connection: ShareConnection?
     private(set) var needsPassword = false
@@ -14,13 +15,14 @@ import Observation
     private(set) var error: String?
     private(set) var progress: UploadProgress?
     private var client: ShareClient?
-    private var work: Task<Void, Never>?
+    private(set) var work: Task<Void, Never>?
     var busy: Bool { work != nil }
 
-    init(providers: [NSItemProvider], finish: @escaping (Bool) -> Void) {
+    init(providers: [NSItemProvider], store: ShareConnectionStore = ShareConnectionStore(),
+         config: URLSessionConfiguration = .ephemeral, finish: @escaping (Bool) -> Void) {
+        self.store = store
         self.providers = providers
         self.finish = finish
-        let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
         config.httpCookieStorage = nil
         config.urlCredentialStorage = nil
@@ -28,9 +30,9 @@ import Observation
     }
 
     func start() {
-        guard !busy else { return }
+        guard !busy, queue == nil else { return }
         do {
-            let current = try ShareConnection.load()
+            let current = try ShareConnection.load(from: store.file)
             connection = current
             error = nil
             needsPassword = !current.lockRecord.isEmpty
@@ -49,7 +51,7 @@ import Observation
                     try Task.checkCancellation()
                     needsPassword = false
                 }
-                let client = try ShareClient(connection: connection, session: session)
+                let client = try ShareClient(connection: connection, session: session, store: store)
                 let limit = try await client.fileLimit()
                 let timelines = try await client.catalog()
                 let request = try await ShareRequest.load(providers, limit: limit)
@@ -82,7 +84,7 @@ import Observation
                     try client.validate()
                     progress = queue?.progress(for: file)
                     pendingReceipt = true
-                    let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file) {
+                    let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file, validate: client.validate) {
                         [weak self] sent, total in
                         Task { @MainActor in
                             guard let self, progress?.file == file.id else { return }

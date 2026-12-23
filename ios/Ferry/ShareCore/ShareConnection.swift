@@ -35,10 +35,16 @@ struct ShareConnection: Codable, Equatable {
               record.lockRecord.isEmpty || record.lockRecord.count == 48 else { throw unavailable }
         return record
     }
+}
 
-    func token(credentials: CredentialStoring = KeychainCredentialStore(), file: URL? = location) throws -> String {
-        guard try Self.load(from: file) == self else { throw Self.changed }
-        guard let token = try credentials.token(for: origin), !token.isEmpty else { throw Self.unavailable }
+/// Re-read both stores before any write, including after a long multipart copy.
+struct ShareConnectionStore {
+    var file: URL? = ShareConnection.location
+    var credentials: CredentialStoring = KeychainCredentialStore()
+
+    func token(for connection: ShareConnection) throws -> String {
+        guard try ShareConnection.load(from: file) == connection else { throw ShareConnection.changed }
+        guard let token = try credentials.token(for: connection.origin), !token.isEmpty else { throw ShareConnection.unavailable }
         return token
     }
 }

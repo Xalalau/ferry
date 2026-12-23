@@ -13,11 +13,13 @@ extension FileUploading {
     }
 
     func upload<Receipt: Decodable>(endpoint: ServerEndpoint, token: String, file: SelectedFile,
+                                     validate: () throws -> Void = {},
                                      progress: @escaping @Sendable (Int64, Int64) -> Void) async throws -> Receipt {
         let boundary = "Ferry-\(UUID().uuidString)"
         let body = try await multipartBody(file, boundary: boundary)
         defer { withExtendedLifetime(body) {} }
         try Task.checkCancellation()
+        try validate()
         var request = ForegroundHTTP.request(endpoint.route(path: "/api/v1/messages/file"), token: token)
         request.timeoutInterval = 75
         request.httpMethod = "POST"

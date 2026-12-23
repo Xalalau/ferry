@@ -81,6 +81,7 @@ private struct ShareView: View {
                                 Text(verbatim: item.name).tag(Optional(item.id))
                             }
                         }
+                        .pickerStyle(.menu)
                         .disabled(model.busy || model.attempted)
                         if let expiry = model.connection?.expiresIn {
                             LabeledContent("Expires after", value: MessageExpiry.label(expiry))
@@ -123,7 +124,10 @@ private struct ShareView: View {
                     }
                 } else {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { model.finish(false) }
+                        Button("Cancel") {
+                            if model.busy && model.attempted { model.interrupt() }
+                            else { model.finish(false) }
+                        }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(model.attempted ? "Retry" : "Send") { model.send() }

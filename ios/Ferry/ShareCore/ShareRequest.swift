@@ -65,7 +65,8 @@ enum ShareRequest {
 struct ShareQueue {
     private(set) var files: [SelectedFile] = []
     private(set) var text: String?
-    private(set) var confirmed = 0
+    private var receipts: Set<String> = []
+    var confirmed: Int { receipts.count }
     private(set) var downgraded = 0
     private(set) var bytesSent: Int64 = 0
     var isEmpty: Bool { files.isEmpty && text == nil }
@@ -90,7 +91,7 @@ struct ShareQueue {
     }
 
     mutating func confirm(_ receipt: ShareReceipt) throws {
-        guard TimelineJSON.hex(receipt.id), receipt.sequence > 0 else { throw FerryClientError.invalidResponse }
+        guard TimelineJSON.hex(receipt.id), receipt.sequence > 0, !receipts.contains(receipt.id) else { throw FerryClientError.invalidResponse }
         if let first = files.first, receipt.kind == "file", let file = receipt.file, file.size == first.size {
             if first.mediaType.hasPrefix("image/"), file.presentation == "file" { downgraded += 1 }
             bytesSent += first.size
@@ -100,12 +101,12 @@ struct ShareQueue {
         } else {
             throw FerryClientError.invalidResponse
         }
-        confirmed += 1
+        receipts.insert(receipt.id)
     }
 }
 
 nonisolated struct ShareReceipt: Decodable {
-    struct File: Decodable { let size: Int64; let presentation: String? }
+    nonisolated struct File: Decodable { let size: Int64; let presentation: String? }
     let id: String
     let sequence: Int64
     let kind: String
@@ -116,19 +117,21 @@ nonisolated struct ShareReceipt: Decodable {
 struct ShareClient: FileUploading {
     let session: URLSession
     let connection: ShareConnection
+    let store: ShareConnectionStore
     let token: String
     let endpoint: ServerEndpoint
 
-    init(connection: ShareConnection, session: URLSession) throws {
+    init(connection: ShareConnection, session: URLSession, store: ShareConnectionStore) throws {
+        self.store = store
         self.connection = connection
         self.session = session
-        token = try connection.token()
+        token = try store.token(for: connection)
         endpoint = try ServerEndpoint(connection.origin)
     }
 
     func validate() throws {
         try Task.checkCancellation()
-        guard try connection.token() == token else { throw ShareConnection.changed }
+        guard try store.token(for: connection) == token else { throw ShareConnection.changed }
     }
 
     func fileLimit() async throws -> Int64 {
