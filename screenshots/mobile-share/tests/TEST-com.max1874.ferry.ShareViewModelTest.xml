@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.ShareViewModelTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:40:55.819Z" hostname="sandbox" time="3.024">
+  <properties/>
+  <testcase name="textShareDoesNotSendUntilConfirmed" classname="com.max1874.ferry.ShareViewModelTest" time="0.01"/>
+  <testcase name="changedDestinationNeverFallsBackToDefault" classname="com.max1874.ferry.ShareViewModelTest" time="0.004"/>
+  <testcase name="lockBlocksCatalogAndFileReadsUntilVerified" classname="com.max1874.ferry.ShareViewModelTest" time="2.985"/>
+  <testcase name="namedTimelineRequiresExplicitChoiceAndSendAndUsesReviewedBytesOnce" classname="com.max1874.ferry.ShareViewModelTest" time="0.007"/>
+  <testcase name="cancelStopsFollowingUploadsAndReleasesTheSnapshot" classname="com.max1874.ferry.ShareViewModelTest" time="0.004"/>
+  <testcase name="partialFailureReportsConfirmedCountAndNeverReplays" classname="com.max1874.ferry.ShareViewModelTest" time="0.003"/>
+  <testcase name="defaultExpiryIsReviewedAndMissingAcknowledgementStopsTheBatch" classname="com.max1874.ferry.ShareViewModelTest" time="0.003"/>
+  <testcase name="cancelledPreparationCannotPublishAReview" classname="com.max1874.ferry.ShareViewModelTest" time="0.002"/>
+  <testcase name="noConnectionAndReplacedCredentialCannotSend" classname="com.max1874.ferry.ShareViewModelTest" time="0.003"/>
+  <testcase name="oversizedUnknownLengthOrMissingFileRejectsWholeShare" classname="com.max1874.ferry.ShareViewModelTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

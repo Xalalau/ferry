@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.max1874.ferry.IncomingShareTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:40:43.768Z" hostname="sandbox" time="3.715">
+  <properties/>
+  <testcase name="rejectsUnsafeMissingOrExcessStreamsAsAUnit[28]" classname="com.max1874.ferry.IncomingShareTest" time="0.899"/>
+  <testcase name="multipleAndClipOnlyPreserveOrder[28]" classname="com.max1874.ferry.IncomingShareTest" time="0.016"/>
+  <testcase name="receiptUsesOnlyTheGrantedStreamAndIgnoresCaptionAndDestinationHints[28]" classname="com.max1874.ferry.IncomingShareTest" time="0.014"/>
+  <testcase name="textKeepsTheLiteralSourceAndChecksTheUtf8Limit[28]" classname="com.max1874.ferry.IncomingShareTest" time="0.015"/>
+  <testcase name="rejectsUnsafeMissingOrExcessStreamsAsAUnit" classname="com.max1874.ferry.IncomingShareTest" time="2.511"/>
+  <testcase name="multipleAndClipOnlyPreserveOrder" classname="com.max1874.ferry.IncomingShareTest" time="0.035"/>
+  <testcase name="receiptUsesOnlyTheGrantedStreamAndIgnoresCaptionAndDestinationHints" classname="com.max1874.ferry.IncomingShareTest" time="0.017"/>
+  <testcase name="textKeepsTheLiteralSourceAndChecksTheUtf8Limit" classname="com.max1874.ferry.IncomingShareTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
