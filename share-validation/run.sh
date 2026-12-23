@@ -5,12 +5,15 @@ emu="$ANDROID_HOME/emulator/emulator"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
-sdkmanager 'emulator' 'system-images;android-35;google_apis;x86_64'
+api="${EMULATOR_API:-35}"
+[[ "$api" == 30 || "$api" == 35 ]]
+image="system-images;android-$api;google_apis;x86_64"
+sdkmanager 'emulator' "$image"
 export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 adb start-server
-echo no | avdmanager create avd -n sharetest -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
+echo no | avdmanager create avd -n sharetest -k "$image" -d pixel_6
 "$emu" -list-avds | grep -Fx sharetest
 "$emu" -avd sharetest -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 2 -memory 2560 >/tmp/emulator.log 2>&1 &
 emulator=$!

@@ -13,6 +13,12 @@ on:
         description: Published commit on the fork to verify
         required: true
         type: string
+      emulator_api:
+        description: Android emulator API (tests both URI permission paths)
+        type: choice
+        options: ["35", "30"]
+        default: "35"
+        required: false
       release_run:
         description: Optional fork Release run with an APK built from the given commit
         type: string
@@ -102,6 +108,7 @@ jobs:
           path: release
       - name: Share originals from a separate package and verify both timelines
         env:
+          EMULATOR_API: ${{ inputs.emulator_api }}
           RELEASE_RUN: ${{ inputs.release_run }}
         run: bash harness/share-validation/run.sh
       - name: Emulator diagnostics
