@@ -13,6 +13,12 @@ on:
         description: Published commit on the fork to verify
         required: true
         type: string
+      apple_runner:
+        description: macOS host
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
+        required: false
       emulator_api:
         description: Android emulator API (tests both URI permission paths)
         type: choice
@@ -28,7 +34,7 @@ permissions:
 jobs:
   ios:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios'
-    runs-on: macos-26
+    runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 35
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -46,20 +52,29 @@ jobs:
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
           xcodebuild -version
           find ios/Ferry \( -name '*.plist' -o -name '*.entitlements' -o -name project.pbxproj \) -exec plutil -lint {} +
-      - name: Build with the extension and run FerryTests
+      - name: Build app, extension and tests
+        timeout-minutes: 10
         run: |
           set -eo pipefail
-          xcodebuild test -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
+          xcodebuild build-for-testing -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -only-testing:FerryTests -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
-            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData" \
-            | tee "$RUNNER_TEMP/tests.log" | grep -E 'warning:|error:|failed|passed|Executed|SUCCEEDED|Testing started'
+            -only-testing:FerryTests -derivedDataPath "$RUNNER_TEMP/FerryDerivedData" \
+            | grep -E 'warning:|error:|failed|SUCCEEDED'
       - name: Verify embedded Share Extension
         run: |
           app="$RUNNER_TEMP/FerryDerivedData/Build/Products/Debug-iphonesimulator/Ferry.app"
           ext=$(find "$app/PlugIns" -name '*.appex' -type d | head -1)
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$ext/Info.plist")" = com.apple.share-services
           plutil -p "$ext/Info.plist"
+      - name: Run FerryTests on the simulator
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          xcodebuild test-without-building -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
+            -only-testing:FerryTests -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            -derivedDataPath "$RUNNER_TEMP/FerryDerivedData" \
+            | tee "$RUNNER_TEMP/tests.log" | grep -E 'warning:|error:|failed|passed|Executed|SUCCEEDED|Testing started'
 
   android:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'android'
@@ -125,7 +140,7 @@ jobs:
 
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
-    runs-on: macos-26
+    runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
