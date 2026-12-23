@@ -1,8 +1,14 @@
 name: FerryDrop mobile sharing
-run-name: iOS Share Extension · ${{ inputs.source }}
+run-name: ${{ inputs.platform }} share validation · ${{ inputs.source }}
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: Native validation
+        required: true
+        type: choice
+        options: [ios, android]
+        default: ios
       source:
         description: Published commit on the fork to verify
         required: true
@@ -11,7 +17,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    if: github.repository == 'Xalalau/ferry'
+    if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios'
     runs-on: macos-26-intel
     timeout-minutes: 35
     env:
@@ -44,3 +50,51 @@ jobs:
           ext=$(find "$app/PlugIns" -name '*.appex' -type d | head -1)
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$ext/Info.plist")" = com.apple.share-services
           plutil -p "$ext/Info.plist"
+
+  android:
+    if: github.repository == 'Xalalau/ferry' && inputs.platform == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: source
+        with:
+          ref: ${{ inputs.source }}
+          path: source
+          persist-credentials: false
+      - name: Verify source pin
+        env:
+          EXPECTED: ${{ inputs.source }}
+          ACTUAL: ${{ steps.source.outputs.commit }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: source/go.mod
+          cache-dependency-path: source/go.sum
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+      - name: Share originals from a separate package and verify both timelines
+        run: bash harness/share-validation/run.sh
+      - name: Emulator diagnostics
+        if: failure()
+        run: |
+          tail -30 /tmp/emulator.log || true
+          adb logcat -d -s AndroidRuntime:E | tail -50 || true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: share-emulator
+          path: /tmp/share-evidence/
+          retention-days: 7
