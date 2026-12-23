@@ -14,7 +14,7 @@ Removing a star asks for confirmation and keeps the message. **Delete** removes 
 
 ## Message menus and selection
 
-On Web, right-click or long-press a message to open its menu; with the message focused, **Shift+F10** provides the keyboard route. Native apps offer the same relevant actions from the message menu. The highlighted message is the target. Available actions follow **Reply → Copy → Forward → Favorite → Tags → Edit → Delete**, omitting actions that do not apply to the current message or view. File and group saving appears before Favorite; destructive actions stay last. On Android and iOS, **Select text** stays beside Copy and opens the full text so you can select a substring without changing the posted message.
+On Web, right-click or long-press a message to open its menu; with the message focused, **Shift+F10** provides the keyboard route. Native apps offer the same relevant actions from the message menu. The highlighted message is the target. Available actions follow **Reply → Copy → Forward → Favorite → Tags → Edit → Delete**, omitting actions that do not apply to the current message or view. File and group saving appears before Favorite; destructive actions stay last. On Android and iOS, **Select text** stays beside Copy and opens the full text so you can select a substring without changing the posted message. When the Web page is served over HTTPS (or opened on the server computer itself), an image message also offers **Copy image**, which puts the picture on the clipboard as PNG; browsers allow image copying only in such secure contexts, so plain-HTTP LAN pages offer Save file alone.
 
 Use **Select messages** (or **Select**) to enter bulk selection. Opening a context menu does not enter selection mode. Select the intended originals, review the count, and confirm Delete once. Cancel changes nothing. After a partial failure, only failed or unsent items remain selected for Retry; successful deletions are not repeated. Entering or leaving selection preserves your reading position. See [Message recall](message-recall.md) for the existing deletion boundaries.
 
@@ -25,6 +25,16 @@ Favorites, Search, tag filters and type filters offer these menus and **Select m
 When more than one timeline is active, an eligible message's menu or **Select messages** offers **Forward**. Choose another active timeline and confirm **Forward** to copy text, files, photos or a mixed selection in conversation order. The picker shows destination timelines without a message preview. The original, current timeline and unsent drafts stay in place. File copies keep their original bytes, name and MIME type and remain available after the source is deleted. Quoted originals, tags and favorites are not copied. File forwarding requires an updated server with forwarding support; older servers retain text forwarding.
 
 The source timeline is excluded. Default and other ordinary timelines accept all supported message kinds; the enabled Agent destination is offered only for text-only selections. Forwarding to Agent explicitly submits the copied text to the configured connector as a prompt, under the same permission and availability checks as a normal Agent turn. A leading slash remains text; it is not silently interpreted as a command. The dialog identifies Agent as the destination and explains connector processing before sending. If the outcome is uncertain, review the destination or check the Agent receipt instead of automatically sending another copy.
+
+## Share from another app
+
+Open FerryDrop and connect to your server first. On iOS, also open it once after updating so the share extension can use the connection. In the source app, open a receipt or select photos, then choose **Share → FerryDrop**. On iOS, look under **More** if needed.
+
+1. Unlock with your local FerryDrop password if prompted. Check the server address and the items shown. You can share up to 16 files, or one text or web link up to 64 KiB. Android uses the files when an app also attaches a caption.
+2. Choose **Default** or another ordinary timeline. No destination is preselected. The Agent connector is unavailable here. Check the default message expiry, if enabled.
+3. Tap **Send** and keep the sheet open. The server's file and image limits apply. Each confirmed file keeps the bytes supplied by the source app. Sending does not switch the open conversation or touch its draft.
+
+**Cancel** before Send leaves the server unchanged. Closing or backgrounding the sheet stops the remaining work. After an interruption, check the destination before sharing again because the last request may have arrived. On iOS, **Retry** skips confirmed items. On Android, share only missing items again from the source app.
 
 ## Unsent text drafts
 
