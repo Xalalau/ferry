@@ -1,0 +1,63 @@
+import XCTest
+
+@MainActor final class IncomingShareJourney: XCTestCase {
+    private lazy var sender = XCUIApplication(bundleIdentifier: "org.example.FerryReceiptSender")
+    func testSendReceipt() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let connect = app.buttons["connect-device"]
+        if connect.waitForExistence(timeout: 6) { connect.tap() }
+        XCTAssertTrue(app.textViews["message-input"].waitForExistence(timeout: 30), "Failed to join Ferry")
+        sender.launch()
+        XCTAssertTrue(sender.buttons["Share receipt"].waitForExistence(timeout: 15))
+        sender.buttons["Share receipt"].tap()
+        selectFerry()
+        let picker = sender.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value == %@", "Timeline", "Choose a timeline")).firstMatch
+        guard picker.waitForExistence(timeout: 30) else { return failure("Picker did not appear") }
+        capture("Choose timeline")
+        picker.tap()
+        let room = element("Receipts")
+        guard room.waitForExistence(timeout: 8) else { return failure("No Receipts timeline") }
+        room.tap()
+        let send = sender.buttons["Send"].firstMatch
+        guard send.waitForExistence(timeout: 8), send.isEnabled else { return failure("Send disabled") }
+        capture("Receipt review")
+        send.tap()
+        guard sender.staticTexts["Receipt delivered"].waitForExistence(timeout: 35) else { return failure("No extension confirmation") }
+        capture("Share completed")
+    }
+
+    private func element(_ label: String) -> XCUIElement {
+        sender.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    private func selectFerry() {
+        let target = element("FerryDrop")
+        if target.waitForExistence(timeout: 6) { target.tap(); return }
+        capture("Activity chooser")
+        let more = element("More")
+        for _ in 0..<4 {
+            if target.exists && target.isHittable { target.tap(); return }
+            if more.exists && more.isHittable { more.tap(); break }
+            let anchor = sender.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["AirDrop", "Messages", "Mail", "Notes"])).firstMatch
+            if anchor.exists { anchor.swipeLeft() }
+            else if more.exists { more.tap(); break }
+            else { sender.collectionViews.firstMatch.swipeLeft() }
+        }
+        if target.waitForExistence(timeout: 10) { target.tap() }
+        else { failure("FerryDrop not found") }
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func failure(_ message: String) {
+        capture(message)
+        XCTFail(message + "\n" + String(sender.debugDescription.prefix(12000)))
+    }
+}
