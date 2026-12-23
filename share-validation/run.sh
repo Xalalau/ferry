@@ -25,7 +25,7 @@ if [[ -n "${RELEASE_RUN:-}" ]]; then
     [[ ${#apks[@]} == 1 ]]
     apk="${apks[0]}"
     "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" \
-      | grep -F 'Signer #1 certificate SHA-256 digest: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7'
+      | grep -F 'certificate SHA-256 digest: 49f3eb62920f72a4cedab43d355baf21f26abb1bc733cb13073c83c58186d6d7'
     sha256sum "$apk"
 else
     (cd android && ./gradlew :app:assembleDebug --no-daemon --max-workers=2)

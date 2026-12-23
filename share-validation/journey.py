@@ -86,3 +86,30 @@ for kind,target,which in [('pdf','Receipts','cancel'),('pdf','Receipts','send'),
     print('Confirmed',name,target,len(raw),hashlib.sha256(raw).hexdigest())
 assert len(history(prefix)) == len(history('')) == 1
 print('PASS independent destinations and byte-for-byte downloads')
+
+for kind,target in [('both','Receipts'),('link','Default')]:
+    shell('am','start','-W','-n','test.share/.SendActivity','--es','kind',kind)
+    find('Choose a timeline')
+    assert len(history(prefix)) == (1 if kind == 'both' else 3)
+    assert len(history('')) == 1
+    tap(target)
+    find('Send')
+    capture('04-' + kind)
+    tap('Send')
+    find('Sent to '+target+'.')
+    tap('Close')
+    if kind == 'both':
+        messages = history(prefix)
+        assert len(messages) == 3
+        pair = [item for item in messages if item.get('batch_id')]
+        assert len(pair) == 2 and pair[0]['batch_id'] == pair[1]['batch_id']
+        assert sorted(m['file']['name'] for m in pair) == ['Photo.png', 'Receipt.pdf']
+        for item in pair:
+            expected = Path('sender/assets',item['file']['name']).read_bytes()
+            assert request('/api/v1/'+prefix+'files/'+item['id'],binary=True) == expected
+        print('PASS two originals in one batch in Receipts')
+    else:
+        messages = history('')
+        assert len(messages) == 2 and [m['text'] for m in messages if m['kind']=='text'] == ['https://example.test/receipt?item=123']
+        assert len(history(prefix)) == 3
+        print('PASS literal link in Default')
