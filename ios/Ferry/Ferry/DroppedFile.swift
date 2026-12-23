@@ -50,7 +50,7 @@ enum DropIntake {
 
     /// Copies one dropped item into the queue's private storage.
     static func load(_ provider: NSItemProvider, limit: Int64 = TransferIO.fileLimit, preferredType: UTType? = nil) async throws -> SelectedFile {
-        let name = provider.suggestedName ?? preferredType.flatMap { $0.preferredFilenameExtension }.map { "image." + $0 }, job = DropLoad()
+        let name = provider.suggestedName ?? preferredType.flatMap { $0.conforms(to: .image) ? $0.preferredFilenameExtension : nil }.map { "image." + $0 }, job = DropLoad()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 guard job.install(continuation) else { return }

@@ -1,0 +1,111 @@
+import Foundation
+import Observation
+
+@MainActor @Observable final class ShareModel {
+    private let providers: [NSItemProvider]
+    private let session: URLSession
+    let finish: (Bool) -> Void
+    private(set) var connection: ShareConnection?
+    private(set) var needsPassword = false
+    private(set) var timelines: [TimelineInfo] = []
+    var selection: String?
+    private(set) var queue: ShareQueue?
+    private(set) var attempted = false
+    private(set) var error: String?
+    private(set) var progress: UploadProgress?
+    private var client: ShareClient?
+    private var work: Task<Void, Never>?
+    var busy: Bool { work != nil }
+
+    init(providers: [NSItemProvider], finish: @escaping (Bool) -> Void) {
+        self.providers = providers
+        self.finish = finish
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = nil
+        config.httpCookieStorage = nil
+        config.urlCredentialStorage = nil
+        session = URLSession(configuration: config)
+    }
+
+    func start() {
+        guard !busy else { return }
+        do {
+            let current = try ShareConnection.load()
+            connection = current
+            error = nil
+            needsPassword = !current.lockRecord.isEmpty
+            if !needsPassword { prepare(password: "") }
+        } catch { self.error = error.localizedDescription }
+    }
+
+    func prepare(password: String) {
+        guard let connection, !busy, queue == nil else { return }
+        error = nil
+        work = Task {
+            defer { work = nil }
+            do {
+                if !connection.lockRecord.isEmpty {
+                    try await LocalLock.verify(password, record: connection.lockRecord)
+                    try Task.checkCancellation()
+                    needsPassword = false
+                }
+                let client = try ShareClient(connection: connection, session: session)
+                let limit = try await client.fileLimit()
+                let timelines = try await client.catalog()
+                let request = try await ShareRequest.load(providers, limit: limit)
+                try client.validate()
+                self.client = client
+                self.timelines = timelines
+                queue = ShareQueue(request, expiresIn: connection.expiresIn)
+            } catch {
+                self.error = Task.isCancelled ? "Preparation interrupted. Try again." : error.localizedDescription
+            }
+        }
+    }
+
+    func send() {
+        guard !busy, let client, let selected = timelines.first(where: { $0.id == selection }),
+              queue?.isEmpty == false else { return }
+        error = nil
+        attempted = true
+        work = Task {
+            defer { work = nil; progress = nil }
+            var pendingReceipt = false
+            do {
+                let target = try await client.destination(selected)
+                if let text = queue?.text {
+                    pendingReceipt = true
+                    let receipt = try await client.send(text, to: target)
+                    try queue?.confirm(receipt)
+                }
+                while let file = queue?.files.first {
+                    try client.validate()
+                    progress = queue?.progress(for: file)
+                    pendingReceipt = true
+                    let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file) {
+                        [weak self] sent, total in
+                        Task { @MainActor in
+                            guard let self, progress?.file == file.id else { return }
+                            progress?.record(sent: sent, of: total)
+                        }
+                    }
+                    try queue?.confirm(receipt)
+                    pendingReceipt = false
+                }
+                if queue?.downgraded == 0 { finish(true) }
+            } catch {
+                self.error = (Task.isCancelled ? "Send interrupted." : error.localizedDescription)
+                    + (pendingReceipt ? " Check the timeline before retrying. This item may have arrived." : "")
+            }
+        }
+    }
+
+    func interrupt() { work?.cancel() }
+
+    func stop() {
+        interrupt()
+        session.invalidateAndCancel()
+        queue = nil
+        client = nil
+    }
+}
