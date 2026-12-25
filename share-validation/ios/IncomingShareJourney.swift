@@ -1,3 +1,4 @@
+import XCUIAutomation
 import XCTest
 
 @MainActor final class IncomingShareJourney: XCTestCase {
@@ -9,6 +10,10 @@ import XCTest
 
     func testSendReceiptAsFileURL() {
         share("Share file URL", to: "File URLs")
+    }
+
+    func testSendReceiptCoordinated() {
+        share("Share coordinated PDF", to: "Coordinated")
     }
 
     func testSendReceiptAsData() {
@@ -27,14 +32,20 @@ import XCTest
         sender.buttons[button].tap()
         selectFerry()
         let picker = sender.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value == %@", "Timeline", "Choose a timeline")).firstMatch
-        guard picker.waitForExistence(timeout: 30) else { return failure("Picker did not appear") }
+        guard picker.waitForExistence(timeout: 30), picker.wait(for: \.isHittable, toEqual: true, timeout: 10)
+        else { return failure("Picker did not appear") }
         capture("Choose timeline")
         picker.tap()
-        let room = element(destination)
-        guard room.waitForExistence(timeout: 8) else { return failure("No \(destination) timeline") }
-        room.tap()
+        let room = sender.buttons.matching(NSPredicate(format: "label == %@", destination)).firstMatch
+        guard room.waitForExistence(timeout: 12), room.wait(for: \.isHittable, toEqual: true, timeout: 12)
+        else { return failure("No hittable \(destination) timeline button") }
+        // The menu row can exist before the opening animation exposes its touch target.
+        room.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let send = sender.buttons["Send"].firstMatch
-        guard send.waitForExistence(timeout: 8), send.isEnabled else { return failure("Send disabled") }
+        guard send.waitForExistence(timeout: 15),
+              send.wait(for: \.isEnabled, toEqual: true, timeout: 12),
+              send.wait(for: \.isHittable, toEqual: true, timeout: 12)
+        else { return failure("Send unavailable after selecting \(destination)") }
         capture("Receipt review in \(destination)")
         send.tap()
         guard sender.staticTexts["Receipt delivered"].waitForExistence(timeout: 35) else { return failure("No extension confirmation") }

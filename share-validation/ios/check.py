@@ -9,14 +9,16 @@ def request(path, data=None, binary=False):
     with urllib.request.urlopen(req, timeout=10) as res:
         return res.read() if binary else json.load(res)
 state = Path(os.environ['RUNNER_TEMP']) / 'ios-share-local.json'
+destinations = ['Receipts', 'Coordinated', 'File URLs', 'PDF data']
 if sys.argv[1] == 'seed':
     token = request('/api/v1/access/join',{'device_name':'iOS test','password':''})['token']
-    rooms = {name: request('/api/v1/timelines',{'name':name})['id'] for name in ['Receipts','File URLs','PDF data']}
-    assert len(set(rooms.values())) == 3
+    rooms = {name: request('/api/v1/timelines',{'name':name})['id'] for name in destinations}
+    assert len(set(rooms.values())) == len(destinations)
     state.write_text(json.dumps([token,rooms]))
     print('Ready for iOS share')
 else:
     token, rooms = json.loads(state.read_text())
+    assert set(rooms) == set(destinations) and len(set(rooms.values())) == len(destinations)
     original = (Path(__file__).resolve().parent.parent/'sender/assets/Receipt.pdf').read_bytes()
     assert not request('/api/v1/messages?history=timeline&limit=50')['messages']
     print('PASS Default empty')

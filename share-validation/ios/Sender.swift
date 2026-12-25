@@ -31,7 +31,7 @@ private func temporaryCopy(of file: URL) throws -> URL {
 }
 
 private enum ShareKind: String, Identifiable {
-    case receipt, fileURL, data, photo
+    case receipt, coordinated, fileURL, data, photo
     var id: String { rawValue }
 }
 
@@ -43,6 +43,7 @@ struct Sender: View {
         VStack(spacing: 30) {
             Text(status)
             Button("Share receipt") { item = .receipt }
+            Button("Share coordinated PDF") { item = .coordinated }
             Button("Share file URL") { item = .fileURL }
             Button("Share PDF data") { item = .data }
             Button("Share photo") { item = .photo }
@@ -96,6 +97,7 @@ private struct SystemShare: UIViewControllerRepresentable {
                     return progress
                 }
             } else {
+                let coordinated = kind == .coordinated
                 provider.registerFileRepresentation(forTypeIdentifier: type.identifier,
                                                     fileOptions: [], visibility: .all) { reply in
                     let progress = Progress(totalUnitCount: 1)
@@ -105,8 +107,8 @@ private struct SystemShare: UIViewControllerRepresentable {
                             record("Loading \(type.identifier)")
                             let copy = try temporaryCopy(of: file)
                             if progress.isCancelled { throw CancellationError() }
-                            record("Returning temporary copy \(copy.lastPathComponent)")
-                            reply(copy, false, nil)
+                            record("Returning temporary copy \(copy.lastPathComponent), coordinated=\(coordinated)")
+                            reply(copy, coordinated, nil)
                         } catch {
                             record("Cannot return \(type.identifier)", error: error)
                             reply(nil, false, error)
