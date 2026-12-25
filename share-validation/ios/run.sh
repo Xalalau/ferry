@@ -50,7 +50,7 @@ cleanup() {
         xcrun simctl spawn "$udid" log show --last 10m --style compact \
             --predicate '(process IN {"ReceiptSender", "FerryShare", "ShareSheet", "sharingd", "pkd", "lsd"} OR eventMessage CONTAINS[c] "com.max1874.ferrydrop.Share" OR eventMessage CONTAINS[c] "FerryReceiptSender") AND (eventMessage CONTAINS[c] "Cannot issue a sandbox extension" OR eventMessage CONTAINS[c] "Cannot load representation" OR eventMessage CONTAINS[c] "NSItemProvider" OR eventMessage CONTAINS[c] "PlugInKit")' \
             | grep -iE 'cannot|failed|failure|error|rejected|denied|invalid' \
-            | tail -45 | cut -c1-480 || true
+            | tail -45 | cut -c1-2600 || true
     fi
     xcrun simctl shutdown "$udid" || true
 }
@@ -84,13 +84,13 @@ cp "$helper/IncomingShareJourney.swift" ios/Ferry/FerryUITests/
 set +e
 xcodebuild test -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
   -destination "platform=iOS Simulator,id=$udid" \
-  -only-testing:FerryUITests/IncomingShareJourney -parallel-testing-enabled NO \
+  -only-testing:FerryTests -only-testing:FerryUITests/IncomingShareJourney -parallel-testing-enabled NO \
   -derivedDataPath "$build/derived" -resultBundlePath "$build/Journey.xcresult" \
   >"$build/xcode.log" 2>&1
 result=$?
 set -e
 grep -E 'error:|failed|passed|Executed|SUCCEEDED|Testing started|Activity chooser|FerryDrop|Receipt' "$build/xcode.log" \
-  | grep -v -E 'swift-frontend|swiftc|^    cd |^    /|^SwiftCompile |^CompileSwift|^SwiftDriver' | cut -c1-350 | tail -100 > "$evidence/ios.log" || true
+  | grep -v -E 'swift-frontend|swiftc|^    cd |^    /|^SwiftCompile |^CompileSwift|^SwiftDriver' | cut -c1-350 | tail -520 > "$evidence/ios.log" || true
 cat "$evidence/ios.log"
 verified=0
 python3 "$helper/check.py" verify | tee -a "$evidence/ios.log" || verified=$?
