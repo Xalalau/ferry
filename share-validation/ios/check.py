@@ -11,16 +11,29 @@ def request(path, data=None, binary=False):
 state = Path(os.environ['RUNNER_TEMP']) / 'ios-share-local.json'
 if sys.argv[1] == 'seed':
     token = request('/api/v1/access/join',{'device_name':'iOS test','password':''})['token']
-    room = request('/api/v1/timelines',{'name':'Receipts'})['id']
-    state.write_text(json.dumps([token,room]))
+    rooms = {name: request('/api/v1/timelines',{'name':name})['id'] for name in ['Receipts','File URLs','PDF data']}
+    assert len(set(rooms.values())) == 3
+    state.write_text(json.dumps([token,rooms]))
     print('Ready for iOS share')
 else:
-    token, room = json.loads(state.read_text())
-    prefix = '/api/v1/timelines/'+room+'/'
-    messages = request(prefix+'messages?history=timeline&limit=50')['messages'] or []
-    assert len(messages)==1, len(messages)
-    assert not request('/api/v1/messages?history=timeline&limit=50')['messages']
-    raw = request(prefix+'files/'+messages[0]['id'], binary=True)
+    token, rooms = json.loads(state.read_text())
     original = (Path(__file__).resolve().parent.parent/'sender/assets/Receipt.pdf').read_bytes()
-    assert raw==original and messages[0]['file']['name']=='Receipt.pdf'
-    print('PASS iOS → Receipts: Receipt.pdf,',len(raw),'bytes',hashlib.sha256(raw).hexdigest(),'Default empty')
+    assert not request('/api/v1/messages?history=timeline&limit=50')['messages']
+    print('PASS Default empty')
+    failures = []
+    for name, room in rooms.items():
+        prefix = '/api/v1/timelines/'+room+'/'
+        messages = request(prefix+'messages?history=timeline&limit=50')['messages'] or []
+        if len(messages) != 1:
+            failures.append((name,'expected exactly one receipt',len(messages)))
+            continue
+        message = messages[0]
+        if (message.get('file') or {}).get('name') != 'Receipt.pdf':
+            failures.append((name,'wrong file name'))
+            continue
+        raw = request(prefix+'files/'+message['id'],binary=True)
+        if raw != original:
+            failures.append((name,'download differs from original'))
+            continue
+        print('PASS iOS →',name,'Receipt.pdf,',len(raw),'bytes',hashlib.sha256(raw).hexdigest())
+    assert not failures, failures

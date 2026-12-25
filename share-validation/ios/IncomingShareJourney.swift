@@ -2,7 +2,20 @@ import XCTest
 
 @MainActor final class IncomingShareJourney: XCTestCase {
     private lazy var sender = XCUIApplication(bundleIdentifier: "org.example.FerryReceiptSender")
+
     func testSendReceipt() {
+        share("Share receipt", to: "Receipts")
+    }
+
+    func testSendReceiptAsFileURL() {
+        share("Share file URL", to: "File URLs")
+    }
+
+    func testSendReceiptAsData() {
+        share("Share PDF data", to: "PDF data")
+    }
+
+    private func share(_ button: String, to destination: String) {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
@@ -10,22 +23,22 @@ import XCTest
         if connect.waitForExistence(timeout: 6) { connect.tap() }
         XCTAssertTrue(app.textViews["message-input"].waitForExistence(timeout: 30), "Failed to join Ferry")
         sender.launch()
-        XCTAssertTrue(sender.buttons["Share receipt"].waitForExistence(timeout: 15))
-        sender.buttons["Share receipt"].tap()
+        XCTAssertTrue(sender.buttons[button].waitForExistence(timeout: 15))
+        sender.buttons[button].tap()
         selectFerry()
         let picker = sender.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value == %@", "Timeline", "Choose a timeline")).firstMatch
         guard picker.waitForExistence(timeout: 30) else { return failure("Picker did not appear") }
         capture("Choose timeline")
         picker.tap()
-        let room = element("Receipts")
-        guard room.waitForExistence(timeout: 8) else { return failure("No Receipts timeline") }
+        let room = element(destination)
+        guard room.waitForExistence(timeout: 8) else { return failure("No \(destination) timeline") }
         room.tap()
         let send = sender.buttons["Send"].firstMatch
         guard send.waitForExistence(timeout: 8), send.isEnabled else { return failure("Send disabled") }
-        capture("Receipt review")
+        capture("Receipt review in \(destination)")
         send.tap()
         guard sender.staticTexts["Receipt delivered"].waitForExistence(timeout: 35) else { return failure("No extension confirmation") }
-        capture("Share completed")
+        capture("Share completed in \(destination)")
     }
 
     private func element(_ label: String) -> XCUIElement {
@@ -51,7 +64,7 @@ import XCTest
             capture("PDF provider activities")
             inspectControl("Share file URL")
             inspectControl("Share photo")
-            XCTFail("FerryDrop not found for original PDF provider.\n" + original)
+            XCTFail("FerryDrop not found for original share.\n" + original)
         }
     }
 
@@ -83,6 +96,6 @@ import XCTest
 
     private func failure(_ message: String) {
         capture(message)
-        XCTFail(message + "\n" + String(sender.debugDescription.prefix(12000)))
+        XCTFail(message + "\n" + String(sender.debugDescription.suffix(11500)))
     }
 }

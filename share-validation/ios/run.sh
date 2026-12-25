@@ -19,7 +19,10 @@ for key in sorted(devices,reverse=True):
             print(d["udid"]);sys.exit(0)
 sys.exit("no iPhone 17 Pro")')
 server=""
+builder=""
 cleanup() {
+    local status=$?
+    if [[ -n "$builder" ]]; then kill "$builder" || true; fi
     if [[ -n "$server" ]]; then kill "$server" || true; fi
     rm -f "$RUNNER_TEMP/ios-share-local.json"
     if [[ -d "$build/Journey.xcresult" ]]; then
@@ -37,13 +40,23 @@ cleanup() {
     else
         echo "FerryShare.appex missing from installed app"
     fi
-    xcrun simctl spawn "$udid" log show --last 8m --style compact \
-        --predicate 'eventMessage CONTAINS[c] "com.max1874.ferrydrop.Share" OR eventMessage CONTAINS[c] "FerryShare.appex"' \
-        | grep -iE 'pluginkit|pkd\[|lsd\[|sharekit|extensionkit|activation|extension point|registration|reject|invalid' \
-        | tail -45 | cut -c1-380 || true
+    senderData=$(xcrun simctl get_app_container "$udid" org.example.FerryReceiptSender data 2>/dev/null || true)
+    if [[ -n "$senderData" ]]; then
+        for trace in "$senderData"/tmp/sender-*.log; do
+            if [[ -f "$trace" ]]; then cat "$trace" | tee -a "$evidence/sender.log"; fi
+        done
+    fi
+    if [[ "$status" -ne 0 ]]; then
+        xcrun simctl spawn "$udid" log show --last 10m --style compact \
+            --predicate '(process IN {"ReceiptSender", "FerryShare", "ShareSheet", "sharingd", "pkd", "lsd"} OR eventMessage CONTAINS[c] "com.max1874.ferrydrop.Share" OR eventMessage CONTAINS[c] "FerryReceiptSender") AND (eventMessage CONTAINS[c] "Cannot issue a sandbox extension" OR eventMessage CONTAINS[c] "Cannot load representation" OR eventMessage CONTAINS[c] "NSItemProvider" OR eventMessage CONTAINS[c] "PlugInKit")' \
+            | grep -iE 'cannot|failed|failure|error|rejected|denied|invalid' \
+            | tail -45 | cut -c1-480 || true
+    fi
     xcrun simctl shutdown "$udid" || true
 }
 trap cleanup EXIT
+go build -o "$build/ferry" ./cmd/ferry &
+builder=$!
 xcrun simctl bootstatus "$udid" -b
 cp "$helper"/../sender/assets/{Receipt.pdf,Photo.png} "$sender/"
 python3 - "$sender/Info.plist" <<'PY'
@@ -61,7 +74,8 @@ xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target "$(uname -m)-apple-ios26.
 codesign --force --sign - "$sender"
 xcrun simctl install "$udid" "$sender"
 
-go build -o "$build/ferry" ./cmd/ferry
+wait "$builder"
+builder=""
 "$build/ferry" -data-dir "$build/ferry-data" >"$build/server.log" 2>&1 &
 server=$!
 for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ -o /dev/null && break; sleep 1; done
@@ -78,8 +92,10 @@ set -e
 grep -E 'error:|failed|passed|Executed|SUCCEEDED|Testing started|Activity chooser|FerryDrop|Receipt' "$build/xcode.log" \
   | grep -v -E 'swift-frontend|swiftc|^    cd |^    /|^SwiftCompile |^CompileSwift|^SwiftDriver' | cut -c1-350 | tail -100 > "$evidence/ios.log" || true
 cat "$evidence/ios.log"
+verified=0
+python3 "$helper/check.py" verify | tee -a "$evidence/ios.log" || verified=$?
 if [[ "$result" -ne 0 ]]; then
     tail -160 "$build/xcode.log" | cut -c1-380
     exit "$result"
 fi
-python3 "$helper/check.py" verify | tee -a "$evidence/ios.log"
+exit "$verified"

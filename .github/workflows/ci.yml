@@ -141,7 +141,7 @@ jobs:
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
     runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: 35
+    timeout-minutes: ${{ inputs.apple_runner == 'macos-26-intel' && 50 || 35 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
