@@ -10,12 +10,17 @@ struct Sender: View {
     @State private var present = false
     @State private var status = "Ready"
     @State private var photo = false
+    @State private var fileURL = false
 
     var body: some View {
         VStack(spacing: 30) {
             Text(status)
             Button("Share receipt") { photo = false; present = true }
+            Button("Share file URL") { fileURL = true }
             Button("Share photo") { photo = true; present = true }
+        }
+        .sheet(isPresented: $fileURL) {
+            FileURLControl()
         }
         .sheet(isPresented: $present) {
             SystemShare(photo: photo) { success in
@@ -46,5 +51,16 @@ struct SystemShare: UIViewControllerRepresentable {
         }
         return sheet
     }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+// Exercise a conventional file URL independently of the PDF-only item provider.
+// This control never sends a document and cannot make the test pass.
+struct FileURLControl: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let url = Bundle.main.url(forResource: "Receipt", withExtension: "pdf")!
+        return UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }

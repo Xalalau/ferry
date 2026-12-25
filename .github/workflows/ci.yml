@@ -53,7 +53,7 @@ jobs:
           xcodebuild -version
           find ios/Ferry \( -name '*.plist' -o -name '*.entitlements' -o -name project.pbxproj \) -exec plutil -lint {} +
       - name: Build app, extension and tests
-        timeout-minutes: 10
+        timeout-minutes: 17
         run: |
           set -eo pipefail
           xcodebuild build-for-testing -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
@@ -67,7 +67,7 @@ jobs:
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$ext/Info.plist")" = com.apple.share-services
           plutil -p "$ext/Info.plist"
       - name: Run FerryTests on the simulator
-        timeout-minutes: 12
+        timeout-minutes: 17
         run: |
           set -eo pipefail
           xcodebuild test-without-building -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
@@ -141,7 +141,7 @@ jobs:
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
     runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:

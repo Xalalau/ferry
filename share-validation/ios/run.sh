@@ -31,6 +31,16 @@ cleanup() {
     else
         echo "App Group connection metadata not observed"
     fi
+    app=$(xcrun simctl get_app_container "$udid" com.max1874.ferrydrop app 2>/dev/null || true)
+    if [[ -n "$app" && -f "$app/PlugIns/FerryShare.appex/Info.plist" ]]; then
+        plutil -extract NSExtension xml1 -o - "$app/PlugIns/FerryShare.appex/Info.plist"
+    else
+        echo "FerryShare.appex missing from installed app"
+    fi
+    xcrun simctl spawn "$udid" log show --last 8m --style compact \
+        --predicate 'eventMessage CONTAINS[c] "com.max1874.ferrydrop.Share" OR eventMessage CONTAINS[c] "FerryShare.appex"' \
+        | grep -iE 'pluginkit|pkd\[|lsd\[|sharekit|extensionkit|activation|extension point|registration|reject|invalid' \
+        | tail -45 | cut -c1-380 || true
     xcrun simctl shutdown "$udid" || true
 }
 trap cleanup EXIT

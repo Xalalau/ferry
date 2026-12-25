@@ -46,7 +46,32 @@ import XCTest
             else { sender.collectionViews.firstMatch.swipeLeft() }
         }
         if target.waitForExistence(timeout: 10) { target.tap() }
-        else { failure("FerryDrop not found") }
+        else {
+            let original = String(sender.debugDescription.suffix(3500))
+            capture("PDF provider activities")
+            inspectControl("Share file URL")
+            inspectControl("Share photo")
+            XCTFail("FerryDrop not found for original PDF provider.\n" + original)
+        }
+    }
+
+    private func inspectControl(_ name: String) {
+        sender.terminate()
+        sender.launch()
+        let button = sender.buttons[name]
+        guard button.waitForExistence(timeout: 15) else {
+            print("FerryDrop control unavailable: " + name)
+            return
+        }
+        button.tap()
+        let target = element("FerryDrop")
+        if !target.waitForExistence(timeout: 6) {
+            let more = element("More")
+            if more.exists && more.isHittable { more.tap() }
+        }
+        let present = target.waitForExistence(timeout: 8)
+        print("FerryDrop control \(name): present=\(present)")
+        capture("Control " + name)
     }
 
     private func capture(_ name: String) {
