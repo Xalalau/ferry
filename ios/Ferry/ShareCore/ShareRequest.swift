@@ -16,7 +16,7 @@ enum ShareRequest {
             let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }
             let fileURL = provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
             if let type = DropIntake.fileType(of: provider) {
-                files.append(try await DropIntake.load(provider, limit: limit, preferredType: type))
+                files.append(try await document(provider, type: type, limit: limit))
             } else if fileURL {
                 files.append(try await DropIntake.load(provider, limit: limit))
             } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
@@ -26,12 +26,27 @@ enum ShareRequest {
                 guard providers.count == 1 else { throw TransferIssue("Share one text at a time.") }
                 return try textMessage(try await readText(provider, link: false))
             } else if let type = types.first(where: { $0.conforms(to: .data) && !$0.conforms(to: .url) }) {
-                files.append(try await DropIntake.load(provider, limit: limit, preferredType: type))
+                files.append(try await document(provider, type: type, limit: limit))
             } else {
                 throw TransferIssue("This item can’t be shared. Choose a file, photo, text or link.")
             }
         }
         return .files(files)
+    }
+
+    private static func document(_ provider: NSItemProvider, type: UTType, limit: Int64) async throws -> SelectedFile {
+        do {
+            return try await DropIntake.load(provider, limit: limit, preferredType: type)
+        } catch let error as NSError where error.domain == NSItemProvider.errorDomain &&
+            error.code == NSItemProvider.ErrorCode.itemUnavailableError.rawValue {
+            // A remote provider may grant a URL without being able to export a temporary file.
+            // Never retry a failed copy, size check or cancellation.
+            try Task.checkCancellation()
+            if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                return try await DropIntake.load(provider, limit: limit, preferredType: .fileURL)
+            }
+            return try await DropIntake.load(provider, limit: limit, preferredType: type, openInPlace: true)
+        }
     }
 
     static func textMessage(_ text: String) throws -> Self {

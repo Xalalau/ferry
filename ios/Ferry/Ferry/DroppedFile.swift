@@ -49,22 +49,36 @@ enum DropIntake {
     }
 
     /// Copies one dropped item into the queue's private storage.
-    static func load(_ provider: NSItemProvider, limit: Int64 = TransferIO.fileLimit, preferredType: UTType? = nil) async throws -> SelectedFile {
+    static func load(_ provider: NSItemProvider, limit: Int64 = TransferIO.fileLimit, preferredType: UTType? = nil,
+                     openInPlace: Bool = false) async throws -> SelectedFile {
         let imageExtension = preferredType.flatMap { $0.conforms(to: .image) ? $0.preferredFilenameExtension : nil }
         let name = provider.suggestedName ?? imageExtension.map { "image." + $0 }
         let job = ProviderLoad<SelectedFile>()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 guard job.install(continuation) else { return }
-                if let type = preferredType ?? fileType(of: provider) {
-                    job.watch(provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { @Sendable url, error in
+                if let type = preferredType ?? fileType(of: provider), type != .fileURL {
+                    let receive: @Sendable (URL?, Bool, Error?) -> Void = { url, inPlace, error in
                         job.complete(Result {
                             try job.check()
                             if let error { throw error }
-                            guard let url else { throw DropIssue("The dropped file could not be read.") }
-                            return try queued(DroppedFile(copying: url, name: name, limit: limit, check: job.check), mediaType: preferredType?.preferredMIMEType)
+                            guard let url, url.isFileURL else { throw DropIssue("The dropped file could not be read.") }
+                            let copy: DroppedFile
+                            if openInPlace {
+                                copy = try coordinatedCopy(url, inPlace: inPlace, name: name, limit: limit, check: job.check)
+                            } else {
+                                copy = try DroppedFile(copying: url, name: name, limit: limit, check: job.check)
+                            }
+                            return try queued(copy, mediaType: preferredType?.preferredMIMEType)
                         })
-                    })
+                    }
+                    if openInPlace {
+                        job.watch(provider.loadInPlaceFileRepresentation(forTypeIdentifier: type.identifier, completionHandler: receive))
+                    } else {
+                        job.watch(provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { @Sendable url, error in
+                            receive(url, false, error)
+                        })
+                    }
                 } else if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
                     provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { @Sendable item, error in
                         job.complete(Result {
@@ -81,6 +95,21 @@ enum DropIntake {
                 } else { job.complete(.failure(DropIssue("Drop files, not text or links."))) }
             }
         } onCancel: { job.cancel() }
+    }
+
+    // The in-place API requires coordination even when the system returned a temporary copy.
+    private nonisolated static func coordinatedCopy(_ url: URL, inPlace: Bool, name: String?, limit: Int64,
+                                                    check: () throws -> Void) throws -> DroppedFile {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard !inPlace || scoped else { throw DropIssue("Ferry did not receive access to this file.") }
+        var failure: NSError?, result: Result<DroppedFile, Error>?
+        NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &failure) { source in
+            result = Result { try DroppedFile(copying: source, name: name, limit: limit, check: check) }
+        }
+        if let failure { throw failure }
+        guard let result else { throw DropIssue("The file provider did not grant access.") }
+        return try result.get()
     }
 
     nonisolated static func queued(_ copy: DroppedFile, mediaType: String? = nil) throws -> SelectedFile {

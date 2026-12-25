@@ -156,6 +156,45 @@ import XCTest
         }
     }
 
+    func testDocumentOnlyProviderCanSupplyACoordinatedCopyWithinTheLimit() async throws {
+        let bytes: [UInt8] = [1, 2, 3, 4]
+        let item = try provider("receipt.pdf", .pdf, bytes: bytes)
+        let file = try await DropIntake.load(item, limit: 4, preferredType: .pdf, openInPlace: true)
+        guard case .dropped(let copy) = file.contents else { return XCTFail("Expected a private copy") }
+        XCTAssertEqual(file.name, "receipt.pdf")
+        XCTAssertEqual(file.mediaType, "application/pdf")
+        XCTAssertEqual(try Data(contentsOf: copy.url), Data(bytes))
+        do {
+            _ = try await DropIntake.load(item, limit: 3, preferredType: .pdf, openInPlace: true)
+            XCTFail("Coordinated copies must obey the server limit")
+        } catch { XCTAssertTrue(error is TransferIssue) }
+    }
+
+    func testOnlyUnavailableDocumentsTryTheAlternateFileURLAndRejectWebURLs() async throws {
+        let missing = NSItemProvider()
+        missing.registerFileRepresentation(forTypeIdentifier: UTType.pdf.identifier, fileOptions: [], visibility: .all) { reply in
+            reply(nil, false, NSError(domain: NSItemProvider.errorDomain, code: NSItemProvider.ErrorCode.itemUnavailableError.rawValue))
+            return nil
+        }
+        let oversized = try provider("receipt.pdf", .pdf, bytes: [1, 2])
+        let webURL = try XCTUnwrap(URL(string: "https://example.test/receipt.pdf"))
+        for item in [missing, oversized] {
+            let load = Progress(totalUnitCount: 1)
+            item.registerDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier, visibility: .all) { reply in
+                load.completedUnitCount = 1
+                reply(webURL.dataRepresentation, nil)
+                return nil
+            }
+            do {
+                _ = try await ShareRequest.load([item], limit: 1)
+                XCTFail("Neither a web URL nor an oversized document can be staged")
+            } catch {
+                XCTAssertEqual(load.isFinished, item === missing)
+                if item === oversized { XCTAssertTrue(error is TransferIssue) }
+            }
+        }
+    }
+
     func testBatchLimitsAndTextBoundaries() async throws {
         let item = try provider("receipt.pdf", .pdf, bytes: [1, 2])
         for providers in [[], Array(repeating: item, count: 17), [item]] {
