@@ -140,7 +140,7 @@ jobs:
 
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
-    runs-on: ${{ inputs.apple_runner == 'macos-15' && 'macos-15' || 'macos-latest' }}
+    runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || inputs.apple_runner == 'macos-15' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -159,7 +159,7 @@ jobs:
           ACTUAL: ${{ steps.source.outputs.commit }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
-          test "$(uname -m)" = arm64
+          uname -m
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: source/go.mod
