@@ -40,11 +40,21 @@ nonisolated private final class CopyFailureProvider: NSItemProvider {
         }
         for (kind, provider) in [("file", direct), ("data", data)] {
             let request = try await ShareRequest.load([provider], limit: limit)
-            guard case .files(let files) = request, files.count == 1, let file = files.first,
-                  case .dropped(let copy) = file.contents else { fatalError("Missing private copy") }
+            guard case .files(let files) = request, files.count == 1, let file = files.first else {
+                fatalError("Expected a single PDF")
+            }
             precondition(file.name == "Receipt.pdf" && file.mediaType == "application/pdf" && file.size == limit)
-            let received = try Data(contentsOf: copy.url)
-            precondition(copy.url != fixture && received == bytes)
+            let received = try withExtendedLifetime(file) {
+                let url: URL
+                switch file.contents {
+                case .dropped(let copy): url = copy.url
+                case .snapshot(let owner, false): url = owner.url
+                default: fatalError("Missing private PDF copy")
+                }
+                precondition(url.resolvingSymlinksInPath() != fixture.resolvingSymlinksInPath())
+                return try Data(contentsOf: url)
+            }
+            precondition(received == bytes)
             print("PASS PDF via \(kind) provider, preserved name, MIME type and all \(received.count) bytes")
         }
 
@@ -53,6 +63,9 @@ nonisolated private final class CopyFailureProvider: NSItemProvider {
         recovered.registerDataRepresentation(forTypeIdentifier: UTType.pdf.identifier, visibility: .all) { reply in
             reply(bytes, nil)
             return nil
+        }
+        recovered.registerDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier, visibility: .all) { _ in
+            fatalError("Unexpected raw file URL request")
         }
         let saved = try await ShareRequest.load([recovered], limit: limit)
         guard case .files(let recoveredFiles) = saved, recoveredFiles.count == 1,
