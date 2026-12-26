@@ -16,7 +16,7 @@ on:
       apple_runner:
         description: macOS host
         type: choice
-        options: [macos-26, macos-26-intel]
+        options: [macos-26, macos-26-intel, macos-15]
         default: macos-26
         required: false
       emulator_api:
@@ -140,7 +140,7 @@ jobs:
 
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.apple_runner == 'macos-15' && 'macos-15' || 'macos-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
