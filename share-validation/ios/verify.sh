@@ -51,9 +51,9 @@ import sys, json, re
 devices=json.load(sys.stdin)["devices"]
 available=[(tuple(map(int,key.split("iOS-")[-1].split("-"))),d["name"],d["udid"])
            for key in devices if "SimRuntime.iOS-26-" in key
-           for d in devices[key] if re.fullmatch(r"iPhone \d+ Pro",d["name"])]
+           for d in devices[key] if re.fullmatch(r"iPhone (?:\d+ Pro|\d+e)",d["name"])]
 if not available: sys.exit("No available iPhone Pro running iOS 26")
-runtime, name, udid=max(available)
+runtime, name, udid=max(available, key=lambda item: (item[0], item[1].endswith("e"), item[1]))
 print(name, runtime, file=sys.stderr)
 print(udid)')
 
@@ -67,7 +67,7 @@ tar xzf sim-build.tar.gz
 [[ "$(cat source.sha)" == "$EXPECTED" && "$(cat server.sha)" == "$EXPECTED" ]]
 echo "Testing $EXPECTED"
 chmod +x ./ferry
-xcrun lipo ./ferry -verify_arch arm64
+xcrun lipo ./ferry -verify_arch x86_64
 ./ferry -data-dir "$build/ferry-data" >"$build/server.log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true; rm -f "$RUNNER_TEMP/ios-share-local.json"' EXIT

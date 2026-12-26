@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sourced by both macos-26 jobs. Verify the image rather than relying on its default Xcode.
-[[ "$(uname -m)" == arm64 ]]
+[[ "$(uname -m)" == x86_64 ]]
 echo "Runner $RUNNER_NAME, architecture $(uname -m)"
 DEVELOPER_DIR=$(python3 - <<'PYX'
 import glob, re

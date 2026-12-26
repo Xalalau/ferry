@@ -23,7 +23,7 @@ derived="$RUNNER_TEMP/ShareDerivedData"
 xcodebuild build-for-testing -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
     -only-testing:FerryUITests/IncomingShareJourney/testSendReceipt \
-    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO DEBUG_INFORMATION_FORMAT=dwarf \
+    ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO DEBUG_INFORMATION_FORMAT=dwarf \
     COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | awk '
     /^(SwiftCompile|CompileSwift|SwiftDriver|Ld |CodeSign )/ { if (++n%35 == 1) { print "Build step", n, $1; fflush() } }
     /error:|failed|SUCCEEDED|FAILED/ && !/Bearer|Authorization|token|password|secret|swift-frontend|swiftc / {
@@ -52,8 +52,8 @@ sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
 xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target "$(uname -m)-apple-ios26.0-simulator" \
     -parse-as-library -swift-version 5 "$helper/Sender.swift" -o "$sender/ReceiptSender"
 codesign --force --sign - "$sender"
-xcrun lipo Debug-iphonesimulator/Ferry.app/PlugIns/FerryShare.appex/FerryShare -verify_arch arm64
-xcrun lipo "$sender/ReceiptSender" -verify_arch arm64
+xcrun lipo Debug-iphonesimulator/Ferry.app/PlugIns/FerryShare.appex/FerryShare -verify_arch x86_64
+xcrun lipo "$sender/ReceiptSender" -verify_arch x86_64
 echo "$ACTUAL" > source.sha
 export COPYFILE_DISABLE=1
 tar -cf - . | gzip -1 > "$RUNNER_TEMP/sim-build.tar.gz"

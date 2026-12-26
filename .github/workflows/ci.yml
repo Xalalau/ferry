@@ -13,7 +13,7 @@ permissions:
 jobs:
   app:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -53,14 +53,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Build macOS arm64 server
+      - name: Build macOS Intel server
         env:
           EXPECTED: ${{ inputs.source }}
           ACTUAL: ${{ steps.src.outputs.commit }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
           mkdir -p "$RUNNER_TEMP/server"
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o "$RUNNER_TEMP/server/ferry" ./cmd/ferry
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o "$RUNNER_TEMP/server/ferry" ./cmd/ferry
           echo "$ACTUAL" > "$RUNNER_TEMP/server/server.sha"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -69,8 +69,8 @@ jobs:
           retention-days: 1
   journey:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
-    runs-on: macos-26
-    timeout-minutes: 8
+    runs-on: macos-26-intel
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
