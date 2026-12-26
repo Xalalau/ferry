@@ -35,9 +35,12 @@ import UniformTypeIdentifiers
         let longInput = NSItemProvider(object: long as NSString)
         let prepared = try await ShareRequest.load([longInput], limit: 100_000)
         guard case .files(let textFiles) = prepared, textFiles.count == 1, let textFile = textFiles.first,
-              case .pasted(let content) = textFile.contents else { fatalError("Missing UTF-8 text attachment") }
-        precondition(textFile.name == "Shared text.txt" && textFile.mediaType == "text/plain" && content == Data(long.utf8))
-        print("PASS UTF-8 text converted to file with original bytes")
+              case .snapshot(let copy, false) = textFile.contents else { fatalError("Missing private UTF-8 snapshot") }
+        let content = try Data(contentsOf: copy.url)
+        precondition(textFile.name == "Shared text.txt" && textFile.mediaType == "text/plain")
+        precondition(textFile.size == Int64(long.utf8.count) && content == Data(long.utf8))
+        print("PASS UTF-8 text converted to private file with original bytes")
+        try await checkLargeTextUpload()
 
         let multiple = try await ShareRequest.load([NSItemProvider(object: "one" as NSString),
                                                    NSItemProvider(object: "two" as NSString)], limit: 100_000)
@@ -69,5 +72,26 @@ import UniformTypeIdentifiers
             precondition(failure.message.contains("too large"))
             print("PASS one-byte-over-limit PDF rejected")
         }
+    }
+
+    @MainActor private static func checkLargeTextUpload() async throws {
+        // Exercise the upload serializer one byte above its in-memory paste limit.
+        let size = Int(TransferIO.pasteLimit) + 1
+        let request = try await ShareRequest.textMessage(String(repeating: "x", count: size), limit: Int64(size))
+        guard case .files(let files) = request, files.count == 1, let file = files.first,
+              case .snapshot(_, false) = file.contents else { fatalError("Large text requires a disk snapshot") }
+        precondition(file.size == Int64(size))
+        let header = Data("header".utf8), trailer = Data("trailer".utf8)
+        let body = try await TransferIO.multipart(file, header: header, trailer: trailer)
+        let encoded = try Data(contentsOf: body.url, options: .mappedIfSafe)
+        let end = header.count + size
+        precondition(encoded.count == end + trailer.count)
+        precondition(encoded.prefix(header.count) == header && encoded.suffix(trailer.count) == trailer)
+        let block = Data(repeating: 0x78, count: 1 << 20)
+        for start in stride(from: header.count, to: end, by: block.count) {
+            let count = min(block.count, end - start)
+            precondition(encoded[start..<(start + count)] == block.prefix(count))
+        }
+        print("PASS 64 MiB + 1 byte text serialized intact by TransferIO.multipart")
     }
 }
