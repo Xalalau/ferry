@@ -20,6 +20,8 @@ else:
     token, rooms = json.loads(state.read_text())
     assert set(rooms) == set(destinations) and len(set(rooms.values())) == len(destinations)
     original = (Path(__file__).resolve().parent.parent/'sender/assets/Receipt.pdf').read_bytes()
+    expected = 'fa3a2671f7f4c504682cd8d788bd3c7cf5c30dd5043cb5604503e89fb1de6a23'
+    assert hashlib.sha256(original).hexdigest() == expected
     assert not request('/api/v1/messages?history=timeline&limit=50')['messages']
     print('PASS Default empty')
     failures = []
@@ -34,7 +36,7 @@ else:
             failures.append((name,'wrong file name'))
             continue
         raw = request(prefix+'files/'+message['id'],binary=True)
-        if raw != original:
+        if raw != original or hashlib.sha256(raw).hexdigest() != expected:
             failures.append((name,'download differs from original'))
             continue
         print('PASS iOS →',name,'Receipt.pdf,',len(raw),'bytes',hashlib.sha256(raw).hexdigest())

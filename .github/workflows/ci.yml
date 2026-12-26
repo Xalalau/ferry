@@ -1,15 +1,48 @@
-name: Verify the direct PDF share
-run-name: Direct iOS share · original extension at 8fe32a9b
+name: Direct iOS share
+run-name: "PDF via the iOS share sheet · ${{ inputs.source }}"
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: Commit in the fork
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
+  app:
+    if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
+    runs-on: macos-26-intel
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        id: src
+        with:
+          ref: ${{ inputs.source }}
+          path: source
+          persist-credentials: false
+      - name: Build original extension, connection fixture, sender and UI test
+        env:
+          EXPECTED: ${{ inputs.source }}
+          ACTUAL: ${{ steps.src.outputs.commit }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
+          bash harness/share-validation/ios/prebuild.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: sim-build
+          path: ${{ runner.temp }}/sim-build.tar.gz
+          compression-level: 0
+          retention-days: 1
   journey:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
     runs-on: macos-26-intel
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -19,7 +52,10 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: 51880349786
+          name: server
           path: ${{ runner.temp }}
-          merge-multiple: true
-      - name: Verify share sheet, original file and destination
-        run: bash harness/share-validation/ios/verify.sh run
+      - name: Boot the iPhone while building, then verify the direct file share
+        env:
+          EXPECTED: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash harness/share-validation/ios/verify.sh

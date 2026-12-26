@@ -69,9 +69,7 @@ import XCTest
         }
         if target.waitForExistence(timeout: 10) { target.tap() }
         else {
-            let original = String(sender.debugDescription.suffix(3500))
-            capture("PDF provider activities")
-            XCTFail("FerryDrop not found for original share.\n" + original)
+            failure("FerryDrop not found for original share")
         }
     }
 
@@ -83,7 +81,14 @@ import XCTest
     }
 
     private func failure(_ message: String) {
-        capture(message)
-        XCTFail(message + "\n" + String(sender.debugDescription.suffix(11500)))
+        // Report only known UI markers, never a raw dump of the app or provider.
+        let tree = sender.debugDescription
+        let known = ["read the file", "Save it to Files", "Retry", "Preparing", "Choose a timeline",
+                     "Timeline", "Receipt.pdf", "Open FerryDrop", "connection", "temporary",
+                     "unavailable", "invalid", "access", "load representation", "FerryDrop", "Cancel"]
+        let visible = known.filter { tree.localizedCaseInsensitiveContains($0) }
+        let diagnostic = "SHARE_UI " + visible.joined(separator: ", ")
+        print(diagnostic)
+        XCTFail(message + " " + diagnostic)
     }
 }

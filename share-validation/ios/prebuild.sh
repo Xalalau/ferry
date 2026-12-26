@@ -54,6 +54,7 @@ sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
 xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target "$(uname -m)-apple-ios26.0-simulator" \
     -parse-as-library -swift-version 5 "$helper/Sender.swift" -o "$sender/ReceiptSender"
 codesign --force --sign - "$sender"
+echo "$ACTUAL" > source.sha
 export COPYFILE_DISABLE=1
 tar -cf - . | gzip -1 > "$RUNNER_TEMP/sim-build.tar.gz"
 ls -lh "$RUNNER_TEMP/sim-build.tar.gz"
