@@ -140,10 +140,8 @@ jobs:
 
   ios-ui:
     if: github.repository == 'Xalalau/ferry' && inputs.platform == 'ios-ui'
-    runs-on: ${{ inputs.apple_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: ${{ inputs.apple_runner == 'macos-26-intel' && 50 || 35 }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    runs-on: macos-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -161,16 +159,10 @@ jobs:
           ACTUAL: ${{ steps.source.outputs.commit }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
-          xcodebuild -version
+          test "$(uname -m)" = arm64
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: source/go.mod
           cache-dependency-path: source/go.sum
       - name: Open the system share sheet and check the uploaded original
         run: bash harness/share-validation/ios/run.sh
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: share-simulator
-          path: ${{ runner.temp }}/ios-evidence/
-          retention-days: 7

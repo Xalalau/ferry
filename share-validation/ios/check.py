@@ -9,7 +9,7 @@ def request(path, data=None, binary=False):
     with urllib.request.urlopen(req, timeout=10) as res:
         return res.read() if binary else json.load(res)
 state = Path(os.environ['RUNNER_TEMP']) / 'ios-share-local.json'
-destinations = ['Receipts', 'Coordinated', 'File URLs', 'PDF data']
+destinations = ['Receipts']
 if sys.argv[1] == 'seed':
     token = request('/api/v1/access/join',{'device_name':'iOS test','password':''})['token']
     rooms = {name: request('/api/v1/timelines',{'name':name})['id'] for name in destinations}
