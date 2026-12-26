@@ -22,6 +22,16 @@ else:
     original = (Path(__file__).resolve().parent.parent/'sender/assets/Receipt.pdf').read_bytes()
     expected = 'fa3a2671f7f4c504682cd8d788bd3c7cf5c30dd5043cb5604503e89fb1de6a23'
     assert hashlib.sha256(original).hexdigest() == expected
+    if sys.argv[1] == 'observe':
+        import time
+        for _ in range(150):
+            path = '/api/v1/timelines/'+rooms['Receipts']+'/messages?history=timeline&limit=50'
+            if request(path)['messages']:
+                print('Observed upload in Receipts, checking bytes')
+                break
+            time.sleep(4)
+        else:
+            sys.exit('No receipt during observation')
     assert not request('/api/v1/messages?history=timeline&limit=50')['messages']
     print('PASS Default empty')
     failures = []
