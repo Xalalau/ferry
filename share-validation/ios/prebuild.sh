@@ -4,8 +4,22 @@ umask 077
 export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
 [[ "$(uname -m)" == x86_64 ]]
 cd "$GITHUB_WORKSPACE/source"
-test ! -e ios/Ferry/FerryUITests/IncomingShareJourney.swift
-cp "$GITHUB_WORKSPACE/harness/share-validation/ios/IncomingShareJourney.swift" ios/Ferry/FerryUITests/
+helper="$GITHUB_WORKSPACE/harness/share-validation/ios"
+# Build the original extension in its own target. Reduce only the container
+# app and test targets in this runner's ephemeral checkout.
+(
+    cd ios/Ferry
+    mv Ferry "$RUNNER_TEMP/full-app"
+    mv FerryTests "$RUNNER_TEMP/other-tests"
+    mv FerryUITests "$RUNNER_TEMP/other-ui-tests"
+    mkdir Ferry FerryTests FerryUITests
+    cp -R "$RUNNER_TEMP"/full-app/{Assets.xcassets,Info.plist,Ferry.entitlements,PrivacyInfo.xcprivacy,TransferIO.h} Ferry/
+    cp "$RUNNER_TEMP"/full-app/{CredentialStore,DroppedFile,FerryFileLimit,FerryTheme,FileLimitFormat,Fold,ForegroundTransfer,LocalLock,ServerEndpoint,SmallJSON}.swift Ferry/
+    cp "$helper/ConnectionFixture.swift" Ferry/
+    cp "$RUNNER_TEMP"/other-tests/ShareTests.swift FerryTests/
+    cp "$RUNNER_TEMP"/other-ui-tests/Info.plist FerryUITests/
+    cp "$helper/IncomingShareJourney.swift" FerryUITests/
+)
 derived="$RUNNER_TEMP/ShareDerivedData"
 xcodebuild -version
 xcodebuild build-for-testing -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \

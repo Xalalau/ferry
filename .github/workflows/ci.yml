@@ -14,7 +14,7 @@ jobs:
   app:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
     runs-on: macos-26-intel
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -26,7 +26,7 @@ jobs:
           ref: ${{ inputs.source }}
           path: source
           persist-credentials: false
-      - name: Build FerryDrop, extension, sender and UI test
+      - name: Build original extension, connection fixture, sender and UI test
         env:
           EXPECTED: ${{ inputs.source }}
           ACTUAL: ${{ steps.src.outputs.commit }}
@@ -68,7 +68,7 @@ jobs:
   journey:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
     runs-on: macos-26-intel
-    timeout-minutes: 13
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

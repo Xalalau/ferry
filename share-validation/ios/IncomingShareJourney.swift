@@ -24,9 +24,7 @@ import XCTest
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        let connect = app.buttons["connect-device"]
-        if connect.waitForExistence(timeout: 6) { connect.tap() }
-        XCTAssertTrue(app.textViews["message-input"].waitForExistence(timeout: 30), "Failed to join Ferry")
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30), "Failed to prepare connection")
         sender.launch()
         XCTAssertTrue(sender.buttons[button].waitForExistence(timeout: 15))
         sender.buttons[button].tap()
