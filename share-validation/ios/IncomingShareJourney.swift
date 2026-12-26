@@ -85,7 +85,7 @@ import XCTest
         let tree = sender.debugDescription
         let known = ["read the file", "Save it to Files", "Retry", "Preparing", "Choose a timeline",
                      "Timeline", "Receipt.pdf", "Open FerryDrop", "connection", "temporary",
-                     "unavailable", "invalid", "access", "load representation", "FerryDrop", "Cancel"]
+                     "no such file", "permission", "too large", "unavailable", "invalid", "access", "load representation", "FerryDrop", "Cancel"]
         let visible = known.filter { tree.localizedCaseInsensitiveContains($0) }
         let diagnostic = "SHARE_UI " + visible.joined(separator: ", ")
         print(diagnostic)

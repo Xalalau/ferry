@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
-[[ "$(uname -m)" == x86_64 ]]
 build="$RUNNER_TEMP/verify"
 mkdir -p "$build"
 helper="$GITHUB_WORKSPACE/harness/share-validation/ios"
@@ -25,32 +23,29 @@ def fetch(path):
             return res.read()
     except OSError as exc:
         sys.exit(f"Artifact access failed ({type(exc).__name__}, HTTP {getattr(exc, 'code', 'unknown')})")
-until = time.monotonic() + 555
-while time.monotonic() < until:
+until = time.monotonic() + 420
+required = {'server': ['ferry', 'server.sha'], 'sim-build': ['sim-build.tar.gz']}
+while required and time.monotonic() < until:
     data = json.loads(fetch('/runs/' + os.environ['GITHUB_RUN_ID'] + '/artifacts'))
-    match = [a for a in data['artifacts'] if a['name'] == 'sim-build' and not a['expired']]
-    if not match:
-        time.sleep(10)
-        continue
-    artifact, = match
-    payload = fetch(f"/artifacts/{artifact['id']}/zip")
-    if 'sha256:' + hashlib.sha256(payload).hexdigest() != artifact['digest']:
-        sys.exit('Artifact digest mismatch')
-    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-        Path('sim-build.tar.gz').write_bytes(archive.read('sim-build.tar.gz'))
-    print('Verified simulator build artifact', artifact['digest'])
-    break
-else:
-    sys.exit('Pinned build was not published before the deadline')
+    for artifact in data['artifacts']:
+        name = artifact['name']
+        if name not in required or artifact['expired']:
+            continue
+        payload = fetch(f"/artifacts/{artifact['id']}/zip")
+        if 'sha256:' + hashlib.sha256(payload).hexdigest() != artifact['digest']:
+            sys.exit('Artifact digest mismatch')
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            for filename in required.pop(name):
+                Path(filename).write_bytes(archive.read(filename))
+        print('Verified artifact', name, artifact['digest'])
+    if required:
+        time.sleep(5)
+if required:
+    sys.exit('Missing builds: ' + ', '.join(required))
 PY_FETCH
 download=$!
 unset GH_TOKEN
-chmod +x "$RUNNER_TEMP/ferry"
-"$RUNNER_TEMP/ferry" -data-dir "$build/ferry-data" >"$build/server.log" 2>&1 &
-server=$!
-trap 'kill "$server" "$download" 2>/dev/null || true; rm -f "$RUNNER_TEMP/ios-share-local.json"' EXIT
-for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ -o /dev/null && break; sleep 1; done
-python3 "$helper/check.py" seed
+source "$helper/select-xcode.sh"
 udid=$(xcrun simctl list devices available -j | python3 -c '
 import sys, json, re
 devices=json.load(sys.stdin)["devices"]
@@ -69,11 +64,18 @@ boot=$!
 wait "$download"
 download=""
 tar xzf sim-build.tar.gz
-[[ "$(cat source.sha)" == "$EXPECTED" ]]
+[[ "$(cat source.sha)" == "$EXPECTED" && "$(cat server.sha)" == "$EXPECTED" ]]
 echo "Testing $EXPECTED"
+chmod +x ./ferry
+xcrun lipo ./ferry -verify_arch arm64
+./ferry -data-dir "$build/ferry-data" >"$build/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; rm -f "$RUNNER_TEMP/ios-share-local.json"' EXIT
 cmp ReceiptSender.app/Receipt.pdf "$helper/../sender/assets/Receipt.pdf"
 echo "Installing ReceiptSender"
 xcrun simctl install "$udid" ReceiptSender.app
+for i in {1..30}; do curl -fsS http://127.0.0.1:8080/ -o /dev/null && break; sleep 1; done
+python3 "$helper/check.py" seed
 manifest=(*.xctestrun)
 wait "$boot" || { tail -10 "$build/boot.log"; exit 1; }
 echo "Run direct file provider share in iOS"
@@ -81,13 +83,29 @@ echo "Run direct file provider share in iOS"
 # Preserve the server-side receipt even if the test runner is slow to finalize.
 python3 -u "$helper/check.py" observe &
 observer=$!
+# Inspect only the test sender's synthetic receipt, never the user's data or an extension path.
+sender=$(xcrun simctl get_app_container "$udid" org.example.FerryReceiptSender data)
+python3 -u - "$sender/tmp" <<'PY_WATCH' &
+import time,sys
+from pathlib import Path
+root=Path(sys.argv[1])
+old=(0,0)
+for i in range(4800):
+    counts=(sum(1 for p in root.glob('*/Receipt.pdf') if p.is_file()),
+            sum(1 for p in root.glob('TemporaryItems/*/Receipt.pdf') if p.is_file()))
+    if counts != old:
+        print('Sender source and system-staged PDF counts:', *counts)
+        old=counts
+    time.sleep(0.1)
+PY_WATCH
+watcher=$!
 status=0
 xcodebuild test-without-building -xctestrun "${manifest[0]}" -destination "platform=iOS Simulator,id=$udid" \
   -only-testing:FerryUITests/IncomingShareJourney/testSendReceipt -parallel-testing-enabled NO \
   -resultBundlePath "$build/Journey.xcresult" 2>&1 | tee "$build/result.log" | awk '
   /Test Suite |Test Case |Testing started|error:|SHARE_UI|SUCCEEDED|Cannot create a temporary file|test failure|Launch .*Ferry|Tap .*Ferry|Waiting .*exist|Receipt delivered/ &&
     !/Bearer|Authorization|password|token|secret/ { print substr($0,1,320); fflush() }' || status=$?
-kill "$observer" 2>/dev/null || true
+kill "$watcher" "$observer" 2>/dev/null || true
 
 python3 "$helper/check.py" verify
 exit "$status"
