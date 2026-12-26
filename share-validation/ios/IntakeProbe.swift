@@ -1,6 +1,23 @@
 import Foundation
 import UniformTypeIdentifiers
 
+// Keep Foundation's PDF data registration, but force the first, file-based
+// request to return the same nested copy failure observed in the simulator.
+nonisolated private final class CopyFailureProvider: NSItemProvider, @unchecked Sendable {
+    override func loadFileRepresentation(forTypeIdentifier typeIdentifier: String,
+        completionHandler: @escaping @Sendable (URL?, (any Error)?) -> Void) -> Progress {
+        precondition(typeIdentifier == UTType.pdf.identifier)
+        let missing = NSError(domain: NSItemProvider.errorDomain, code: -1)
+        let copy = NSError(domain: NSItemProvider.errorDomain, code: -1,
+                           userInfo: [NSUnderlyingErrorKey: missing])
+        let failure = NSError(domain: NSItemProvider.errorDomain,
+                              code: NSItemProvider.ErrorCode.itemUnavailableError.rawValue,
+                              userInfo: [NSUnderlyingErrorKey: copy])
+        completionHandler(nil, failure)
+        return Progress(totalUnitCount: 1)
+    }
+}
+
 // The host and provider run in one process on macOS. No server, app, or share sheet is involved.
 @main struct IntakeProbe {
     @MainActor static func main() async throws {
@@ -29,6 +46,29 @@ import UniformTypeIdentifiers
             let received = try Data(contentsOf: copy.url)
             precondition(copy.url != fixture && received == bytes)
             print("PASS PDF via \(kind) provider, preserved name, MIME type and all \(received.count) bytes")
+        }
+
+        let recovered = CopyFailureProvider()
+        recovered.suggestedName = "Temporary receipt.pdf"
+        recovered.registerDataRepresentation(forTypeIdentifier: UTType.pdf.identifier, visibility: .all) { reply in
+            reply(bytes, nil)
+            return nil
+        }
+        let saved = try await ShareRequest.load([recovered], limit: limit)
+        guard case .files(let recoveredFiles) = saved, recoveredFiles.count == 1,
+              let pdf = recoveredFiles.first, case .snapshot(let owner, false) = pdf.contents else {
+            fatalError("Expected private PDF snapshot after copy failure")
+        }
+        let contents = try Data(contentsOf: owner.url)
+        precondition(pdf.name == "Temporary receipt.pdf" && pdf.mediaType == "application/pdf")
+        precondition(pdf.size == limit && contents == bytes)
+        print("PASS failed PDF file representation recovered through data with exact bytes, name and MIME")
+        do {
+            _ = try await ShareRequest.load([recovered], limit: limit - 1)
+            fatalError("Oversized recovered PDF reached review")
+        } catch let failure as TransferIssue {
+            precondition(failure.message.contains("too large"))
+            print("PASS PDF recovery enforces the server limit")
         }
 
         let long = String(repeating: "é", count: 32_769)
