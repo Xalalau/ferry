@@ -26,7 +26,12 @@ else:
         import time
         for _ in range(150):
             path = '/api/v1/timelines/'+rooms['Receipts']+'/messages?history=timeline&limit=50'
-            if request(path)['messages']:
+            try:
+                found = request(path)['messages']
+            except (OSError, TimeoutError):
+                time.sleep(2)
+                continue
+            if found:
                 print('Observed upload in Receipts, checking bytes')
                 break
             time.sleep(4)

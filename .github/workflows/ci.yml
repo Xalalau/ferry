@@ -1,83 +1,33 @@
 name: Direct iOS share
-run-name: "PDF via the iOS share sheet · ${{ inputs.source }}"
+run-name: iOS file share with the verified extension from 41bf5c272f5094e220d5c888e434bf4bc2dfd1c5
 on:
   workflow_dispatch:
-    inputs:
-      source:
-        description: Commit in the fork
-        required: true
-        type: string
 permissions:
   contents: read
   actions: read
 jobs:
-  app:
-    if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
-    runs-on: macos-26-intel
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          path: harness
-          persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        id: src
-        with:
-          ref: ${{ inputs.source }}
-          path: source
-          persist-credentials: false
-      - name: Build original extension, connection fixture, sender and UI test
-        env:
-          EXPECTED: ${{ inputs.source }}
-          ACTUAL: ${{ steps.src.outputs.commit }}
-        run: |
-          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
-          bash harness/share-validation/ios/prebuild.sh
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: sim-build
-          path: ${{ runner.temp }}/sim-build.tar.gz
-          compression-level: 0
-          retention-days: 1
-  server:
-    if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        id: src
-        with:
-          ref: ${{ inputs.source }}
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
-        with:
-          go-version-file: go.mod
-          cache: false
-      - name: Build macOS Intel server
-        env:
-          EXPECTED: ${{ inputs.source }}
-          ACTUAL: ${{ steps.src.outputs.commit }}
-        run: |
-          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$ACTUAL" ]]
-          mkdir -p "$RUNNER_TEMP/server"
-          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o "$RUNNER_TEMP/server/ferry" ./cmd/ferry
-          echo "$ACTUAL" > "$RUNNER_TEMP/server/server.sha"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: server
-          path: ${{ runner.temp }}/server
-          retention-days: 1
   journey:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/short-share-sim'
     runs-on: macos-26-intel
-    timeout-minutes: 14
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           path: harness
           persist-credentials: false
-      - name: Boot the iPhone while building, then verify the direct file share
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51893598600
+          name: server
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51893598600
+          name: sim-build
+          path: ${{ runner.temp }}
+      - name: Run the direct provider test using the previously built extension
         env:
-          EXPECTED: ${{ inputs.source }}
-          GH_TOKEN: ${{ github.token }}
+          EXPECTED: 41bf5c272f5094e220d5c888e434bf4bc2dfd1c5
         run: bash harness/share-validation/ios/verify.sh
