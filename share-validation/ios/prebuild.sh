@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
+[[ "$(uname -m)" == x86_64 ]]
+cd "$GITHUB_WORKSPACE/source"
+test ! -e ios/Ferry/FerryUITests/IncomingShareJourney.swift
+cp "$GITHUB_WORKSPACE/harness/share-validation/ios/IncomingShareJourney.swift" ios/Ferry/FerryUITests/
+derived="$RUNNER_TEMP/ShareDerivedData"
+xcodebuild -version
+xcodebuild build-for-testing -project ios/Ferry/Ferry.xcodeproj -scheme Ferry \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
+    -only-testing:FerryUITests/IncomingShareJourney/testSendReceipt \
+    ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO DEBUG_INFORMATION_FORMAT=dwarf \
+    COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | awk '
+    /^(SwiftCompile|CompileSwift|SwiftDriver|Ld |CodeSign )/ { if (++n%35 == 1) { print "Build step", n, $1; fflush() } }
+    /error:|failed|SUCCEEDED|FAILED/ && !/Bearer|Authorization|token|password|secret|swift-frontend|swiftc / {
+        print substr($0,1,1800); fflush()
+    }'
+cd "$derived/Build/Products"
+manifests=(*.xctestrun)
+[[ ${#manifests[@]} == 1 && -f "${manifests[0]}" ]]
+plutil -lint "${manifests[0]}"
+test -d Debug-iphonesimulator/Ferry.app/PlugIns/FerryShare.appex
+test -d Debug-iphonesimulator/FerryUITests-Runner.app/PlugIns/FerryUITests.xctest
+helper="$GITHUB_WORKSPACE/harness/share-validation/ios"
+sender="$PWD/ReceiptSender.app"
+mkdir -p "$sender"
+cp "$helper"/../sender/assets/{Receipt.pdf,Photo.png} "$sender/"
+python3 - "$sender/Info.plist" <<'PY'
+import plistlib,sys
+with open(sys.argv[1],'wb') as f:
+    plistlib.dump(dict(CFBundleIdentifier='org.example.FerryReceiptSender',
+        CFBundleDisplayName='Receipt Sender',CFBundleName='ReceiptSender',CFBundleExecutable='ReceiptSender',
+        CFBundlePackageType='APPL',CFBundleShortVersionString='1.0',CFBundleVersion='1',
+        CFBundleSupportedPlatforms=['iPhoneSimulator'],MinimumOSVersion='26.0',UIDeviceFamily=[1],
+        UILaunchScreen={},UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False)),f)
+PY
+sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target "$(uname -m)-apple-ios26.0-simulator" \
+    -parse-as-library -swift-version 5 "$helper/Sender.swift" -o "$sender/ReceiptSender"
+codesign --force --sign - "$sender"
+export COPYFILE_DISABLE=1
+tar -cf - . | gzip -1 > "$RUNNER_TEMP/sim-build.tar.gz"
+ls -lh "$RUNNER_TEMP/sim-build.tar.gz"
