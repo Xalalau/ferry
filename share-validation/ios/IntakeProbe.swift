@@ -31,6 +31,25 @@ import UniformTypeIdentifiers
             print("PASS PDF via \(kind) provider, preserved name, MIME type and all \(received.count) bytes")
         }
 
+        let long = String(repeating: "é", count: 32_769)
+        let longInput = NSItemProvider(object: long as NSString)
+        let prepared = try await ShareRequest.load([longInput], limit: 100_000)
+        guard case .files(let textFiles) = prepared, textFiles.count == 1, let textFile = textFiles.first,
+              case .pasted(let content) = textFile.contents else { fatalError("Missing UTF-8 text attachment") }
+        precondition(textFile.name == "Shared text.txt" && textFile.mediaType == "text/plain" && content == Data(long.utf8))
+        print("PASS UTF-8 text converted to file with original bytes")
+
+        let multiple = try await ShareRequest.load([NSItemProvider(object: "one" as NSString),
+                                                   NSItemProvider(object: "two" as NSString)], limit: 100_000)
+        guard case .text(let combined) = multiple, combined == "one\ntwo" else { fatalError("Multiple text items") }
+        let many = try await ShareRequest.load(Array(repeating: data, count: 17), limit: limit)
+        guard case .files(let selection) = many, selection.count == 17 else { fatalError("Selection cut off") }
+        let groups = ShareQueue(.files(Array(repeating: textFile, count: 202)), expiresIn: nil)
+        let identifiers = groups.files.compactMap { $0.batchID }
+        precondition(identifiers.count == 202 && Set(identifiers.prefix(200)).count == 1 &&
+                     Set(identifiers.suffix(2)).count == 1 && identifiers[0] != identifiers[200])
+        print("PASS multiple text items, 17 providers and groups of 200 + 2")
+
         let missing = NSItemProvider()
         missing.registerFileRepresentation(forTypeIdentifier: UTType.pdf.identifier, fileOptions: [], visibility: .all) { reply in
             reply(nil, false, NSError(domain: NSItemProvider.errorDomain, code: NSItemProvider.ErrorCode.itemUnavailableError.rawValue))

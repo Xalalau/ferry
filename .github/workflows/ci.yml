@@ -1,13 +1,18 @@
 name: FerryDrop in-process share intake
-run-name: Share intake on macOS · fcb3d3d7
+run-name: Share Extension check and intake · ${{ inputs.source }}
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: Pinned commit in this fork
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
   intake:
     if: github.repository == 'Xalalau/ferry' && github.ref == 'refs/heads/ci/quick-ios-121'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 5
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -19,24 +24,27 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: source
         with:
-          ref: fcb3d3d7b0f2042391aacf4eb1b98b2a98010189
+          ref: ${{ inputs.source }}
           path: source
           persist-credentials: false
       - name: Build the original intake and disk copy code for macOS
         env:
+          EXPECTED: ${{ inputs.source }}
           ACTUAL: ${{ steps.source.outputs.commit }}
         run: |
           set -euo pipefail
-          test "$ACTUAL" = fcb3d3d7b0f2042391aacf4eb1b98b2a98010189
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$ACTUAL" == "$EXPECTED" ]]
           echo "$ACTUAL"
           cd source/ios/Ferry
           # Keep the complete intake and transfer declarations. Omit the subsequent networking code.
-          sed '/^\/\/\/ A file leaves the queue/,$d' ShareCore/ShareRequest.swift > "$RUNNER_TEMP/ShareRequest.swift"
+          sed '/^struct ShareClient:/,$d' ShareCore/ShareRequest.swift > "$RUNNER_TEMP/ShareRequest.swift"
           sed '/^nonisolated class NoTransferRedirect/,$d' Ferry/ForegroundTransfer.swift > "$RUNNER_TEMP/ForegroundTransfer.swift"
+          sed -n '/^nonisolated struct UploadProgress:/,/^}/p' Ferry/ForegroundTransfer.swift >> "$RUNNER_TEMP/ForegroundTransfer.swift"
+          plutil -lint FerryShare/Info.plist
           xcrun --sdk macosx swiftc -swift-version 6 -default-isolation MainActor \
             -parse-as-library -whole-module-optimization -Onone -target "$(uname -m)-apple-macosx26.0" \
             -import-objc-header Ferry/TransferIO.h \
-            Ferry/{FerryFileLimit,FileLimitFormat,DroppedFile}.swift ShareCore/SelectedFile.swift \
+            Ferry/{FerryFileLimit,FileLimitFormat,DroppedFile,ServerEndpoint}.swift ShareCore/{SelectedFile,FerryClientError,MessageExpiryPolicy,TimelineInfo}.swift \
             "$RUNNER_TEMP"/{ForegroundTransfer,ShareRequest}.swift \
             "$GITHUB_WORKSPACE/harness/share-validation/ios/IntakeProbe.swift" \
             -o "$RUNNER_TEMP/IntakeProbe"
@@ -46,3 +54,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/intake"
           export TMPDIR="$RUNNER_TEMP/intake/"
           "$RUNNER_TEMP/IntakeProbe" "$GITHUB_WORKSPACE/harness/share-validation/sender/assets/Receipt.pdf"
+      - name: Type-check all Share Extension sources against the iOS SDK
+        if: always() && steps.source.outcome == 'success'
+        run: |
+          set -euo pipefail
+          cd source/ios/Ferry
+          xcrun --sdk iphoneos swiftc -typecheck -parse-as-library -module-name FerryShare -application-extension \
+            -swift-version 6 -default-isolation MainActor -target arm64-apple-ios26.0 \
+            -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-upcoming-feature InferIsolatedConformances \
+            -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -import-objc-header Ferry/TransferIO.h \
+            Ferry/{CredentialStore,DroppedFile,FerryFileLimit,FerryTheme,FileLimitFormat,Fold,ForegroundTransfer,LocalLock,ServerEndpoint,SmallJSON}.swift \
+            ShareCore/*.swift FerryShare/*.swift
