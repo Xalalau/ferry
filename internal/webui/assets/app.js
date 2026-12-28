@@ -1,3 +1,5 @@
+// The chat arrives after load and opens at its newest message; a restored offset would be for another height.
+history.scrollRestoration = 'manual';
 const messagesElement = document.querySelector("#messages");
 const chatMenu = createMenuButton(document.querySelector('#chat-more'),document.querySelector('#chat-more-menu'));
 const recallToolbar = document.querySelector("#recall-toolbar");
@@ -20,6 +22,7 @@ const attachmentPicker = document.querySelector("#attachment-picker");
 const attachButton = document.querySelector("#attach");
 const attachmentMenu = document.querySelector("#attachment-menu");
 const choosePhotosButton = document.querySelector("#choose-photos");
+const chooseExpiryButton = document.querySelector("#choose-expiry");
 const chooseFilesButton = document.querySelector("#choose-files");
 const sendButton = document.querySelector("#send");
 const attachmentQueue = document.querySelector("#attachment-queue");
@@ -132,19 +135,16 @@ let attachmentError = "";
 // The ordered list owns its entries. Equal filenames (even the same File
 // picked twice) are independent, and removing a chip releases that entry.
 const queuedFiles = new WeakMap();
-const voiceFiles = new WeakSet();
-const voicePreview = document.querySelector('#voice-preview');
+const voiceFiles = new WeakMap(); // Recorded file → its duration, which its own bytes may not state.
 const queuedBatchIDs = new WeakMap();
 const queuedImageResults = new WeakMap(); // A partial batch keeps only its confirmed downgrade IDs.
 const queuedExpiry = new WeakMap(); // Freeze the expiry with each queued send, including its retry.
 const EXPIRY_IGNORED = 'This Ferry server did not apply the expiry, so the last message was sent without one. Update the server to send expiring messages.';
-let previewChip = null;
-let previewURL = "";
+const tilePreviews = new Map(); // Queued file's tile → what releases its preview.
 // A file Send locks the composer to its queue; a text Send only disables Send,
 // so the message field keeps focus and can take the next message.
 let uploadState = null, sendCancel = null;
 const sendProgressBox = document.querySelector('#send-progress'), sendProgressLabel = document.querySelector('#send-progress-label');
-const sendProgressBar = document.querySelector('#send-progress-bar'), sendProgressPercent = document.querySelector('#send-progress-percent');
 const sendCancelButton = document.querySelector('#send-cancel');
 let sendProgress = "";
 let sendingText = false;
@@ -185,7 +185,7 @@ const agentProgress = createAgentProgress({
     renderMessageLinks(host, {text}, {cards: false, videos: false});
   },
   atBottom: () => nearChatBottom(), changed: () => updateJumpToBottom(),
-  toBottom: () => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}),
+  toBottom: () => showNewest(),
   replyArrived: () => void loadMessages(),
 });
 
@@ -375,14 +375,17 @@ function voiceSession() {
 const voice = createVoiceRecorder({session:voiceSession, report:setAttachmentError, changed:updateComposer,
   beforeStart() {
     setAttachmentMenuOpen(false);
-    FerryMedia.stop(); voicePreview.pause();
+    FerryMedia.stop(); pauseTiles();
   },
-  stage(file) { voiceFiles.add(file); stageAttachments([file]); sendButton.focus({preventScroll:true}); },
+  stage(file, duration = '') { voiceFiles.set(file, duration); stageAttachments([file]); sendButton.focus({preventScroll:true}); },
 });
 
-// Include the local-only preview in the same one-player handoff as sent attachments.
-voicePreview.addEventListener('play', () => FerryMedia.stop());
-document.addEventListener('play', event => { if (event.target.closest?.('ferry-media')) voicePreview.pause(); }, true);
+// Include the unsent recordings in the same one-player handoff as sent attachments.
+document.addEventListener('play', event => {
+  const chip = event.target.closest?.('.file-chip');
+  if (chip) { FerryMedia.stop(); pauseTiles(event.target); }
+  else if (event.target.closest?.('ferry-media')) pauseTiles();
+}, true);
 
 
 const activeWrites = new Set(), recoveryURLs = [];
@@ -694,7 +697,7 @@ function resetTimeline() {
   FerryLinkPreview.reset();
   exportManager.reset();
   resetTimelineFilter(); restoreChatPosition = null;
-  historyError = ""; initialNeedsBottom = false; touchY = null; pager.reset(supportsHistory);
+  historyError = ""; initialNeedsBottom = holdsNewest = gliding = false; touchY = null; pager.reset(supportsHistory);
   imageGallery?.close();
   favorites.reset(); messageTags.reset(); messageSearch.reset(); currentEdits.clear(); batches.reset();
   closeEditor();
@@ -736,13 +739,11 @@ function setAttachmentError(message) {
 }
 
 // Picking, dropping and pasting only add to the queue; nothing is sent until Send.
-function stageAttachments(files, { fromDrop = false } = {}) {
+function stageAttachments(files) {
   if (!localGate.open || document.hidden || !currentDevice || !timelines.ready || sendProgress || interactions.attachmentsLocked || voice.busy || !chatVisible() || !files.length) return;
-  if (fromDrop && localAI.ordinary && !attachmentQueue.childElementCount && textInput.value.length) {
-    return setAttachmentError("Send or clear your text draft before dropping files.");
-  }
   let firstError = "";
   let rejected = 0;
+  const joining = attachmentQueue.childElementCount > 0;
   for (const file of files) {
     const error = localAI.ordinary && fileSizeError(file);
     if (error) {
@@ -752,8 +753,8 @@ function stageAttachments(files, { fromDrop = false } = {}) {
     }
     const chip = attachmentTemplate.content.firstElementChild.cloneNode(true);
     const name = chip.querySelector(".file-name");
-    if(voiceFiles.has(file))chip.querySelector(".file-kind-icon").replaceChildren(document.querySelector("#voice-record svg").cloneNode(true));
-    name.textContent = name.title = file.name;
+    name.textContent = chip.title = file.name;
+    chip.querySelector(".file-size").textContent = voiceFiles.has(file) ? "Voice" : formatSize(file.size);
     chip.querySelector(".remove-file").setAttribute("aria-label", `Remove ${file.name}`);
     queuedFiles.set(chip, file);
     attachmentQueue.append(chip);
@@ -761,6 +762,7 @@ function stageAttachments(files, { fromDrop = false } = {}) {
   setAttachmentError(firstError + (rejected > 1 ? ` ${rejected} files were not added.` : ""));
   setAttachmentMenuOpen(false);
   updateComposer();
+  if (joining) attachmentQueue.scrollLeft = attachmentQueue.scrollWidth;
 }
 
 function pastedImage(event) {
@@ -776,7 +778,7 @@ function pastedImage(event) {
 function setAttachmentMenuOpen(open) {
   attachmentMenu.hidden = !open;
   attachButton.setAttribute("aria-expanded", String(open));
-  if (open) choosePhotosButton.focus();
+  if (open) Array.from(attachmentMenu.children).find(item => !item.disabled && item.getClientRects().length)?.focus();
 }
 
 // The toggle changes only the layout: the view, draft and selection stay as
@@ -979,7 +981,7 @@ function selectView(view) {
   conversationElement.hidden = !timelineActive;
   timelineVirtualizer.refresh();
   composerShell.hidden = !timelineActive || timelineFilter.active;
-  if (composerWasHidden && !composerShell.hidden) resizeComposer();
+  if (composerWasHidden && !composerShell.hidden) showComposer();
   devicesPage.hidden = !devicesActive;
   if (!devicesActive) stopDeviceReads();
   settingsPage.hidden = !settingsActive;
@@ -1135,15 +1137,17 @@ function captureImageSendResults(chips) {
   };
 }
 
-// Progress is the bytes of the whole queue this Send locked, not of one file.
+// The file in flight is the first tile, and the ring on it is that file's own progress.
 function renderUpload() {
   const upload = uploadState;
-  sendProgressBox.hidden = !upload;
+  composer.classList.toggle("is-uploading", !!upload);
+  sendProgressBox.hidden = sendCancelButton.hidden = !upload;
   if (!upload) return;
   const label = `Sending ${upload.index + 1} of ${upload.total}: ${upload.name}`;
   if (sendProgressLabel.textContent !== label) sendProgressLabel.textContent = label;
-  const part = upload.bytes ? Math.min(1, (upload.sent + upload.loaded) / upload.bytes) : 0;
-  sendProgressBar.value = part; sendProgressPercent.textContent = `${Math.floor(part * 100)}%`;
+  const ring = attachmentQueue.querySelector(".file-progress"), percent = Math.floor(upload.part * 100);
+  ring?.setAttribute("aria-valuenow", percent);
+  ring?.lastElementChild.setAttribute("stroke-dasharray", `${upload.part} 1`);
   sendCancelButton.disabled = Boolean(sendCancel?.signal.aborted);
 }
 sendCancelButton.addEventListener('click', () => {
@@ -1151,36 +1155,59 @@ sendCancelButton.addEventListener('click', () => {
   sendCancel.abort(); renderUpload();
 });
 
-function releasePreview() {
-  if (!previewURL) return;
-  if (!voicePreview.hidden) {
-    voicePreview.pause(); voicePreview.removeAttribute('src'); voicePreview.load(); voicePreview.hidden = true;
+// A photo or video fills its tile once the browser can show it, and a recording
+// can be played there. Anything else, or a picture it cannot read, stays a name.
+function previewTile(chip) {
+  const file = queuedFiles.get(chip), recorded = voiceFiles.has(file);
+  const kind = recorded ? "audio" : canPreviewImage(file.type, file.size) ? "img" : file.type.toLowerCase().startsWith("video/") ? "video" : "";
+  if (!kind) return tilePreviews.set(chip, () => {});
+  const media = document.createElement(kind), url = URL.createObjectURL(file);
+  media.className = "file-preview";
+  if (recorded) {
+    const play = chip.querySelector(".file-play"), time = play.querySelector(".file-time"), length = voiceFiles.get(file);
+    const show = () => {
+      play.classList.toggle("is-playing", !media.paused);
+      play.setAttribute("aria-label", `${media.paused ? "Play" : "Pause"} ${file.name}`);
+      time.textContent = media.error ? "Can’t play" : !media.paused || !(length || Number.isFinite(media.duration)) ? FerryMedia.clock(media.currentTime) : length || FerryMedia.clock(media.duration);
+    };
+    for (const type of ["loadedmetadata", "play", "pause", "timeupdate", "error"]) media.addEventListener(type, show);
+    media.preload = "metadata";
+    play.onclick = () => { if (media.paused) media.play().catch(show); else media.pause(); };
+    play.hidden = false; show();
+  } else if (kind === "video") {
+    media.preload = "auto"; media.muted = media.playsInline = true;
+    media.addEventListener("loadeddata", () => {
+      chip.classList.add("is-picture");
+      if (Number.isFinite(media.duration)) chip.dataset.length = FerryMedia.clock(media.duration);
+    });
+  } else {
+    media.alt = ""; media.decoding = "async";
+    media.addEventListener("load", () => chip.classList.add("is-picture"));
   }
-  const image = previewChip.querySelector(".file-preview");
-  image.onerror = null;
-  image.removeAttribute("src");
-  previewChip.classList.remove("is-image");
-  URL.revokeObjectURL(previewURL);
-  previewURL = "";
+  media.src = url;
+  chip.prepend(media);
+  tilePreviews.set(chip, () => {
+    if (kind !== "img") media.pause();
+    media.remove(); media.removeAttribute("src");
+    if (kind !== "img") media.load();
+    chip.classList.remove("is-picture"); delete chip.dataset.length; chip.querySelector(".file-play").hidden = true;
+    URL.revokeObjectURL(url);
+  });
 }
 
-function updatePreview(chip) {
-  if (previewChip === chip) return;
-  releasePreview();
-  previewChip = chip;
-  const file = queuedFiles.get(chip);
-  if (file && voiceFiles.has(file)) {
-    previewURL = URL.createObjectURL(file); voicePreview.src = previewURL; voicePreview.hidden = false;
-    return;
-  }
-  if (!file || !canPreviewImage(file.type, file.size)) return;
-  const image = chip.querySelector(".file-preview");
-  previewURL = URL.createObjectURL(file);
-  image.onerror = () => {
-    if (previewChip === chip && image.currentSrc === previewURL) releasePreview();
-  };
-  image.src = previewURL;
-  chip.classList.add("is-image");
+function releaseTile(chip) {
+  tilePreviews.get(chip)?.();
+  tilePreviews.delete(chip);
+}
+
+// Previews exist only while the chat is on screen, so a lock or another view drops them.
+function syncTiles(shown) {
+  for (const chip of tilePreviews.keys()) if (!shown || !chip.isConnected) releaseTile(chip);
+  if (shown) for (const chip of attachmentQueue.children) if (!tilePreviews.has(chip)) previewTile(chip);
+}
+
+function pauseTiles(except = null) {
+  for (const audio of attachmentQueue.querySelectorAll("audio")) if (audio !== except) audio.pause();
 }
 
 function updateComposer() {
@@ -1189,32 +1216,37 @@ function updateComposer() {
   document.getElementById('voice-record').disabled=!voiceSession();
   const count = attachmentQueue.childElementCount;
   attachmentQueue.hidden = !count;
-  composer.classList.toggle("has-attachment", count > 0);
+  composer.classList.toggle("offers-send", count > 0 || !!textInput.value.trim());
   composerControls.disabled = Boolean(sendProgress) || !timelines.ready;
-  const typing = document.activeElement === textInput;
-  textInput.disabled = (count > 0 && localAI.ordinary) || voice.busy;
+  textInput.disabled = voice.busy;
   sendButton.disabled = Boolean(sendProgress) || sendingText || voice.busy || (!count && !textInput.value.trim());
-  // A paste that queues a file disables the field it came from; Send is the next step.
-  if (typing && textInput.disabled && !sendButton.disabled) sendButton.focus();
-  updatePreview(count === 1 && currentDevice && !sendProgress && !voice.busy && activeView === 'timeline' && chatVisible() && !document.hidden ? attachmentQueue.firstElementChild : null);
+  syncTiles(!!currentDevice && activeView === 'timeline' && chatVisible() && !document.hidden);
   expiryComposer.sync(selectingMessages || !localAI.ordinary);
   syncFilterDisabled();
-  attachButton.disabled = !!(sendProgress || sendingText || interactions.attachmentsLocked);
+  // A reply takes no files, but on a narrow composer "+" also sets its expiry.
+  choosePhotosButton.disabled = chooseFilesButton.disabled = interactions.attachmentsLocked;
+  attachButton.disabled = !!(sendProgress || sendingText || interactions.attachmentsLocked &&
+    (chooseExpiryButton.hidden || !composer.classList.contains('is-compact')));
+  const locked = !!sendProgress || voice.busy || interactions.attachmentsLocked;
+  if (locked) pauseTiles();
+  for (const button of attachmentQueue.querySelectorAll('.file-play')) button.disabled = locked;
   for (const button of attachmentQueue.querySelectorAll('.remove-file')) button.disabled = interactions.attachmentsLocked;
   interactions.sync(); agentProgress.sync();
   conversationElement.classList.toggle('interactive-chat', !localAI.ordinary);
   conversationElement.classList.toggle('has-reply-quote', !!replyQuote.state);
 }
 
+// Arrange it in the same task: a wide bar must not paint once as the narrow row.
+function showComposer() {
+  window.arrangeComposer?.(); // composer-layout.js loads after this file and arranges on its own then.
+  resizeComposer();
+}
+
 function resizeComposer(preserveEndZone = false) {
   textInput.style.height = "auto";
-  // The folded narrow composer uses the textarea's existing single row.
-  // Focus restores the same editor and its normal content-driven height.
-  if (!composer.classList.contains('is-collapsed')) {
-    textInput.style.height = `${Math.min(textInput.scrollHeight, 180)}px`;
-  }
-  // Opening the resting narrow row must not turn the existing end zone into
-  // an older reading position solely by adding composer clearance.
+  textInput.style.height = `${Math.min(textInput.scrollHeight, 180)}px`;
+  // Rearranging the composer must not turn the existing end zone into an older
+  // reading position solely by changing its clearance.
   if (preserveEndZone === true) updateComposerClearance(true);
 }
 
@@ -1387,7 +1419,7 @@ function decorateMessageActions(row) {
   article.setAttribute('aria-keyshortcuts', 'Enter Shift+F10');
   const actions = document.createElement('div'); actions.className = 'message-actions';
   actions.hidden = true; actions.setAttribute('role','group'); actions.setAttribute('aria-label','Message actions');
-  // Reply is prepended when opened; keep the remaining actions in reading order.
+  // Reply is placed before Forward when the menu opens.
   if (message.kind === 'text') actions.append(copyControl(row));
   else if (message.kind === 'file') {
     if (imageClipboard && canPreviewImage(message.file.media_type, message.file.size, message.file.presentation)) actions.append(copyImageControl(row));
@@ -1543,7 +1575,7 @@ function editScrollPlace() {
 
 function restoreEditPlace(place, changed) {
   if (!changed || !place || activeView !== 'timeline') return;
-  if (place.follow) window.scrollTo({top: document.body.scrollHeight, behavior: 'auto'});
+  if (place.follow) showNewest();
   else if (place.anchor?.isConnected) window.scrollBy(0, place.anchor.getBoundingClientRect().top - place.top);
 }
 
@@ -2469,20 +2501,69 @@ function copyImageControl(row) {
   return button;
 }
 
-async function messageImagePNG(message) {
-  const controller = new AbortController();
+async function messageImagePNG(message, visit = authController.signal) {
+  const controller = new AbortController(), signal = AbortSignal.any([visit, controller.signal]);
   const timer = setTimeout(() => controller.abort(new DOMException('Image request timed out.', 'TimeoutError')), IMAGE_LOAD_TIMEOUT_MS);
   try {
-    const blob = await queueImagePreview(controller.signal, () => readImagePreview(message, controller.signal));
+    const blob = await queueImagePreview(signal, () => readImagePreview(message, signal));
     if (blob.type === "image/png") return blob;
     const bitmap = await createImageBitmap(blob, {imageOrientation: "from-image"});
     try {
       imagePreviewPixels(bitmap);
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
       canvas.getContext("2d").drawImage(bitmap, 0, 0);
-      return await canvas.convertToBlob({type: "image/png"});
+      const png = await canvas.convertToBlob({type: "image/png"});
+      signal.throwIfAborted();
+      return png;
     } finally { bitmap.close(); }
   } finally { clearTimeout(timer); }
+}
+
+// Safari takes one clipboard item per image. Chromium and Firefox refuse more than
+// one, so there the images are stacked into a single picture: one paste brings them all.
+// Leaving the view or locking Ferry aborts the visit: nothing reaches the clipboard afterwards.
+async function copyImages(messages, visit) {
+  const controller = new AbortController(), signal = AbortSignal.any([visit, controller.signal]);
+  const images = messages.map(message => messageImagePNG(message, signal));
+  for (const png of images) png.catch(() => {}); // A refused write never looks at them.
+  try {
+    try {
+      await navigator.clipboard.write(images.map(png => new ClipboardItem({"image/png": png})));
+      return "";
+    } catch (error) {
+      if (signal.aborted || images.length === 1) throw error;
+      const stacked = stackImages(images, signal);
+      stacked.catch(() => {});
+      await navigator.clipboard.write([new ClipboardItem({"image/png": stacked})]);
+      return " as one picture";
+    }
+  } finally { controller.abort(); } // Ends the downloads a failed copy left.
+}
+
+const STACKED_PIXELS = 16_000_000; // Labels in three phone photos stay readable, and apps still accept the paste.
+async function stackImages(images, signal) {
+  const parts = [], gap = 12;
+  try {
+    for (const png of await Promise.all(images)) {
+      signal.throwIfAborted();
+      const full = await createImageBitmap(png);
+      const scale = Math.min(1, Math.sqrt(STACKED_PIXELS / images.length / (full.width * full.height)));
+      parts.push(scale === 1 ? full : await createImageBitmap(full, {resizeWidth: Math.max(1, Math.round(full.width * scale)),
+        resizeHeight: Math.max(1, Math.round(full.height * scale)), resizeQuality: "high"}).finally(() => full.close()));
+    }
+    const width = Math.max(...parts.map(part => part.width));
+    const height = parts.reduce((height, part) => height + part.height + gap, -gap);
+    const fit = Math.min(1, Math.sqrt(STACKED_PIXELS / (width * height)), 32_767 / height); // Firefox's longest canvas side.
+    const canvas = new OffscreenCanvas(Math.ceil(width * fit), Math.floor(height * fit));
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.scale(fit, fit);
+    let top = 0;
+    for (const part of parts) { context.drawImage(part, (width - part.width) >> 1, top); top += part.height + gap; }
+    const png = await canvas.convertToBlob({type: "image/png"});
+    signal.throwIfAborted();
+    return png;
+  } finally { for (const part of parts) part.close(); }
 }
 
 // Ferry serves plain HTTP, where navigator.clipboard does not exist at all:
@@ -2587,10 +2668,35 @@ function updateJumpToBottom() {
 let sendPlace = null, lastScroll = null;
 const scrollPlace = () => ({y: window.scrollY, extent: document.documentElement.scrollHeight, viewport: window.innerHeight});
 
-function followsNewest() {
+function canFollow() {
   return chatVisible() && !imageGallery && !selectingMessages && !editor &&
-    !document.activeElement?.closest("article.message, .file-batch, #history-paging") &&
-    (sendPlace ? sendPlace.atEnd : nearChatBottom());
+    !document.activeElement?.closest("article.message, .file-batch, #history-paging");
+}
+
+function followsNewest() {
+  return canFollow() && (sendPlace ? sendPlace.atEnd : nearChatBottom());
+}
+
+// Images and previews find their height after the chat was scrolled to its end.
+// Hold that end until the reader touches the chat or scrolls up.
+let holdsNewest = false, gliding = false, newestPlace = null;
+
+function showNewest(behavior = 'instant') {
+  holdsNewest = true; gliding = behavior === 'smooth';
+  window.scrollTo({top: document.documentElement.scrollHeight, behavior});
+  newestPlace = scrollPlace();
+}
+
+// A page that got shorter pulls the view up by at most that much; further up is the reader.
+function leftNewest(now) {
+  const old = newestPlace;
+  return !!old && now.viewport === old.viewport && now.y < old.y - Math.max(0, old.extent - now.extent) - 1;
+}
+
+function keepNewest() {
+  // The browser reports a scroll in its next frame, so a layout change can arrive first.
+  if (holdsNewest && leftNewest(scrollPlace())) holdsNewest = false;
+  if (holdsNewest && canFollow() && sendPlace?.atEnd !== false && !nearChatBottom(1)) showNewest(gliding ? 'smooth' : 'instant');
 }
 
 function releaseSendPlace() {
@@ -2602,6 +2708,10 @@ function releaseSendPlace() {
 
 function readerTravelled() {
   const old = lastScroll, now = lastScroll = scrollPlace();
+  if (chatVisible()) {
+    if (nearChatBottom(1)) { gliding = false; holdsNewest = sendPlace?.atEnd !== false; newestPlace = now; }
+    else if (leftNewest(now) || old && now.viewport === old.viewport && now.y < old.y && now.extent >= old.extent) holdsNewest = false;
+  }
   if (!sendPlace || !old || now.viewport !== old.viewport) return;
   // A shorter page clamps upward, and a taller page can anchor downward.
   // Travel in the other direction belongs to the reader, who takes control.
@@ -2641,7 +2751,7 @@ function applyFeed(page, limit, more) {
   const moreStars = favorites.readPage(page, limit, more);
   confirmFeed(page);
   senderRuns.refresh();
-  if (follow && page.messages.length) window.scrollTo({top:document.body.scrollHeight, behavior:page.messages.length === 1 ? 'smooth':'instant'});
+  if (follow && page.messages.length) showNewest(page.messages.length === 1 ? 'smooth' : 'instant');
   if (!page.messages.length || !follow) restoreEditPlace(place, page.edited_messages?.length > 0);
   return messageTags.readPage(page, limit) || moreStars;
 }
@@ -2654,8 +2764,6 @@ function rememberSent(place, message) {
 }
 
 async function sendText(text, expiresIn = 0, replyTo = '', replyGroup = false) {
-  // "Keep as text" can leave a draft the server must refuse; say how to send it instead.
-  if (new Blob([text]).size > 65536) throw new Error("Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept.");
   const generation = authGeneration;
   const response = await authenticatedFetch("/api/v1/messages/text", {
     method: "POST",
@@ -3251,9 +3359,18 @@ composer.addEventListener("submit", async (event) => {
   }
 });
 
+// One Send publishes the queued files in order, then the words as the message after them.
 async function sendOrdinary(total, text, place) {
+  const words = !!text.trim();
+  // "Keep as text" can leave a draft the server must refuse; say how to send it instead.
+  if (words && new Blob([text]).size > 65536) {
+    attachmentError = sendResult = "";
+    sendError = "Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept.";
+    return renderStatus();
+  }
   const generation = authGeneration, expiry = expiryComposer.seconds;
-  const draftSnapshot = total ? null : composerDraft.capture();
+  const draftSnapshot = words ? composerDraft.capture() : null;
+  const typing = document.activeElement === textInput;
   let expiryIgnored = false;
   const cancel = new AbortController(), identity = authController.signal, relay = () => cancel.abort();
   identity.addEventListener('abort', relay, {once: true});
@@ -3277,29 +3394,31 @@ async function sendOrdinary(total, text, place) {
       const fresh = [...attachmentQueue.children].filter(chip => !queuedBatchIDs.has(chip));
       const batchID = fresh.length > 1 ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('') : '';
       for (const chip of fresh) { queuedBatchIDs.set(chip, batchID); queuedExpiry.set(chip, expiry); }
-      const bytes = Array.from(attachmentQueue.children).reduce((sum, chip) => sum + (queuedFiles.get(chip)?.size || 0), 0);
-      let sent = 0;
+      attachmentQueue.scrollLeft = 0; // The file in flight is the first tile.
       for (let i = 0; i < total; i++) {
         const chip = attachmentQueue.firstElementChild;
         const file = queuedFiles.get(chip), expiresIn = queuedExpiry.get(chip);
         sendProgress = `Sending ${i + 1} of ${total}: ${file.name}…`;
-        const upload = uploadState = {index: i, total, name: file.name, sent, loaded: 0, bytes};
+        const upload = uploadState = {index: i, total, name: file.name, part: 0};
         renderStatus();
         const message = await sendFile(file, queuedBatchIDs.get(chip), cancel.signal, part => {
           if (uploadState !== upload) return;
-          upload.loaded = part * file.size; renderUpload();
+          upload.part = part; renderUpload();
         }, expiresIn);
         if (!message || generation !== authGeneration) return;
         rememberSent(place, message);
-        sent += file.size;
         images.confirm(chip, message);
-        chip.remove();
+        chip.remove(); releaseTile(chip);
         confirmed++;
         // Stop the tail if an older server did not honor this send's requested expiry.
         if (expiresIn && typeof message.expires_at !== 'string') { expiryIgnored = true; break; }
       }
+      uploadState = null;
+      if (words && !expiryIgnored) cancel.signal.throwIfAborted();
       if (total > 1 && !expiryIgnored) sendResult = `Sent ${total} files.`;
-    } else {
+      sendProgress = "Sending…"; renderStatus();
+    }
+    if (words && !expiryIgnored) {
       const quote = replyQuote.state;
       if (quote && !quote.row) return;
       const message = await sendText(text, expiry, quote?.message.id, !!quote?.group);
@@ -3314,16 +3433,19 @@ async function sendOrdinary(total, text, place) {
     else expiryComposer.sent();
   } catch (error) {
     if (generation !== authGeneration) return;
-    if (total && cancel.signal.aborted) {
-      const remaining = attachmentQueue.childElementCount, file = queuedFiles.get(attachmentQueue.firstElementChild);
+    const remaining = attachmentQueue.childElementCount, file = queuedFiles.get(attachmentQueue.firstElementChild);
+    // A network failure leaves unknown whether the server stored it.
+    const unsure = error instanceof TypeError ? `${/[.!?]$/.test(error.message) ? "" : "."} Check your timeline before retrying.` : "";
+    if (total && !remaining && cancel.signal.aborted) {
+      sendResult = "Sending cancelled. The files were sent; your text was not.";
+    } else if (total && !remaining) {
+      sendResult = "";
+      sendError = `The files were sent, but not your text: ${error.message}${unsure}`;
+    } else if (total && cancel.signal.aborted) {
       sendResult = `Sending cancelled. Sent ${total - remaining} of ${total}; ${remaining} still queued.`;
-      if (file && uploadState && uploadState.loaded >= file.size) sendResult += ` “${file.name}” may have arrived: check your timeline before sending it again.`;
+      if (file && uploadState?.part >= 1) sendResult += ` “${file.name}” may have arrived: check your timeline before sending it again.`;
     } else if (total) {
-      const remaining = attachmentQueue.childElementCount;
-      const file = queuedFiles.get(attachmentQueue.firstElementChild);
-      attachmentError = `Sent ${total - remaining} of ${total}; ${remaining} still queued. Stopped on “${file.name}”: ${error.message}`;
-      // A network failure leaves unknown whether the server stored the file.
-      if (error instanceof TypeError) attachmentError += `${/[.!?]$/.test(error.message) ? "" : "."} Check your timeline before retrying.`;
+      attachmentError = `Sent ${total - remaining} of ${total}; ${remaining} still queued. Stopped on “${file.name}”: ${error.message}${unsure}`;
     } else {
       sendError = error.message;
     }
@@ -3340,7 +3462,9 @@ async function sendOrdinary(total, text, place) {
       images?.show();
       updateComposer();
       renderStatus();
-      if (cancelFocused) composer.focus({preventScroll: true});
+      // Enter sent it from the field the Send had to lock: typing goes on there.
+      if (total && typing && (cancelFocused || document.activeElement === document.body)) textInput.focus({preventScroll: true});
+      else if (cancelFocused) composer.focus({preventScroll: true});
     } else renderUpload();
   }
   // A poll already in flight may have read before the POST was confirmed.
@@ -3377,7 +3501,7 @@ textInput.addEventListener("paste", async (event) => {
       isCurrent: () => live() && textInput.value === value && textInput.selectionStart === start && textInput.selectionEnd === end,
     });
     if ((accepted !== true && accepted !== false) || !live() || document.activeElement !== textInput ||
-        attachmentQueue.childElementCount || textInput.value !== value || !preferences["offer-long-paste"] || preferences["long-paste"] !== "ask") return;
+        textInput.value !== value || !preferences["offer-long-paste"] || preferences["long-paste"] !== "ask") return;
     textInput.setSelectionRange(start, end, direction);
     if (!accepted) {
       textInput.setRangeText(text.replace(/\r\n?/g, "\n"), start, end, "end");
@@ -3514,7 +3638,7 @@ window.addEventListener("drop", event => {
   if (!transfer.files.length || items.length > transfer.files.length || items.some(item => item.webkitGetAsEntry?.()?.isDirectory)) {
     setAttachmentError("Drop files, not folders. Nothing was added.");
   } else {
-    stageAttachments(transfer.files, { fromDrop: true });
+    stageAttachments(transfer.files);
   }
 });
 
@@ -3528,6 +3652,10 @@ chooseFilesButton.addEventListener("click", () => {
   setAttachmentMenuOpen(false);
   attachButton.focus();
   fileInput.click();
+});
+chooseExpiryButton.addEventListener("click", () => {
+  setAttachmentMenuOpen(false);
+  expiryComposer.open();
 });
 for (const picker of [photoInput, fileInput]) {
   picker.addEventListener("change", () => {
@@ -3580,11 +3708,12 @@ function updateComposerClearance(preserveEndZone = false) {
   const oldHeight = root.scrollHeight;
   const atEnd = preserveEndZone ? followsNewest() : nearChatBottom(1);
   conversationElement.style.setProperty("--composer-clearance", `${composerShell.offsetHeight + 8}px`);
-  if (atEnd && root.scrollHeight > oldHeight) window.scrollTo({ top: root.scrollHeight, behavior: "auto" });
+  if (atEnd && root.scrollHeight > oldHeight) showNewest();
 }
 const chatLayout = new ResizeObserver((entries) => {
   // Keep the last message above even a multiline draft or attachment preview.
   for (const entry of entries) if (entry.target === composerShell && !composerShell.hidden) updateComposerClearance();
+  keepNewest();
   lastScroll = scrollPlace(); // Layout changed, not the reader's intent.
   updateJumpToBottom();
 });
@@ -3594,7 +3723,7 @@ jumpToBottom.addEventListener("click", () => {
   if (jumpToBottom.hidden || composerShell.hidden || conversationElement.hidden) return;
   // Move keyboard navigation to the composer without opening a touch keyboard.
   composer.focus({ preventScroll: true });
-  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
+  showNewest();
   updateJumpToBottom();
 });
 
@@ -3616,7 +3745,7 @@ const localGate = createLocalGate({
     if (interrupted) sendError = "A send was interrupted. Check the timeline before sending the remaining draft or files again.";
     document.querySelectorAll(".viewer").forEach(viewer => viewer.dispatchEvent(new Event("click")));
     resetTimeline();
-    releasePreview(); previewChip = null;
+    syncTiles(false);
     deviceList.replaceChildren();
     currentDeviceElement.textContent = "";
   },
@@ -3697,6 +3826,7 @@ function focusTimelineMessage(id) {
   selectView('timeline');
   timelineVirtualizer.reveal(row);
   batches.reveal(row);
+  holdsNewest = gliding = false; // The reader went to this message.
   row.tabIndex = -1; row.scrollIntoView({block:'center', behavior:'instant'}); row.focus({preventScroll:true});
   historyMotion.sync();
   row.classList.add('message-located'); setTimeout(() => row.classList.remove('message-located'), 1800);
@@ -3748,7 +3878,7 @@ function updateHistoryControls() {
   welcome.hidden = messagesElement.hidden || rendered.size !== 0 || hasPages;
   if (initialNeedsBottom && chatVisible()) {
     initialNeedsBottom = false;
-    window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'});
+    showNewest();
   }
   historyMotion.sync();
   syncFilterDisabled();
@@ -3780,6 +3910,7 @@ conversationElement.addEventListener('wheel', e => {
   const unit = e.deltaMode === 2 ? window.innerHeight : e.deltaMode === 1 ? 16 : 1;
   historyMotion.upward(-e.deltaY * unit);
 }, {passive: true});
+conversationElement.addEventListener('pointerdown', e => { if (scrollsChat(e.target)) holdsNewest = false; });
 conversationElement.addEventListener('touchstart', e => { touchY = e.touches[0]?.clientY; }, {passive: true});
 conversationElement.addEventListener('touchmove', e => {
   const y = e.touches[0]?.clientY;
@@ -3836,7 +3967,7 @@ function syncTimelineSurface() {
   messagesElement.hidden = timelineFilter.active;
   const wasHidden = composerShell.hidden;
   composerShell.hidden = !chatVisible();
-  if (wasHidden && !composerShell.hidden) resizeComposer();
+  if (wasHidden && !composerShell.hidden) showComposer();
   updateHistoryControls(); updateJumpToBottom(); renderRecallToolbar();
   for (const [figure,request] of imageRequests) if (figure.closest('[hidden]')) request.abort();
   syncLinkPreviews();

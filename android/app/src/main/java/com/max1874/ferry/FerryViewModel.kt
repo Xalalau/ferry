@@ -71,10 +71,13 @@ data class FerryUiState(
     val locked: Boolean = false,
     val lockBusy: Boolean = false,
     val lockError: String? = null,
+    val lockNotice: String? = null,
     val phase: ConnectionPhase = ConnectionPhase.SETUP,
     val currentDevice: FerryDevice? = null,
     val timeline: TimelineInfo = TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"),
     val timelines: List<TimelineInfo> = emptyList(),
+    /** The server has no timeline list; an empty [timelines] alone may only mean not read yet. */
+    val timelinesMissing: Boolean = false,
     val timelineError: String? = null,
     val pendingTimeline: TimelineInfo? = null,
     val timelineEditor: TimelineEditor? = null,
@@ -88,6 +91,8 @@ data class FerryUiState(
     val agent: AgentPanel = AgentPanel(),
     val devices: DevicesPanel? = null,
     val serverStorage: ServerStorage? = null,
+    /** The last read gave nothing; no [serverStorage] alone may only mean not read yet. */
+    val storageMissing: Boolean = false,
     val serverChange: ServerChangePanel? = null,
     val maxFileBytes: Long = FerryJson.LEGACY_MAX_FILE_BYTES,
     /** The session's file limit and features are read; Send waits for them, as on iOS. */
@@ -133,10 +138,13 @@ data class FerryUiState(
     val downloadingMessageId: String? = null,
     val downloadProgress: DownloadProgress? = null,
     val savedDownload: SavedDownload? = null,
+    /** The message the current or latest download belongs to; null for a group. */
+    val lastSave: MessageSave? = null,
     /** Row completion actions last until this timeline/session is closed or locked. */
     val savedDownloads: Map<String, SavedDownload> = emptyMap(),
     val downloadError: String? = null,
     val downloadAsk: DownloadAsk? = null,
+    val imageCopy: ImageCopyNote? = null,
     val statusMessage: String? = null,
     val sendError: String? = null,
     val photoFallbackIds: Set<Long> = emptySet(),
@@ -191,6 +199,7 @@ class FerryViewModel(
     private val downloads: DownloadHost? = null,
     private val draftStore: ComposerDraftStore = MemoryComposerDraftStore(),
     private val pasteCacheDir: File = File(System.getProperty("java.io.tmpdir")),
+    private val copiedImages: CopiedImages? = null,
 ) : ViewModel() {
     private fun hasOpeningLock(): Boolean = try { settings.read() != null } catch (_: Exception) { true }
     private val initiallyLocked = hasOpeningLock()
@@ -291,6 +300,7 @@ class FerryViewModel(
     private var editorJob: Job? = null
     private var downloadJob: Job? = null
     private var downloadTicket = 0L
+    private var imageCopyJob: Job? = null
     private var downloadAskGeneration = -1L
     private var exportJob: Job? = null
     private var playbackJob: Job? = null
@@ -473,12 +483,11 @@ class FerryViewModel(
     }
 
     /**
-     * Snapshot a pasted image to private disk while its read grant is valid. The existing
-     * empty-queue admission stays unchanged. Missing provider MIME falls back to the clip's
-     * declared image type; the server decides photo/file presentation from the actual size.
+     * Snapshot a pasted image to private disk while its read grant is valid; it joins the
+     * queue. Missing provider MIME falls back to the clip's declared image type; the server decides photo/file presentation from the actual size.
      */
     fun pasteContent(uri: String, declaredType: String? = null, lease: Closeable? = null) {
-        if (mutableState.value.files.isNotEmpty() || !canPrepare(1)) { lease?.close(); return }
+        if (!canPrepare(1)) { lease?.close(); return }
         val limit = state.value.maxFileBytes
         prepare(listOf(uri)) {
             val file = lease.use { _ -> contentStore.snapshot(it, pasteCacheDir, limit) }
@@ -637,15 +646,15 @@ class FerryViewModel(
         mutableState.update { if (it.isSending && it.files.isNotEmpty()) it.copy(stoppingUploads = true) else it }
     }
 
-    /** The upload bar's Cancel: stops the file in flight now. Confirmed files stay sent; the rest, the
-     * interrupted one included, stay queued for another Send. */
+    /** Stops the file in flight now. Confirmed files stay sent; the rest, the interrupted one included,
+     * and the text stay for another Send. */
     fun cancelUploads() {
         if (state.value.timelineProtected && state.value.agent.pending?.id == "") {
             interruptAgent(); refreshAgentIfDue(force = true); return
         }
         val s = state.value
         val upload = s.upload ?: return
-        if (!s.isSending) return
+        if (!s.isSending || s.files.isEmpty()) return
         sendTicket++
         sendJob?.cancel(); sendJob = null
         mutableState.update { state ->
@@ -666,6 +675,10 @@ class FerryViewModel(
         var snapshot = mutableState.value
         if (!snapshot.canSend) return
         if (snapshot.timelineProtected) { sendAgent(); return }
+        val hasText = snapshot.draft.any { !it.isWhitespace() }
+        if (hasText && exceedsMessageLimit(snapshot.draft)) {
+            rejectDrop("Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept."); return
+        }
         val continuingPhotoSummary = snapshot.files.any { it.assigned }
         val expiry = snapshot.expiryChoice.takeIf { it > 0 }
         val newCount = snapshot.files.count { !it.assigned }
@@ -674,9 +687,6 @@ class FerryViewModel(
             if (!file.assigned) file.copy(assigned = true, batchId = batch, expiresIn = expiry) else file
         }) }
         snapshot = mutableState.value
-        if (snapshot.files.isEmpty() && exceedsMessageLimit(snapshot.draft)) {
-            rejectDrop("Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept."); return
-        }
         val current = generation
         val sentDraftRevision = draftRevision
         val ticket = ++sendTicket
@@ -688,41 +698,44 @@ class FerryViewModel(
         sendJob?.cancel()
         sendJob = scope.launch {
             try {
-                if (snapshot.files.isEmpty()) {
-                    val reply = snapshot.reply
-                    val message = if (reply == null) service.sendText(parsed, credential, snapshot.draft, expiry)
-                        else service.sendReply(parsed, credential, snapshot.draft, expiry, reply.id, reply.group > 0)
+                // The queue as it was when Send was pressed, in order, then the text as the message after it.
+                for ((index, entry) in snapshot.files.withIndex()) {
+                    if (current != generation || ticket != sendTicket) return@launch
+                    if (mutableState.value.stoppingUploads) {
+                        mutableState.update { it.copy(sendError = "Stopped. ${it.files.size} file(s) still queued.") }
+                        return@launch
+                    }
+                    if (index > 0) mutableState.update { state -> state.copy(upload = state.upload?.next(entry.file.name, entry.file.size)) }
+                    val progress: (Long) -> Unit = { written ->
+                        mutableState.update { state ->
+                            val bar = state.upload
+                            if (current != generation || ticket != sendTicket || bar?.ticket != ticket) state
+                            else state.copy(upload = bar.copy(written = maxOf(bar.written, written)))
+                        }
+                    }
+                    val message = service.sendExpiringFile(parsed, credential, entry.file, mutableState.value.maxFileBytes, entry.batchId, entry.expiresIn, progress)
                     if (current != generation || ticket != sendTicket) return@launch
                     append(ownReceipt(message))
-                    if (sentDraftRevision == draftRevision && state.value.draft == snapshot.draft) updateDraft("")
-                    mutableState.update { if (it.reply == snapshot.reply) it.copy(reply = null) else it }
-                    resetExpiryChoice()
-                    if (expiry != null && message.expiresAt == null) { expiryIgnored(); return@launch }
-                } else {
-                    // The queue as it was when Send was pressed, in order. A queued text draft stays unsent.
-                    for ((index, entry) in snapshot.files.withIndex()) {
-                        if (current != generation || ticket != sendTicket) return@launch
-                        if (mutableState.value.stoppingUploads) {
-                            mutableState.update { it.copy(sendError = "Stopped. ${it.files.size} file(s) still queued.") }
-                            break
-                        }
-                        if (index > 0) mutableState.update { state -> state.copy(upload = state.upload?.next(entry.file.name, entry.file.size)) }
-                        val progress: (Long) -> Unit = { written ->
-                            mutableState.update { state ->
-                                val bar = state.upload
-                                if (current != generation || ticket != sendTicket || bar?.ticket != ticket) state
-                                else state.copy(upload = bar.copy(written = maxOf(bar.written, written)))
-                            }
-                        }
-                        val message = service.sendExpiringFile(parsed, credential, entry.file, mutableState.value.maxFileBytes, entry.batchId, entry.expiresIn, progress)
-                        if (current != generation || ticket != sendTicket) return@launch
-                        append(ownReceipt(message))
-                        confirmUploadedFile(entry, message)
-                        entry.file.droppedFile?.close()
-                        resetExpiryChoice()
-                        if (entry.expiresIn != null && message.expiresAt == null) { expiryIgnored(); return@launch }
-                    }
+                    confirmUploadedFile(entry, message)
+                    entry.file.droppedFile?.close()
+                    // The text still to come expires with its files, on a retry too.
+                    if (!hasText) resetExpiryChoice()
+                    if (entry.expiresIn != null && message.expiresAt == null) { expiryIgnored(); return@launch }
                 }
+                if (!hasText) return@launch
+                if (mutableState.value.stoppingUploads) {
+                    mutableState.update { it.copy(sendError = "Stopped. The files were sent; your text was not.") }
+                    return@launch
+                }
+                val reply = snapshot.reply
+                val message = if (reply == null) service.sendText(parsed, credential, snapshot.draft, expiry)
+                    else service.sendReply(parsed, credential, snapshot.draft, expiry, reply.id, reply.group > 0)
+                if (current != generation || ticket != sendTicket) return@launch
+                append(ownReceipt(message))
+                if (sentDraftRevision == draftRevision && state.value.draft == snapshot.draft) updateDraft("")
+                mutableState.update { if (it.reply == snapshot.reply) it.copy(reply = null) else it }
+                resetExpiryChoice()
+                if (expiry != null && message.expiresAt == null) expiryIgnored()
             } catch (_: CancellationException) {
                 return@launch
             } catch (error: Exception) {
@@ -731,7 +744,8 @@ class FerryViewModel(
                     else mutableState.update { state ->
                         // The head was not confirmed: it keeps its reason and the rest wait behind it.
                         val head = state.files.firstOrNull()
-                        if (head == null) state.copy(sendError = readable(error))
+                        if (head == null) state.copy(sendError = if (snapshot.files.isEmpty()) readable(error)
+                            else "The files were sent, but not your text: ${readable(error)} Check the timeline before retrying.")
                         else state.copy(files = listOf(head.copy(error = readable(error))) + state.files.drop(1),
                             sendError = "${snapshot.files.size - state.files.size} of ${snapshot.files.size} sent. " +
                                 "${head.file.name} was not confirmed. Check the timeline before retrying.")
@@ -1704,13 +1718,27 @@ class FerryViewModel(
 
     fun saveToDownloads(message: FerryMessage.File): Boolean {
         val host = downloads?.takeIf { it.available } ?: return false
+        return save(message, host, "Downloads/Ferry", photo = false) { host.create(message.file.name) }
+    }
+
+    /** False when nothing was started here: below Android 10 the system's save picker is the way. */
+    fun saveToPhotos(message: FerryMessage.File): Boolean {
+        val host = downloads?.takeIf { it.available } ?: return false
+        if (state.value.admitsMessageAction(message, state.value.messageActionContext)) {
+            save(message, QuietDownloads(host), "Pictures/Ferry", photo = true) { host.createPhoto(message.file.name, message.file.mediaType) }
+        }
+        return true
+    }
+
+    private fun save(message: FerryMessage.File, host: DownloadHost, folder: String, photo: Boolean, create: () -> String): Boolean {
         if (!active || state.value.locked || endpoint == null || token == null) return false
         if (downloadJob?.isActive == true) { mutableState.update { it.copy(sendError = "Wait for the current download to finish.") }; return false }
-        val uri = try { host.create(message.file.name) } catch (error: Exception) {
-            mutableState.update { it.copy(sendError = "Could not save ${message.file.name} to Downloads/Ferry: ${readable(error)}") }
+        val uri = try { create() } catch (error: Exception) {
+            val problem = "Could not save ${message.file.name} to $folder: ${readable(error)}"
+            mutableState.update { it.copy(sendError = problem, savedDownload = null, downloadError = problem, lastSave = MessageSave(message.id, photo)) }
             return false
         }
-        download(message.file, message.id, uri, host)
+        download(message.file, message.id, uri, host, photo)
         return true
     }
 
@@ -1740,7 +1768,7 @@ class FerryViewModel(
             statusMessage = "Download cancelled. Nothing was saved.") }
     }
 
-    fun download(file: FerryFile, messageId: String, destinationUri: String, system: DownloadHost? = null) {
+    fun download(file: FerryFile, messageId: String, destinationUri: String, system: DownloadHost? = null, photo: Boolean = false) {
         val parsed = endpoint
         val credential = token
         if (!active || mutableState.value.locked || parsed == null || credential == null) {
@@ -1759,7 +1787,7 @@ class FerryViewModel(
         val ticket = ++downloadTicket
         val key = "download:$messageId:$ticket"
         mutableState.update { it.copy(downloadingMessageId = messageId, downloadProgress = DownloadProgress(messageId, file.name, 0, file.size),
-            savedDownload = null, downloadError = null, sendError = null) }
+            savedDownload = null, downloadError = null, sendError = null, lastSave = MessageSave(messageId, photo)) }
         // Enter the cleanup boundary before a lock or disconnect can cancel this newly created pending entry.
         downloadJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -1769,8 +1797,8 @@ class FerryViewModel(
                 }) { progress -> service.download(parsed, credential, file, destinationUri, progress) }
                 if (current == generation && ticket == downloadTicket) mutableState.update {
                     it.copy(statusMessage = if (system == null) "Saved ${file.name}" else null,
-                        savedDownload = if (system != null) SavedDownload(file.name, destinationUri) else null,
-                        savedDownloads = it.savedDownloads + (messageId to SavedDownload(file.name, destinationUri))) }
+                        savedDownload = if (system != null) SavedDownload(file.name, destinationUri, photo) else null,
+                        savedDownloads = it.savedDownloads + (messageId to SavedDownload(file.name, destinationUri, photo))) }
             } catch (_: CancellationException) { return@launch }
             catch (error: Exception) {
                 if (current == generation && ticket == downloadTicket) {
@@ -2158,14 +2186,14 @@ class FerryViewModel(
             try {
                 val rows = service.timelines(server, credential)
                 if (current != generation) return@launch
-                mutableState.update { it.copy(timelines = rows, timeline = rows.find { row -> row.id == it.timelineId } ?: it.timeline,
+                mutableState.update { it.copy(timelines = rows, timelinesMissing = false, timeline = rows.find { row -> row.id == it.timelineId } ?: it.timeline,
                     timelineError = if (rows.none { row -> row.id == it.timelineId }) "This timeline no longer exists. Choose another timeline." else null) }
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 if (current != generation) return@launch
                 if (isUnauthorized(error)) handle(error, current, authenticated = true)
                 else if (error is FerryApiException && error.status == 404 && state.value.timeline.isDefault)
-                    mutableState.update { it.copy(timelines = emptyList(), timelineError = null) }
+                    mutableState.update { it.copy(timelines = emptyList(), timelinesMissing = true, timelineError = null) }
                 else mutableState.update { it.copy(timelineError = readable(error)) }
             }
         }
@@ -2382,7 +2410,7 @@ class FerryViewModel(
         if (!active || s.locked || token == null || s.currentDevice == null || s.devices != null || s.access != null ||
             s.viewingFavorites || s.bulkRecall != null) return
         discardCamera(); discardVoice()
-        closeSettings(); stopStorageRead(clear = true)
+        closeSettings(); stopStorageRead(clear = false)
         mutableState.update { it.copy(devices = DevicesPanel(address = server.origin)) }
         refreshDevices()
     }
@@ -2490,7 +2518,7 @@ class FerryViewModel(
         val state = mutableState.value
         if (!active || state.locked || state.edit != null || state.serverChange != null || state.access != null || state.phase == ConnectionPhase.CONNECTING) return
         closeDevices()
-        stopStorageRead(clear = true)
+        stopStorageRead(clear = false)
         mutableState.update { it.copy(access = AccessPanel(busy = accessWriting), fileLimit = FileLimitPanel(busy = fileLimitWriting),
             imageLimit = FileLimitPanel(busy = imageLimitWriting),
             linkPreviewPanel = LinkPreviewPanel(busy = linkPreviewWriting)) }
@@ -2505,7 +2533,7 @@ class FerryViewModel(
         updateIntegrations { it.copy(aiBusy = false) }
         closeTokens()
         lockRevision++; lockJob?.cancel(); lockJob = null
-        mutableState.update { it.copy(lockBusy = false, lockError = null) }
+        mutableState.update { it.copy(lockBusy = false, lockError = null, lockNotice = null) }
         photoRevision++
         photoJob?.cancel(); photoJob = null; photoTicket = null
         mutableState.update { it.copy(photoBusy = false, photoDraft = null) }
@@ -3327,8 +3355,10 @@ class FerryViewModel(
         }
     }
 
-    private fun readSessionInfo(current: Long) {
-        if (!active || mutableState.value.locked || mutableState.value.sessionInfoLoaded || sessionInfoJob?.isActive == true) return
+    /** Coming back to the app reads again: another device may have changed the server's limits or link previews. */
+    private fun readSessionInfo(current: Long, again: Boolean = false) {
+        val loaded = mutableState.value.sessionInfoLoaded
+        if (!active || mutableState.value.locked || loaded && !again || sessionInfoJob?.isActive == true) return
         val parsed = endpoint ?: return
         val credential = token ?: return
         val revision = fileLimitRevision
@@ -3345,14 +3375,15 @@ class FerryViewModel(
                             maxImageBytes = if (imageRevision == imageLimitRevision) session.maxImageBytes else it.maxImageBytes) }
                         if (state.value.access != null && !state.value.imageLimit.loaded) requestImageLimit()
                         applySessionLinkPreviews(session.linkPreviews, previewRevision)
-                        loadTimelines()
-                        shareProfile()
+                        if (!loaded || state.value.timelines.isEmpty()) loadTimelines()
+                        if (!loaded) shareProfile()
                         return@launch
                     } catch (_: CancellationException) {
                         return@launch
                     } catch (error: Exception) {
                         if (current != generation) return@launch
                         if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
+                        if (loaded) return@launch // The last reading stands until the next return.
                         // The join is already confirmed. Retry only this read; keep the legacy file limit until then.
                         delay(2_000)
                     }
@@ -3407,6 +3438,7 @@ class FerryViewModel(
         pollJob?.cancel(); pollJob = null
         sendJob?.cancel(); sendJob = null
         downloadJob?.cancel(); downloadJob = null
+        stopImageCopy()
         bulkRecallJob?.cancel(); bulkRecallJob = null
         sessionInfoJob?.cancel(); sessionInfoJob = null; mutableState.update { it.copy(sessionInfoLoaded = false) }
         imageJobs.values.toList().forEach { it.cancel() }; imageJobs.clear()
@@ -3434,7 +3466,7 @@ class FerryViewModel(
         val snapshot = mutableState.value
         if (!active || snapshot.lockBusy || unlock != snapshot.locked || (!unlock && snapshot.access == null)) return
         val operation = ++lockRevision
-        mutableState.update { it.copy(lockBusy = true, lockError = null) }
+        mutableState.update { it.copy(lockBusy = true, lockError = null, lockNotice = null) }
         lockJob = scope.launch {
             try {
                 val stored = settings.read()
@@ -3452,7 +3484,7 @@ class FerryViewModel(
                     runCatching { notices.privacyChanged() }
                 }
                 mutableState.update { it.copy(locked = false, lockConfigured = next != null, lockBusy = false,
-                    settingsMessage = if (!unlock) "Local app lock updated." else null) }
+                    lockNotice = if (!unlock) "Local app lock updated." else null) }
                 if (unlock) { if (endpoint == null || token == null) start(); setActive(true) }
             } catch (_: CancellationException) {
                 return@launch
@@ -3912,7 +3944,7 @@ class FerryViewModel(
         val state = mutableState.value
         if (!active || !state.canChangeServer || state.serverChange != null || pendingPick != null) return
         persistComposerDraft()
-        closeSettings(); closeDevices(); stopStorageRead(clear = true)
+        closeSettings(); closeDevices(); stopStorageRead(clear = false)
         mutableState.update { it.copy(serverChange = ServerChangePanel(it.serverAddress, it.deviceName)) }
     }
 
@@ -4009,7 +4041,10 @@ class FerryViewModel(
     }
 
     private fun retireImagePreviews() =
-        endpoint?.let { server -> token?.let { credential -> service.retireImagePreviews(server, credential) } }
+        endpoint?.let { server -> token?.let { credential ->
+            stopImageCopy(); copiedImages?.clear()
+            service.retireImagePreviews(server, credential)
+        } }
 
     private fun reportPreviewRetirement(removal: Deferred<Exception?>?, disconnected: Boolean = false) {
         if (removal == null) return
@@ -4057,7 +4092,7 @@ class FerryViewModel(
             imageJobs.clear(); loadingImages.clear()
             mutableState.update { it.copy(fullImages = emptyMap()) }
         }
-        if (!value) persistComposerDraft()
+        if (!value) { persistComposerDraft(); leaveImageCopy() }
         if (!value) { stopTagWork(); closeTags(); updateTags { it.copy(pending = emptySet()) }; closeAutoCleanup(); cancelRevokeDevice(); closeTokens(); cancelTimelineSwitch(); closeTimelineEditor(); closeClearHistory() }
         active = value
         if (!value) { stopNotificationWatch(); interruptAgent() }
@@ -4079,7 +4114,7 @@ class FerryViewModel(
             finishCameraIfReady()
             if (mutableState.value.devices != null) refreshDevices()
             if (mutableState.value.access != null) { requestAccess(); requestFileLimit(); requestImageLimit(); linkPreviews() }
-            if (token != null && mutableState.value.currentDevice != null) readSessionInfo(generation)
+            if (token != null && mutableState.value.currentDevice != null) readSessionInfo(generation, again = true)
             if (token != null && mutableState.value.currentDevice == null) startRestoring()
             else if (mutableState.value.phase in setOf(ConnectionPhase.CONNECTED, ConnectionPhase.OFFLINE)) startPolling()
         } else {
@@ -4094,10 +4129,11 @@ class FerryViewModel(
             suspendForward()
             suspendEdit()
             stopStorageRead(clear = true)
+            sessionInfoJob?.cancel(); sessionInfoJob = null // Returning reads again.
             devicesRevision++; devicesJob?.cancel(); devicesJob = null
             mutableState.update { it.copy(devices = it.devices?.copy(loading = false, revoking = null, confirm = null)) }
             lockRevision++; lockJob?.cancel(); lockJob = null
-            mutableState.update { it.copy(lockBusy = false, lockError = null) }
+            mutableState.update { it.copy(lockBusy = false, lockError = null, lockNotice = null) }
             // Ferry's own picker covers it the way an iOS sheet does: returning with the choice does not lock.
             if (mutableState.value.lockConfigured) {
                 if (pendingPick != null && state.value.cameraTicket == null) { if (pickerLeftAt == null) pickerLeftAt = elapsedMillis() } else sealOpening()
@@ -4124,7 +4160,7 @@ class FerryViewModel(
         mutableState.update {
             it.copy(
                 currentDevice = null,
-                timeline = TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"), timelines = emptyList(), timelineError = null,
+                timeline = TimelineInfo(ServerEndpoint.DEFAULT_TIMELINE, "Default"), timelines = emptyList(), timelinesMissing = false, timelineError = null,
                 maxFileBytes = FerryJson.LEGACY_MAX_FILE_BYTES,
                 maxImageBytes = FerryImageLimit.DEFAULT_BYTES, imageLimit = FileLimitPanel(),
                 features = ServerFeatures(),
@@ -4213,6 +4249,7 @@ class FerryViewModel(
         pollJob?.cancel(); pollJob = null
         sendJob?.cancel(); sendJob = null
         downloadJob?.cancel(); downloadJob = null
+        stopImageCopy()
         bulkRecallJob?.cancel(); bulkRecallJob = null
         discardSelection()
         endpoint = null
@@ -4227,25 +4264,26 @@ class FerryViewModel(
 
     internal fun setStorageHeaderVisible(visible: Boolean) {
         storageHeaderVisible = visible
-        if (visible) {
-            if (mutableState.value.serverStorage != null && elapsedMillis() >= nextStorageRead) {
-                mutableState.update { it.copy(serverStorage = null) }
-            }
-            readStorageIfDue()
-        } else stopStorageRead(clear = false)
+        // A read that is due starts now and replaces the old reading, or drops it on failure, within its deadline.
+        if (visible) readStorageIfDue() else stopStorageRead(clear = false)
     }
 
     private fun stopStorageRead(clear: Boolean) {
         val job = storageJob
         storageJob = null
         job?.cancel()
-        if (clear) mutableState.update { it.copy(serverStorage = null) }
+        if (clear) mutableState.update { it.copy(serverStorage = null, storageMissing = false) }
     }
 
     /** One optional read per minute, including failed/canceled attempts, driven by foreground feed wakeups. */
     private fun readStorageIfDue() {
         fun allowed() = active && storageHeaderVisible && mutableState.value.canReadStorage
-        if (!allowed() || storageJob != null || elapsedMillis() < nextStorageRead) return
+        if (!allowed() || storageJob != null) return
+        if (elapsedMillis() < nextStorageRead) {
+            // Nothing is being read, so the menu must not say that it is.
+            mutableState.update { it.copy(storageMissing = it.serverStorage == null) }
+            return
+        }
         val server = endpoint ?: return
         val credential = token ?: return
         val current = generation
@@ -4259,7 +4297,7 @@ class FerryViewModel(
                     catch (error: CancellationException) { throw error }
                     catch (_: Exception) { null }
                 // Missing, invalid or failed measurements stay unknown and never change conversation status.
-                if (live()) mutableState.update { it.copy(serverStorage = sample) }
+                if (live()) mutableState.update { it.copy(serverStorage = sample, storageMissing = sample == null) }
             } finally {
                 if (storageJob === owner) storageJob = null
             }
@@ -4302,6 +4340,7 @@ class FerryViewModel(
                             features = session.features, statusMessage = null) }
                         restoreComposerDraft()
                         applySessionLinkPreviews(session.linkPreviews, previewRevision)
+                        if (state.value.timelines.isEmpty()) loadTimelines() // The menu's Auto-cleanup needs it.
                         shareProfile()
                         refresh(current)
                         startPolling()
@@ -4574,6 +4613,60 @@ class FerryViewModel(
         return message.text.takeIf { active && !s.locked && s.bulkRecall == null && s.admitsMessageAction(message, context) }
     }
 
+    /** One clip with every image, as other apps copy a selection of photos. All are read before the clipboard changes. */
+    fun copyImages(images: List<FerryMessage.File>, key: String, context: MessageActionContext) {
+        val s = state.value
+        val clipboard = copiedImages ?: return
+        val server = endpoint ?: return; val credential = token ?: return
+        if (!active || s.locked || s.bulkRecall != null || images.isEmpty() || images.any { !s.admitsMessageAction(it, context) }) return
+        stopImageCopy()
+        val what = imageScope(images.size)
+        fun note(text: String, busy: Boolean = false, failed: Boolean = false) =
+            mutableState.update { it.copy(imageCopy = ImageCopyNote(key, text, busy, failed)) }
+        note("Copying $what…", busy = true)
+        val current = generation
+        imageCopyJob = scope.launch {
+            val draft = clipboard.Draft()
+            var copied = false
+            try {
+                for (image in images) {
+                    val bytes = service.attachment(server, credential, image.file)
+                    withContext(ioDispatcher) { draft.add(bytes) }
+                }
+                check(images.none { it.id in retracted }) { "An image was deleted." }
+                val stopped = when {
+                    !windowFocused -> LEFT_DURING_IMAGE_COPY // Split screen: another app may be copying.
+                    draft.superseded -> "Something else was copied meanwhile. Copy again."
+                    else -> null
+                }
+                if (stopped == null) { draft.commit(); copied = true }
+                note(stopped ?: "Copied", failed = stopped != null)
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) {
+                currentCoroutineContext().ensureActive() // A stopped read may end with an ordinary IO error.
+                if (isUnauthorized(error)) { handle(error, current, authenticated = true); return@launch }
+                note("Could not copy the $what. Try again, or save instead.", failed = true)
+            } catch (_: OutOfMemoryError) {
+                currentCoroutineContext().ensureActive()
+                note("Not enough memory to copy the $what. Save instead.", failed = true)
+            } finally { if (!copied) draft.discard() }
+            delay(if (copied) 1_600 else 6_000)
+            mutableState.update { it.copy(imageCopy = null) }
+        }
+    }
+
+    /** A copy finishing later could replace what another app has put on the clipboard since. */
+    private fun leaveImageCopy() {
+        val note = state.value.imageCopy?.takeIf { it.busy } ?: return
+        stopImageCopy()
+        mutableState.update { it.copy(imageCopy = ImageCopyNote(note.key, LEFT_DURING_IMAGE_COPY, failed = true)) }
+    }
+
+    private fun stopImageCopy() {
+        imageCopyJob?.cancel(); imageCopyJob = null
+        mutableState.update { it.copy(imageCopy = null) }
+    }
+
     fun beginSelectText(id: String, context: MessageActionContext = state.value.messageActionContext) {
         val row = state.value.visibleActionMessages.firstOrNull { it.id == id } ?: return
         if (!active || context != state.value.messageActionContext || !state.value.offersSelectText(row)) return
@@ -4656,7 +4749,7 @@ class FerryViewModel(
         val id = groupDownloadKey(request.batch)
         val name = "Ferry-group-${request.batch.take(8)}.zip"
         mutableState.update { it.copy(downloadingMessageId = id, downloadProgress = DownloadProgress(id, name, 0, null),
-            savedDownload = null, downloadError = null) }
+            savedDownload = null, downloadError = null, lastSave = null) }
         downloadJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 publishDownload(system, contentStore, "download:$id:$ticket", name, destination, null, progress = { written ->

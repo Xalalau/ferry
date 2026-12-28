@@ -7,7 +7,8 @@
 ## 发布身份
 
 - **Decided（Max，2026-09-14）**：首个版本是 `1.0.0`，标签 `v1.0.0`。版本号固定、手动发布；不发布滚动的 `edge` 或 `latest` 标签。
-- **Decided（Max，2026-11-01）**：在原有 Server + Web 发布基础上，包含镜像、部署包和正式签名的 Android APK。iOS 继续通过 TestFlight/App Store 单独分发，不在 GitHub Release 附加 IPA。Android 和 iOS 保持各自的 App 版本号和构建号。
+- **Decided（Max，2026-11-01）**：在原有 Server + Web 发布基础上，包含镜像、部署包和正式签名的 Android APK。iOS 继续通过 TestFlight/App Store 单独分发，不在 GitHub Release 附加 IPA。
+- **Decided（Max，2026-12-27）**，取代 App 各用各的版本号：所有部分共用一个版本号。发布时只要包含 App，就两个 App 一起发，并直接使用这次 Ferry 发布的版本号，跳过中间的号：Ferry 是 1.0.15、App 是 1.0.10 时，下一次这样的发布，Ferry、Android 和 iOS 都是 1.0.16。只改 Server 或 Web 应用的发布不动 App。构建号（`versionCode`、`CURRENT_PROJECT_VERSION`）仍各自递增。
 - 镜像：`ghcr.io/max1874/ferry:<version>`，支持 `linux/amd64` 和 `linux/arm64`，是同一个多架构索引。镜像通过 `org.opencontainers.image.revision` 记录源码提交。
 - Compose 下载包：`ferry-<version>-docker-compose.tar.gz`，内含 `ferry/` 目录，里面是 `compose.yaml`、`.env.example` 和 `scripts/ferry-data.sh`。它是配置文件，不是程序本身；可以运行的程序是镜像。GitHub 会显示每个附件的 SHA-256，所以不再单独提供校验值文件。
 - **Decided（Max，2026-09-14）**：GitHub Release 正文使用英文：`docs/releases/<version>.md` 去掉标题和语言切换行，后面附上中文说明的链接，以及一行写有镜像摘要、提交和 CI run 的小字。说明开头先讲清楚该下载哪个文件。
@@ -22,7 +23,7 @@
 ## 从候选到正式发布
 
 1. **CI 构建候选。** 用 `gh workflow run ci.yml --ref main` 在 `main` 上手动启动 CI。它的 `image` job 会一次构建两个架构，检查本地 registry 和 OCI 归档里是同一个索引摘要，通过 `compose.yaml` 分别启动两个架构，让设备、文字、文件和密码挺过一次重启，并把源码构建的部署切换到镜像而不丢数据。它上传 `ferry-candidate`：OCI 归档、部署包、`candidate.json`（提交、ref、run、摘要、平台）和 `SHA256SUMS`。
-2. **版本文件已经写好版本号。** `compose.yaml` 和 `.env.example` 默认使用 `ghcr.io/max1874/ferry:<version>`，`scripts/check-repo.sh` 保证两者一致。选定候选之前，先用一个提交更新两者并加入发布说明。
+2. **版本文件已经写好版本号。** `compose.yaml` 和 `.env.example` 默认使用 `ghcr.io/max1874/ferry:<version>`，`scripts/check-repo.sh` 保证两者一致。选定候选之前，先用一个提交更新两者并加入发布说明；这次发布包含 App 时，同时把 `android/app/build.gradle.kts` 和 `ios/Ferry/Ferry.xcodeproj/project.pbxproj` 改成同一个版本号。
 3. **在下方发布记录里记录验收证据**；合入 `main` 本身就是发版授权。
 4. **运行 workflow**，传入版本号和 `main` 上成功的 CI run：
 
@@ -116,6 +117,48 @@
 - **实测（2026-12-19）**：`FerryDrop-1.0.5-7.apk`（SHA-256 `a4a4b21d43911561903bee46f027758d763ac49e9d9dfe6b1214e4a4edd1171c`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.4 (6) 相同）从发布提交构建；已发布的下载与它逐字节一致。只经过 CI 检查，没有装到手机上验证。
 - **实测（2026-12-19）**：FerryDrop iOS 1.0.5 (6) 从发布提交构建并提交审核（`WAITING_FOR_REVIEW`，过审自动上架），审核备注部署 1.0.9 的 Compose 部署包。前两次上传因这台机器网络上的上传工具 TLS 错误，安装包没有到达 App Store Connect；第三次上传同一个已校验的安装包成功。
 - **实测（2026-12-19）**：维护者自己的部署用 1.0.9 的脚本备份后，在同一个数据卷上从 1.0.8 换到 `ghcr.io/max1874/ferry:1.0.9`，容器报告 revision `0c76c454`。设备仍是 15 台；消息从 61 条变成 64 条、存储文件从 49 个变成 52 个，差额是备份和切换之间发送的三个文件。首次启动时，一次性任务 `image_previews_profiled` 删除了旧版本写下的 18 个缩略图和 14 个 HEIC 渲染图。在那台主机上拉镜像时，`ghcr.io` 多次返回 `EOF` 后才成功。
+
+## 1.0.10 记录
+
+- **实测（2026-12-25）**：`v1.0.10` 指向 `fb28038a3e67183af712a4507035fc63af75a81c`，包含 #122（iPhone Duo 适配和 iPhone 上的回复卡片），那次合并由 Max 同意。[CI 51714869707](https://github.com/max1874/ferry/actions/runs/51714869707) 六个 job 全部通过；[release 51716426731](https://github.com/max1874/ferry/actions/runs/51716426731) 以 `sha256:74bffccb81782d70c701b0fab7a96e66d546a9f653b05fa546d428ecea4cfdaf` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.10`。
+- **实测（2026-12-25）**：Android 源码从 1.0.9 起没有改动，所以这一版附的是同一个 `FerryDrop-1.0.5-7.apk`；已发布的下载与 1.0.9 记录里的 SHA-256 一致。
+- **实测（2026-12-25）**：FerryDrop iOS 1.0.6 (7) 用 Xcode 27.3 从发布提交构建（iPhone Duo 的代码需要它），并提交审核（`WAITING_FOR_REVIEW`，过审自动上架）。同一提交的 Release 构建在 iPhone Duo 模拟器上运行：合上、展开、半开和竖屏时聊天都停在最新消息，合上、展开和半开时回复卡片都是两行高。没有在真机上试过。
+- **实测（2026-12-25）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.9 换到 `ghcr.io/max1874/ferry:1.0.10`，容器报告 revision `fb28038a`，升级前后都是 95 条消息、15 台设备、83 个文件。在那台主机上拉镜像时，`ghcr.io` 返回五次 `EOF` 后才成功。
+
+## 1.0.11 记录
+
+- **实测（2026-12-25）**：`v1.0.11` 指向 `4564570f57839f97227016035d530c286585d868`，包含 #126（iPhone 聊天卡死）和 #125（Copy 排第一、打开就在最新消息、手机上一行的输入框），两次合并都由 Max 同意。[CI 51795069373](https://github.com/max1874/ferry/actions/runs/51795069373) 第二次运行时六个 job 全部通过：第一次因为没有分配到托管的 macOS runner，iOS job 被取消。[release 51798989427](https://github.com/max1874/ferry/actions/runs/51798989427) 以 `sha256:58897dbcbe0b9de838622a1e2449a1b31b7a70da65d4c9268ac1500fdae06b22` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.11`。
+- **实测（2026-12-25）**：`FerryDrop-1.0.6-8.apk`（SHA-256 `695bb2cc98653e0a64470a9808a887e0a9af019447662d700182738228ca325c`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.5 (7) 相同）从发布提交构建，已发布的下载与它逐字节一致。发布前，这个文件在一台 Android 16 真机上覆盖安装了版本号和签名都相同的 APK：打开就在最新消息、从 Media 筛选回到原来的位置、键盘、跳到最新消息和发送都正常，没有崩溃。那台手机上的 App 是 2026-11-01 装的，之后一直覆盖更新。没有试录音和相机。
+- **实测（2026-12-25）**：FerryDrop iOS 1.0.6 (7) 在上架前从审核撤回，因为 iPhone Duo 的改动会让聊天卡死（#126）。1.0.6 (8) 用 Xcode 27.3 从发布提交构建并提交审核（`WAITING_FOR_REVIEW`，过审自动上架），审核备注部署 1.0.11 的 Compose 部署包。上传工具在这台机器的网络上因 TLS 错误失败六次后才成功。没有在 iPhone 真机上试过。
+- **实测（2026-12-25）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.10 换到 `ghcr.io/max1874/ferry:1.0.11`，容器报告 revision `4564570f`，升级前后都是 97 条消息、15 台设备、85 个文件，每个文件都与备份逐字节一致。在那台主机上拉镜像时，`ghcr.io` 报错四次后才成功。
+
+## 1.0.12 记录
+
+- **实测（2026-12-26）**：`v1.0.12` 指向 `f6a05d1147eb7e2c0558e0c4f4c841b2489f5681`，包含 #128（Android 修复）和 #129（Web 整组复制、手机上没有描边的输入框、iPhone 组内照片），由 Max 授权发布。[CI 51827972426](https://github.com/max1874/ferry/actions/runs/51827972426) 六个 job 全部通过。[release 51829837311](https://github.com/max1874/ferry/actions/runs/51829837311) 以 `sha256:41f7453db2019a1ba8d67ae1761c71e3786504b95c489d3763bd745b695fe748` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.12`。
+- **实测（2026-12-26）**：`FerryDrop-1.0.7-9.apk`（SHA-256 `24fcb117ee8d91bb23979f9b03585c1b6931a1b8527a9f07b8f854258401ac86`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.6 (8) 相同）从发布提交构建，已发布的下载与它逐字节一致。**Decided（Max，2026-12-26）**：这个 APK 只凭 CI 发布，没有在真机上检查；新输入框没有在 Android 设备上看过。
+- **实测（2026-12-26）**：FerryDrop iOS 1.0.7 (9) 从发布提交构建，在内部 TestFlight 中。1.0.6 (8) 仍在等待审核，所以 1.0.7 尚未提交 App Store。没有在 iPhone 真机上试过。
+- **实测（2026-12-26）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.11 换到 `ghcr.io/max1874/ferry:1.0.12`，容器报告 revision `f6a05d11`，升级前后都是 100 条消息、16 台设备、88 个文件，每个文件都与备份逐字节一致。
+
+## 1.0.13 记录
+
+- **实测（2026-12-26）**：`v1.0.13` 指向 `1b6e5045df6f70839e210f7fca9357c3f3f6da55`，包含 #131（iPhone 和 Android App 里复制单张照片或整组，以及 Web 在聊天打开时保持阅读位置的修复）。[CI 51894317633](https://github.com/max1874/ferry/actions/runs/51894317633) 六个 job 全部通过。[release 51896286811](https://github.com/max1874/ferry/actions/runs/51896286811) 以 `sha256:bf16fb0beee53b7292732a32caebd146138408adb47249c805c4eae09cbf9e49` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.13`。
+- **实测（2026-12-26）**：`FerryDrop-1.0.8-10.apk`（SHA-256 `be268df0289df01a50e69764bfa508f603bfda079de3826fe92b8cc3e5359a86`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.7 (9) 相同）从发布提交构建，已发布的下载与它逐字节一致。它只凭 CI 发布：没有在 Android 设备上试过复制。
+- **实测（2026-12-26）**：写这条记录时，FerryDrop iOS 1.0.8 (10) 还没有上传：读不到上传用的密钥。1.0.6 (8) 仍在等待审核，1.0.7 (9) 留在内部 TestFlight。复制在 iOS 模拟器里用过，没有在 iPhone 真机上试过。
+- **实测（2026-12-26）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.12 换到 `ghcr.io/max1874/ferry:1.0.13`，容器报告 revision `1b6e5045`，升级前后都是 100 条消息、16 台设备、88 个文件，每个文件都与备份逐字节一致。
+
+## 1.0.14 记录
+
+- **实测（2026-12-27）**：`v1.0.14` 指向 `e42a16f481d63b9b85da3366db1e661928fd179f`，包含 #121（在 Android 和 iOS 上从其他应用分享到选定的时间线）。[CI 52056191324](https://github.com/max1874/ferry/actions/runs/52056191324) 六个 job 全部通过。[release 52057842028](https://github.com/max1874/ferry/actions/runs/52057842028) 以 `sha256:c17d57cec71396ba1086df1f5420d503dbe5ea019c67ea43ffc715e4f95af5f1` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.14`。
+- **实测（2026-12-27）**：`FerryDrop-1.0.9-11.apk`（SHA-256 `ddde6bcfec78abe66527957a67f56797a06e04343249cb2c750b00550447a874`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.8 (10) 相同）从发布提交构建，已发布的下载与它逐字节一致。它只凭 CI 发布：没有在 Android 设备上试过分享。
+- **实测（2026-12-27）**：FerryDrop iOS 1.0.9 (11) 从发布提交构建，已进入内部 TestFlight，并已提交 App Review。上传前读取了签名后的应用和分享扩展：两者都带有 App Group、共用的钥匙串访问组和相同的版本号。**Decided（Max，2026-12-27）**：这一版接受 iOS 模拟器上的分享检查，代替「iOS 分享扩展」一节要求的真机检查；没有在 iPhone 真机上试过分享。iOS 1.0.8 (10) 在 1.0.13 记录写完之后上传并提交，现已在售。
+- **实测（2026-12-27）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.13 换到 `ghcr.io/max1874/ferry:1.0.14`，容器报告 revision `e42a16f4`，升级前后都是 100 条消息、17 台设备、88 个文件，每个文件都与备份逐字节一致。
+
+## 1.0.15 记录
+
+- **实测（2026-12-27）**：`v1.0.15` 指向 `d34c8ae675809433f5f9eb04ee52e87bb9cf13d1`，包含 #134（iPhone 字号上限）、#135（待发送的文件放进消息框，和文字一起发送）和 #136（在看图页保存照片）。[CI 52111632221](https://github.com/max1874/ferry/actions/runs/52111632221) 六个 job 全部通过；其中 Android job 第一次因为取不到一个 Gradle 插件而失败，代码不变，第二次通过。[release 52114874763](https://github.com/max1874/ferry/actions/runs/52114874763) 以 `sha256:9f90243f51cf3c53eeb8053ecda48fcf5350ecc6eee45e54ecffa4604e61d184` 发布候选。匿名读取 registry，该摘要下列出 `amd64` 和 `arm64`；Compose 下载和 APK 下载可匿名访问，部署包指向 `ghcr.io/max1874/ferry:1.0.15`。
+- **实测（2026-12-27）**：`FerryDrop-1.0.10-12.apk`（SHA-256 `0026d7de52c7783651c2c216b6df0ec9f62604b2f83c00cb7574706cd45d17ac`，证书 SHA-256 `e4d615cd77de880201c044034090bb9340a5af11c887b03d006310a00d2786ff`，与 1.0.9 (11) 相同）从 PR 的最后一个提交构建，它的文件树与发布提交完全相同；已发布的下载与它逐字节一致。它只凭 CI 发布：其中的改动没有在 Android 设备上试过。
+- **实测（2026-12-27）**：FerryDrop iOS 1.0.10 (12) 从发布提交构建，已进入内部 TestFlight。上传前读取了签名后的应用和分享扩展：两者都带有 App Group、共用的钥匙串访问组和相同的版本号。它只在 iOS 模拟器里用过。**Decided（Max，2026-12-27）**：新的 iOS 构建直接上传 TestFlight，不等上一版通过 App Review。iOS 1.0.9 仍在等待审核；1.0.10 还没有提交，等 1.0.9 在售后再提交。
+- **实测（2026-12-27）**：维护者自己的部署备份后，在同一个数据卷上从 1.0.14 换到 `ghcr.io/max1874/ferry:1.0.15`，容器报告 revision `d34c8ae6`，升级前后都是 114 条消息、18 台设备、97 个文件，每个文件都与备份逐字节一致。
 
 ## 1.0.0 之后
 

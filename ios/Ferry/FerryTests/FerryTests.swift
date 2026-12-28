@@ -1,4 +1,7 @@
 import AVFoundation
+import ImageIO
+import SwiftUI
+import UniformTypeIdentifiers
 import XCTest
 @testable import Ferry
 
@@ -493,22 +496,63 @@ final class FerryTests: XCTestCase {
         model.setActive(false)
     }
 
-    func testSendingFilePreservesExistingTextDraft() async throws {
-        let service = FileSendingService()
+    func testSendingAFilePublishesTheTextAfterIt() async throws {
+        let service = QueueSendingService()
         let model = makeModel(client: service, credentials: MemoryCredentials())
         model.accessPassword = "4444"
         await model.connect()
         let fileURL = FileManager.default.temporaryDirectory.appending(path: "ferry-\(UUID().uuidString).txt")
         try Data("fixture".utf8).write(to: fileURL)
         defer { try? FileManager.default.removeItem(at: fileURL) }
-        model.draft = "keep this draft"
+        model.draft = "from the walk"
         model.selectFile(fileURL)
 
         await model.send()
 
-        XCTAssertEqual(model.draft, "keep this draft")
+        XCTAssertEqual(model.draft, "")
         XCTAssertNil(model.selectedFile)
-        XCTAssertEqual(model.messages.last?.file?.name, fileURL.lastPathComponent)
+        XCTAssertEqual(model.messages.map { $0.text ?? $0.file?.name }, [fileURL.lastPathComponent, "from the walk"])
+        XCTAssertFalse(model.sendingFiles)
+        model.setActive(false)
+    }
+
+    func testTextRefusedAfterItsFilesStaysForARetryThatSendsOnlyTheText() async throws {
+        let service = QueueSendingService()
+        service.failOnce = "text:the words"
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = try queueFixtures(["a.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFiles(urls)
+        model.draft = "the words"
+
+        await model.send()
+        XCTAssertTrue(model.files.isEmpty)
+        XCTAssertEqual(model.draft, "the words")
+        XCTAssertEqual(model.sendError, "The files were sent, but not your text: Disk busy")
+
+        await model.send()
+        XCTAssertEqual(service.sent, ["a.txt", "text:the words", "text:the words"])
+        XCTAssertEqual(model.draft, "")
+        XCTAssertNil(model.sendError)
+        model.setActive(false)
+    }
+
+    func testTextTooLongForAMessageHoldsItsFilesBack() async throws {
+        let service = QueueSendingService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = try queueFixtures(["a.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFiles(urls)
+        model.draft = String(repeating: "x", count: 65_537)
+
+        await model.send()
+        XCTAssertTrue(service.sent.isEmpty)
+        XCTAssertEqual(model.files.count, 1)
+        XCTAssertTrue(model.sendError?.contains(".txt file") == true)
         model.setActive(false)
     }
 
@@ -582,6 +626,33 @@ final class FerryTests: XCTestCase {
 
         XCTAssertEqual(model.draft, "")
         XCTAssertEqual(model.selectedFile?.url, file)
+        model.setActive(false)
+    }
+
+    func testAFileQueuedDuringASendLeavesItsTextAloneAndWaits() async throws {
+        let service = DelayedSendService()
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        model.accessPassword = "4444"
+        await model.connect()
+        let urls = try queueFixtures(["a.txt", "late.txt"])
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        model.selectFile(urls[0])
+        model.draft = "the words"
+        let send = Task { await model.send() }
+        await waitUntil { service.isSendingFile }
+        XCTAssertTrue(model.uploadingFile)
+        model.selectFile(urls[1])
+        service.completeFile()
+        await waitUntil { service.isSendingText }
+
+        XCTAssertFalse(model.uploadingFile, "Only the text is left to send")
+        model.cancelUpload()
+        service.completeText()
+        await send.value
+
+        XCTAssertEqual(model.draft, "")
+        XCTAssertNil(model.sendError)
+        XCTAssertEqual(model.files.map(\.name), ["late.txt"])
         model.setActive(false)
     }
 
@@ -764,24 +835,24 @@ final class FerryTests: XCTestCase {
         XCTAssertTrue(service.sent.isEmpty)
     }
 
-    func testQueuedFilesUploadInOrderAndKeepTheTextDraft() async throws {
+    func testQueuedFilesUploadInOrderBeforeTheText() async throws {
         let service = QueueSendingService()
         let model = makeModel(client: service, credentials: MemoryCredentials())
         model.accessPassword = "4444"
         await model.connect()
         let urls = try queueFixtures(["a.txt", "b.txt"])
         defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
-        model.draft = "keep this draft"
+        model.draft = "after them"
         model.selectFiles(urls)
         model.pasteImage(PastedImage(data: Self.onePixelPNG, mediaType: "image/png", filenameExtension: "png"))
         XCTAssertEqual(model.files.map(\.name), ["a.txt", "b.txt", "image.png"])
 
         await model.send()
 
-        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "image.png"])
+        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "image.png", "text:after them"])
         XCTAssertTrue(model.files.isEmpty)
         XCTAssertEqual(model.messages.compactMap(\.file?.name), ["a.txt", "b.txt", "image.png"])
-        XCTAssertEqual(model.draft, "keep this draft")
+        XCTAssertEqual(model.draft, "")
         XCTAssertNil(model.sendError)
         model.setActive(false)
     }
@@ -795,14 +866,16 @@ final class FerryTests: XCTestCase {
         let urls = try queueFixtures(["a.txt", "b.txt", "c.txt"])
         defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
         model.selectFiles(urls)
+        model.draft = "waits for all of them"
 
         await model.send()
         XCTAssertEqual(service.sent, ["a.txt", "b.txt"])
         XCTAssertEqual(model.files.map(\.name), ["b.txt", "c.txt"])
+        XCTAssertEqual(model.draft, "waits for all of them")
         XCTAssertEqual(model.sendError, "Could not confirm b.txt: Disk busy")
 
         await model.send()
-        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "b.txt", "c.txt"])
+        XCTAssertEqual(service.sent, ["a.txt", "b.txt", "b.txt", "c.txt", "text:waits for all of them"])
         XCTAssertTrue(model.files.isEmpty)
         XCTAssertEqual(model.messages.compactMap(\.file?.name), ["a.txt", "b.txt", "c.txt"])
         model.setActive(false)
@@ -1090,6 +1163,89 @@ final class FerryTests: XCTestCase {
         model.releaseFullImage("selected")
     }
 
+    /// A lone photo becomes the first of a group while it is still being read: the row that asked first goes away.
+    func testAnImageIsReadAgainWhenTheRowThatStartedItsReadLeaves() async throws {
+        let service = QueuedImageService(data: Self.onePixelPNG)
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { service.release(); model.setActive(false) }
+        let object: [String: Any] = ["id": "active", "sequence": 1, "kind": "file", "sender_name": "Phone",
+            "created_at": "2026-08-30T00:00:00Z",
+            "file": ["name": "photo.png", "media_type": "image/png", "size": Self.onePixelPNG.count,
+                     "download_url": "/api/v1/files/active"]]
+        let message = try JSONDecoder().decode(MessagePayload.self, from: JSONSerialization.data(withJSONObject: object))
+        let alone = Task { await model.loadImage(for: message) }
+        await waitUntil { service.isWaiting }
+        var joined = false
+        let grouped = Task { joined = true; await model.loadImage(for: message) }
+        await waitUntil { joined }
+        alone.cancel(); service.release()
+        await alone.value
+        await waitUntil { service.isWaiting }
+        XCTAssertEqual(service.reads, ["preview:active", "preview:active"])
+        service.release()
+        await grouped.value
+        XCTAssertNotNil(model.images["active"] ?? nil)
+    }
+
+    func testCopyingAGroupWritesOneImagePerPhotoAndSkipsItsOtherFiles() async throws {
+        let model = makeModel(client: QueuedImageService(data: Self.onePixelPNG), credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let members = [try decodeImageMessage(id: "a"), try decodeImageMessage(id: "b", type: "application/pdf"), try decodeImageMessage(id: "c")]
+        let images = ImageCopy.images(in: members), pasteboard = UIPasteboard.withUniqueName()
+        XCTAssertEqual(images.map(\.id), ["a", "c"])
+        XCTAssertTrue(ImageCopy.images(in: Array(repeating: members[0], count: ImageCopy.maxImages + 1)).isEmpty)
+        model.imageCopy.start(images, key: "batch:g", model: model, pasteboard: pasteboard)
+        XCTAssertEqual(model.imageCopy.note, .init(key: "batch:g", text: "Copying 2 images…"))
+        await waitUntil { model.imageCopy.note?.text == "Copied" }
+        XCTAssertEqual(pasteboard.numberOfItems, 2)
+        XCTAssertEqual(pasteboard.data(forPasteboardType: UTType.png.identifier), Self.onePixelPNG)
+    }
+
+    func testLeavingDuringAnImageCopyLeavesThePasteboardAlone() async throws {
+        let service = SuspendingAttachmentService(data: Self.onePixelPNG)
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        let pasteboard = UIPasteboard.withUniqueName()
+        pasteboard.string = "before"
+        model.imageCopy.start([try decodeImageMessage()], key: "m1", model: model, pasteboard: pasteboard)
+        await waitUntil { service.isLoading }
+        model.setActive(false); service.release()
+        await waitUntil { model.imageCopy.note?.failed == true }
+        XCTAssertEqual(pasteboard.string, "before")
+        XCTAssertFalse(pasteboard.hasImages)
+    }
+
+    func testTextCopiedWhileAnImageLoadsIsNotReplaced() async throws {
+        let service = SuspendingAttachmentService(data: Self.onePixelPNG)
+        let model = makeModel(client: service, credentials: MemoryCredentials())
+        await model.connect()
+        defer { model.setActive(false) }
+        let pasteboard = UIPasteboard.withUniqueName()
+        model.imageCopy.start([try decodeImageMessage()], key: "m1", model: model, pasteboard: pasteboard)
+        await waitUntil { service.isLoading }
+        pasteboard.string = "newer"; service.release()
+        await waitUntil { model.imageCopy.note?.failed == true }
+        XCTAssertEqual(model.imageCopy.note?.text, "Something else was copied meanwhile. Copy again.")
+        XCTAssertEqual(pasteboard.string, "newer")
+    }
+
+    func testAnImageFewAppsCanPasteIsCopiedAsJPEG() async throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1; format.opaque = true
+        let square = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 4), format: format).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 4)) }
+        let tiff = NSMutableData()
+        let output = try XCTUnwrap(CGImageDestinationCreateWithData(tiff, UTType.tiff.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(output, try XCTUnwrap(square.cgImage), nil)
+        XCTAssertTrue(CGImageDestinationFinalize(output))
+        let item = try await PasteboardImage.item(tiff as Data)
+        XCTAssertEqual(item.type, UTType.jpeg.identifier)
+        XCTAssertEqual(UIImage(data: item.data)?.size, CGSize(width: 8, height: 4))
+        let kept = try await PasteboardImage.item(Self.onePixelPNG)
+        XCTAssertEqual(kept.data, Self.onePixelPNG)
+    }
+
     func testAFailedAttachmentIsRecordedSoTheRowFallsBackInsteadOfRetrying() async throws {
         let service = AttachmentService(data: nil)
         let model = makeModel(client: service, credentials: MemoryCredentials())
@@ -1255,6 +1411,20 @@ final class FerryTests: XCTestCase {
         XCTAssertFalse(near.atBottom, "Following stops before the arrow needs to appear")
         XCTAssertFalse(near.away)
         XCTAssertTrue(JumpToLatest.Position(bottomGap: 2, viewportHeight: 780).atBottom)
+    }
+
+    /// Holding the newest message scrolls to it whenever the space changes. A space that included the offset
+    /// changed with every one of those scrolls, and two short messages froze the app.
+    func testScrollingAloneDoesNotChangeTheChatSpace() {
+        func space(offset: CGFloat, content: CGFloat = 418, container: CGFloat = 639, bottom: CGFloat = 118) -> ChatSpace {
+            ChatSpace(ScrollGeometry(contentOffset: CGPoint(x: 0, y: offset), contentSize: CGSize(width: 402, height: content),
+                                     contentInsets: EdgeInsets(top: 116, leading: 0, bottom: bottom, trailing: 0),
+                                     containerSize: CGSize(width: 402, height: container)))
+        }
+        XCTAssertEqual(space(offset: -116), space(offset: -232))
+        XCTAssertNotEqual(space(offset: -116), space(offset: -116, content: 505), "a row grew or arrived")
+        XCTAssertNotEqual(space(offset: -116), space(offset: -116, container: 294), "the keyboard or the window")
+        XCTAssertNotEqual(space(offset: -116), space(offset: -116, bottom: 162), "the composer grew")
     }
 
     func testRecallSelectionCountsTogglesAndCancelRecallsNothing() async throws {
@@ -1455,10 +1625,10 @@ final class FerryTests: XCTestCase {
 
     /// A file message carries no text at all; the decoder rejects a payload
     /// that has both, so this cannot go through `decodeMessage`.
-    private func decodeImageMessage() throws -> MessagePayload {
+    private func decodeImageMessage(id: String = "m1", type: String = "image/png") throws -> MessagePayload {
         let data = Data("""
-        {"id":"m1","sequence":1,"kind":"file","sender_name":"Phone","created_at":"2026-08-30T00:00:00Z",
-         "file":{"name":"shot.png","media_type":"image/png","size":70,"download_url":"/api/v1/files/f1"}}
+        {"id":"\(id)","sequence":1,"kind":"file","sender_name":"Phone","created_at":"2026-08-30T00:00:00Z",
+         "file":{"name":"shot.png","media_type":"\(type)","size":70,"download_url":"/api/v1/files/f1"}}
         """.utf8)
         return try JSONDecoder().decode(MessagePayload.self, from: data)
     }
@@ -2013,13 +2183,22 @@ private final class QueueSendingService: FerryServicing {
     func join(endpoint: ServerEndpoint, password: String, name: String) async throws -> AccessClaim { AccessClaim(device: device, token: "token") }
     func currentDevice(endpoint: ServerEndpoint, token: String) async throws -> Device { device }
     func messages(endpoint: ServerEndpoint, token: String, after: Int64, afterRetraction: Int64, afterEdit: Int64) async throws -> MessagesPage { MessagesPage(messages: [], nextCursor: after) }
-    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload { fatalError() }
-    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload {
-        sent.append(file.name)
-        if failOnce == file.name {
+    func sendText(endpoint: ServerEndpoint, token: String, text: String) async throws -> MessagePayload {
+        try record("text:" + text)
+        let data = Data("""
+        {"id":"text-\(sent.count)","sequence":\(sent.count),"kind":"text","sender_name":"Test iPhone","created_at":"2026-08-30T00:00:00Z","text":"\(text)","file":null}
+        """.utf8)
+        return try JSONDecoder().decode(MessagePayload.self, from: data)
+    }
+    private func record(_ name: String) throws {
+        sent.append(name)
+        if failOnce == name {
             failOnce = nil
             throw FerryClient.ClientError.rejected("Disk busy")
         }
+    }
+    func sendFile(endpoint: ServerEndpoint, token: String, file: SelectedFile) async throws -> MessagePayload {
+        try record(file.name)
         let data = Data("""
         {"id":"file-\(sent.count)","sequence":\(sent.count),"kind":"file","sender_name":"Test iPhone","created_at":"2026-08-30T00:00:00Z","file":{"name":"\(file.name)","media_type":"\(file.mediaType)","size":\(file.size),"download_url":"/api/v1/files/file-\(sent.count)"}}
         """.utf8)

@@ -35,6 +35,7 @@ class ShareViewModelTest {
     private val peer = FerryViewModelTest.FakeService().apply { timelinesResult = { listOf(home, work, agent) } }
     private val writes = mutableListOf<SelectedContent>()
     private val batches = mutableListOf<String?>()
+    private var receiptId: (Int) -> String = { it.toString(16).padStart(32, '0') }
     private var action: suspend (SelectedContent) -> Unit = {}
     private val recording = object : FerryService by peer {
         override suspend fun sendExpiringFile(endpoint: ServerEndpoint, token: String, file: SelectedContent,
@@ -45,8 +46,10 @@ class ShareViewModelTest {
             writes += file
             batches += batchId
             action(file)
-            return FerryMessage.File("f".repeat(32), 1, "Android", DeviceKind.ANDROID, "2026-12-22T12:00:00Z",
-                FerryFile(file.name, file.mediaType, file.size!!, "/files/1", FilePresentation.File))
+            val id = receiptId(writes.size)
+            val presentation = FilePresentation.File.takeIf { file.mediaType.startsWith("image/") }
+            return FerryMessage.File(id, writes.size.toLong(), "Android", DeviceKind.ANDROID, "2026-12-22T12:00:00Z",
+                FerryFile(file.name, file.mediaType, file.size!!, "/api/v1/files/$id", presentation), batchId = batchId)
         }
     }
     private fun TestScope.model(input: IncomingShare = IncomingShare(listOf(pdf))): ShareViewModel =
@@ -76,11 +79,43 @@ class ShareViewModelTest {
         assertTrue(temp.root.listFiles()!!.isEmpty())
     }
 
+    @Test fun largeSelectionUsesMultipleDownloadableGroupsWithOneConfirmation() = runTest {
+        val limit = TimelineJson.MAX_GROUP_FILES
+        val model = model(IncomingShare(List(limit + 2) { pdf })); runCurrent()
+        assertEquals(limit + 2, (model.state.value as ShareState.Review).files.size)
+        assertTrue(writes.isEmpty())
+        model.choose(work.id); model.send(); runCurrent()
+        assertTrue((model.state.value as ShareState.Result).sent)
+        assertEquals(listOf(limit, 2), batches.groupingBy { it }.eachCount().values.toList())
+        assertFalse(batches.contains(null))
+    }
+
+    @Test fun longShareBecomesOneReviewedUtf8FileWithTheOriginalBytes() = runTest {
+        val text = "é".repeat(32_769)
+        val model = model(IncomingShare(text = text)); runCurrent()
+        val review = model.state.value as ShareState.Review
+        assertNull(review.text)
+        assertNull(review.target)
+        assertTrue(review.files.single().startsWith("Shared text.txt"))
+        assertTrue(writes.isEmpty())
+        model.choose(work.id); model.send(); runCurrent()
+        assertTrue((model.state.value as ShareState.Result).sent)
+        assertEquals("text/plain", writes.single().mediaType)
+        assertArrayEquals(text.toByteArray(), writes.single().open(store).use { it.readBytes() })
+    }
+
+    @Test fun generatedTextFileStillHonorsTheServerLimit() = runTest {
+        peer.sessionInfoResult = { SessionInfo(peer.sessionResult(), maxFileBytes = 1024) }
+        val model = model(IncomingShare(text = "x".repeat(65_537))); runCurrent()
+        assertTrue((model.state.value as ShareState.Result).message.contains("limit"))
+        assertTrue(writes.isEmpty())
+    }
+
     @Test fun textShareDoesNotSendUntilConfirmed() = runTest {
         val sent = mutableListOf<String>()
         peer.sendTextResult = { text ->
             sent += text
-            FerryMessage.Text("t", 1, "Android", DeviceKind.ANDROID, "2026-12-22T12:00:00Z", text)
+            FerryMessage.Text("1".repeat(32), 1, "Android", DeviceKind.ANDROID, "2026-12-22T12:00:00Z", text)
         }
         val model = model(IncomingShare(text = "https://example.org/read")); runCurrent()
         model.choose(home.id); runCurrent()
@@ -148,6 +183,40 @@ class ShareViewModelTest {
         assertTrue(!result.sent && result.message.contains("1 confirmed") && result.message.contains("may have arrived"))
         model.send(); runCurrent()
         assertEquals(2, writes.size)
+    }
+
+    @Test fun repeatedReceiptForEqualSizeFilesCannotConfirmAnotherUpload() = runTest {
+        bytes[pdf] = "PDF".toByteArray() // Matches the length of the photo, but not its contents.
+        receiptId = { "f".repeat(32) }
+        val model = model(IncomingShare(listOf(pdf, photo, pdf))); runCurrent()
+        model.choose(work.id); model.send(); runCurrent()
+        val result = model.state.value as ShareState.Result
+        assertTrue(!result.sent && result.message.contains("1 confirmed") && result.message.contains("may have arrived"))
+        assertFalse(result.message.contains("photo sent as a file"))
+        model.send(); runCurrent()
+        assertEquals(listOf(pdf, photo), writes.map { it.uri })
+    }
+
+    @Test fun serverRejectionStopsTheBatchAndKeepsConfirmedPhotoNotice() = runTest {
+        val model = model(IncomingShare(listOf(photo, pdf, photo))); runCurrent()
+        action = { if (it.uri == pdf) throw FerryApiException(413, "payload_too_large", "New server limit") }
+        model.choose(work.id); model.send(); runCurrent()
+        val result = model.state.value as ShareState.Result
+        assertFalse(result.sent)
+        assertTrue(result.message.contains("1 confirmed") && result.message.contains("too large"))
+        assertTrue(result.message.contains("1 photo sent as a file"))
+        assertFalse(result.message.contains("may have arrived"))
+        assertEquals(listOf(photo, pdf), writes.map { it.uri })
+    }
+
+    @Test fun serverErrorAfterUploadIsStillUncertain() = runTest {
+        val model = model(IncomingShare(listOf(photo, pdf))); runCurrent()
+        action = { throw FerryApiException(500, "internal_error", "No receipt") }
+        model.choose(work.id); model.send(); runCurrent()
+        val result = model.state.value as ShareState.Result
+        assertTrue(!result.sent && result.message.contains("0 confirmed") && result.message.contains("may have arrived"))
+        assertFalse(result.message.contains("photo sent as a file"))
+        assertEquals(photo, writes.single().uri)
     }
 
     @Test fun cancelStopsFollowingUploadsAndReleasesTheSnapshot() = runTest {

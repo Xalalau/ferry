@@ -119,7 +119,8 @@ struct MessageRow: View {
                         FileCard(file: file, load: loadFile, preview: gallery.map { action in { action.open(message.id) } })
                     } else {
                         RoundedRectangle(cornerRadius: 18).fill(.quaternary)
-                            .frame(width: 176, height: 118)
+                            .frame(width: inBatch ? nil : 176, height: inBatch ? nil : 118)
+                            .aspectRatio(inBatch ? 1 : nil, contentMode: .fit)
                             .overlay { ProgressView() }
                             .task(id: scenePhase == .active && model.phase == .connected) {
                                 if scenePhase == .active && model.phase == .connected { await loadImage() }
@@ -131,6 +132,7 @@ struct MessageRow: View {
                     } else { FileCard(file: file, load: loadFile) }
                 }
             }
+            .frame(maxWidth: message.file != nil && !inBatch && !(showPreview && (decoded != nil || image == nil)) ? MessageBubble.cardWidth : nil)
             .modifier(MessageBody(mine: mine, grouped: inBatch, padded: decoded == nil))
             if !history, model.timeline.protected, let menu = model.replyMenu(for: message) { ReplyKeyboard(menu: menu) }
             if let recallFailure {
@@ -139,6 +141,11 @@ struct MessageRow: View {
             if prefs.tags && model.tags.pending.contains(message.id) { Text("Updating tags…").font(.caption) }
             if prefs.tags, let issue = model.tags.failures[message.id] { Text(issue).font(.caption).foregroundStyle(FerryTheme.errorText) }
             if copied { Text("Copied").font(.caption) }
+            // In a group the group shows it: a line under one tile would move the others.
+            if !inBatch {
+                ImageCopyNote(note: model.imageCopy.note.flatMap { $0.key == message.id ? $0 : nil })
+                PhotoSaveNote(phase: model.photoSave.phases[message.id])
+            }
             if prefs.favorites && model.isFavorite(message.id) { Image(systemName: "star.fill").font(.caption).accessibilityLabel("Favorite") }
         }
         .overlay(alignment: .topTrailing) {
@@ -257,21 +264,25 @@ struct MessageRow: View {
 
     /// Opening a menu changes nothing. Its explicit Select action starts with this original only.
     @ViewBuilder private var contextActions: some View {
-        if model.canReply(to: message, in: context) {
-            Button("Reply", systemImage: "arrowshape.turn.up.left") {
-                guard canAct else { return }
-                if let resultActions { resultActions.reply([message]) }
-                else { model.startReply(to: message) }
-            }
-        }
         if let text = message.text {
             Button("Copy", systemImage: "square.on.square") { if canAct { copy(text) } }.accessibilityIdentifier("copy-message")
             if SelectText.offered(message, selecting: selection != nil) != nil, let selectText {
                 Button("Select text", systemImage: "text.cursor") { if canAct { selectText.open(message.id) } }
             }
         }
+        if !ImageCopy.images(in: [message]).isEmpty {
+            Button("Copy image", systemImage: "square.on.square") {
+                if canAct { model.imageCopy.start([message], key: message.id, model: model) }
+            }.accessibilityIdentifier("copy-image")
+        }
         if let file = message.file {
-            Button(saving.busy ? "Cancel download" : "Save original file", systemImage: "square.and.arrow.down") {
+            if isImage {
+                let phase = model.photoSave.phases[message.id]
+                Button(phase?.label ?? "Save to Photos", systemImage: "square.and.arrow.down") {
+                    if canAct { model.photoSave.toggle(message, model: model) }
+                }.accessibilityIdentifier("save-photo")
+            }
+            Button(saving.busy ? "Cancel download" : isImage ? "Save to Files" : "Save original file", systemImage: isImage ? "folder" : "square.and.arrow.down") {
                 if saving.busy || canAct {
                     saving.toggle(load: {
                         guard canAct else { return nil }
@@ -280,6 +291,13 @@ struct MessageRow: View {
                 }
             }
                 .accessibilityLabel("Save original file \(file.name)")
+        }
+        if model.canReply(to: message, in: context) {
+            Button("Reply", systemImage: "arrowshape.turn.up.left") {
+                guard canAct else { return }
+                if let resultActions { resultActions.reply([message]) }
+                else { model.startReply(to: message) }
+            }
         }
         forwardAction
         if prefs.favorites && model.supportsFavorites {
@@ -314,7 +332,7 @@ struct MessageRow: View {
             .disabled(recalling).accessibilityIdentifier("recall-message")
     }
 
-    /// The only place Ferry writes the pasteboard. Nothing here runs without a
+    /// Like `ImageCopy`, this runs only from its Copy control. Nothing here runs without a
     /// tap, so there is no foreground check, no permission prompt and no state
     /// to keep in sync with the timeline.
     private func copy(_ text: String) {

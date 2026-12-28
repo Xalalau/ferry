@@ -2,7 +2,7 @@
 
 > English | [简体中文](user-guide.zh-Hans.md)
 
-This guide describes the current source. The published [1.0.9 release](releases/1.0.9.md) and separately distributed native apps have their own feature sets. Use a matching source server and client for newer features. [Quick start](../README.md#quick-start) · [Visual guide](whats-new.md) · [Feature contracts](features.md).
+This guide describes the current source. The published [1.0.15 release](releases/1.0.15.md) and separately distributed native apps have their own feature sets. Use a matching source server and client for newer features. [Quick start](../README.md#quick-start) · [Visual guide](whats-new.md) · [Feature contracts](features.md).
 
 ## Update and back up
 
@@ -59,9 +59,9 @@ History, search, favorites, downloads and exports stay in the selected timeline.
 
 ## Chat and export
 
-Choose files, paste an image or drop files to stage them; nothing is sent before **Send**. Files travel in order and confirmed files are not retried. Cancel keeps the remaining queue; an ambiguous upload is not called successful. The server's file limit is configurable from 1 byte to 56 GiB, default 512 MiB. Android keyboard images retain a separate 16 MiB limit.
+Choose files, paste an image or drop files to stage them; nothing is sent before **Send**. Files travel in order, then any text beside them as its own message; confirmed files are not retried. **Stop** keeps the remaining queue and the text; an ambiguous upload is not called successful. The server's file limit is configurable from 1 byte to 56 GiB, default 512 MiB. Android keyboard images retain a separate 16 MiB limit.
 
-Use a message's context menu to copy, edit, reply, favorite, tag or delete it. Selection is a separate mode. **Stop** finishes the request already sent and starts no further deletion; **Retry** handles only failed or unsent items. New messages preserve your reading position when away from the bottom, including your own sends. The down-arrow returns to the latest message without sending a draft.
+Use a message's context menu to copy its text or image, edit, reply, favorite, tag or delete it. Selection is a separate mode. **Stop** finishes the request already sent and starts no further deletion; **Retry** handles only failed or unsent items. New messages preserve your reading position when away from the bottom, including your own sends. The down-arrow returns to the latest message without sending a draft.
 
 ### Reply to a message
 
@@ -69,7 +69,7 @@ Reply to a message or displayed file group from its menu, review the quote above
 
 ### Send a message that expires
 
-Choose a duration with the composer timer before sending. A timeline's **Auto-cleanup** is separate: enabling it or shortening its interval previews the affected message count and asks for confirmation. Both can remove favorites too. Hiding their controls locally does not stop a policy already set on the server.
+Choose a duration with the composer timer before sending; on a phone, open **+** and choose **Message expiry**. A timeline's **Auto-cleanup** is separate: enabling it or shortening its interval previews the affected message count and asks for confirmation. Both can remove favorites too. Hiding their controls locally does not stop a policy already set on the server.
 
 ### Tag messages and file groups
 
@@ -83,7 +83,7 @@ Web checks while a Ferry tab is open; closing every tab stops notifications. And
 
 ### Browse images and recordings
 
-Open an image to browse originals in the current view. HEIC/HEIF may use a server-rendered JPEG for display; downloads retain the original bytes. iOS Photos supplies the system picker's current representation, and Ferry preserves what it receives. Native photo/video capture and voice recording stage the result for review before Send. Web microphone access needs a permitted secure context; on plain HTTP LAN addresses, an audio file can be selected instead.
+Open an image to browse originals in the current view. HEIC/HEIF may use a server-rendered JPEG for display; downloads retain the original bytes. On iPhone and Android, **Save to Photos** puts the original in your photo library (Pictures/Ferry on Android 10+). iOS Photos supplies the system picker's current representation, and Ferry preserves what it receives. Native photo/video capture and voice recording stage the result for review before Send. Web microphone access needs a permitted secure context; on plain HTTP LAN addresses, an audio file can be selected instead.
 
 Supported audio/video can play inline and continue in the play bar while moving within the app. The bar can return to its original message. MKV remains download-only. Android asks before saving and publishes completed files in Downloads/Ferry on Android 10+; older Android uses its system save picker.
 

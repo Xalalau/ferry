@@ -70,12 +70,12 @@ import Observation
         guard !busy, let client, let selected = timelines.first(where: { $0.id == selection }),
               destination == nil || destination == selected, queue?.finished == false else { return }
         error = nil
-        destination = selected
         work = Task {
             defer { work = nil; progress = nil }
             var pendingReceipt = false
             do {
                 let target = try await client.destination(selected)
+                destination = selected
                 if let text = queue?.text {
                     pendingReceipt = true
                     let receipt = try await client.send(text, to: target)
@@ -85,7 +85,7 @@ import Observation
                     try client.validate()
                     progress = queue?.progress(for: file)
                     pendingReceipt = true
-                    let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file, validate: client.validate) {
+                    let receipt: ShareReceipt = try await client.upload(endpoint: target, token: client.token, file: file, validate: client.validate, structuredError: true) {
                         [weak self] sent, total in
                         Task { @MainActor in
                             guard let self, self.progress?.file == file.id else { return }
@@ -98,8 +98,17 @@ import Observation
                 if let queue, queue.downgraded == 0, !queue.expiryIgnored { finish(true) }
             } catch {
                 self.error = (Task.isCancelled ? "Send interrupted." : error.localizedDescription)
-                    + (pendingReceipt ? " Check the timeline before retrying. This item may have arrived." : "")
+                    + (pendingReceipt && !Self.refused(error) ? " Check the timeline before retrying. This item may have arrived." : "")
             }
+        }
+    }
+
+    /// A check before the upload, or the server, said no. A 5xx can follow a stored message.
+    private static func refused(_ error: Error) -> Bool {
+        switch error {
+        case let error as FerryAPIError: error.isDefiniteRefusal
+        case is TransferIssue, FerryClientError.unauthorized: true
+        default: false
         }
     }
 

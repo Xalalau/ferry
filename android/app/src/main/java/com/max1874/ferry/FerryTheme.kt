@@ -36,11 +36,15 @@ internal data class FerryColors(
     val error: Color,
     val warning: Color,
 ) {
-    // The subtle accent fill keeps Clear all above 4.5:1 in light mode, including the composite.
-    val queue: Color get() = accent.copy(alpha = .06f).compositeOver(canvas)
-    // The queue is a labeled container, not an input: its boundary is decorative.
+    // A queued file's tile lies on the composer's field, so it is a step away from that surface in both appearances.
+    val queue: Color get() = text.copy(alpha = .06f).compositeOver(elevated)
+    // A tile is not a control: its boundary is decorative.
     val queueOutline: Color get() = divider
 }
+
+/** Buttons over a photo, the same in either appearance: solid, so they hold over any image. */
+internal val viewerControl = Color(0xFF3E3F44)
+internal val viewerControlPressed = Color(0xFF57585E)
 
 private val lightColors = FerryColors(
     canvas = Color(0xFFF5F5F7),

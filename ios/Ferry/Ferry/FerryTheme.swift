@@ -23,6 +23,8 @@ enum FerryTheme {
     static let secondaryText = Color(uiColor: secondaryUIColor)
     static let errorText = color(0xB42318, 0xFFB4AB)
     static let warningText = color(0x805000, 0xFFD083)
+    /// Behind a note over a photo, the same in either appearance: solid, so it holds over any image.
+    static let viewerNote = Color(red: 62 / 255, green: 63 / 255, blue: 68 / 255)
 
     private static func color(_ light: UInt32, _ dark: UInt32,
                               increasedLight: UInt32? = nil, increasedDark: UInt32? = nil) -> Color {
@@ -53,6 +55,11 @@ extension View {
         background(FerryTheme.canvas.ignoresSafeArea())
     }
 
+    /// Text grows to about twice its default size, as on Android. Past that a phone row holds a word or two.
+    func ferryTextLimit() -> some View {
+        background(TextLimit())
+    }
+
     /// Apply inside a Form/List, so the native rows and section structure remain in charge of layout.
     func ferryRows() -> some View {
         listRowBackground(FerryTheme.panel).listRowSeparatorTint(FerryTheme.divider)
@@ -62,21 +69,6 @@ extension View {
     /// size and state. The tint is local so switches and menu-picker values keep their system colors.
     func ferryProminentAction() -> some View {
         buttonStyle(.glassProminent).tint(FerryTheme.accent).foregroundStyle(FerryTheme.onAccent)
-    }
-
-    /// The composer is one editing surface. Its existing focus binding highlights the outer glass;
-    /// the stable native text view remains transparent instead of drawing a second inner outline.
-    func ferryComposer(focused: Bool) -> some View {
-        padding(10)
-            .overlay {
-                RoundedRectangle(cornerRadius: 28)
-                    .strokeBorder(focused ? FerryTheme.accent : Color.clear, lineWidth: 2)
-                    .allowsHitTesting(false).accessibilityHidden(true)
-            }
-            // Not `.interactive()`: the attachment menu opens over this surface, and interactive glass
-            // swallowed the first tap on the menu item above it (+ then Photos needed several taps).
-            // Glass captures the styled content for its container; keep appearance modifiers before it.
-            .glassEffect(.regular, in: .rect(cornerRadius: 28))
     }
 
     /// Standalone editors need their own field surface and essential boundary.
@@ -89,12 +81,55 @@ extension View {
     }
 }
 
+/// A wide window keeps rows as wide as the timeline, a fold keeps them after it; otherwise the system's margins.
+private nonisolated struct FormMargins: Equatable {
+    var leading: CGFloat?
+    var trailing: CGFloat?
+
+    init() {}
+    init(_ view: GeometryProxy) {
+        let fold = view.foldInsets.leading, spare = (view.size.width - 760) / 2
+        if fold > 0 { leading = fold } else if spare > 20 { leading = spare; trailing = spare }
+    }
+}
+
+/// Set on the window: system menus are drawn there and ignore a view's `dynamicTypeSize`.
+private struct TextLimit: UIViewRepresentable {
+    final class Probe: UIView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            NotificationCenter.default.addObserver(self, selector: #selector(apply), name: UIContentSizeCategory.didChangeNotification, object: nil)
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            apply()
+        }
+
+        @objc private func apply() {
+            guard let window else { return }
+            // The screen still reports the size chosen in iOS Settings.
+            let system = window.screen.traitCollection.preferredContentSizeCategory, limit = UIContentSizeCategory.accessibilityLarge
+            window.traitOverrides.preferredContentSizeCategory = system > limit ? limit : system
+        }
+    }
+
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ view: Probe, context: Context) {}
+}
+
 /// Native Forms retain their section headers, row sizing, pickers and accessibility behavior.
 struct FerryForm<Content: View>: View {
     @ViewBuilder var content: () -> Content
+    @State private var margins = FormMargins()
 
     var body: some View {
         Form { content().ferryRows() }
+            .contentMargins(.leading, margins.leading, for: .scrollContent)
+            .contentMargins(.trailing, margins.trailing, for: .scrollContent)
+            .onGeometryChange(for: FormMargins.self) { FormMargins($0) } action: { margins = $0 }
             .scrollContentBackground(.hidden)
             .ferryScreen()
     }

@@ -22,11 +22,13 @@ Ordinary message and file transfers use the Server address you enter. Ferry does
 
 When you choose FerryDrop in the system share menu, it uses your saved connection to check the session and list timelines. It prepares the selected content in private temporary storage. Only **Send** uploads the reviewed items to the timeline you choose. The source app cannot choose a server or timeline. No share is submitted to the Agent connector.
 
+On Android, FerryDrop uses the temporary read access the source app grants for the files you select. Sharing does not require access to your entire photo library or device storage.
+
 On iOS the app and its share extension share a protected cache containing the server address, device ID, default expiry and, if enabled, a salted local password verifier. The extension reads the existing device token from the Keychain. The cache contains neither the password nor the token.
 
 ## Voice and camera capture
 
-Microphone or camera permission is requested only after you start a capture. A completed take stays in the local outgoing queue until you press Send. Discarding it does not upload it. Capture runs in the foreground and pending results are bound to the current capture and session. Ferry does not automatically add captures to the photo library. Camera files may contain metadata.
+Microphone or camera permission is requested only after you start a capture. A completed take stays in the local outgoing queue until you press Send. Discarding it does not upload it. Capture runs in the foreground and pending results are bound to the current capture and session. Ferry does not automatically add captures to the photo library. It adds a photo only when you tap Save to Photos; on iPhone it asks for permission to add photos and cannot read your library. Camera files may contain metadata.
 
 On the Web, an unsupported or insecure recording environment uses the system audio picker instead; the photo/video picker may also offer capture. The operating system controls what those pickers provide. Ferry's server does not transcribe recordings, and uploads remain subject to the ordinary file-size limit.
 

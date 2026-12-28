@@ -14,7 +14,7 @@ Removing a star asks for confirmation and keeps the message. **Delete** removes 
 
 ## Message menus and selection
 
-On Web, right-click or long-press a message to open its menu; with the message focused, **Shift+F10** provides the keyboard route. Native apps offer the same relevant actions from the message menu. The highlighted message is the target. Available actions follow **Reply → Copy → Forward → Favorite → Tags → Edit → Delete**, omitting actions that do not apply to the current message or view. File and group saving appears before Favorite; destructive actions stay last. On Android and iOS, **Select text** stays beside Copy and opens the full text so you can select a substring without changing the posted message. When the Web page is served over HTTPS (or opened on the server computer itself), an image message also offers **Copy image**, which puts the picture on the clipboard as PNG; browsers allow image copying only in such secure contexts, so plain-HTTP LAN pages offer Save file alone.
+On Web, right-click or long-press a message to open its menu; with the message focused, **Shift+F10** provides the keyboard route. Native apps offer the same relevant actions from the message menu. The highlighted message is the target. Available actions follow **Copy → Reply → Forward → Favorite → Tags → Edit → Delete**, omitting actions that do not apply to the current message or view. File and group saving appears before Reply; destructive actions stay last. On Android and iOS, **Select text** stays beside Copy and opens the full text so you can select a substring without changing the posted message. When the Web page is served over HTTPS (or opened on the server computer itself), an image message also offers **Copy image**, which puts the picture on the clipboard as PNG, and the menu of a file group with up to 20 images offers **Copy *n* images** for all of them. Safari pastes them as separate images; Chrome, Edge and Firefox accept one clipboard item, so there the images arrive stacked in one picture. Browsers allow image copying only in such secure contexts, so plain-HTTP LAN pages offer Save file alone. The iPhone and Android apps offer both on any connection and put each image on the clipboard separately; whether one paste brings all of them is up to the app you paste into.
 
 Use **Select messages** (or **Select**) to enter bulk selection. Opening a context menu does not enter selection mode. Select the intended originals, review the count, and confirm Delete once. Cancel changes nothing. After a partial failure, only failed or unsent items remain selected for Retry; successful deletions are not repeated. Entering or leaving selection preserves your reading position. See [Message recall](message-recall.md) for the existing deletion boundaries.
 
@@ -30,9 +30,13 @@ The source timeline is excluded. Default and other ordinary timelines accept all
 
 Open FerryDrop and connect to your server first. On iOS, also open it once after updating so the share extension can use the connection. In the source app, open a receipt or select photos, then choose **Share → FerryDrop**. On iOS, look under **More** if needed.
 
-1. Unlock with your local FerryDrop password if prompted. Check the server address and the items shown. You can share up to 16 files, or one text or web link up to 64 KiB. Android uses the files when an app also attaches a caption.
+1. Unlock with your local FerryDrop password if prompted. Check the server address and the items shown.
+   - You can share files of any type, such as photos, documents or videos. FerryDrop splits a large selection into groups of up to 200 files so each group can be downloaded as a ZIP. For attachments with a caption, only the files are sent.
+   - You can also share text and web links. Android converts HTML to plain text. If the text exceeds 64 KiB in UTF-8, FerryDrop prepares `Shared text.txt` for review. The server's file size limit applies to this file too.
 2. Choose **Default** or another ordinary timeline. No destination is preselected. The Agent connector is unavailable here. Check the default message expiry, if enabled.
 3. Tap **Send** and keep the sheet open. The server's file and image limits apply. Each confirmed file keeps the bytes supplied by the source app. Sending does not switch the open conversation or touch its draft.
+
+If the source app does not grant read access to every selected file on Android, FerryDrop shows an error and sends nothing. Try sharing the files again from the source app or from a file manager.
 
 **Cancel** before Send leaves the server unchanged. Closing or backgrounding the sheet stops the remaining work. After an interruption, check the destination before sharing again because the last request may have arrived. On iOS, **Retry** skips confirmed items. On Android, share only missing items again from the source app.
 
@@ -50,7 +54,7 @@ Open the group header or background menu for a group action; open a file's own m
 
 ## Save one file and preview images
 
-Use a file's download/save action to keep its original bytes and filename. On Web, the browser handles the download; on iOS, use the system save flow to choose where the original goes. An image preview and its Save action have different purposes: saving always uses the original, including HEIC/HEIF, rather than the displayed JPEG rendering.
+Use a file's download/save action to keep its original bytes and filename. On Web, the browser handles the download; on iOS, use the system save flow to choose where the original goes. On iPhone and Android an image also offers **Save to Photos**, in its menu and in the viewer. It adds the original, HEIC included, with its name: to the iPhone photo library, or to **Pictures/Ferry** on Android 10 and later. iPhone asks once for permission to add photos, and Ferry cannot see the rest of the library. **Save to Files** keeps the earlier flow. An image preview and its Save action have different purposes: saving always uses the original, including HEIC/HEIF, rather than the displayed JPEG rendering.
 
 **Inline images** can preview automatically or wait for **Tap to preview**. **Maximum image size** under **Settings → Timeline & sending** decides whether each new photo is sent as an image or as a file: 16 MiB by default, adjustable from 1 to 64 MiB. Photos sent as files never enter previews or the gallery; their original bytes remain downloadable. A later setting change does not reclassify them. Eligible new images can preview up to 64 MiB, while legacy messages without stored presentation keep the 8 MiB bound. Format and decoding limits still apply; the image setting does not increase the server’s maximum file size or avatar limits. The Web app uses a server-rendered JPEG to display HEIC/HEIF, while the uploaded file remains unchanged. Native image support depends on the device. Loading and failure are visible; use Retry or download the original if a preview cannot be shown.
 
@@ -62,9 +66,9 @@ A browser download starting does not prove it reached disk. Check the browser or
 
 Open an eligible image to browse the images already listed in the current view. The gallery follows their display order. It does not search the full archive, expand a collapsed group or add hidden members just because one image was opened.
 
-Use the arrows or, on touch devices, swipe between images. Web also supports the left/right arrow keys and a nearby thumbnail strip. Navigation wraps from the last image to the first and back; with only one image, there is no previous or next. The viewer loads the selected image and a bounded set of nearby thumbnails, not every original at once.
+Swipe between images on touch devices. Web also has arrows, the left/right arrow keys and a nearby thumbnail strip. Navigation wraps from the last image to the first and back; with only one image, there is no previous or next. The viewer loads the selected image and a bounded set of nearby thumbnails, not every original at once.
 
-In tap-to-preview mode, selecting an image authorizes that image to load, not unseen neighbors. **Save** keeps the current original. A failed image offers Retry. Close the viewer to return to the same place; on Web, **Escape** closes it. Gallery images follow the same stored presentation, size and decoding boundaries as inline previews.
+In tap-to-preview mode, selecting an image authorizes that image to load, not unseen neighbors. **Save** keeps the current original. On Web, a failed image offers Retry and **Escape** closes the viewer. On iPhone and Android the photo has the whole screen: tap it or swipe down to close and return to the same place, and double-tap or pinch to zoom. Copy, Save to Photos and **More** (Save to Files, Forward, Reply) are at the bottom right, and the position, such as 3 / 5, at the bottom left. Gallery images follow the same stored presentation, size and decoding boundaries as inline previews.
 
 ## Search the full history
 
@@ -76,7 +80,7 @@ Returning to chat preserves the draft and reading position. Search results can c
 
 ## Read older messages on demand
 
-With a current server, chat opens at the latest 50 messages. Scroll upward to load earlier pages while keeping the message you were reading in place. Favorites and Search have their own pages; browsing one does not reset another view's progress.
+With a current server, chat opens at the latest 50 messages, with the newest in view even while images are still loading. Scroll upward to load earlier pages while keeping the message you were reading in place. Favorites and Search have their own pages; browsing one does not reset another view's progress.
 
 New messages, edits, deletions and favorite changes arrive independently of older-page loading. If you are reading above the bottom, incoming content and your own sends do not pull you away. Use the down-arrow above the composer to return to the latest message; it does not send the draft.
 
@@ -165,17 +169,19 @@ Navigation keeps the active playback position and does not send or replace your 
 
 Use the microphone to record a voice message and grant access when the system asks. **Stop** finishes the take and places it in the outgoing queue; **Discard** removes it. The built-in recorder stops after ten minutes. Review the queued recording, remove it if unwanted, and press **Send** only when ready. Recording, stopping, permission approval and camera confirmation never send your text or other queued files.
 
-Web offers a local preview of the queued recording. Live browser recording requires microphone access, MediaRecorder support and a secure context such as loopback or HTTPS. On an unsupported or plain HTTP LAN origin, the audio picker is used instead; the device may offer a recording option or existing files. Web **Photos** accepts images and videos through the operating system picker, which may offer capture. Ferry does not add a custom Web camera or video recorder.
+A queued recording can be played before it is sent. Live browser recording requires microphone access, MediaRecorder support and a secure context such as loopback or HTTPS. On an unsupported or plain HTTP LAN origin, the audio picker is used instead; the device may offer a recording option or existing files. Web **Photos** accepts images and videos through the operating system picker, which may offer capture. Ferry does not add a custom Web camera or video recorder.
 
-On Android, use the camera control; on iOS, open **+** and choose Take Photo or Record Video. Choose photo or video, and confirm the capture in the system camera. Back in Ferry, it is still an unsent queued file. Cancel or denied permission keeps the text draft and other attachments. iOS video capture is capped at ten minutes. The server's ordinary per-file size limit applies to every capture; record a shorter clip if it is too large.
+On Android and iOS, open **+**, choose to take a photo or record a video, and confirm the capture in the system camera. Back in Ferry, it is still an unsent queued file. Cancel or denied permission keeps the text draft and other attachments. iOS video capture is capped at ten minutes. The server's ordinary per-file size limit applies to every capture; record a shorter clip if it is too large.
 
 Capture is foreground-only. Leaving its flow, locking, changing session or moving the app to the background retires the pending capture instead of publishing a late result. Ferry does not add captured files to your photo library; camera output may contain metadata. Existing files chosen for upload retain their original bytes, and the server does not transcribe or convert recordings. See [Privacy](../PRIVACY.md).
 
 ## Upload progress and cancellation
 
-A file Send locks the selected queue and shows the filename, item count and total byte progress. **Cancel** stops the active upload and leaves that file and the unsent tail queued for another explicit Send. Files already acknowledged remain sent and are refreshed immediately. If all bytes left the device before cancellation, the server may already have accepted the file: check the timeline before sending it again. Losing the session also cancels the active request. Native clients display the queue separately; keep the app in the foreground while sending.
+Queued photos, videos, recordings and files show as tiles inside the message field, and text can be typed beside them. One **Send** publishes the files in order, then the text as its own message. If only the text fails, it stays in the field and the next Send sends only the text. Text over 64 KiB holds the whole Send back.
 
-On desktop Web, queued attachments and active upload progress have a contrasting background and a visible border in both themes. Long queues scroll inside their bounded panel; scrolling at the queue edge does not move the timeline. The composer and Cancel remain outside that scrolling area.
+While sending, the field and queue are locked and the file in flight shows a progress ring. **Stop**, in Send's place, stops the active upload and leaves that file and the unsent tail queued for another explicit Send, together with the text. Files already acknowledged remain sent and are refreshed immediately. If all bytes left the device before cancellation, the server may already have accepted the file: check the timeline before sending it again. Losing the session also cancels the active request. In the native apps, keep the app in the foreground while sending.
+
+A long queue scrolls sideways inside the field; the text, Send and Stop stay in place. In the native apps, hold a tile to remove all of them.
 
 ## Message bubbles and metadata
 
@@ -211,7 +217,7 @@ The chat bar keeps content filters on the left and **Favorites**, **Search** and
 
 ## Expiring messages and auto-cleanup
 
-The composer timer applies a lifetime to the next Send. Choose a preset, a custom whole duration from 1 minute to 365 days, or a browser default. A confirmed send resets the timer to that default; a failed send keeps the choice. A queued file tail keeps the expiry selected for its original Send, including a retry. Older servers that acknowledge a send without applying its expiry produce an explicit warning and stop the remaining file queue.
+The composer timer applies a lifetime to the next Send; on a phone it is **Message expiry** in the **+** menu, and the chosen duration shows on **+**. Choose a preset, a custom whole duration from 1 minute to 365 days, or a browser default. A confirmed send resets the timer to that default; a failed send keeps the choice. A queued file tail keeps the expiry selected for its original Send, including a retry. Older servers that acknowledge a send without applying its expiry produce an explicit warning and stop the remaining file queue.
 
 Message metadata shows the remaining lifetime and the exact local expiry on hover. **Auto-cleanup** in More options applies an age limit to the open shared timeline, including favorites. Enabling or shortening the limit first previews the affected count and requires a destructive confirmation. Changes are bound to the value read, so a change on another device must be reviewed again. The server removes due messages in bounded, recoverable batches and releases their files; changing message text does not extend its lifetime. Local visibility switches hide the timer or cleanup control without disabling server cleanup already set.
 
@@ -239,7 +245,7 @@ The local **Compact media controls** preference chooses a circular Play control 
 
 ## Android saves to Downloads
 
-Android asks before downloading an attachment, file-group ZIP or exported ZIP. On Android 10 and later it saves the completed file in **Downloads/Ferry**, with progress, cancellation and an Open action. An incomplete transfer stays unpublished and is removed when it fails or is canceled. Older Android versions keep the system Save As picker. APK downloads open the system Downloads view for the next deliberate action. Local password protection hides file names and server details in download notifications and clears earlier download previews when enabled.
+Android asks before downloading an attachment, file-group ZIP or exported ZIP. On Android 10 and later it saves the completed file in **Downloads/Ferry**, with progress, cancellation and an Open action. An incomplete transfer stays unpublished and is removed when it fails or is canceled. Older Android versions keep the system Save As picker. **Save to Photos** on an image starts at once, without asking first, and publishes the finished picture in **Pictures/Ferry**; older versions use the same system picker. APK downloads open the system Downloads view for the next deliberate action. Local password protection hides file names and server details in download notifications and clears earlier download previews when enabled.
 
 ## Reply with a quote
 

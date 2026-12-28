@@ -142,6 +142,8 @@ final class AppModel {
     let voice: VoiceRecording
     let camera: CameraCapture
     let groups = GroupActions()
+    let imageCopy = ImageCopy()
+    let photoSave = PhotoSave()
     let tags = TagStore()
     var isDownloading: Bool { !downloadTasks.isEmpty }
     let localLock: LocalLock
@@ -195,7 +197,7 @@ final class AppModel {
         }
     }
     var sessionID: UUID { generation }
-    private var loadingImages: Set<String> = []
+    private var imageReads: [String: Task<Void, Never>] = [:]
     private var imageReadTickets: [String: UUID] = [:]
     private var downloadTasks: [UUID: Task<TransferFile, Error>] = [:]
     private var previewTasks: [String: Task<Data, Error>] = [:]
@@ -419,21 +421,24 @@ final class AppModel {
             serverAddress = endpoint.origin
             do { try credentials.save(token: claim.token, for: endpoint.origin) }
             catch { credentialWarning = error.localizedDescription }
+            // Sharing must not keep using the previous server while this session is still unconfirmed.
+            publishShareConnection()
             accessPassword = ""
             // The legacy join receipt stays device/token; the session advertises the upload limit.
             await authenticate(generation: current)
         } catch { handle(error, generation: current) }
     }
 
-    /// Sends the text draft, or else every queued file in order, each confirmed
-    /// before the next starts. A failure keeps that file and the rest queued,
-    /// so a retry never resends a file the server already confirmed. Files
-    /// queued meanwhile wait for the next Send.
+    /// Sends every queued file in order, then the text as the message after them,
+    /// each confirmed before the next starts. A failure keeps that file, the rest
+    /// and the text, so a retry never resends what the server already confirmed.
+    /// Files queued meanwhile wait for the next Send.
     func send() async {
         guard let endpoint, let token, canSend else { return }
         if timeline.protected { if let task = sendAgent() { await task.value }; return }
         // "Keep as text" can leave a draft the server must refuse; say how to send it instead.
-        guard !files.isEmpty || draft.utf8.count <= 65_536 else {
+        let hasText = !draft.allSatisfy(\.isWhitespace)
+        guard !hasText || draft.utf8.count <= 65_536 else {
             sendError = "Text is limited to 64 KiB. Shorten it, or cut it and paste it again to queue it as a .txt file. Your draft was kept."
             return
         }
@@ -465,42 +470,41 @@ final class AppModel {
             }
         }
         do {
-            if sending.isEmpty {
-                let task = Task { [client] in
-                    if let replyTo {
-                        return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry, replyTo: replyTo, replyGroup: replyGroup)
-                    }
-                    return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry)
-                }
+            let total = files.reduce(Int64(0)) { $0 + $1.size }
+            var confirmed: Int64 = 0
+            for (index, id) in sending.enumerated() {
+                guard current == generation, !Task.isCancelled, !cancellingUpload else { return }
+                guard let file = files.first(where: { $0.id == id }) else { continue }
+                guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
+                upload = UploadProgress(file: id, position: index + 1, count: sending.count, name: file.name, done: confirmed, size: file.size, total: total)
+                let progress = uploadReporter(file: id)
+                let task = Task { [client] in try await client.sendFile(endpoint: endpoint, token: token, file: file, progress: progress) }
                 sendTask = task
                 let message = try await task.value
                 guard current == generation else { return }
                 append([ownReceipt(message)])
-                if sentDraftRevision == draftRevision { draft = "" }
-                if let replyTo, replyDraft?.id == replyTo { replyDraft = nil }
-                resetExpiry()
-                if expiry != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
-            } else {
-                let total = files.reduce(Int64(0)) { $0 + $1.size }
-                var confirmed: Int64 = 0
-                for (index, id) in sending.enumerated() {
-                    guard current == generation, !Task.isCancelled, !cancellingUpload else { return }
-                    guard let file = files.first(where: { $0.id == id }) else { continue }
-                    guard file.size <= maxFileBytes else { throw TransferIO.overLimit(file.name, limit: maxFileBytes) }
-                    upload = UploadProgress(file: id, position: index + 1, count: sending.count, name: file.name, done: confirmed, size: file.size, total: total)
-                    let progress = uploadReporter(file: id)
-                    let task = Task { [client] in try await client.sendFile(endpoint: endpoint, token: token, file: file, progress: progress) }
-                    sendTask = task
-                    let message = try await task.value
-                    guard current == generation else { return }
-                    append([ownReceipt(message)])
-                    imageSendReport.record(original: file, receipt: message)
-                    files.removeAll { $0.id == id }
-                    confirmed += file.size
-                    resetExpiry()
-                    if file.expiresIn != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
-                }
+                imageSendReport.record(original: file, receipt: message)
+                files.removeAll { $0.id == id }
+                confirmed += file.size
+                // The text still to come expires with its files, on a retry too.
+                if !hasText { resetExpiry() }
+                if file.expiresIn != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored; return }
             }
+            guard hasText, !Task.isCancelled, !cancellingUpload, isActive else { return }
+            let task = Task { [client] in
+                if let replyTo {
+                    return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry, replyTo: replyTo, replyGroup: replyGroup)
+                }
+                return try await client.sendText(endpoint: endpoint, token: token, text: sentDraft, expiresIn: expiry)
+            }
+            sendTask = task
+            let message = try await task.value
+            guard current == generation else { return }
+            append([ownReceipt(message)])
+            if sentDraftRevision == draftRevision { draft = "" }
+            if let replyTo, replyDraft?.id == replyTo { replyDraft = nil }
+            resetExpiry()
+            if expiry != nil && message.expiresAt == nil { sendError = MessageExpiry.ignored }
         } catch is CancellationError {
             return
         } catch let error as URLError where error.code == .cancelled {
@@ -512,8 +516,11 @@ final class AppModel {
             } else {
                 // A lost connection leaves unknown whether the server stored the file.
                 let uncertain = error is URLError || error as? FerryClient.ClientError == .invalidResponse
-                if !sending.isEmpty, let remaining = files.first {
+                if let remaining = files.first(where: { sending.contains($0.id) }) {
                     sendError = "Could not confirm \(remaining.name): \(error.localizedDescription)" +
+                        (uncertain ? " Check the timeline before retrying." : "")
+                } else if !sending.isEmpty {
+                    sendError = "The files were sent, but not your text: \(error.localizedDescription)" +
                         (uncertain ? " Check the timeline before retrying." : "")
                 } else {
                     sendError = error.localizedDescription
@@ -523,13 +530,18 @@ final class AppModel {
         }
     }
 
-    /// The upload bar's Cancel: stops the file in flight now. Confirmed files stay sent; the rest, the interrupted one
-    /// included, stay queued for another Send. The send reports it once it has unwound.
+    /// A file Send is under way, its closing text included. The composer keeps what it is sending until then.
+    var sendingFiles: Bool { upload != nil }
+    /// The file in flight is not confirmed yet. False once only the text is left, even if another file was queued meanwhile.
+    var uploadingFile: Bool { files.contains { $0.id == upload?.file } }
+
+    /// Stops the file in flight now. Confirmed files stay sent; the rest, the interrupted one included, and the text
+    /// stay for another Send. The send reports it once it has unwound.
     func cancelUpload() {
         if timeline.protected, agent.pending?.id == "" {
             interruptAgent(); refreshAgentIfDue(force: true); return
         }
-        guard isSending, upload != nil, !cancellingUpload else { return }
+        guard isSending, uploadingFile, !cancellingUpload else { return }
         cancellingUpload = true
         sendTask?.cancel()
     }
@@ -552,7 +564,10 @@ final class AppModel {
 
     private func reportCancelledUpload(sending: [UUID]) {
         let queued = files.filter { sending.contains($0.id) }.count
-        guard queued > 0 else { return } // The last file was confirmed before Cancel took effect.
+        guard queued > 0 else { // The last file was confirmed before Stop took effect.
+            if !draft.allSatisfy(\.isWhitespace) { sendError = "Upload cancelled. The files were sent; your text was not." }
+            return
+        }
         var note = "Upload cancelled. \(sending.count - queued) of \(sending.count) sent; \(files.count) still queued."
         // Its whole body went out: the server may have stored it without answering yet.
         if let bar = upload, bar.bodySent, let interrupted = files.first(where: { $0.id == bar.file }) {
@@ -1735,14 +1750,16 @@ final class AppModel {
             pollTask = nil
             // Ferry does not transfer in the background. The upload in flight may still
             // have arrived, so it stays queued with the rest.
-            if isSending && !files.isEmpty {
+            if uploadingFile {
                 sendError = "Send interrupted. Check the timeline before retrying the remaining files."
+            } else if sendingFiles && !timeline.protected {
+                sendError = "The files were sent. Check the timeline before sending your text again."
             }
             sendTask?.cancel()
             prepareTask?.cancel()
             downloadTasks.values.forEach { $0.cancel() }
             previewTasks.values.forEach { $0.cancel() }
-            previewTasks = [:]; loadingImages = []; imageReadTickets = [:]
+            previewTasks = [:]; imageReads = [:]; imageReadTickets = [:]
             senderPhotoTasks.values.forEach { $0.cancel() }
             if recallSelection?.isBusy == true { cancelRecallSelection() }
         }
@@ -1768,13 +1785,13 @@ final class AppModel {
         earlierTask?.cancel(); exportTask?.cancel(); exportZIPTask?.cancel()
         voice.cancel(); camera.cancel(); playback.stop()
         previewMemory = LinkPreviewMemory()
-        groups.reset()
+        groups.reset(); imageCopy.reset(); photoSave.reset()
         lastStorage = nil // Keep this session's probe deadline when the local gate closes.
         pollTask?.cancel(); pollTask = nil
         sendTask?.cancel(); prepareTask?.cancel()
         downloadTasks.values.forEach { $0.cancel() }
         previewTasks.values.forEach { $0.cancel() }
-        previewTasks = [:]; loadingImages = []; imageReadTickets = [:]
+        previewTasks = [:]; imageReads = [:]; imageReadTickets = [:]
         senderPhotoTasks.values.forEach { $0.cancel() }
         images = [:]; fullImages = [:]; fullImageID = nil; imageCacheOrder = []; senderPhotos = [:]; accessPassword = ""
         if recallSelection?.isBusy == true { cancelRecallSelection() }
@@ -1792,7 +1809,7 @@ final class AppModel {
 
     private func cancelImageRead(_ key: String) {
         imageReadTickets[key] = nil
-        loadingImages.remove(key)
+        imageReads[key] = nil
         previewTasks.removeValue(forKey: key)?.cancel()
     }
 
@@ -1812,16 +1829,29 @@ final class AppModel {
     }
 
     private func loadImageRepresentation(for message: MessagePayload, full: Bool) async {
-        guard let file = message.file, file.canPreview, isActive, !localLock.locked else { return }
         let key = full ? "full:" + message.id : message.id
-        guard (full ? fullImages[message.id] : images[message.id]) == nil, !loadingImages.contains(key) else { return }
-        guard let endpoint, let token else { return }
-        let current = generation, readTicket = UUID()
-        imageReadTickets[key] = readTicket
-        loadingImages.insert(key)
+        // A read ends with the row that started it, for example when that row joins a group. Whoever else
+        // shows the image waits for it, then reads the image itself if that left none.
+        while let read = imageReads[key] {
+            await read.value
+            if imageReads[key] == read { imageReads[key] = nil }
+            if Task.isCancelled { return }
+        }
+        guard let file = message.file, file.canPreview, isActive, !localLock.locked,
+              (full ? fullImages[message.id] : images[message.id]) == nil, let endpoint, let token else { return }
+        let ticket = UUID(), current = generation
+        imageReadTickets[key] = ticket
+        let read = Task { await readImage(for: message, file: file, full: full, key: key, ticket: ticket,
+                                          generation: current, endpoint: endpoint, token: token) }
+        imageReads[key] = read
+        await withTaskCancellationHandler { await read.value } onCancel: { read.cancel() }
+    }
+
+    private func readImage(for message: MessagePayload, file: FileInfo, full: Bool, key: String, ticket readTicket: UUID,
+                           generation current: UUID, endpoint: ServerEndpoint, token: String) async {
         defer {
             if current == generation, imageReadTickets[key] == readTicket {
-                loadingImages.remove(key); previewTasks[key] = nil; imageReadTickets[key] = nil
+                imageReads[key] = nil; previewTasks[key] = nil; imageReadTickets[key] = nil
             }
         }
         func live() -> Bool {
@@ -2163,7 +2193,7 @@ final class AppModel {
         exportTask?.cancel(); exportZIPTask?.cancel(); exportTask = nil; exportZIPTask = nil
         voice.cancel(); camera.cancel(); playback.stop()
         previewMemory = LinkPreviewMemory()
-        groups.reset()
+        groups.reset(); imageCopy.reset(); photoSave.reset()
         cancelServerChange()
         pollTask?.cancel()
         pollTask = nil
@@ -2189,7 +2219,7 @@ final class AppModel {
         messages = []
         images = [:]; fullImages = [:]; fullImageID = nil; imageCacheOrder = []
         imagePreviewReads = PreviewReadLane()
-        loadingImages = []; imageReadTickets = [:]
+        imageReads = [:]; imageReadTickets = [:]
         cursor = 0
         retractionCursor = 0
         usesPagedHistory = false; timelineBefore = nil; plainFeed = false; unknownStarRevision = 0
@@ -2672,6 +2702,13 @@ final class AppModel {
         return try await foreground { try await $0.groupZip(endpoint: $1, token: $2, batch: batch, ids: members.map(\.id)) }
     }
 
+    /// Converted inside the session guard, so an image never leaves for the pasteboard after a lock or disconnect.
+    func pasteboardItem(for message: MessagePayload) async throws -> [String: Any] {
+        guard let file = message.file, !isRecalled(message.id) else { throw TransferIssue("The image was deleted.") }
+        let item = try await foreground { try await PasteboardImage.item($0.attachment(endpoint: $1, token: $2, file: file)) }
+        return [item.type: item.data]
+    }
+
     func editText(_ original: MessagePayload, text: String, dismissedPreviews: [String] = [],
                   isCurrent: @escaping @MainActor () -> Bool = { true }) async throws {
         try Task.checkCancellation()
@@ -2762,10 +2799,8 @@ final class AppModel {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }
 
-    /// A Ferry-coded 4xx other than 408 proves the server refused the request. Nothing else does.
     private static func definiteRefusal(_ error: Error) -> FerryAPIError? {
-        guard let api = error as? FerryAPIError, !api.code.isEmpty, (400..<500).contains(api.status), api.status != 408 else { return nil }
-        return api
+        (error as? FerryAPIError).flatMap { $0.isDefiniteRefusal ? $0 : nil }
     }
 
     /// Read the binding while the managed timeline is open: at most every 5 s from the poll, or on request.
